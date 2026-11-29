@@ -6,14 +6,32 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import homeCss from '../styles/home.css?raw';
 import { iconSvg } from '../i18n/icons.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../../build/legacy-files.mjs';
+
+// ブログ新着（/blog/<slug>/index.html の構造化データから、公開日が新しい順に3件）
+const blogDir = path.join(ROOT, 'blog');
+const latestPosts = fs.readdirSync(blogDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && fs.existsSync(path.join(blogDir, d.name, 'index.html')))
+  .map((d) => {
+    const html = fs.readFileSync(path.join(blogDir, d.name, 'index.html'), 'utf-8');
+    const date = (html.match(/"datePublished"\s*:\s*"([^"]+)"/) || [])[1];
+    const title = (html.match(/"headline"\s*:\s*"([^"]+)"/) || [])[1];
+    const og = (html.match(/property="og:image"\s+content="([^"]+)"/) || [])[1];
+    return { href: `/blog/${d.name}/`, date, title, image: og ? og.replace(/^https?:\/\/[^/]+/, '') : null };
+  })
+  .filter((p) => p.date && p.title)
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 3);
 
 const locale = 'ja';
 ---
 <BaseLayout
   pageId="home"
-  title="GraphRace Studio｜無料・動くグラフ＆ランキング動画作成ツール"
-  description="動くバーチャートレース、線グラフレース、円グラフレース、トーナメント表アニメーション、格付けダービー（競馬風・3Dリアル競馬風）、カード型ランキング動画、あみだくじを無料で作成。インストール不要・すべてブラウザ上で安全に動作します。"
-  twitterDescription="動くバーチャートレース、線グラフ、円グラフ、トーナメント表、競馬風レース、ランキング動画、あみだくじを無料でブラウザ作成。"
+  title="動くグラフ・ランキング動画作成ツール｜GraphRace Studio"
+  description="動くバーチャートレース、線グラフレース、円グラフレース、トーナメント表アニメーション、格付けダービー（競馬風・3Dリアル競馬風）、カード型ランキング動画、あみだくじをブラウザで作成。インストール・登録不要で、データは外部に送信されません。"
+  twitterDescription="動くバーチャートレース、線グラフ、円グラフ、トーナメント表、競馬風レース、ランキング動画、あみだくじをブラウザで作成。"
 >
   <Fragment slot="head">
   <style is:inline set:html={homeCss}></style>
@@ -29,7 +47,7 @@ const locale = 'ja';
         "url": "https://graphrace-studio.com/",
         "name": "GraphRace Studio",
         "alternateName": ["グラフレーススタジオ"],
-        "description": "動くバーチャートレース、線グラフレース、円グラフレース、トーナメント表アニメーション、格付けダービー（競馬風・3Dリアル競馬風）、カード型ランキング動画、あみだくじを無料で作成。インストール不要・すべてブラウザ上で安全に動作します。",
+        "description": "動くバーチャートレース、線グラフレース、円グラフレース、トーナメント表アニメーション、格付けダービー（競馬風・3Dリアル競馬風）、カード型ランキング動画、あみだくじをブラウザで作成。インストール・登録不要で、データは外部に送信されません。",
         "publisher": {
           "@id": "https://graphrace-studio.com/#organization"
         }
@@ -59,13 +77,13 @@ const locale = 'ja';
         <div class="hero-flex">
           <div class="hero-text">
             <div class="hero-badges">
-              <span class="badge">基本無料</span>
+              <span class="badge">登録不要</span>
               <span class="badge">インストール不要</span>
               <span class="badge">商用利用OK</span>
               <span class="badge">外部送信なし</span>
             </div>
-            <h1>データ・ランキング・対戦・抽選を、<br>ダイナミックな演出に</h1>
-            <p class="lead">CSVや手動入力から、動きのあるグラフ動画、勝ち上がりトーナメント表、格付けダービー、カード型ランキング動画、公平なあみだくじ抽選演出をブラウザ内で無料作成できます。</p>
+            <h1>動くグラフとランキング動画を、<br>ブラウザで作成</h1>
+            <p class="lead">CSVや手動入力から、動きのあるグラフ動画、勝ち上がりトーナメント表、格付けダービー、カード型ランキング動画、公平なあみだくじ抽選演出をブラウザだけで作成できます。</p>
           </div>
           
           <div class="hero-visual">
@@ -158,6 +176,7 @@ const locale = 'ja';
         <h2 class="section-title">全7種類の演出ツール</h2>
         <p class="section-sub">用途やコンテンツに合わせて、お好みのツールをブラウザで選択・ご利用いただけます。</p>
         
+        <h3 class="tool-group-title">グラフ動画</h3>
         <div class="tools-grid">
           <!-- 1. バーチャートレース作成ツール -->
           <div class="tool-card">
@@ -213,6 +232,10 @@ const locale = 'ja';
             <a class="btn-tool" href="pie-chart-race/">ツールを使う</a>
           </div>
 
+        </div>
+
+        <h3 class="tool-group-title">ランキング動画</h3>
+        <div class="tools-grid">
           <!-- 3. ランキング動画メーカー -->
           <div class="tool-card">
             <div class="card-top">
@@ -250,6 +273,10 @@ const locale = 'ja';
             <a class="btn-tool" href="horse-race-ranking-maker/">ツールを使う</a>
           </div>
 
+        </div>
+
+        <h3 class="tool-group-title">対戦・抽選</h3>
+        <div class="tools-grid">
           <!-- 5. トーナメント表アニメーター -->
           <div class="tool-card">
             <div class="card-top">
@@ -291,31 +318,60 @@ const locale = 'ja';
       </div>
     </section>
 
+    <!-- 使い方3ステップ -->
+    <section class="steps-section" style="border-top: 1px solid var(--panel-border);">
+      <div class="wrap">
+        <h2 class="section-title">3ステップで動画が完成</h2>
+        <p class="section-sub">インストールもアカウント登録も不要。ブラウザを開けばすぐに作り始められます。</p>
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>データを入れる</h3>
+            <p>CSV・Excelのデータを貼り付けるか、画面から手入力。グラフレース系のツールでは「AIでデータを作る」も使えます。</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>見た目を整える</h3>
+            <p>縦横比・配色・速度・画像などを調整。変更はプレビューにすぐ反映されます。</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>書き出して投稿</h3>
+            <p>MP4やWebMの動画ファイルとして保存し、YouTubeやSNSにそのまま投稿できます（あみだくじは画像保存）。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- ユースケース -->
     <section style="border-top: 1px solid var(--panel-border);">
       <div class="wrap">
         <h2 class="section-title">あらゆるシーンで視線を引きつける</h2>
-        <p class="section-sub">GraphRace Studioは、数字やランキング、抽選や対戦を魅力的な動的演出へ変えるフリーツール群です。</p>
+        <p class="section-sub">GraphRace Studioは、数字やランキング、抽選や対戦を魅力的な動的演出へ変えるツール群です。</p>
         <div class="use-cases-grid">
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('phone')} /></div>
             <h3>SNSショート動画でエンゲージメント向上</h3>
             <p>YouTube Shorts、TikTok、Instagramリール向けに、目を引くランキング比較やダービー演出動画を発信できます。</p>
+            <p class="use-case-links"><a href="ranking-video-maker/">ランキング動画メーカー</a> <a href="horse-race-ranking-maker/">格付けダービー</a> <a href="bar-chart-race/">バーチャートレース</a></p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('gamepad')} /></div>
             <h3>大会・イベント・ゲーム配信での対戦演出</h3>
             <p>トーナメント表アニメーションやあみだくじで、対戦カードの組み合わせ・勝ち上がり・グループ分けをダイナミックに実況・演出できます。</p>
+            <p class="use-case-links"><a href="tournament-bracket-animator/">トーナメント表アニメーター</a> <a href="amidakuji-maker/">あみだくじメーカー</a></p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('briefcase')} /></div>
             <h3>ビジネスプレゼン・ビジネスレポート</h3>
             <p>売上推移や市場シェアの動きをバーチャートレースや折れ線グラフレースで見せ、説得力を最大化します。</p>
+            <p class="use-case-links"><a href="bar-chart-race/">バーチャートレース</a> <a href="regular-chart/">線グラフレース</a> <a href="pie-chart-race/">円グラフレース</a></p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('cap')} /></div>
             <h3>統計データ・解説コンテンツ</h3>
             <p>人口推移や歴史データなど複雑な数値をアニメーション化し、教育現場やブログでの解説に活用できます。</p>
+            <p class="use-case-links"><a href="regular-chart/">線グラフレース</a> <a href="bar-chart-race/">バーチャートレース</a></p>
           </div>
         </div>
       </div>
@@ -392,6 +448,26 @@ const locale = 'ja';
       </div>
     </section>
 
+    <!-- ブログ新着 -->
+    <section class="blog-latest" style="border-bottom: 1px solid var(--panel-border);">
+      <div class="wrap">
+        <h2 class="section-title">ブログ新着</h2>
+        <p class="section-sub">動画の作り方や、イベント・SNSでの活用アイデアを紹介しています。</p>
+        <ul class="blog-latest-list">
+          {latestPosts.map((post) => (
+            <li class="blog-latest-item">
+              <a href={post.href}>
+                {post.image && <img src={post.image} alt="" loading="lazy" width="400" height="225" />}
+                <span class="blog-latest-date">{post.date.replaceAll('-', '.')}</span>
+                <span class="blog-latest-title">{post.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="blog-latest-more"><a href="/blog/">記事一覧を見る</a></div>
+      </div>
+    </section>
+
     <!-- 更新履歴 -->
     <section class="update-history">
       <div class="wrap">
@@ -413,63 +489,63 @@ const locale = 'ja';
               <span class="update-date">2026.11.27</span>
               <span class="update-content">ランキング動画メーカー：タイトルカードを非表示にできるようにしました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.27</span>
               <span class="update-content">ランキング動画メーカー：動画の書き出し（MP4 / WebM）に対応しました。画面録画なしで動画ファイルとして保存でき、無料・透かしなしで使えます。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.27</span>
               <span class="update-content">格付けダービー：設定パネルを目的ごとに整理し、見やすくしました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.27</span>
               <span class="update-content">バーチャートレース・線グラフレース・円グラフレース：BGMを追加しました。動画（MP4 / WebM）に入れて書き出せ、最後はしめくくり音できれいに終わります。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.24</span>
               <span class="update-content">バーチャートレース：角丸バーの「角の丸さ」を0〜100%で調整できるようになりました。並び順は「大きい順」を標準にし、データを入れるだけでランキング順に並びます。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.21</span>
               <span class="update-content">有料プラン（7日パス・月額・年額）を開始しました。透かしなし・高画質の書き出しなどが使えます（料金ページを追加）。無料のままでも、これまでどおり作成・書き出しできます。あわせてバーチャートレース・線グラフレース・円グラフレースに背景の透過書き出し・角丸バー、格付けダービーにファンファーレの音量調整・画質選択を追加し、AIにデータ作りを頼める「AIでデータを作る」も加えました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.11.07</span>
               <span class="update-content">バーチャートレース・線グラフレース・円グラフレース：新しく「影の強さ」を選べるようにし、文字のフチも文字サイズに合わせた自然な太さに変更しました。文字がくっきり見やすくなりました。ラベルの太字の切り替えや「タイトル・出典」設定の独立など、設定も探しやすくなりました。線グラフレースでは、最大値を「自動」にしたときに線が一段下がってしまう動きも直し、なめらかに見えるようになりました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="update-date">2026.10.26</span>
               <span class="update-content">円グラフレース作成ツールを公開しました。年ごとに割合が変わる円グラフ・ドーナツグラフの動画を、MP4／WebMで保存できます。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.10.24</span>
               <span class="update-content">バーチャートレース・線グラフレース：設定に「凡例」の項目を追加し、凡例の設定を1か所にまとめました。線グラフレースでも、カテゴリの凡例の位置・並び方向・背景などを細かく設定できます。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="badge-new">New</span>
               <span class="update-date">2026.10.17</span>
               <span class="update-content">格付けダービー：動画の保存がMP4にも対応しました。録画ではなく1コマずつ動画にするため、端末が重くてもカクつきません。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="update-date">2026.10.10</span>
               <span class="update-content">バーチャートレース・線グラフレース：作ったアニメーションを、MP4／WebMの動画ファイルとして書き出せるようになりました。スマホのブラウザからも書き出せます。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="update-date">2026.10.01</span>
               <span class="update-content">バーチャートレース：動画の長さ指定（15秒・30秒・60秒・秒数指定）や倍速再生（1x・2x・4x・8x）機能を追加し、CSV読み込みの安定性を向上させました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="update-date">2026.09.09</span>
               <span class="update-content">あみだくじ：公平な自動生成、リアルな走行アニメーション演出・効果音、グループ分け・チーム分けに対応した「あみだくじメーカー」をリリースしました。</span>
             </li>
-            <li class="update-item">
+            <li class="update-item is-hidden">
               <span class="update-date">2026.08.30</span>
               <span class="update-content">トーナメント表：カード背景色のカスタマイズ機能を追加し、使い方解説ブログ「動くトーナメント表の作り方」を公開しました。</span>
             </li>

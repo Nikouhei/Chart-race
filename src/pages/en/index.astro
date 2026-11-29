@@ -14,7 +14,7 @@ import { pathFor, includeDrafts } from '../../i18n/utils.mjs';
 const locale = 'en';
 const drafts = includeDrafts();
 const title = 'GraphRace Studio | Bar Chart Race & Ranking Video Maker';
-const description = 'Free browser tools that turn data into animated videos: bar, line and pie chart races, horse race rankings, tournament brackets and top 10 countdowns.';
+const description = 'Browser tools that turn data into animated videos: bar, line and pie chart races, horse race rankings, tournament brackets and top 10 countdowns.';
 
 const TOOLS = [
   { id: 'bar-chart-race', icon: 'bars', badge: 'Time series', name: 'Bar Chart Race Maker', text: 'Watch bars overtake each other as your data moves through time. The classic format for ranking videos on YouTube and TikTok.', tags: ['CSV / Excel', 'Flags & icons', 'MP4 / WebM'] },
@@ -24,6 +24,17 @@ const TOOLS = [
   { id: 'tournament', icon: 'trophy', badge: 'Bracket', name: 'Tournament Bracket Animator', text: 'Animated single-elimination brackets for 2–32 players. Let winners advance automatically or pick them yourself.', tags: ['2–32 players', '4 layouts', 'Player images'] },
   { id: 'ranking-video', icon: 'podium', badge: 'Countdown', name: 'Ranking Video Maker', text: 'Top 10 countdowns with photos and descriptions. Cards glide in one by one from last place to #1.', tags: ['Photos', '16:9 / 9:16 / 3:4', 'Color themes'] },
 ].map((t) => ({ ...t, href: pathFor(t.id, 'en', { drafts }) })).filter((t) => t.href);
+
+// ツール一覧のカテゴリ（見出しH3）
+const TOOL_GROUPS = [
+  { title: 'Chart videos', ids: ['bar-chart-race', 'line-chart-race', 'pie-chart-race'] },
+  { title: 'Ranking videos', ids: ['horse-race', 'ranking-video'] },
+  { title: 'Brackets', ids: ['tournament'] },
+].map((g) => ({ ...g, tools: TOOLS.filter((t) => g.ids.includes(t.id)) })).filter((g) => g.tools.length);
+
+// 用途カードから各ツールへのリンク
+const toolLink = (id) => TOOLS.find((t) => t.id === id);
+const useCaseLinks = (ids) => ids.map(toolLink).filter(Boolean);
 
 const FAQ = [
   { q: 'Is it free? Can I use it commercially?', a: 'Yes. Every tool is free to use without an account, including commercially for YouTube videos, social media posts and business presentations. Videos exported with the free version include a GraphRace Studio watermark, which serves as the credit. For watermark-free, high-quality or transparent exports, see our paid plans (no credit needed with a paid plan). Tournament Bracket and Ranking Video have no watermark and are completely free — please credit GraphRace Studio when you publish work made with them.' },
@@ -55,7 +66,7 @@ const FAQ = [
               <span class="badge">Commercial use OK</span>
               <span class="badge">Data stays in your browser</span>
             </div>
-            <h1>Turn data and rankings<br>into animated videos</h1>
+            <h1>Create animated charts and ranking videos<br>in your browser</h1>
             <p class="lead">Make bar chart races, line chart races, horse race ranking videos, animated tournament brackets and top 10 countdowns — all in your browser. Paste your data, press play, and export a video ready for YouTube, TikTok or your next presentation.</p>
           </div>
 
@@ -148,8 +159,10 @@ const FAQ = [
       <div class="wrap">
         <h2 class="section-title">Tools</h2>
         <p class="section-sub">Pick the format that fits your story.</p>
+        {TOOL_GROUPS.map((g) => (<>
+        <h3 class="tool-group-title">{g.title}</h3>
         <div class="tools-grid">
-          {TOOLS.map((t) => (
+          {g.tools.map((t) => (
             <div class="tool-card">
               <div class="card-top">
                 <div class="tool-card-header">
@@ -166,6 +179,31 @@ const FAQ = [
             </div>
           ))}
         </div>
+        </>))}
+      </div>
+    </section>
+
+    <section class="steps-section" style="border-top: 1px solid var(--panel-border);">
+      <div class="wrap">
+        <h2 class="section-title">Make a video in 3 steps</h2>
+        <p class="section-sub">No install and no sign-up. Open your browser and start creating.</p>
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Add your data</h3>
+            <p>Paste data from CSV or Excel, or type it in. The chart race tools can also build data for you with AI.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Style it</h3>
+            <p>Adjust the aspect ratio, colors, speed and images. Every change shows up in the preview right away.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Export and share</h3>
+            <p>Save an MP4 or WebM video file and post it straight to YouTube or social media.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -178,21 +216,25 @@ const FAQ = [
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('phone')} /></div>
             <h3>Short-form videos</h3>
             <p>Eye-catching rankings and races for YouTube Shorts, TikTok and Instagram Reels.</p>
+            <p class="use-case-links">{useCaseLinks(['ranking-video', 'horse-race', 'bar-chart-race']).map((t) => <a href={t.href}>{t.name}</a>)}</p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('gamepad')} /></div>
             <h3>Tournaments and live streams</h3>
             <p>Animated brackets and race reveals for esports, game streams and community events.</p>
+            <p class="use-case-links">{useCaseLinks(['tournament', 'horse-race']).map((t) => <a href={t.href}>{t.name}</a>)}</p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('briefcase')} /></div>
             <h3>Presentations and reports</h3>
             <p>Show how revenue or market share changed over time with a chart that moves.</p>
+            <p class="use-case-links">{useCaseLinks(['bar-chart-race', 'line-chart-race', 'pie-chart-race']).map((t) => <a href={t.href}>{t.name}</a>)}</p>
           </div>
           <div class="use-case-card">
             <div class="icon-wrapper" aria-hidden="true"><Fragment set:html={iconSvg('cap')} /></div>
             <h3>Education and explainers</h3>
             <p>Bring population, economic or historical data to life for classes and articles.</p>
+            <p class="use-case-links">{useCaseLinks(['line-chart-race', 'bar-chart-race']).map((t) => <a href={t.href}>{t.name}</a>)}</p>
           </div>
         </div>
       </div>
@@ -236,7 +278,7 @@ const FAQ = [
       </div>
     </section>
 
-    <UpdateHistory items={UPDATES_EN['home']} />
+    <UpdateHistory items={UPDATES_EN['home']} visible={3} />
   </main>
 
   <SiteFooter locale={locale} />

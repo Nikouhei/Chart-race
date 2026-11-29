@@ -1089,3 +1089,90 @@ footer.site-footer {
 
 /* 線画アイコン（src/i18n/icons.mjs）を文字の横に置くとき */
 .demo-tab-btn .grs-icon, .demo-title .grs-icon { flex: none; vertical-align: -0.18em; margin-right: 4px; font-size: 1.2em; }
+
+/* ツール一覧のカテゴリ見出し */
+.tool-group-title {
+  margin: 40px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--panel-border);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+.section-sub + .tool-group-title { margin-top: 0; }
+
+/* 使い方3ステップ */
+.steps-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  counter-reset: none;
+}
+.step-card {
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow-soft);
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.step-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: var(--text-strong); }
+.step-card p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+/* ユースケースから各ツールへのリンク */
+.use-case-card p.use-case-links {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.use-case-links a {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+.use-case-links a::after { content: " →"; }
+.use-case-links a:hover { text-decoration: underline; }
+
+/* ブログ新着 */
+.blog-latest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.blog-latest-item a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.blog-latest-item a:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+.blog-latest-item img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.blog-latest-date { display: block; padding: 14px 18px 0; font-size: 12px; color: var(--text-muted); }
+.blog-latest-title { display: block; padding: 4px 18px 18px; font-size: 14px; font-weight: 700; color: var(--text-strong); line-height: 1.5; }
+.blog-latest-more { text-align: center; margin-top: 24px; }
+.blog-latest-more a { color: var(--accent-strong); font-weight: 700; }
