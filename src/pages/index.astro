@@ -21,9 +21,10 @@ const allPosts = fs.readdirSync(blogDir, { withFileTypes: true })
   .map((d) => {
     const html = fs.readFileSync(path.join(blogDir, d.name, 'index.html'), 'utf-8');
     const date = (html.match(/"datePublished"\s*:\s*"([^"]+)"/) || [])[1];
+    const modified = (html.match(/"dateModified"\s*:\s*"([^"]+)"/) || [])[1] || date;
     const title = (html.match(/"headline"\s*:\s*"([^"]+)"/) || [])[1];
     const og = (html.match(/property="og:image"\s+content="([^"]+)"/) || [])[1];
-    return { href: `/blog/${d.name}/`, date, title, image: og ? og.replace(/^https?:\/\/[^/]+/, '') : null };
+    return { href: `/blog/${d.name}/`, date, modified, title, image: og ? og.replace(/^https?:\/\/[^/]+/, '') : null };
   })
   .filter((p) => p.date && p.title)
   .sort((a, b) => b.date.localeCompare(a.date));
@@ -464,7 +465,7 @@ const locale = 'ja';
             <li class="blog-latest-item">
               <a href={post.href}>
                 {post.image && <img src={post.image} alt="" loading="lazy" width="400" height="225" />}
-                <span class="blog-latest-date">{post.date.replaceAll('-', '.')}</span>
+                <span class="blog-latest-date"><time datetime={post.modified}>{post.modified.replaceAll('-', '.')}</time> 更新</span>
                 <span class="blog-latest-title">{post.title}</span>
               </a>
             </li>
