@@ -10,9 +10,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../build/legacy-files.mjs';
 
-// ブログ新着（/blog/<slug>/index.html の構造化データから、公開日が新しい順に3件）
+// ブログのおすすめ記事（季節に合わせて手動で差し替える）
+//   BLOG_PICKS の slug 順に表示。空にすると公開日が新しい順の3件になる。
+const BLOG_PICKS_TITLE = '年末のイベント・企画におすすめ';
+const BLOG_PICKS_SUB = 'クリスマス会・忘年会の盛り上げアイデアや、年末のSNS企画にぴったりな動画の作り方を紹介しています。';
+const BLOG_PICKS = ['christmas-party-game', 'bonenkai-game', 'year-end-ranking-video'];
 const blogDir = path.join(ROOT, 'blog');
-const latestPosts = fs.readdirSync(blogDir, { withFileTypes: true })
+const allPosts = fs.readdirSync(blogDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && fs.existsSync(path.join(blogDir, d.name, 'index.html')))
   .map((d) => {
     const html = fs.readFileSync(path.join(blogDir, d.name, 'index.html'), 'utf-8');
@@ -22,8 +26,10 @@ const latestPosts = fs.readdirSync(blogDir, { withFileTypes: true })
     return { href: `/blog/${d.name}/`, date, title, image: og ? og.replace(/^https?:\/\/[^/]+/, '') : null };
   })
   .filter((p) => p.date && p.title)
-  .sort((a, b) => b.date.localeCompare(a.date))
-  .slice(0, 3);
+  .sort((a, b) => b.date.localeCompare(a.date));
+const latestPosts = BLOG_PICKS.length
+  ? BLOG_PICKS.map((slug) => allPosts.find((p) => p.href === `/blog/${slug}/`)).filter(Boolean)
+  : allPosts.slice(0, 3);
 
 const locale = 'ja';
 ---
@@ -448,11 +454,11 @@ const locale = 'ja';
       </div>
     </section>
 
-    <!-- ブログ新着 -->
+    <!-- ブログ（おすすめ記事 or 新着） -->
     <section class="blog-latest" style="border-bottom: 1px solid var(--panel-border);">
       <div class="wrap">
-        <h2 class="section-title">ブログ新着</h2>
-        <p class="section-sub">動画の作り方や、イベント・SNSでの活用アイデアを紹介しています。</p>
+        <h2 class="section-title">{BLOG_PICKS.length ? BLOG_PICKS_TITLE : 'ブログ新着'}</h2>
+        <p class="section-sub">{BLOG_PICKS.length ? BLOG_PICKS_SUB : '動画の作り方や、イベント・SNSでの活用アイデアを紹介しています。'}</p>
         <ul class="blog-latest-list">
           {latestPosts.map((post) => (
             <li class="blog-latest-item">
