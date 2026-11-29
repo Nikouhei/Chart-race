@@ -22,7 +22,7 @@
   <!-- 無断複製サイト検知（許可ドメイン以外でのみ案内帯を表示） -->
   <script src="../../shared/origin-guard.js" defer></script>
   <meta name="description"
-    content="競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、WebMでの動画保存までを画像付きで紹介します。">
+    content="競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、MP4／WebMでの動画保存までを画像付きで紹介します。">
   <link rel="canonical" href="https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/">
   <meta name="theme-color" content="#6E62F0">
   <!-- Open Graph -->
@@ -70,7 +70,7 @@
       "@id": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/"
     },
     "headline": "競馬風の順位発表動画「格付けダービー」の作り方！2D・3D両ツールの詳しい使い方",
-    "description": "競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、WebMでの動画保存までを画像付きで紹介します。",
+    "description": "競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、MP4／WebMでの動画保存までを画像付きで紹介します。",
     "image": {
       "@type": "ImageObject",
       "url": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/kakuzuke-derby-eyecatch.jpg",
@@ -92,7 +92,7 @@
     },
     "inLanguage": "ja",
     "datePublished": "2026-08-26",
-    "dateModified": "2026-11-21",
+    "dateModified": "2026-11-29",
     "about": {
       "@type": "SoftwareApplication",
       "name": "格付けダービー（競馬風ランキング動画メーカー）",
@@ -153,7 +153,7 @@
       {
         "@type": "Question",
         "name": "格付けダービーは無料ですか？商用利用もできますか？",
-        "acceptedAnswer": { "@type": "Answer", "text": "無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンドは有料プランで使えます（有料プランではクレジット表記は不要です）。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・BGM全曲は有料プランで使えます（有料プランではクレジット表記は不要です）。" }
       },
       {
         "@type": "Question",
@@ -178,7 +178,7 @@
       {
         "@type": "Question",
         "name": "縦型（9:16）のショート動画も作れますか？",
-        "acceptedAnswer": { "@type": "Answer", "text": "作れます。「動画設定」の画面サイズで9:16を選ぶと縦型で書き出せます。2Dでは3:4、3Dでは1:1も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "作れます。「画面・表示」の画面サイズで9:16を選ぶと縦型で書き出せます。2Dでは3:4、3Dでは1:1も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。" }
       },
       {
         "@type": "Question",
@@ -510,7 +510,7 @@
               <li>数値の大小や差を正確に伝えたいとき</li>
               <li>時系列で順位が入れ替わる推移の可視化</li>
               <li>17項目以上の大量発表</li>
-              <li>音声・BGMまで一体で書き出したいとき</li>
+              <li>独自の実況音声やナレーションまで一体で編集したいとき</li>
             </ul>
           </div>
         </div>
@@ -529,7 +529,7 @@
             <li>設定はブラウザに自動保存され、次に開いたときに復元されます</li>
             <li>出走馬は<strong>2〜16頭</strong>。名前は10文字までです</li>
             <li>動画の書き出し形式は<strong>MP4またはWebM</strong>（選べます）</li>
-            <li>BGM・効果音は付きません（動画編集側で足す前提です）</li>
+            <li>レース中のBGM（2D・3D各6曲、一部無料）や、有料プランのファンファーレ・歓声・蹄の音を動画に入れて書き出せます</li>
           </ul>
         </div>
 
@@ -538,7 +538,7 @@
         <p>ツールを開くと、左に設定パネル、右にプレビュー画面が並んだ画面が表示されます。作業はこの左パネルを上から順に埋めていくだけです。</p>
 
         <figure class="fig">
-          <img src="kakuzuke-derby-tool-overview.webp" alt="格付けダービーの操作画面。左に動画設定・出走馬・レース設定のパネル、右にレースのプレビュー画面が並ぶ" width="1280" height="835" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-tool-overview.webp" alt="格付けダービーの操作画面。左に再生・保存と出走馬のパネル、右にレースのプレビュー画面が並ぶ" width="1280" height="880" loading="lazy" decoding="async">
           <figcaption>左が設定パネル、右がプレビュー。設定を変えるたびに右の見え方が変わります。</figcaption>
         </figure>
 
@@ -642,7 +642,7 @@
         <h3 id="s3">「競馬風」（2D）のレース設定</h3>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-race-settings-2d.webp" alt="2Dモードのレース設定パネル。レース名、レース時間、展開の派手さ、スタート前の演出（ファンファーレを選択中）、ファンファーレの種類と音量の各項目。有料機能には冠マークが付いている" width="708" height="1006" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-race-settings-2d.webp" alt="2Dモードのレース設定パネル。表現モード、レース名、レース時間、展開の派手さの各項目" width="720" height="605" loading="lazy" decoding="async">
           <figcaption>2Dは「秒数」で尺を決めます。冠マークの付いた項目（ファンファーレなど）は有料機能ですが、プレビューでは無料で試せます。</figcaption>
         </figure>
 
@@ -696,7 +696,7 @@
         <p>3Dモードでは、尺の決め方が根本的に変わります。<strong>秒数ではなく「コース」を選び、その距離と実際の馬の走行速度から動画の長さが決まります。</strong></p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-race-settings-3d.webp" alt="3Dモードのレース設定パネル。コース、回り、展開、スタート前の演出、ファンファーレの種類と音量、展開シードの各項目" width="708" height="1300" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-race-settings-3d.webp" alt="3Dモードのレース設定パネル。表現モード、レース名、コース、回り、展開、展開シードの各項目" width="720" height="605" loading="lazy" decoding="async">
           <figcaption>パネル下部には、選んだコースの1周の長さや直線距離、動画の長さが表示されます。</figcaption>
         </figure>
 
@@ -760,7 +760,7 @@
         <p>3Dモードには「画面表示」パネルがあり、画面に重ねる情報を2つ切り替えられます。</p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-display-settings.webp" alt="3Dモードの画面表示パネル。コースマップと隊列パネルの表示切り替え" width="752" height="518" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-display-settings.webp" alt="画面・表示パネル。画面サイズ、実況テロップ、馬上アイコンの大きさなどの表示設定" width="720" height="567" loading="lazy" decoding="async">
           <figcaption>ここで表示した内容は、そのまま書き出した動画にも記録されます。</figcaption>
         </figure>
 
@@ -867,7 +867,7 @@
         <h2 id="step3">STEP3：レースを走らせて動画に保存する</h2>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-video-settings.webp" alt="動画設定パネル。画面サイズ、実況テロップ、馬上アイコンの大きさ、再生タイムライン、レース開始ボタンと「動画を保存（MP4 / WebM）」ボタン" width="708" height="968" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-video-settings.webp" alt="再生・保存パネル。レース開始ボタン、動画を保存（MP4 / WebM）ボタン、再生タイムライン" width="720" height="592" loading="lazy" decoding="async">
           <figcaption>「レース開始」でプレビュー、「動画を保存」で書き出しです。</figcaption>
         </figure>
 
@@ -970,13 +970,13 @@
         <h3>6. 音はツールで入れるか、後から足す</h3>
 
         <p>
-          <a href="/pricing.html">有料プラン</a>では、スタート前のファンファーレ（設定の「スタート前の演出」）と、レース中の歓声・蹄の音（「サウンド」）をそのまま動画に入れられます。無料版で書き出す場合や、音を自分で設計したい場合は、音なしで書き出して編集ソフトで足します。実況風のBGMを道中に、ゴールの瞬間にシンバルを合わせるだけで、体感の盛り上がりは大きく変わります。素材の選び方は<a
+          「演出・サウンド」パネルで、レース中のBGM（2D・3D各6曲・一部無料）を選んでそのまま動画に入れられます。<a href="/pricing.html">有料プラン</a>では、スタート前のファンファーレ、レース中の歓声・蹄の音（音量調整にも対応）、全曲のBGMを動画に入れられます。無料版で音なしにしたい場合や、独自の曲・実況を入れたい場合は、BGMをオフにして書き出し、編集ソフトで足します。素材の選び方は<a
             href="../how-to-make-ranking-announcement-video/#s3">順位発表動画の作り方</a>にまとめています。
         </p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-sound-settings.webp" alt="サウンドパネル。歓声・蹄の音を「入れる」にし、音量を80%にした状態。有料機能を示す冠マークが付いている" width="708" height="480" loading="lazy" decoding="async">
-          <figcaption>歓声・蹄の音は「サウンド」パネルで入れられます（有料プラン）。プレビューでは無料で音を確かめられます。</figcaption>
+          <img src="kakuzuke-derby-sound-settings.webp" alt="演出・サウンドパネル。全体の音量、スタート前の演出、歓声・蹄の音（冠マーク付き）、歓声・蹄の音の音量、レース中のBGMと試聴ボタン" width="720" height="889" loading="lazy" decoding="async">
+          <figcaption>ファンファーレ・BGM・歓声・蹄の音は「演出・サウンド」パネルで設定でき、全体の音量や歓声・蹄の音の音量も調整できます。プレビューでは無料で音を確かめられます。</figcaption>
         </figure>
 
         <div class="cta">
@@ -992,7 +992,7 @@
         <details>
           <summary>格付けダービーは無料ですか？商用利用もできますか？</summary>
           <p>
-            無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンドは<a href="/pricing.html">有料プラン</a>で使えます（有料プランではクレジット表記は不要です）。
+            無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・BGM全曲は<a href="/pricing.html">有料プラン</a>で使えます（有料プランではクレジット表記は不要です）。
           </p>
         </details>
 
@@ -1023,7 +1023,7 @@
 
         <details>
           <summary>縦型（9:16）のショート動画も作れますか？</summary>
-          <p>作れます。「動画設定」の画面サイズで9:16を選ぶと縦型で書き出せます。2Dでは3:4、3Dでは1:1も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。</p>
+          <p>作れます。「画面・表示」の画面サイズで9:16を選ぶと縦型で書き出せます。2Dでは3:4、3Dでは1:1も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。</p>
         </details>
 
         <details>
@@ -1051,7 +1051,7 @@
           <ul style="margin-bottom:0">
             <li><strong>出走馬リストの並び＝最終着順</strong>。ドラッグで決めれば、あとは何度走らせても結果は変わらない</li>
             <li><strong>2Dは軽さと分かりやすさ、3Dは見栄えと競馬らしさ</strong>。出走馬は共通なので両方試して選べる</li>
-            <li><strong>動画はMP4／WebM・音声なし</strong>。BGMと効果音は編集側で足す前提で作ると仕上がりが伸びる</li>
+            <li><strong>動画はMP4／WebMでそのまま保存</strong>。レース中のBGMや効果音もツール内で付けられ、必要に応じて編集ソフトで仕上げられる</li>
           </ul>
         </div>
 
