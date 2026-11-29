@@ -175,7 +175,7 @@ a { color: inherit; }
 .demo-tabs::-webkit-scrollbar { display: none; }
 .demo-tab-btn {
   flex: 1;
-  min-width: 68px;
+  min-width: max-content;
   padding: 6px 8px;
   border: none;
   background: transparent;
@@ -194,510 +194,43 @@ a { color: inherit; }
   box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
-/* タブコンテンツ表示領域 */
-.demo-tab-content {
-  display: none;
-  height: 270px;
+/* 作成例の動画（実際のツールで書き出した MP4）。16:9 で幅いっぱい */
+.demo-video-stage {
   position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel-surface-2);
 }
-.demo-tab-content.is-active {
+.demo-video-stage video {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-
-/* デモヘッダー */
-.demo-header {
+.demo-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--panel-border);
-  padding-bottom: 6px;
-}
-.demo-title {
+  gap: 12px;
+  margin-top: 12px;
   font-size: 12px;
-  font-weight: 800;
-  color: var(--text-strong);
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
-
-/* 1. バーチャートデモ用 */
-.demo-barchart-stage {
-  height: 225px;
-  position: relative;
-  background: var(--panel-surface-2);
-  border-radius: 12px;
-  padding: 10px 12px;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-.demo-year-badge {
-  position: absolute;
-  right: 12px;
-  bottom: 6px;
-  font-size: 32px;
-  font-weight: 900;
-  color: var(--accent);
-  opacity: 0.25;
-  pointer-events: none;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -1px;
-}
-.demo-bar-list {
-  position: relative;
-  height: 100%;
-}
-.demo-bar-item {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.demo-rank-num {
-  width: 16px;
-  font-size: 12px;
-  font-weight: 800;
+.demo-caption {
   color: var(--text-muted);
-  text-align: center;
-}
-.demo-bar-item[data-rank="1"] .demo-rank-num { color: #f1c40f; }
-.demo-bar-item[data-rank="2"] .demo-rank-num { color: #bdc3c7; }
-.demo-bar-item[data-rank="3"] .demo-rank-num { color: #e67e22; }
-.demo-bar-icon {
-  font-size: 14px;
-  line-height: 1;
-}
-.demo-label {
-  width: 68px;
-  font-size: 11px;
   font-weight: 700;
-  color: var(--text-strong);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.demo-track {
-  flex-grow: 1;
-  height: 14px;
-  background: rgba(0,0,0,0.06);
-  border-radius: 20px;
-  overflow: hidden;
-  position: relative;
-}
-.demo-bar-fill {
-  height: 100%;
-  border-radius: 20px;
-  width: 0%;
-  transition: width 0.6s ease;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
-}
-.demo-value {
-  width: 34px;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--text-strong);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 2. トーナメントデモ用 */
-.bracket-stage {
-  height: 225px;
-  background: var(--panel-surface-2);
-  border-radius: 12px;
-  padding: 10px;
-  box-sizing: border-box;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.bracket-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr;
-  gap: 6px;
-  height: 100%;
-  align-items: stretch;
-}
-.bracket-col {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
   min-width: 0;
-}
-.bracket-round-label {
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--text-muted);
-  text-align: center;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-  flex: 0 0 auto;
-}
-.bracket-col-body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-/* 1試合＝2スロット。flex:1 で各ラウンドの対戦位置が縦に揃う */
-.bracket-match {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-height: 0;
-}
-.bracket-slot {
-  background: var(--panel-surface);
-  border: 1px solid var(--panel-border);
-  border-radius: 7px;
-  padding: 3px 6px;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  transition: all 0.4s ease;
-}
-.bracket-slot .bracket-name {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.bracket-slot.is-empty {
-  color: var(--text-muted);
-  background: transparent;
-  border-style: dashed;
-}
-.bracket-slot.is-empty .bracket-score { visibility: hidden; }
-.bracket-slot.is-winner {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.demo-cta {
+  flex: none;
   color: var(--accent-strong);
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
-}
-.bracket-slot.is-champion {
-  background: linear-gradient(135deg, #f1c40f, #f39c12);
-  color: #fff;
-  border-color: #f39c12;
-  box-shadow: 0 4px 12px rgba(241, 196, 15, 0.4);
-  transform: scale(1.05);
-}
-.bracket-score {
-  font-size: 10px;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: rgba(0,0,0,0.06);
-}
-.bracket-slot.is-winner .bracket-score {
-  background: var(--accent);
-  color: #fff;
-}
-.bracket-champion {
-  position: absolute;
-  right: 10px;
-  bottom: 6px;
-  transform: translate(0, 8px);
-  background: linear-gradient(135deg, #f1c40f, #f39c12);
-  color: #fff;
-  font-size: 11px;
   font-weight: 800;
-  padding: 5px 14px;
-  border-radius: 20px;
-  box-shadow: 0 6px 16px rgba(241, 196, 15, 0.45);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  text-decoration: none;
 }
-.bracket-champion.is-visible {
-  opacity: 1;
-  transform: translate(0, 0);
-}
-
-/* 3. 格付けダービーデモ用（実ツール準拠） */
-/* 実ツール「競馬風」モード（canvas描画）の画づくりをCSSで再現 */
-.derby-stage {
-  height: 225px;
-  border-radius: 12px;
-  box-sizing: border-box;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(to bottom, #a8d4e8 0%, #dceef4 40%, #3f9457 42%, #2a6e3d 100%);
-}
-/* 観客席 */
-.derby-stands {
-  position: absolute;
-  left: 0; right: 0;
-  top: 22%;
-  height: 20%;
-  background:
-    repeating-linear-gradient(to right,
-      rgba(255,255,255,.55) 0 3px, rgba(255,255,255,0) 3px 7px),
-    linear-gradient(to bottom, #8d9aa8, #6f7c8a);
-  opacity: 0.85;
-}
-/* ラチ（内柵） */
-.derby-rail {
-  position: absolute;
-  left: 0; right: 0;
-  top: 43.5%;
-  height: 4px;
-  background: #f5f5f0;
-}
-/* 芝の刈り模様 */
-.derby-turf-stripes {
-  position: absolute;
-  left: 0; right: 0;
-  top: 44%;
-  bottom: 0;
-  background: repeating-linear-gradient(to right,
-    rgba(255,255,255,.05) 0 46px, rgba(255,255,255,0) 46px 92px);
-}
-/* 上部バー（レース名） */
-.derby-topbar {
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 26px;
-  background: rgba(10,25,15,.82);
-  border-bottom: 2px solid #c9a227;
-  color: #f2ecd9;
-  font-size: 11px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  z-index: 5;
-}
-.derby-topbar .derby-topbar-sub {
-  font-size: 9px;
-  font-weight: 700;
-  color: #c9a227;
-}
-/* ゴール板と決勝線 */
-.derby-goal {
-  position: absolute;
-  top: 30%;
-  bottom: 4%;
-  width: 6px;
-  background: #d8d8d8;
-  z-index: 2;
-}
-.derby-goal::before {
-  content: 'ゴール';
-  position: absolute;
-  left: 50%;
-  top: -20px;
-  transform: translateX(-50%);
-  background: #fff;
-  color: #b3402e;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-.derby-goal::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 30%;
-  bottom: 0;
-  width: 6px;
-  background: repeating-linear-gradient(to bottom,
-    rgba(255,255,255,.85) 0 8px, transparent 8px 16px);
-}
-/* 馬（奥のレーンほど小さく描く＝実ツールと同じ遠近） */
-.derby-runner {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  z-index: 3;
-  will-change: left;
-}
-.derby-runner-name {
-  background: rgba(0,0,0,.55);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-.derby-runner-body {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.derby-runner-emoji {
-  font-size: 18px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.35));
-}
-.derby-runner-num {
-  font-size: 9px;
-  font-weight: 900;
-  color: #fff;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 1.5px solid #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-/* 実況テロップ */
-.derby-caption {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  background: rgba(0,0,0,.6);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 8px;
-  white-space: nowrap;
-  z-index: 6;
-}
-/* 結果掲示板 */
-.derby-board {
-  position: absolute;
-  inset: 26px 12px 8px;
-  background: rgba(8,20,12,.9);
-  border: 1px solid #c9a227;
-  border-radius: 8px;
-  padding: 6px 12px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .45s ease;
-  z-index: 7;
-}
-.derby-board.is-visible { opacity: 1; }
-.derby-board-title {
-  color: #c9a227;
-  font-size: 12px;
-  font-weight: 900;
-  text-align: center;
-  margin-bottom: 2px;
-}
-.derby-board-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #f2ecd9;
-  font-size: 11px;
-  font-weight: 700;
-}
-.derby-board-rank {
-  color: #c9a227;
-  font-weight: 900;
-  width: 26px;
-  flex-shrink: 0;
-}
-.derby-board-row .derby-board-time {
-  margin-left: auto;
-  font-size: 9px;
-  color: rgba(255,255,255,.6);
-  font-weight: 700;
-}
-
-/* 4. ランキングカードデモ用（実ツール準拠：ベルトコンベア方式） */
-.ranking-stage {
-  height: 225px;
-  background: #101216;
-  border-radius: 12px;
-  box-sizing: border-box;
-  position: relative;
-  overflow: hidden;
-}
-.ranking-track {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: var(--slot-gap, 8px);
-  padding: var(--slot-gap, 8px) 0;
-  box-sizing: border-box;
-  will-change: transform;
-}
-.rv-card {
-  flex: 0 0 var(--slot-w, 120px);
-  width: var(--slot-w, 120px);
-  height: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  opacity: 0;
-}
-.rv-rank {
-  flex: 0 0 13%;
-  background: #6E62F0;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 900;
-}
-.rv-img {
-  flex: 1 1 auto;
-  background: #DBDBDB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: #aaa;
-  overflow: hidden;
-}
-.rv-name {
-  flex: 0 0 14%;
-  background: #fff;
-  color: #111827;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 800;
-  padding: 0 6px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.rv-desc {
-  flex: 0 0 30%;
-  background: #1f242e;
-  color: #e8ebf1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  text-align: center;
-  font-size: 8px;
-  line-height: 1.4;
-  padding: 4px 6px;
-  overflow: hidden;
-}
+.demo-cta:hover { text-decoration: underline; }
 
 /* セクション共通 */
 section { padding: 64px 0; }
@@ -1088,7 +621,7 @@ footer.site-footer {
 }
 
 /* 線画アイコン（src/i18n/icons.mjs）を文字の横に置くとき */
-.demo-tab-btn .grs-icon, .demo-title .grs-icon { flex: none; vertical-align: -0.18em; margin-right: 4px; font-size: 1.2em; }
+.demo-tab-btn .grs-icon { flex: none; vertical-align: -0.18em; margin-right: 4px; font-size: 1.2em; }
 
 /* ツール一覧のカテゴリ見出し */
 .tool-group-title {

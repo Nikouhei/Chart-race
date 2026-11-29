@@ -28,3 +28,9 @@ analytics/config.local.json
 horse-race-ranking-maker/競馬風音声/
 # ランキング動画のBGM素材（生成元の mp3・生成スクリプト・試聴ページ）
 ranking-video-maker/音声素材/
+
+# トップのデモ動画の書き出し元（圧縮前の素材）
+home-demo-src/
+
+# トップのデモ動画（配信用・圧縮済み）は管理する
+!home-demo/*.mp4

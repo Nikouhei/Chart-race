@@ -21,6 +21,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-11-29', isNew: true, text: 'Home: the examples at the top are now real videos exported from each tool, including a new line chart race example.' },
     { date: '2026-11-28', isNew: true, text: 'Ranking Video: added background music. Choose from eight tracks, all free.' },
     { date: '2026-11-28', isNew: true, text: 'Ranking Derby: added race music, with six tracks each for 2D and 3D (some are free).' },
     { date: '2026-11-27', isNew: true, text: 'Ranking Video: the title card can now be hidden.' },
