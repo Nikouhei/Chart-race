@@ -3,7 +3,7 @@ name: graphrace-studio-data
 description: Creates time-series ranking data (CSV) for GraphRace Studio's bar chart race, line chart race and pie chart race video tools. Use whenever the user wants data for a bar chart race, racing bar chart, line chart race, pie chart race or a "ranking over time" video, or asks for something like "how X changed over the years as a chart/video" — even if they don't say CSV or name the tool. Also triggers on Japanese requests such as バーチャートレース, 線グラフレース, 円グラフレース, ランキング動画, 〇〇の推移.
 ---
 
-# GraphRace Studio data
+# GraphRace Studio data（2026-11-29 版）
 
 Make CSV that loads directly into GraphRace Studio (https://graphrace-studio.com), a free browser tool that turns data into ranking videos. The tool reads columns **by position**, so the column layout must be exact.
 
@@ -69,24 +69,30 @@ United States,North America,https://flagcdn.com/w320/us.png,10251,10582,10936
 - **Pie chart race:** about 3–10 items. Each period's values must be parts of the same whole in the same unit. Prefer raw amounts over percentages when you have them.
 - Aim for **10+ periods** so the animation has room to move.
 
-## Accuracy
+## Accuracy — sourced data first
 
-- Prefer official or well-known sources (World Bank, IMF, UN, OECD, national statistics offices, Our World in Data). If you can browse or run code, fetch real data instead of writing numbers from memory.
-- If you fill gaps by estimation or interpolation, say which items/periods.
-- If the request is too large to produce reliably by hand (roughly more than 1,500 cells), say so and either narrow the scope with the user or, if you can run code, generate the CSV from a source API.
+Estimated numbers presented as if they were official data mislead viewers. Follow these rules every time:
+
+1. **Use sourced data first.** Prefer official or well-known sources (national statistics offices, World Bank, IMF, UN, OECD, Our World in Data). If you can browse or run code, fetch real data instead of writing numbers from memory.
+2. **No sourced data? Ask before estimating.** If you cannot find sourced data for the theme (or only for part of it), do not make the CSV yet. Ask first, e.g. 「出典のあるデータが見つからないため、推測データになりますが進めてよいですか？」 / "I couldn't find sourced data, so this would be estimated data. Is that OK?" Continue only after the user agrees (or suggest a nearby theme that has sourced data).
+3. **Label estimates so nobody can miss them.** If any value is estimated, interpolated or a rough figure:
+   - End the `Source:` line with `(includes AI estimates, not official data)` / `（一部AIによる推測値・公式データではありません）`. If everything is estimated, the whole line is `AI estimates (not official data)` / `AIによる推測値（公式データではありません）`. This line is shown in the video, so viewers see it too.
+   - After the CSV, add a heading `⚠ Estimated data` / `⚠ 推測データ` and list which items and periods are estimated.
+4. If the request is too large to produce reliably by hand (roughly more than 1,500 cells), say so and either narrow the scope with the user or, if you can run code, generate the CSV from a source API.
 
 ## Reply format
 
 1. Three lines, exactly in this form (the tool reads them and fills its title, source and unit fields). Use the Japanese labels when replying in Japanese:
    ```
    Title: <a short video title, e.g. GDP Ranking of Countries (1980–2023)>
-   Source: <source names, short, e.g. IMF World Economic Outlook (Oct 2025)>
+   Source: <source names, short, e.g. IMF World Economic Outlook (Oct 2025); add the estimate label from "Accuracy" if needed>
    Unit: <the unit as it should appear after each number, e.g. billion USD>
    ```
    (日本語: `タイトル: …` / `出典: …` / `単位: …`。単位は数字の後ろに付ける形で、例: `億ドル`、`万人`、`%`)
 2. The CSV in **a single code block** (```csv). Nothing else inside the block.
-3. Any estimated values, and whether images were left empty and why, in a few short lines.
+3. The `⚠ Estimated data` section if any value is estimated (see "Accuracy"), and whether images were left empty and why, in a few short lines.
 4. How to load it — give the matching tool URL with `?ai=1&ref=skill` (add `&lang=en` when replying in English), e.g.
    `https://graphrace-studio.com/bar-chart-race/app/?ai=1&ref=skill`
    and tell the user: "Open this link, paste my whole reply into box 3, and press Load." (In Japanese: 「このリンクを開き、3番の欄にこの返事を丸ごと貼り付けて「読み込む」を押してください。」)
    If you can save files, you may also offer the CSV as a file; the tool loads CSV/Excel from the Data tab.
+5. **Always end with this note** (even when all data is sourced): 「※AIの数値は間違っていることがあります。公開する前に、必ず公式のデータ（出典）で数値を確かめてください。」 / "Note: AI numbers can be wrong. Before publishing, always check the figures against the official data (the sources)."

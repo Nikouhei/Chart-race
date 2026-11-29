@@ -73,6 +73,17 @@ const PROD_ORIGIN = 'https://graphrace-studio.com';
 
 // siteOrigin を渡すと、スキル内の本番URLをその URL に置き換える
 // （preview で配るスキルは preview のツールを開かせる。本番にまだない機能を試すため）
+// ツール画面の「更新 YYYY/MM/DD」（shared/ai-helper.js の SKILL_VERSION）と SKILL.md の見出しの版がずれていたら止める
+function checkSkillVersion(root, name, md) {
+  if (name !== 'graphrace-studio-data') return;
+  const js = fs.readFileSync(path.join(root, 'shared', 'ai-helper.js'), 'utf8');
+  const v = (js.match(/SKILL_VERSION\s*=\s*"([\d-]+)"/) || [])[1];
+  const mdV = (md.match(/^# .*（([\d-]+) 版）\s*$/m) || [])[1];
+  if (!v || v !== mdV) {
+    throw new Error(`[skill-zip] スキルの版がそろっていません: shared/ai-helper.js の SKILL_VERSION=${v} / SKILL.md の見出し=${mdV}。両方を同じ日付にしてください`);
+  }
+}
+
 export function buildSkillZips(root, dist, { siteOrigin = PROD_ORIGIN } = {}) {
   const readText = (file) => {
     const buf = fs.readFileSync(file);
@@ -87,6 +98,7 @@ export function buildSkillZips(root, dist, { siteOrigin = PROD_ORIGIN } = {}) {
     if (!e.isDirectory() || e.name.startsWith('.')) continue;
     const skillDir = path.join(src, e.name);
     if (!fs.existsSync(path.join(skillDir, 'SKILL.md'))) continue;
+    checkSkillVersion(root, e.name, fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8'));
     const files = listFiles(skillDir);
     const zip = makeZip(files.map((f) => ({ name: `${e.name}/${f}`, data: readText(path.join(skillDir, f)) })));
     fs.mkdirSync(path.join(outDir, e.name), { recursive: true });

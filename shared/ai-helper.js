@@ -26,6 +26,12 @@
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
   var cfg = null, overlay = null, via = "tool";
 
+  // 配布スキル（ai-skill/graphrace-studio-data/SKILL.md）の版。スキルを直したらここも更新する。
+  // SKILL.md の見出し「（YYYY-MM-DD 版）」と違うと build/skill-zip.mjs がビルドを止める。
+  var SKILL_VERSION = "2026-11-29";
+  var SKILL_CHANGE = "前に入れた方へ：推測データの扱いを改善しました。入れ直すと反映されます。"; // 何が変わったかを1行で
+  var SKILL_NEW_DAYS = 30; // 更新から何日のあいだバッジを目立たせるか
+
   function track(name, params) { if (window.grsTrack) window.grsTrack(name, params || {}); }
   function isEn() { return !!(window.I18N && !window.I18N.isDefault()); }
   function t(s) { return (window.I18N && window.I18N.translate) ? window.I18N.translate(s) : s; }
@@ -65,10 +71,19 @@
       ".grs-ai-toast.show{opacity:1;transform:translate(-50%,0)}" +
       ".grs-ai-skill{margin-top:14px;padding-top:12px;border-top:1px dashed #d8dae0}" +
       ".grs-ai-skill-t{margin:0 0 4px;font-size:12px;font-weight:700}" +
+      ".grs-ai-ver{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;color:#6b7280;background:#f1f2f5;vertical-align:1px}" +
+      ".grs-ai-ver.is-new{color:#fff;background:var(--accent,#6E62F0)}" +
       ".grs-ai-dl{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 10px;border:1.5px solid var(--accent,#6E62F0);border-radius:8px;" +
         "color:var(--accent,#6E62F0);background:#fff;font-size:12px;font-weight:700;text-decoration:none}" +
       ".grs-ai-dl:hover{background:color-mix(in srgb,var(--accent,#6E62F0) 10%,#fff)}";
     document.head.appendChild(s);
+  }
+
+  // 「更新 2026/11/29」バッジ。更新から SKILL_NEW_DAYS 日は色付き、それ以降は灰色
+  function skillBadge() {
+    var d = new Date(SKILL_VERSION + "T00:00:00");
+    var fresh = (Date.now() - d.getTime()) < SKILL_NEW_DAYS * 86400000;
+    return ' <span class="grs-ai-ver' + (fresh ? ' is-new' : '') + '">' + t("更新") + ' ' + SKILL_VERSION.replace(/-/g, "/") + '</span>';
   }
 
   function buildPrompt(theme) {
@@ -93,14 +108,15 @@
           '<details><summary>コピーされる文を見る</summary><pre id="grsAiPreview"></pre></details>' +
         '</div>' +
         '<div class="grs-ai-step"><h3><span class="grs-ai-num">2</span><span>AIに貼り付けて送信</span></h3>' +
-          '<p class="grs-ai-note" style="margin:0">お使いのAIのチャット欄に貼り付けて送ってください。AIの数値は間違っていることがあるので、大事な用途では出典を確かめてください。</p>' +
+          '<p class="grs-ai-note" style="margin:0">お使いのAIのチャット欄に貼り付けて送ってください。AIの数値は間違っていることがあります。公開する前に、必ず公式のデータで数値を確かめてください。</p>' +
         '</div>' +
         '<div class="grs-ai-step" style="margin-bottom:0"><h3><span class="grs-ai-num">3</span><span>AIの返事を貼り付けて読み込む</span></h3>' +
           '<textarea id="grsAiPaste" placeholder="AIの返事をそのまま貼り付けてください（説明文が入っていても大丈夫です）"></textarea>' +
           '<div class="grs-ai-row"><button type="button" class="grs-ai-main" id="grsAiImport">読み込む</button></div>' +
           '<p class="grs-ai-msg" id="grsAiImportMsg" aria-live="polite"></p>' +
         '</div>' +
-        '<div class="grs-ai-skill"><p class="grs-ai-skill-t">毎回コピーしたくない方へ：スキルを入れておく</p>' +
+        '<div class="grs-ai-skill"><p class="grs-ai-skill-t">' + t("毎回コピーしたくない方へ：スキルを入れておく") + skillBadge() + '</p>' +
+          '<p class="grs-ai-note grs-ai-skill-chg" style="margin:0 0 4px">' + t(SKILL_CHANGE) + '</p>' +
           '<p class="grs-ai-note" style="margin:0 0 8px">AIに一度入れておけば、次からは「〇〇の推移をバーチャートレース用に」と頼むだけで、この形のデータが返ってきます。</p>' +
           '<div class="grs-ai-row" style="margin-top:0">' +
             '<a class="grs-ai-dl" href="/ai/graphrace-studio-data.zip" download="graphrace-studio-data.zip">Claude・Codex 用（zip）</a>' +
@@ -139,9 +155,10 @@
       var raw = overlay.querySelector("#grsAiPaste").value;
       var res = extractTable(raw);
       if (!res) { setMsg(msg, "表のデータが見つかりませんでした。AIの返事全体を貼り付けてください", false); return; }
+      var meta = extractMeta(raw);
       try {
         cfg.onImport(res.table);
-        applyMeta(extractMeta(raw));
+        applyMeta(meta);
       } catch (err) {
         setMsg(msg, t("読み込めませんでした：") + (err && err.message ? err.message : ""), false);
         return;
@@ -151,6 +168,10 @@
       setMsg(msg, "", true);
       close();
       toast("✓ " + t("AIのデータを読み込みました"));
+      // 推測値を含むと AI が書いてきたときは、はっきり知らせる（出典欄の注意書きは動画にも出る）
+      if (ESTIMATE_RE.test(raw)) {
+        window.alert(t("このデータにはAIによる推測値が含まれています。公式のデータではありません。出典欄の注意書きは消さずに、公開する前に公式の統計で数値を確かめてください。"));
+      }
     });
   }
 
@@ -176,6 +197,9 @@
       ok ? resolve() : reject();
     });
   }
+
+  // AI の返事が「推測データを含む」と書いているか（頼む文・スキルで書かせている文言）
+  var ESTIMATE_RE = /推測値|推測データ|AI estimates|Estimated data/i;
 
   // ── AI の返事から表を取り出す ─────────────────────────
   // 優先順: ```コードブロック → Markdown の表（| 区切り）→ カンマ／タブ区切りの連続した行

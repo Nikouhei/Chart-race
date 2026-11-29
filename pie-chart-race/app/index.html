@@ -53,11 +53,11 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026112901" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026112903" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
-  <script src="../../shared/ai-helper.js?v=2026111903"></script>
+  <script src="../../shared/ai-helper.js?v=2026112902"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -6377,14 +6377,21 @@
 - 各期間の数値は、全体に対する内訳（同じ単位の量）にする。割合(%)でなく実数があれば実数を優先
 - 項目名にカンマが入るときは "" で囲む
 
+# データの正確さ（必ず守る）
+- 数値は出典のある公式データ（各国の統計機関、世界銀行・IMF・国連・OECD など）を優先して使う。調べられるときは、記憶で書かずに実際のデータを調べる
+- 出典のあるデータが見つからない・足りないときは、CSVを作る前に「出典のあるデータが見つからないため推測データになりますが、進めてよいですか？」と確認し、了承されてから作る
+- 推測で作った値（補間・概算を含む）があるときは、ひと目で分かるようにする
+  - 出典の行の最後に「（一部AIによる推測値・公式データではありません）」を付ける。すべて推測なら出典の行を「AIによる推測値（公式データではありません）」にする
+  - CSVのあとに「⚠ 推測データ」という見出しを立て、どの項目・期間が推測かを書く
+
 # 返し方
 - 項目が1つだけのデータは作らない（順位を競うので複数の項目が必要）。テーマから項目を決められないときは、データを作る前に、具体的なテーマ案を2〜3個挙げて確認する
 - 最初に次の3行を書く（ツールがタイトル・出典・単位の欄に読み込む）
   タイトル: 動画のタイトル
-  出典: 使った出典
+  出典: 使った出典（推測値を含むときは上の書き方で明記）
   単位: 数字の後ろに付ける単位（例: 億ドル、万人、%）
 - CSVをコードブロック1つにまとめて返す
-- そのあとに、推定で埋めた値があればそのことを短く書く`,
+- 返事の最後に必ず次の1文を書く：「※AIの数値は間違っていることがあります。公開する前に、必ず公式のデータ（出典）で数値を確かめてください。」`,
         en: theme => `Create data for a pie chart race (an animated pie chart whose shares change over time) as CSV, on this topic:
 
 Topic: ${theme}
@@ -6398,14 +6405,21 @@ Topic: ${theme}
 - Each period's values should be parts of a whole in the same unit. Prefer raw amounts over percentages when available
 - Wrap names that contain commas in double quotes
 
+# Accuracy (always follow)
+- Prefer official, sourced data (national statistics offices, World Bank, IMF, UN, OECD, etc.). If you can look things up, use real data instead of writing numbers from memory
+- If no sourced data is available, or it is incomplete, ask before making the CSV: "I couldn't find sourced data, so this would be estimated data. Is that OK?" Only continue once the user agrees
+- If any values are estimated (including interpolation or rough figures), make it obvious:
+  - End the Source line with "(includes AI estimates, not official data)". If everything is estimated, make the Source line "AI estimates (not official data)"
+  - After the CSV, add a heading "⚠ Estimated data" and list which items/periods are estimated
+
 # Reply
 - Never return data with only one item (a race needs several competing items). If you cannot choose the items from the topic, ask first and suggest 2–3 concrete topics
 - Start with these three lines (the tool loads them into its title, source and unit fields):
   Title: a short video title
-  Source: the sources you used
+  Source: the sources you used (mark estimates as described above)
   Unit: the unit shown after each number (e.g. billion USD, million people, %)
 - Put the CSV in a single code block
-- After it, briefly note any values you estimated`,
+- Always end your reply with this sentence: "Note: AI numbers can be wrong. Before publishing, always check the figures against the official data (the sources)."`,
       },
       onImport: table => {
         if (table.length < 2 || table[0].length < 3) throw new Error('列が足りません（項目名・画像URL・数値の列が必要です）');
