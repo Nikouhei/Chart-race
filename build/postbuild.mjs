@@ -16,9 +16,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { ROOT, listLegacyFiles } from './legacy-files.mjs';
 import { buildSkillZips } from './skill-zip.mjs';
-import { SITE_URL } from '../src/i18n/config.mjs';
+import { SITE_URL, LOCALES } from '../src/i18n/config.mjs';
 import { PAGES } from '../src/i18n/routes.mjs';
-import { includeDrafts, hreflangLinks, pageIdForPath } from '../src/i18n/utils.mjs';
+import { includeDrafts, hreflangLinks, pageIdForPath, pathFor } from '../src/i18n/utils.mjs';
 
 const DIST = path.join(ROOT, 'dist');
 const log = (...a) => console.log('[postbuild]', ...a);
@@ -135,6 +135,21 @@ for (const rel of legacyHtml) {
       h = h.replace('class="gnav-link" href="/blog/"', 'class="gnav-link is-active" href="/blog/"');
     } else if (mark(urlPath)) {
       h = h.replace('class="gnav-link gnav-trigger"', 'class="gnav-link gnav-trigger is-active"');
+    }
+    // 言語切替リンク: このページに対応する他言語版があればそこへ向ける（無ければトップのまま）
+    const hit = pageIdForPath(urlPath);
+    if (hit) {
+      for (const [loc, info] of Object.entries(LOCALES)) {
+        if (loc === hit.locale) continue;
+        const target = pathFor(hit.id, loc, { drafts: withDrafts });
+        if (!target) continue;
+        const fallback = info.path ? `/${info.path}/` : '/';
+        const esc = fallback.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        h = h.replace(
+          new RegExp(`(<a\\s+href=")${esc}("\\s+hreflang="${info.hreflang}"\\s+lang="${info.htmlLang}")`),
+          `$1${target}$2`
+        );
+      }
     }
     html = html.replace(/<header class="site-header">[\s\S]*?<\/header>/, () => h);
     html = html.replace(/<\/head>/i, () => `<style>${gnavCss}${langCss}</style>\n</head>`);

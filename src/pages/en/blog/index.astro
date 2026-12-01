@@ -1,0 +1,290 @@
+---
+/*
+ * 英語ブログ一覧ページ（/en/blog/）
+ * 記事データは src/i18n/blog-en.mjs から読み込み、routes.mjs の公開状態（drafts）に連動して表示する。
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import { SITE_URL } from '../../../i18n/config.mjs';
+import { pathFor, includeDrafts } from '../../../i18n/utils.mjs';
+import { EN_BLOG_POSTS } from '../../../i18n/blog-en.mjs';
+
+const locale = 'en';
+const drafts = includeDrafts();
+const visiblePosts = EN_BLOG_POSTS
+  .map((post) => ({ ...post, href: pathFor(post.id, locale, { drafts }) }))
+  .filter((post) => !!post.href);
+
+const formatDateEn = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+};
+
+const pageTitle = 'Data Visualization & Video Guide Blog | GraphRace Studio';
+const pageDesc = 'Official blog of GraphRace Studio. Step-by-step guides on making bar chart races, YouTube ranking videos, tournament brackets, and clear data visualizations.';
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `${SITE_URL}/en/blog/`,
+  },
+  headline: pageTitle,
+  description: pageDesc,
+  inLanguage: 'en',
+  publisher: {
+    '@type': 'Organization',
+    name: 'GraphRace Studio',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/Logo/GraphRace_Studio_Logo.png`,
+    },
+  },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: visiblePosts.map((post, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: SITE_URL + post.href,
+      name: post.title,
+    })),
+  },
+};
+---
+<BaseLayout
+  pageId="blog"
+  title={pageTitle}
+  description={pageDesc}
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(collectionLd)} />
+    <style is:inline>
+      .blog-index-breadcrumb {
+        margin-top: 24px;
+        margin-bottom: -16px;
+      }
+      .blog-index-breadcrumb ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .blog-index-breadcrumb li {
+        display: flex;
+        align-items: center;
+      }
+      .blog-index-breadcrumb a {
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .blog-index-breadcrumb a:hover {
+        color: var(--accent);
+      }
+      .blog-index-breadcrumb .sep {
+        margin: 0 8px;
+        font-size: 11px;
+      }
+      .blog-index-breadcrumb .current {
+        color: var(--text-main);
+      }
+
+      .page-title {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--text-strong);
+        margin: 44px 0 12px;
+        text-align: center;
+        letter-spacing: -0.015em;
+      }
+      .page-lead {
+        max-width: 640px;
+        margin: 0 auto 36px;
+        text-align: center;
+        font-size: 15px;
+        color: var(--text-muted);
+        line-height: 1.65;
+      }
+
+      .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 28px;
+        margin-bottom: 80px;
+      }
+      .blog-card {
+        background: var(--panel-surface);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .blog-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-pop);
+      }
+      .blog-card a {
+        text-decoration: none;
+      }
+      .blog-card-eyecatch {
+        width: 100%;
+        overflow: hidden;
+        border-bottom: 1px solid var(--panel-border-soft);
+        aspect-ratio: 16 / 9;
+        background: var(--panel-border-soft);
+      }
+      .blog-card-eyecatch img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+      .blog-card:hover .blog-card-eyecatch img {
+        transform: scale(1.03);
+      }
+      .blog-card-content {
+        padding: 22px 24px 24px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+      .blog-card-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+      }
+      .blog-card-meta .div {
+        margin: 0 8px;
+      }
+      .blog-card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-strong);
+        margin: 0 0 10px;
+        line-height: 1.4;
+      }
+      .blog-card-excerpt {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin: 0 0 18px;
+        line-height: 1.6;
+        flex-grow: 1;
+      }
+      .blog-card-link {
+        font-size: 14px;
+        color: var(--accent);
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .blog-empty {
+        text-align: center;
+        padding: 56px 24px;
+        margin: 0 auto 80px;
+        max-width: 560px;
+        background: var(--panel-surface);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        color: var(--text-muted);
+      }
+      .blog-empty p {
+        margin: 0 0 16px;
+      }
+      .blog-empty a {
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: underline;
+      }
+
+      @media (max-width: 600px) {
+        .page-title { font-size: 24px; margin-top: 32px; }
+        .blog-grid { grid-template-columns: 1fr; gap: 20px; }
+      }
+    </style>
+  </Fragment>
+
+  <SiteHeader pageId="blog" locale={locale} activeId="blog" />
+
+  <main class="wrap">
+    <nav class="blog-index-breadcrumb" aria-label="Breadcrumb">
+      <ol itemscope itemtype="https://schema.org/BreadcrumbList">
+        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a itemprop="item" href="/en/"><span itemprop="name">Home</span></a>
+          <meta itemprop="position" content="1" />
+        </li>
+        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="sep" aria-hidden="true">&gt;</span>
+          <span itemprop="name" class="current">Blog</span>
+          <meta itemprop="position" content="2" />
+        </li>
+      </ol>
+    </nav>
+
+    <h1 class="page-title">GraphRace Studio Blog</h1>
+    <p class="page-lead">Practical guides on animated charts, ranking videos, tournament brackets, and clear data storytelling.</p>
+
+    {visiblePosts.length > 0 ? (
+      <div class="blog-grid">
+        {visiblePosts.map((post, idx) => (
+          <article class="blog-card">
+            <a href={post.href}>
+              <div class="blog-card-eyecatch">
+                <picture>
+                  {post.eyecatch.webp && <source srcset={post.eyecatch.webp} type="image/webp">}
+                  <img
+                    src={post.eyecatch.jpg}
+                    alt={post.eyecatch.alt}
+                    width={post.eyecatch.width}
+                    height={post.eyecatch.height}
+                    loading={idx === 0 ? undefined : 'lazy'}
+                    decoding="async"
+                  >
+                </picture>
+              </div>
+            </a>
+            <a href={post.href} class="blog-card-content">
+              <div class="blog-card-meta">
+                <time datetime={post.publishedAt}>{formatDateEn(post.publishedAt)}</time>
+                <span class="div" aria-hidden="true">|</span>
+                <span>{post.category}</span>
+              </div>
+              <h2 class="blog-card-title">{post.title}</h2>
+              <p class="blog-card-excerpt">{post.excerpt}</p>
+              <div class="blog-card-link">
+                Read article <span aria-hidden="true">→</span>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="blog-empty">
+        <p>English guides and tutorials are on the way.</p>
+        <a href="/en/">Explore all free tools →</a>
+      </div>
+    )}
+  </main>
+
+  <SiteFooter
+    locale={locale}
+    crumbs={[
+      { name: 'Home', href: '/en/' },
+      { name: 'Blog' },
+    ]}
+  />
+</BaseLayout>

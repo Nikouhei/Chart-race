@@ -25,7 +25,13 @@ export const PAGES = [
   { id: 'amidakuji', paths: { ja: '/amidakuji-maker/' } },
 
   // ブログ・サイト情報
-  { id: 'blog', paths: { ja: '/blog/' } },
+  // 最初の英語記事を公開するときに drafts: ['en'] を外す
+  { id: 'blog', paths: { ja: '/blog/', en: '/en/blog/' }, drafts: ['en'] },
+
+  // ブログ記事（英語版を作る記事だけここに追加する。例:
+  // { id: 'blog-how-to-make-bar-chart-race', paths: { ja: '/blog/how-to-make-bar-chart-race/', en: '/en/blog/how-to-make-bar-chart-race/' } },
+  // ）
+
   { id: 'about', paths: { ja: '/about.html', en: '/en/about.html' } },
   { id: 'terms', paths: { ja: '/terms.html', en: '/en/terms.html' } },
   { id: 'privacy', paths: { ja: '/privacy.html', en: '/en/privacy.html' } },

@@ -1,0 +1,449 @@
+---
+/*
+ * ブログ記事ページの共通レイアウト（英語版および将来の多言語ブログ用）
+ *
+ *   ・BaseLayout（canonical / hreflang / og:locale / GA4）+ SiteHeader + SiteFooter
+ *   ・BlogPosting / FAQPage の構造化データ（JSON-LD）を自動出力
+ *   ・パンくずリスト（BreadcrumbList マイクロデータ）、メタ行、アイキャッチ、関連記事、著者カード、注釈を統一出力
+ *   ・本文は /shared/blog-article.css（.rvg）をベースに、英語タイポグラフィに最適化して表示
+ */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE_URL, DEFAULT_LOCALE } from '../i18n/config.mjs';
+import { getPage, homePath, pathFor, includeDrafts } from '../i18n/utils.mjs';
+
+interface Eyecatch {
+  webp?: string;
+  jpg: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface RelatedItem {
+  href: string;
+  title: string;
+}
+
+interface Props {
+  pageId: string;
+  headline: string;
+  title?: string;
+  breadcrumbTitle?: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  category: string;
+  publishedAt: string;
+  updatedAt?: string;
+  eyecatch: Eyecatch;
+  faqs?: FaqItem[];
+  related?: RelatedItem[];
+  disclaimer?: string;
+  locale?: string;
+}
+
+const {
+  pageId,
+  headline,
+  title = `${headline} | GraphRace Studio`,
+  breadcrumbTitle = headline,
+  description,
+  ogTitle = headline,
+  ogDescription = description,
+  twitterTitle = ogTitle,
+  twitterDescription = ogDescription,
+  category,
+  publishedAt,
+  updatedAt = publishedAt,
+  eyecatch,
+  faqs = [],
+  related = [],
+  disclaimer,
+  locale = Astro.currentLocale || DEFAULT_LOCALE,
+} = Astro.props;
+
+const drafts = includeDrafts();
+const page = getPage(pageId);
+const selfPath = page?.paths[locale] || Astro.url.pathname;
+const canonical = SITE_URL + selfPath;
+const toAbs = (p: string) => (p.startsWith('http://') || p.startsWith('https://') ? p : SITE_URL + p);
+const ogImageUrl = toAbs(eyecatch.jpg);
+const blogIndexHref = pathFor('blog', locale, { drafts }) || '/en/blog/';
+const aboutHref = pathFor('about', locale, { drafts }) || '/en/about.html';
+const homeHref = homePath(locale);
+
+const formatDateEn = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+};
+
+const formatMonthEn = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})/);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+};
+
+const blogPostingLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonical,
+  },
+  headline,
+  description,
+  image: ogImageUrl,
+  author: {
+    '@type': 'Person',
+    name: 'GraphRace Studio Developer',
+    url: SITE_URL + aboutHref,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'GraphRace Studio',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/Logo/GraphRace_Studio_Logo.png`,
+    },
+  },
+  inLanguage: locale,
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+};
+
+const faqLd = faqs.length > 0
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
+
+const defaultDisclaimer = `Written by the developer of GraphRace Studio. Tool features and interface details reflect the version available as of ${formatMonthEn(updatedAt)} and may change as updates are released.`;
+---
+<BaseLayout
+  pageId={pageId}
+  title={title}
+  description={description}
+  ogTitle={ogTitle}
+  ogDescription={ogDescription}
+  twitterTitle={twitterTitle}
+  twitterDescription={twitterDescription}
+  ogType="article"
+  ogImage={ogImageUrl}
+>
+  <Fragment slot="head">
+    <meta property="og:image:width" content={String(eyecatch.width)}>
+    <meta property="og:image:height" content={String(eyecatch.height)}>
+    <meta property="article:published_time" content={publishedAt}>
+    <meta property="article:modified_time" content={updatedAt}>
+    <link rel="stylesheet" href="/shared/blog-article.css?v=20261009">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingLd)} />
+    {faqLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
+    <style is:inline>
+      .blog-wrap {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .blog-container {
+        margin-top: 36px;
+        margin-bottom: 80px;
+      }
+
+      .blog-header {
+        margin-bottom: 24px;
+      }
+
+      .blog-breadcrumb ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+      .blog-breadcrumb li {
+        display: flex;
+        align-items: center;
+      }
+      .blog-breadcrumb a {
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .blog-breadcrumb a:hover {
+        color: var(--accent);
+      }
+      .blog-breadcrumb .sep {
+        margin: 0 8px;
+        font-size: 11px;
+      }
+      .blog-breadcrumb .current {
+        color: var(--text-main);
+      }
+
+      /* 英語タイポグラフィ最適化（日本語向け blog-article.css を上書き） */
+      .rvg.rvg-en {
+        font-family: var(--font-sans);
+        font-size: 17px;
+        line-height: 1.75;
+        letter-spacing: 0;
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
+      .rvg.rvg-en p {
+        word-break: normal;
+        margin: 0 0 1.35em;
+      }
+      .rvg.rvg-en li {
+        line-height: 1.75;
+      }
+      .rvg.rvg-en .rvg-title {
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+      }
+      .rvg.rvg-en h2 {
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+      .rvg.rvg-en h3 {
+        line-height: 1.4;
+      }
+      .rvg.rvg-en th,
+      .rvg.rvg-en td {
+        word-break: normal;
+        line-height: 1.6;
+      }
+      .rvg.rvg-en .cta-btn {
+        word-break: normal;
+      }
+
+      .blog-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin: -0.6em 0 1.8em;
+      }
+      .blog-meta a {
+        color: inherit;
+        text-decoration: underline;
+      }
+
+      .blog-eyecatch {
+        margin: 0 0 36px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid var(--panel-border);
+      }
+      .blog-eyecatch img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+        aspect-ratio: 16 / 9;
+      }
+
+      .csv-sample {
+        background: #141923;
+        color: #e6edf3;
+        padding: 16px 18px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.65;
+        margin: 16px 0 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .related-links {
+        margin: 36px 0;
+        padding: 20px 24px;
+        background: var(--panel-surface);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+      }
+      .related-links .bt {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--text-strong);
+      }
+      .related-links ul {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+      .related-links li {
+        margin-bottom: 6px;
+      }
+      .related-links li:last-child {
+        margin-bottom: 0;
+      }
+
+      .demo-video-vertical {
+        margin: 24px 0 28px;
+        text-align: center;
+      }
+      .demo-video-vertical video,
+      .demo-video-vertical img {
+        width: 100%;
+        max-width: 340px;
+        height: auto;
+        aspect-ratio: 9 / 16;
+        border-radius: 14px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid var(--panel-border);
+        background: #11131a;
+        display: block;
+        margin: 0 auto;
+      }
+      .demo-video-vertical figcaption {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.6;
+      }
+
+      @media (max-width: 768px) {
+        .blog-wrap { padding: 0 16px; }
+      }
+      @media (max-width: 600px) {
+        .rvg.rvg-en { font-size: 16px; line-height: 1.7; }
+      }
+      @media (max-width: 400px) {
+        .blog-wrap { padding: 0 12px; }
+      }
+    </style>
+    <slot name="head" />
+  </Fragment>
+
+  <SiteHeader pageId={pageId} locale={locale} activeId="blog" />
+
+  <main class="blog-wrap">
+    <article class="blog-container">
+      <header class="blog-header">
+        <nav class="blog-breadcrumb" aria-label="Breadcrumb">
+          <ol itemscope itemtype="https://schema.org/BreadcrumbList">
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <a itemprop="item" href={homeHref}><span itemprop="name">Home</span></a>
+              <meta itemprop="position" content="1" />
+            </li>
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <span class="sep" aria-hidden="true">&gt;</span>
+              <a itemprop="item" href={blogIndexHref}><span itemprop="name">Blog</span></a>
+              <meta itemprop="position" content="2" />
+            </li>
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <span class="sep" aria-hidden="true">&gt;</span>
+              <span itemprop="name" class="current">{breadcrumbTitle}</span>
+              <meta itemprop="position" content="3" />
+            </li>
+          </ol>
+        </nav>
+      </header>
+
+      <div class="blog-content rvg rvg-en">
+        <h1 class="rvg-title">{headline}</h1>
+        <div class="blog-meta">
+          <span>Published: <time datetime={publishedAt}>{formatDateEn(publishedAt)}</time></span>
+          {updatedAt && updatedAt !== publishedAt && (
+            <span>Updated: <time datetime={updatedAt}>{formatDateEn(updatedAt)}</time></span>
+          )}
+          <span>Category: {category}</span>
+          <span>Author: <a href={aboutHref}>GraphRace Studio Developer</a></span>
+        </div>
+
+        <div class="blog-eyecatch">
+          <picture>
+            {eyecatch.webp && <source srcset={eyecatch.webp} type="image/webp">}
+            <img
+              src={eyecatch.jpg}
+              alt={eyecatch.alt}
+              width={eyecatch.width}
+              height={eyecatch.height}
+              decoding="async"
+              fetchpriority="high"
+            >
+          </picture>
+        </div>
+
+        <slot />
+
+        {related.length > 0 && (
+          <div class="related-links">
+            <span class="bt">Related Articles</span>
+            <ul>
+              {related.map((item) => (
+                <li><a href={item.href}>{item.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <aside class="author-card">
+          <div class="author-card-header">
+            <span class="author-card-badge">About the Author</span>
+          </div>
+          <div class="author-card-main">
+            <div class="author-card-avatar">
+              <picture>
+                <source srcset="/blog/images/author.webp" type="image/webp">
+                <img src="/blog/images/author.jpg" alt="GraphRace Studio Developer" width="84" height="84" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <div class="author-card-content">
+              <div class="author-card-title-row">
+                <span class="author-card-name"><a href={aboutHref}>GraphRace Studio Developer</a></span>
+                <span class="author-card-tag">Data Analyst &amp; Indie Developer</span>
+              </div>
+              <p class="author-card-bio">
+                Data analyst and independent developer behind GraphRace Studio. Building free browser-based tools so anyone can create animated charts, ranking countdowns, and tournament brackets without coding or video editing software.
+              </p>
+              <div class="author-card-footer">
+                <a class="author-card-btn" href={aboutHref}>
+                  <span>About GraphRace Studio</span>
+                  <span class="author-card-arrow">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <p class="meta">{disclaimer || defaultDisclaimer}</p>
+      </div>
+    </article>
+  </main>
+
+  <SiteFooter
+    locale={locale}
+    crumbs={[
+      { name: 'Home', href: homeHref },
+      { name: 'Blog', href: blogIndexHref },
+      { name: breadcrumbTitle },
+    ]}
+  />
+</BaseLayout>

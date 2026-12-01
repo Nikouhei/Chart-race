@@ -1,0 +1,32 @@
+/*
+ * 英語ブログ記事のメタデータ一覧（/en/blog/ の一覧ページと構造化データで使用）
+ *
+ * 新しい英語記事を追加するときの手順:
+ *   1. src/i18n/routes.mjs の PAGES に記事の id と日英パスを追加する
+ *      （公開前の確認中は drafts: ['en'] を付ける）
+ *   2. 画像・動画は public/en/blog/<slug>/ に配置する（WebP + JPG）
+ *   3. src/pages/en/blog/<slug>/index.astro を BlogPostLayout.astro を使って作成する
+ *   4. このファイルの EN_BLOG_POSTS の先頭（新しい順）にメタデータを1件追加する
+ *
+ * 下書き判定は routes.mjs の drafts を参照するため、ここで二重管理する必要はない。
+ *
+ * 1件の形式:
+ * {
+ *   id: 'blog-how-to-make-bar-chart-race', // routes.mjs の id と一致させる
+ *   slug: 'how-to-make-bar-chart-race',
+ *   title: 'How to Make a Bar Chart Race Video (Free & No Coding)',
+ *   excerpt: 'Step-by-step guide to creating animated bar chart race videos in your browser...',
+ *   category: 'Video Guide',
+ *   publishedAt: '2026-12-01',
+ *   updatedAt: '2026-12-01',
+ *   eyecatch: {
+ *     webp: '/en/blog/how-to-make-bar-chart-race/eyecatch.webp',
+ *     jpg: '/en/blog/how-to-make-bar-chart-race/eyecatch.jpg',
+ *     alt: '...',
+ *     width: 1280,
+ *     height: 720,
+ *   },
+ * }
+ */
+
+export const EN_BLOG_POSTS = [];
