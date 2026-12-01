@@ -149,6 +149,14 @@ I18N.registerText('en', {
   'イベントなど単発の利用に。自動更新なし': 'For a one-off event or project. No auto-renewal.',
   '7日パスで書き出す': 'Get a 7-Day Pass and export',
   '月額・年額プランを見る': 'See monthly and yearly plans',
+  '今回だけ使う・自動更新なし': 'Just this once. No auto-renewal.',
+  '7日間': '7 days',
+  'いちばんお得': 'Best value',
+  '年額プラン': 'Yearly plan',
+  '動画を続けて作る方に': 'For creators who publish regularly',
+  '7日パス約3.5回分': 'the price of about 3.5 passes',
+  '年額で書き出す': 'Go yearly and export',
+  '月額プラン・くわしい比較を見る': 'Monthly plan and full comparison',
   '登録不要・決済はStripe（Link）で安全に処理されます': 'No account needed. Payment is processed securely by Stripe (Link).',
   '決済画面を開いています…': 'Opening checkout…',
   '別のタブで決済画面を開きました': 'Checkout opened in another tab.',
@@ -248,6 +256,7 @@ I18N.registerPatterns('en', [
   [/^(\d+)秒$/, '$1s'],
   [/^(\d+)分$/, '$1 min'],
   [/^約(.+)$/, 'about $1'],
+  [/^月あたり約(.+)$/, 'about $1/month'],
   // 前回の続き
   [/^前回の続き（(.+)）が残っています。$/, 'You have unsaved work from last time ($1).'],
   // 有料プランの状態

@@ -47,6 +47,16 @@
       price: { ja: "¥980", en: "$5.99" },
       salePrice: { bf: { ja: "¥686", en: "$4.19" }, cw: { ja: "¥784", en: "$4.79" } }
     },
+    // 年額（価格は src/components/PricingPage.astro と同じ。変えるときはそろえる）
+    yearly: {
+      lookup: "grs_yearly",
+      price: { ja: "¥3,480", en: "$29.99" },
+      salePrice: { bf: { ja: "¥2,436", en: "$20.99" }, cw: { ja: "¥2,784", en: "$23.99" } },
+      perMonth: { ja: "¥290", en: "$2.50" },
+      salePerMonth: { bf: { ja: "¥203", en: "$1.75" }, cw: { ja: "¥232", en: "$2.00" } }
+    },
+    // 購入案内で7日パスと年額を並べるツール（続けて動画を作る人が多いチャート系。2026-12 決定）
+    yearlyTools: ["bar-chart-race", "regular-chart", "pie-chart-race"],
     // セール（worker/sale.js の SALES・src/components/PricingPage.astro と同じ id・期間。変えるときは3か所そろえる）
     sales: [
       { id: "bf", start: Date.parse("2026-11-22T00:00:00+09:00"), end: Date.parse("2026-12-01T00:00:00+09:00"), off: "30%OFF", note: "ブラックフライデー価格・11/30まで" },
@@ -279,8 +289,9 @@
     var f = forcedSaleId(), now = Date.now();
     return CONFIG.sales.filter(function (s) { return f ? s.id === f : (now >= s.start && now < s.end); })[0] || null;
   }
-  function planPriceHtml() {
-    var lang = uiLang(), p = CONFIG.pass7;
+  function planPriceHtml(p) {
+    var lang = uiLang();
+    p = p || CONFIG.pass7;
     var sale = activeSale();
     if (sale) {
       return '<s class="grsp-was">' + esc(p.price[lang]) + '</s>' + esc(p.salePrice[sale.id][lang]);
@@ -289,18 +300,19 @@
   }
   // 7日パスの決済画面を別タブで開く。元のタブは動かさない（作業中のデータが消えないように）。
   // 購入が済むと /thanks がキーを保存し、このタブには storage イベントで伝わる（syncLicense）
-  function startCheckout(btn, msgEl, featureKeys, from) {
+  function startCheckout(btn, msgEl, featureKeys, from, plan) {
+    plan = plan === "yearly" ? "yearly" : "pass7";
     var tab = null;
     // fetch のあとに開くとポップアップとして止められるので、先に空のタブを開く
     try { tab = window.open("", "_blank"); if (tab) tab.opener = null; } catch (e) { tab = null; }
     btn.disabled = true;
     msgEl.style.color = "";
     msgEl.textContent = "決済画面を開いています…";
-    track("checkout_start", { plan: "pass7", plan_feature: featureKeys, upgrade_from: from || "export_gate" });
+    track("checkout_start", { plan: plan, plan_feature: featureKeys, upgrade_from: from || "export_gate" });
     fetch(CONFIG.checkoutEndpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ lookup_key: CONFIG.pass7.lookup, lang: uiLang(), source: pageSource(), force_sale: forcedSaleId() || undefined })
+      body: JSON.stringify({ lookup_key: CONFIG[plan].lookup, lang: uiLang(), source: pageSource(), force_sale: forcedSaleId() || undefined })
     })
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
       .then(function (r) {
@@ -325,13 +337,39 @@
     var list = (Array.isArray(features) ? features : [features]).filter(function (f) { return FEATURES[f]; });
     var featureKeys = list.join(",");
     var sale = activeSale();
+    var withYearly = CONFIG.yearlyTools.indexOf(pageSource()) !== -1;
     ensureStyles();
     var back = document.createElement("div");
     back.className = "grsp-backdrop";
+    var lang = uiLang(), y = CONFIG.yearly;
+    var perMonth = sale ? y.salePerMonth[sale.id][lang] : y.perMonth[lang];
+    var plansHtml = withYearly
+      ? (sale ? '<p class="grsp-sale-note grsp-sale-top"><span class="grsp-off">' + esc(sale.off) + '</span> <span>' + esc(sale.note) + '</span></p>' : "") +
+        '<div class="grsp-plans">' +
+          '<div class="grsp-card">' +
+            '<p class="grsp-plan-name">7日パス</p>' +
+            '<p class="grsp-plan-note">今回だけ使う・自動更新なし</p>' +
+            '<p class="grsp-plan-price">' + planPriceHtml(CONFIG.pass7) + '</p>' +
+            '<p class="grsp-plan-note">7日間</p>' +
+            '<button type="button" class="grsp-btn grsp-outline grsp-buy" data-plan="pass7">7日パスで書き出す</button>' +
+          '</div>' +
+          '<div class="grsp-card grsp-card-best">' +
+            '<span class="grsp-best">いちばんお得</span>' +
+            '<p class="grsp-plan-name">年額プラン</p>' +
+            '<p class="grsp-plan-note">動画を続けて作る方に</p>' +
+            '<p class="grsp-plan-price">' + planPriceHtml(y) + '</p>' +
+            '<p class="grsp-plan-note"><span>月あたり約' + esc(perMonth) + '</span>・<span>7日パス約3.5回分</span></p>' +
+            '<button type="button" class="grsp-btn grsp-primary grsp-buy" data-plan="yearly">年額で書き出す</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
+        '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="export_gate">月額プラン・くわしい比較を見る</a></p>'
+      : null;
     back.innerHTML =
-      '<div class="grsp-modal" role="dialog" aria-modal="true" aria-labelledby="grspUpTitle">' +
+      '<div class="grsp-modal' + (withYearly ? ' grsp-wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="grspUpTitle">' +
         '<h3 id="grspUpTitle">有料パスが必要な機能が使われています</h3>' +
         '<ul class="grsp-list">' + list.map(function (f) { return "<li>" + esc(FEATURES[f]) + "</li>"; }).join("") + "</ul>" +
+        (plansHtml ||
         '<div class="grsp-plan">' +
           '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">7日パス</span>' + (sale ? '<span class="grsp-off">' + esc(sale.off) + '</span>' : "") + '</span><span class="grsp-plan-price">' + planPriceHtml() + '</span></div>' +
           (sale ? '<p class="grsp-sale-note">' + esc(sale.note) + '</p>' : "") +
@@ -339,7 +377,7 @@
           '<button type="button" class="grsp-btn grsp-primary grsp-buy">7日パスで書き出す</button>' +
           '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
           '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="export_gate">月額・年額プランを見る</a></p>' +
-        '</div>' +
+        '</div>') +
         (opts.allowStrip ? '<button type="button" class="grsp-btn grsp-ghost grsp-block grsp-strip">有料機能を外して書き出す</button>' : "") +
         '<p class="grsp-trust">登録不要・決済はStripe（Link）で安全に処理されます</p>' +
         '<details class="grsp-license"><summary>ライセンスキーをお持ちの方</summary>' +
@@ -360,9 +398,10 @@
     back.addEventListener("click", function (e) { if (e.target === back) close("cancel"); });
     var strip = back.querySelector(".grsp-strip");
     if (strip) strip.addEventListener("click", function () { close("strip"); });
-    var buy = back.querySelector(".grsp-buy");
-    buy.addEventListener("click", function () {
-      startCheckout(buy, back.querySelector(".grsp-buymsg"), featureKeys, opts.from);
+    Array.prototype.forEach.call(back.querySelectorAll(".grsp-buy"), function (buy) {
+      buy.addEventListener("click", function () {
+        startCheckout(buy, back.querySelector(".grsp-buymsg"), featureKeys, opts.from, buy.getAttribute("data-plan"));
+      });
     });
     back.querySelector(".grsp-activate").addEventListener("click", async function () {
       var msg = back.querySelector(".grsp-msg");
@@ -581,6 +620,17 @@
       ".grsp-was{font-size:13px;font-weight:400;color:#777;margin-right:6px}" +
       ".grsp-plan-note{margin:2px 0 10px!important;font-size:12px;color:#555!important}" +
       ".grsp-plan .grsp-buy{display:flex;width:100%}" +
+      ".grsp-modal.grsp-wide{width:min(500px,100%)}" +
+      ".grsp-sale-top{margin:12px 0 0!important}" +
+      ".grsp-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}" +
+      ".grsp-card{position:relative;display:flex;flex-direction:column;border:1px solid #cfd4dc;border-radius:10px;padding:14px 12px}" +
+      ".grsp-card p{margin:0!important}.grsp-card .grsp-plan-note{margin:2px 0 8px!important}" +
+      ".grsp-card-best{border:2px solid var(--accent,#6E62F0);padding:13px 11px}" +
+      ".grsp-best{position:absolute;top:-10px;right:10px;background:#eeedfe;color:#3c3489;font-size:11px;font-weight:700;padding:1px 8px;border-radius:6px}" +
+      ".grsp-card .grsp-buy{display:flex;width:100%;min-width:0;margin-top:auto;padding:10px 8px}" +
+      ".grsp-outline{background:#fff;color:var(--accent,#6E62F0);border:1px solid var(--accent,#6E62F0)}" +
+      ".grsp-card .grsp-plan-note span{white-space:nowrap}" +
+      "@media (max-width:420px){.grsp-plans{grid-template-columns:1fr;gap:14px}.grsp-card-best{order:-1}}" +
       ".grsp-buymsg{min-height:0;margin:8px 0 0!important}.grsp-buymsg:empty{display:none}.grsp-buymsg a{color:var(--accent,#6E62F0);text-decoration:underline}" +
       ".grsp-more{margin:10px 0 0!important;text-align:center;font-size:13px}.grsp-more a{color:var(--accent,#6E62F0);text-decoration:underline}" +
       ".grsp-block{display:flex;width:100%;margin-top:10px;background:#fff;border:1px solid #cfd4dc}" +
