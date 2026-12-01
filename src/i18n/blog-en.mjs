@@ -29,4 +29,21 @@
  * }
  */
 
-export const EN_BLOG_POSTS = [];
+export const EN_BLOG_POSTS = [
+  {
+    id: 'blog-how-to-make-bar-chart-race',
+    slug: 'how-to-make-bar-chart-race',
+    title: 'How to Make a Bar Chart Race Video (Free & No Coding)',
+    excerpt: 'Step-by-step guide to creating animated bar chart race videos from CSV or Excel in your browser — including AI data prep, MP4 export for Shorts & TikTok, and design tips.',
+    category: 'Video Guide',
+    publishedAt: '2026-12-01',
+    updatedAt: '2026-12-01',
+    eyecatch: {
+      webp: '/en/blog/how-to-make-bar-chart-race/eyecatch.webp',
+      jpg: '/en/blog/how-to-make-bar-chart-race/eyecatch.jpg',
+      alt: 'How to Make a Bar Chart Race — free browser-based tutorial with animated country GDP bars and MP4 export',
+      width: 1280,
+      height: 720,
+    },
+  },
+];
