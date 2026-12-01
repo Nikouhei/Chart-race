@@ -1505,8 +1505,11 @@ const LANG_DEFAULT_TEXTS=[
   ["boardTitle","結果発表","Results"],
 ];
 function localizeUntouchedDefaults(){
-  entries.forEach((e,i)=>{
-    if(e.name===DEFAULT_NAMES_JA[i]||e.name===DEFAULT_NAMES_EN[i])e.name=DEFAULT_NAMES[i];
+  /* 並べ替え・削除で位置がずれていても入れ替わるよう、位置ではなく名前で対応を取る */
+  entries.forEach(e=>{
+    let j=DEFAULT_NAMES_JA.indexOf(e.name);
+    if(j<0)j=DEFAULT_NAMES_EN.indexOf(e.name);
+    if(j>=0)e.name=DEFAULT_NAMES[j];
   });
   LANG_DEFAULT_TEXTS.forEach(([id,ja,en])=>{
     const el=document.getElementById(id);
