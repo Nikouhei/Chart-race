@@ -8,7 +8,7 @@
  * 使い方（ツール側）:
  *   GRSAIHelper.init({
  *     button: document.getElementById('aiHelperBtn'),   // 開くボタン（文言は HTML 側に日本語で書く）
- *     prompt: { ja: theme => '…', en: theme => '…' },   // 頼む文（表示言語で切り替える）
+ *     prompt: { ja: (theme, cols) => '…', en: (theme, cols) => '…' },   // 頼む文（表示言語で切り替える）。cols = 選んだ列の指定（CSVの形式の見出しの行に入れる）
  *     onImport: table => { … },                         // 2次元配列（1行目が見出し）。失敗時は Error を投げる
  *   });
  *   ?ai=1 で開かれたときは自動でポップアップを開き、URL から ai だけを消す（?sample= があるときは開かない）。
@@ -75,7 +75,17 @@
       ".grs-ai-ver.is-new{color:#fff;background:var(--accent,#6E62F0)}" +
       ".grs-ai-dl{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 10px;border:1.5px solid var(--accent,#6E62F0);border-radius:8px;" +
         "color:var(--accent,#6E62F0);background:#fff;font-size:12px;font-weight:700;text-decoration:none}" +
-      ".grs-ai-dl:hover{background:color-mix(in srgb,var(--accent,#6E62F0) 10%,#fff)}";
+      ".grs-ai-dl:hover{background:color-mix(in srgb,var(--accent,#6E62F0) 10%,#fff)}" +
+      ".grs-ai-opts{margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start}" +
+      ".grs-ai-opt-l{padding-top:5px;font-size:12px;font-weight:700;color:#3a404c;white-space:nowrap}" +
+      ".grs-ai-seg{display:flex;flex-wrap:wrap;gap:6px}" +
+      ".grs-ai-seg label{position:relative;display:inline-flex;align-items:center;margin:0;padding:4px 11px;text-transform:none;letter-spacing:normal;border:1.5px solid #d4d7dd;border-radius:999px;background:#fff;color:#3a404c;font-size:12px;font-weight:600;line-height:1.4;cursor:pointer}" +
+      ".grs-ai-seg input{position:absolute;opacity:0;pointer-events:none}" +
+      ".grs-ai-seg label:has(input:checked){border-color:var(--accent,#6E62F0);background:color-mix(in srgb,var(--accent,#6E62F0) 10%,#fff);color:var(--accent,#6E62F0)}" +
+      ".grs-ai-seg label:has(input:focus-visible){outline:2px solid var(--accent,#6E62F0);outline-offset:1px}" +
+      ".grs-ai-box input.grs-ai-cat-in{grid-column:2;padding:6px 10px;font-size:12px}" +
+      ".grs-ai-box input.grs-ai-cat-in[hidden]{display:none}" +
+      ".grs-ai-opts .grs-ai-note{grid-column:2;margin:-4px 0 0}";
     document.head.appendChild(s);
   }
 
@@ -86,9 +96,44 @@
     return ' <span class="grs-ai-ver' + (fresh ? ' is-new' : '') + '">' + t("更新") + ' ' + SKILL_VERSION.replace(/-/g, "/") + '</span>';
   }
 
+  // ポップアップで選んだ列の指定（カテゴリ・画像）を、頼む文の「CSVの形式」の行にする。
+  // ツール側の頼む文は (theme, cols) => `…${cols}…` の形で、見出しの行の位置に cols を入れる。
+  // 画像URL列は「付けない」でも消さない（読み込み時に 項目名,(カテゴリ,)画像URL,期間… を前提にしているため）。
+  function columnSpec(en) {
+    var cat = overlay ? overlay.querySelector('input[name="grsAiCat"]:checked').value : "auto";
+    var catText = overlay ? overlay.querySelector("#grsAiCatText").value.trim().replace(/[\r\n]+/g, " ") : "";
+    var img = overlay ? overlay.querySelector('input[name="grsAiImg"]:checked').value : "flag";
+    var L = [];
+    if (en) {
+      L.push(cat === "custom"
+        ? '- Row 1 is the header: "Name,Category,Image URL,period1,period2,..." (for years, just the number, e.g. 2000)'
+        : '- Row 1 is the header: "Name,Image URL,period1,period2,..." (for years, just the number, e.g. 2000)');
+      if (cat === "custom") L.push(catText
+        ? '- Category column: the group each item belongs to, grouped by "' + catText + '". Spell each group name the same way every time'
+        : '- Category column: pick one natural way to group the items for colouring (e.g. continent, league, industry) and put each item\'s group name. Spell each group name the same way every time');
+      if (cat === "auto") L.push('- Category column: if the items have a natural grouping for colouring (e.g. continent, league, industry), add a column with the header "Category" as column 2 ("Name,Category,Image URL,period1,...") and put each item\'s group name. If there is no natural grouping, do not add this column');
+      if (img === "flag") L.push("- Image URL column: if the items are countries/territories, use flags (https://flagcdn.com/w320/<lowercase ISO code>.png, e.g. jp, us). Otherwise leave it empty (no logos or photos you cannot confirm are free to use)");
+      if (img === "own") L.push("- Image URL column: leave every cell empty (the user will add their own images later). Do not look for logo or photo URLs. Keep the column itself");
+      if (img === "none") L.push("- Image URL column: leave every cell empty (no images). Keep the column itself");
+    } else {
+      L.push(cat === "custom"
+        ? "- 1行目は見出しで「項目名,カテゴリ,画像URL,期間1,期間2,…」とする（期間は年なら 2000 のように数字だけ）"
+        : "- 1行目は見出しで「項目名,画像URL,期間1,期間2,…」とする（期間は年なら 2000 のように数字だけ）");
+      if (cat === "custom") L.push(catText
+        ? "- カテゴリの列: 各項目を「" + catText + "」で分けたときのグループ名を入れる（同じグループは同じ書き方にそろえる）"
+        : "- カテゴリの列: 色分けに使える分け方（大陸・リーグ・業種など）を1つ決めて、各項目のグループ名を入れる（同じグループは同じ書き方にそろえる）");
+      if (cat === "auto") L.push("- カテゴリの列: 項目を色分けできる自然な分け方（大陸・リーグ・業種など）があれば、2列目に見出し「カテゴリ」の列を足して「項目名,カテゴリ,画像URL,期間1,…」とし、各項目のグループ名を入れる。自然な分け方がなければこの列は作らない");
+      if (img === "flag") L.push("- 画像URLの列: 項目が国・地域なら国旗（https://flagcdn.com/w320/国コード小文字.png 例: jp, us）を入れる。それ以外は空欄にする（ロゴや写真など、使ってよいか分からない画像は入れない）");
+      if (img === "own") L.push("- 画像URLの列: すべて空欄にする（画像はユーザーが後で入れる。ロゴや写真のURLを探して入れない）。列そのものは残す");
+      if (img === "none") L.push("- 画像URLの列: すべて空欄にする（画像は使わない）。列そのものは残す");
+    }
+    return L.join("\n");
+  }
+
   function buildPrompt(theme) {
-    var fn = (isEn() && cfg.prompt.en) || cfg.prompt.ja;
-    return fn(theme);
+    var en = isEn() && !!cfg.prompt.en;
+    var fn = en ? cfg.prompt.en : cfg.prompt.ja;
+    return fn(theme, columnSpec(en));
   }
 
   function build() {
@@ -103,6 +148,23 @@
         '<p class="grs-ai-lead">ChatGPT・Claude・Gemini などのAIに、このツールで読み込める形でデータを作ってもらえます。</p>' +
         '<div class="grs-ai-step"><h3><span class="grs-ai-num">1</span><span>テーマを入れて、頼む文をコピー</span></h3>' +
           '<input type="text" id="grsAiTheme" maxlength="200" placeholder="例：世界の人口ランキングの推移（1960〜2020年）">' +
+          '<div class="grs-ai-opts">' +
+            '<span class="grs-ai-opt-l">カテゴリ</span>' +
+            '<div class="grs-ai-seg" role="radiogroup" aria-label="カテゴリ">' +
+              '<label><input type="radio" name="grsAiCat" value="none">付けない</label>' +
+              '<label><input type="radio" name="grsAiCat" value="auto" checked>AIにおまかせ</label>' +
+              '<label><input type="radio" name="grsAiCat" value="custom">指定する</label>' +
+            '</div>' +
+            '<input type="text" class="grs-ai-cat-in" id="grsAiCatText" maxlength="60" placeholder="例：大陸別、リーグ別" hidden>' +
+            '<p class="grs-ai-note">項目をグループに分けて色分け・凡例に使います</p>' +
+            '<span class="grs-ai-opt-l">画像</span>' +
+            '<div class="grs-ai-seg" role="radiogroup" aria-label="画像">' +
+              '<label><input type="radio" name="grsAiImg" value="flag" checked>国旗</label>' +
+              '<label><input type="radio" name="grsAiImg" value="own">自分で入れる</label>' +
+              '<label><input type="radio" name="grsAiImg" value="none">付けない</label>' +
+            '</div>' +
+            '<p class="grs-ai-note" id="grsAiImgNote"></p>' +
+          '</div>' +
           '<div class="grs-ai-row"><button type="button" class="grs-ai-main" id="grsAiCopy">頼む文をコピー</button></div>' +
           '<p class="grs-ai-msg" id="grsAiCopyMsg" aria-live="polite"></p>' +
           '<details><summary>コピーされる文を見る</summary><pre id="grsAiPreview"></pre></details>' +
@@ -131,6 +193,24 @@
     var preview = overlay.querySelector("#grsAiPreview");
     function refreshPreview() { preview.textContent = buildPrompt(theme.value.trim() || t("（ここにテーマ）")); }
     theme.addEventListener("input", refreshPreview);
+    var catText = overlay.querySelector("#grsAiCatText");
+    var IMG_NOTES = {
+      flag: "項目が国・地域のときに国旗を入れます。それ以外は空欄になります",
+      own: "画像URLの列を空欄で作ります。読み込んだあと、使ってよい画像（ロゴなど）のURLを入れてください",
+      none: "画像は付けません"
+    };
+    var imgNote = overlay.querySelector("#grsAiImgNote");
+    function refreshImgNote() { imgNote.textContent = t(IMG_NOTES[overlay.querySelector('input[name="grsAiImg"]:checked').value]); }
+    refreshImgNote();
+    overlay.querySelectorAll('input[name="grsAiCat"],input[name="grsAiImg"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        catText.hidden = overlay.querySelector('input[name="grsAiCat"]:checked').value !== "custom";
+        refreshImgNote();
+        if (!catText.hidden && r.name === "grsAiCat") catText.focus();
+        refreshPreview();
+      });
+    });
+    catText.addEventListener("input", refreshPreview);
     refreshPreview();
 
     overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
