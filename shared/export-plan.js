@@ -202,6 +202,7 @@
       body: JSON.stringify({ license_key: lic.key })
     }).then(function (r) { return r.json(); }).then(function (b) {
       lsSet(LS_LICENSE, { key: lic.key, valid: !!(b && b.valid), checkedAt: Date.now(), plan: b && b.plan, expiresAt: b && b.expires_at });
+      try { if (window.grsRefreshTier) window.grsRefreshTier(); } catch (e) {}
     }).catch(function () {}); // 通信できないときは前回の結果のまま
   }
   recheckLicense();

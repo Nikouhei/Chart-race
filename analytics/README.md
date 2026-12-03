@@ -67,6 +67,8 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 
 カスタムディメンションは登録した時点以降のデータにだけ効く（過去分には付かない）。反映まで最大24〜48時間。
 
+ユーザー単位の `plan_tier`（free / pass7 / monthly / yearly / expired。`shared/analytics.js` が user property として送る）は USER スコープで登録される。イベント単位の上限（50）には数えない。GA4 の探索・API では `customUser:plan_tier`。
+
 ---
 
 ## 計測しているイベント（shared/analytics.js）

@@ -346,6 +346,8 @@ const CUSTOM_DIMENSIONS = [
   // 多言語化（表示言語）。英語版の公開時に --setup-dimensions で登録する
   ["site_language", "表示言語"],
 ];
+// ユーザー単位（USER スコープ）。イベント単位の上限50とは別枠。shared/analytics.js が gtag("set","user_properties") で送る
+const USER_DIMENSIONS = [["plan_tier", "ユーザーのプラン"]];
 const CUSTOM_METRICS = [["seconds_since_open", "ツールを開いてからの秒数", "SECONDS"], ["seconds_to_engage", "最初の操作までの秒数", "SECONDS"]];
 
 async function setupDimensions(token, propertyId) {
@@ -366,6 +368,11 @@ async function setupDimensions(token, propertyId) {
     if (have.has(param)) { console.log(`  = ${param}（登録済み）`); continue; }
     await api(token, "POST", `${base}/customDimensions`, { parameterName: param, displayName: name, scope: "EVENT" });
     console.log(`  + ${param} を登録`);
+  }
+  for (const [param, name] of USER_DIMENSIONS) {
+    if (have.has(param)) { console.log(`  = ${param}（登録済み・ユーザー単位）`); continue; }
+    await api(token, "POST", `${base}/customDimensions`, { parameterName: param, displayName: name, scope: "USER" });
+    console.log(`  + ${param} をユーザー単位で登録`);
   }
   const em = await api(token, "GET", `${base}/customMetrics?pageSize=200`);
   const haveM = new Set((em.customMetrics || []).map((d) => d.parameterName));

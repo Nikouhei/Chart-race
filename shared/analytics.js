@@ -113,6 +113,30 @@
   }
   window.grsTrack = track;
 
+  // ── ユーザーのプラン（GA4 ユーザープロパティ plan_tier）──────────────
+  // free=ライセンスなし / pass7・monthly・yearly=有効なライセンス / expired=保存済みだが失効・返金などで無効
+  // GA4 では「ユーザー」スコープのカスタムディメンションに登録する（イベント単位の上限50とは別枠）。個人情報（キー・メール）は送らない。
+  var LS_LICENSE_KEY = "grs_license_v1", lastTier = null;
+  function currentTier() {
+    var lic = null;
+    try { var raw = localStorage.getItem(LS_LICENSE_KEY); lic = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (!lic || !lic.key) return "free";
+    if (!lic.valid) return "expired";
+    var p = String(lic.plan || "");
+    return /yearly/.test(p) ? "yearly" : /monthly/.test(p) ? "monthly" : /pass7/.test(p) ? "pass7" : "paid";
+  }
+  function refreshTier() {
+    var t = currentTier();
+    if (t === lastTier) return;
+    lastTier = t;
+    if (IS_PROD && typeof window.gtag === "function") window.gtag("set", "user_properties", { plan_tier: t });
+    if (!IS_PROD || DEBUG) { try { console.log("[grs-analytics] plan_tier", t); } catch (e) {} }
+  }
+  window.grsRefreshTier = refreshTier; // 購入完了ページ・ライセンス確認後に呼ぶ
+  window.addEventListener("grs-license-change", refreshTier);
+  window.addEventListener("storage", function (e) { if (e.key === null || e.key === LS_LICENSE_KEY) refreshTier(); });
+  refreshTier();
+
   function clip(s, n) {
     s = String(s || "").replace(/\s+/g, " ").trim();
     return s.length > n ? s.slice(0, n) : s;

@@ -137,6 +137,7 @@ const ABOUT_LABEL = locale === 'en' ? 'Contact' : 'お問い合わせ';
         try {
           localStorage.setItem('grs_license_v1', JSON.stringify({ key: d.key, valid: true, checkedAt: Date.now(), plan: d.plan, expiresAt: d.expires_at }));
           document.getElementById('thanks-activated').hidden = false;
+          if (window.grsRefreshTier) window.grsRefreshTier();
         } catch (e) {}
         // 計測: 購入完了（同じ購入でリロードしても1回だけ）
         try {
