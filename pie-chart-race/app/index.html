@@ -1130,6 +1130,9 @@
     body.light-mode #status { background: rgba(255,255,255,0.92); }
     #status { max-width: min(420px, calc(100% - 40px)); }
     #status .status-cleanup { margin-top: 6px; font-size: 11.5px; line-height: 1.5; opacity: 0.85; }
+    .data-cleanup-note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; line-height: 1.6; }
+    .data-cleanup-note[hidden] { display: none; }
+    .data-cleanup-note .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 6px 0 0; padding: 3px 10px; font-size: 11.5px; border-radius: 4px; border: 1px solid currentColor; background: #fff; color: inherit; cursor: pointer; }
     #status .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
     /* 保存・プロジェクト系ボタン（セカンダリ調） */
     body.light-mode .storage-actions button,
@@ -2087,6 +2090,7 @@
           <input type="file" id="dataFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
           <span id="selectedFileName" class="file-name-display">選択されていません</span>
         </div>
+        <div id="dataCleanupNote" class="data-cleanup-note" role="status" hidden></div>
       </div>
 
       <div class="storage-panel">
@@ -4283,6 +4287,8 @@
           restoreDataState(cleanup.pastedState);
           recordSnapshot(beforeKeep, cloneDataState());
           document.getElementById('status').innerText = '✓ 合計の行を残しました';
+          const panelNote = document.getElementById('dataCleanupNote');
+          if (panelNote) panelNote.textContent = '✓ 合計の行を残しました';
         }));
       }
     }
@@ -4467,22 +4473,32 @@
       } : null);
     }
 
+    // 自動で整えた内容を、プレビュー右上（設定タブ）とデータタブのファイル欄の下の両方に出す
     function showCleanupNote(report, onKeepTotals) {
       const status = document.getElementById('status');
+      const panelNote = document.getElementById('dataCleanupNote');
       const note = window.GRSDataCleanup?.describe(report);
+      if (panelNote) { panelNote.hidden = true; panelNote.replaceChildren(); }
       if (!note) return;
-      const detail = document.createElement('div');
-      detail.className = 'status-cleanup';
-      detail.textContent = note;
-      status.appendChild(detail);
-      if (report.removedTotals?.length && onKeepTotals) {
-        const undo = document.createElement('button');
-        undo.type = 'button';
-        undo.className = 'status-cleanup-undo';
-        undo.textContent = '合計の行を残す';
-        undo.dataset.track = 'data_cleanup_keep_totals';
-        undo.addEventListener('click', onKeepTotals);
-        detail.appendChild(undo);
+      const build = className => {
+        const detail = document.createElement('div');
+        detail.className = className;
+        detail.textContent = note;
+        if (report.removedTotals?.length && onKeepTotals) {
+          const undo = document.createElement('button');
+          undo.type = 'button';
+          undo.className = 'status-cleanup-undo';
+          undo.textContent = '合計の行を残す';
+          undo.dataset.track = 'data_cleanup_keep_totals';
+          undo.addEventListener('click', onKeepTotals);
+          detail.appendChild(undo);
+        }
+        return detail;
+      };
+      status.appendChild(build('status-cleanup'));
+      if (panelNote) {
+        panelNote.appendChild(build('data-cleanup-note-body'));
+        panelNote.hidden = false;
       }
       window.grsTrack?.('data_cleanup');
     }
