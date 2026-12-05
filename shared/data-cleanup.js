@@ -155,29 +155,18 @@
     return { rows: kept, report: { changedCells, counts, removedTotals } };
   }
 
+  // 例: 「カテゴリ列オン・画像列オン / 数値を2か所修正 / 合計行（Total）を除外」
   function describe(report) {
     if (!report) return '';
-    const parts = [];
-    const { counts = {}, removedTotals = [] } = report;
-    if (counts.fullwidth) parts.push('全角の数字を半角に');
-    if (counts.currency) parts.push('通貨記号を除去');
-    if (counts.unit) parts.push('「万・億」などの単位を数値に');
-    if (counts.paren) parts.push('(1,234) をマイナスに');
-    if (counts.suffix) parts.push('数字の後ろの文字（%・人など）を除去');
-    let text = '';
+    const out = [];
     if (report.roles) {
-      text += `列の設定を中身に合わせました: カテゴリ列${report.roles.useCategory ? 'あり' : 'なし'}・画像列${report.roles.useImage ? 'あり' : 'なし'}`;
+      out.push(`カテゴリ列${report.roles.useCategory ? 'オン' : 'オフ'}・画像列${report.roles.useImage ? 'オン' : 'オフ'}`);
     }
-    if (report.changedCells) {
-      if (text) text += ' / ';
-      text += `自動で整えた数値: ${report.changedCells}セル（${parts.join('、')}）`;
-    }
-    if (removedTotals.length) {
-      if (text) text += ' / ';
-      text += `合計の行を外しました: ${removedTotals.join('、')}`;
-    }
-    return text;
+    if (report.changedCells) out.push(`数値を${report.changedCells}か所修正`);
+    if (report.removedTotals?.length) out.push(`合計行（${report.removedTotals.join('、')}）を除外`);
+    return out.join(' / ');
   }
+
 
   // 列の中身から「カテゴリ列・画像列があるか」を推定する（B列・C列を見る）
   // table: 値の配列の配列（table[0] は見出し）。分からなければ null

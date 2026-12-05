@@ -452,20 +452,9 @@ I18N.registerText('en', {
 
 I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
-  [/^(?=.)(?:列の設定を中身に合わせました: カテゴリ列(あり|なし)・画像列(あり|なし))?(?: \/ )?(?:自動で整えた数値: (\d+)セル（(.+?)）)?(?: \/ )?(?:合計の行を外しました: (.+))?$/, function (m, cat, img, cells, kinds, totals) {
-    var KIND = {
-      '全角の数字を半角に': 'full-width digits',
-      '通貨記号を除去': 'currency symbols',
-      '「万・億」などの単位を数値に': 'units like k / M / 万 / 億',
-      '(1,234) をマイナスに': '(1,234) as negative',
-      '数字の後ろの文字（%・人など）を除去': 'text after numbers (%, units)'
-    };
-    var out = [];
-    if (cat) out.push('Columns set from your data: category ' + (cat === 'あり' ? 'on' : 'off') + ', image ' + (img === 'あり' ? 'on' : 'off'));
-    if (cells) out.push('Auto-fixed ' + cells + ' cells (' + kinds.split('、').map(function (k) { return KIND[k] || k; }).join(', ') + ')');
-    if (totals) out.push('Removed total rows: ' + totals.split('、').join(', '));
-    return out.join(' / ');
-  }],
+  [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
+  [/^数値を(\d+)か所修正$/, 'Fixed $1 numbers'],
+  [/^合計行（(.+)）を除外$/, function (m, t) { return 'Removed total row (' + t + ')'; }],
   // 列の説明（A列・C列以降 など）
   [/^([A-Z]+)列: 項目名$/, 'Column $1: item name'],
   [/^([A-Z]+)列: カテゴリ$/, 'Column $1: category'],
