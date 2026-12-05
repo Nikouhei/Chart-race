@@ -53,7 +53,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120506" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120507" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
@@ -1137,8 +1137,7 @@
     .safe-area-guide { position: absolute; inset: 0; pointer-events: none; z-index: 50; display: none; }
     .safe-area-guide.visible { display: block; }
     .safe-area-guide .safe-zone { position: absolute; top: 5%; bottom: 5%; left: 5%; right: 5%; border: 2px dashed rgba(77,171,247,0.9); box-shadow: 0 0 0 9999px rgba(15,23,42,0.28); border-radius: 6px; }
-    /* TikTok 公式テンプレートの実測（上12.5%・下34%・左右11%・右下アイコン列17%）と Meta Reels の目安（上14%・下35%・左右6%）を両方満たす枠 */
-    .safe-area-guide.vertical .safe-zone { top: 14%; bottom: 35%; left: 11%; right: 17%; }
+        .safe-area-guide.vertical .safe-zone { top: var(--sa-top); bottom: var(--sa-bottom); left: var(--sa-left); right: var(--sa-right); }
     .data-cleanup-note .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 6px 0 0; padding: 3px 10px; font-size: 11.5px; border-radius: 4px; border: 1px solid currentColor; background: #fff; color: inherit; cursor: pointer; }
     #status .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
     /* 保存・プロジェクト系ボタン（セカンダリ調） */
@@ -1357,6 +1356,15 @@
       <div class="checkbox-group">
         <input type="checkbox" id="showSafeArea" data-track="safe_area_toggle">
         <span>セーフエリアを表示</span>
+      </div>
+      <div id="safeAreaPlatformRow" style="margin-top:6px;">
+        <span style="font-size:11px; color:#aaa;">9:16 の基準</span>
+        <select id="safeAreaPlatform" data-track="safe_area_platform">
+          <option value="all" selected>3つすべて（いちばん狭い枠）</option>
+          <option value="tiktok">TikTok</option>
+          <option value="shorts">YouTube Shorts</option>
+          <option value="reels">Instagram Reels</option>
+        </select>
       </div>
       <p id="safeAreaHint" style="font-size:11px; color:#8a94a6; margin:6px 0 0;"></p>
     </div>
@@ -5119,6 +5127,18 @@
     }
 
     // セーフエリア：9:16 は縦型ショート動画のボタン位置、それ以外は四辺5%の目安枠をプレビューに重ねる（data-grs-skip で書き出しには描かない）
+    // 9:16 のセーフエリア（%）。どのサービスも公式の数値は出していないので、次を出典にした目安。
+    //  TikTok: 公式 In-Feed テンプレートの実測 上240/下660/左右120px（1080×1920）＋右下アイコン列180px
+    //          https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs
+    //  Reels : 上14%・下20〜35%（説明文の長さ次第。35%を採用）・左右6%  https://billo.app/blog/meta-ads-safe-zones
+    //  Shorts: 公式・実測の数値が見つからず、まとめ記事の目安 上15%・下25〜35%・左右10〜15% の中間  https://reap.video/blog/short-form-video-safe-zones
+    const SAFE_AREA_PRESETS = {
+      tiktok: { top: 12.5, bottom: 34, left: 11, right: 17, label: 'TikTok（公式テンプレートの実測値）' },
+      shorts: { top: 15, bottom: 30, left: 10, right: 15, label: 'YouTube Shorts（公式の数値がないため一般的な目安）' },
+      reels: { top: 14, bottom: 35, left: 6, right: 6, label: 'Instagram Reels（広告向けの目安）' },
+      all: { top: 15, bottom: 35, left: 11, right: 17, label: '3つすべてを満たす枠' }
+    };
+
     function updateSafeAreaGuide() {
       const guide = document.getElementById('safeAreaGuide');
       if (!guide) return;
@@ -5126,9 +5146,13 @@
       const vertical = h > 0 && Math.abs(w / h - 9 / 16) < 0.02;
       guide.classList.toggle('visible', !!document.getElementById('showSafeArea')?.checked);
       guide.classList.toggle('vertical', vertical);
+      const preset = SAFE_AREA_PRESETS[document.getElementById('safeAreaPlatform')?.value] || SAFE_AREA_PRESETS.all;
+      ['top', 'bottom', 'left', 'right'].forEach(k => guide.style.setProperty(`--sa-${k}`, `${preset[k]}%`));
+      const row = document.getElementById('safeAreaPlatformRow');
+      if (row) row.style.display = vertical ? '' : 'none';
       const hint = document.getElementById('safeAreaHint');
       if (hint) hint.textContent = vertical
-        ? '点線の外（上14%・下35%・左11%・右17%）は、ショート動画（Shorts・TikTok・リール）のボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。'
+        ? `${preset.label}：点線の外（上${preset.top}%・下${preset.bottom}%・左${preset.left}%・右${preset.right}%）は、アプリのボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。`
         : '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。';
     }
 
@@ -6453,6 +6477,7 @@ ${cols}
     });
     document.getElementById('aspectRatioPreset').addEventListener('change', applyAspectRatioPreset);
     document.getElementById('showSafeArea').addEventListener('change', updateSafeAreaGuide);
+    document.getElementById('safeAreaPlatform').addEventListener('change', updateSafeAreaGuide);
     document.getElementById('canvasWidth').addEventListener('input', () => {
       document.getElementById('aspectRatioPreset').value = 'custom';
       onLayoutSettingChange('canvasWidth');
