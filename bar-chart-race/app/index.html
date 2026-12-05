@@ -53,14 +53,14 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120702" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120704" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
-  <script src="../../shared/editor-layout.js?v=2026120703"></script>
+  <script src="../../shared/editor-layout.js?v=2026120704"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -4492,7 +4492,7 @@
       const parts = (note ? note.split(' / ') : []).filter(p => !/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/.test(p));
       if (parts.length || (report?.removedTotals?.length && onKeepTotals)) {
         const fix = el('div', 'read-result-fix');
-        fix.appendChild(el('span', 'read-result-fix-label', '自動で直した：'));
+        fix.appendChild(el('span', 'read-result-fix-label', '自動調整：'));
         // 1項目ずつ別の要素にする（英語表示の辞書が項目ごとに訳せるように）
         parts.forEach((part, index) => {
           if (index) fix.append('・');
@@ -5396,6 +5396,21 @@
     }
 
     const __grsMark_c47b1d5a_a = "GRS-BCR-c47b1d5a";
+    // 「表示できるデータがない」通知：どの期間（列）が空なのかと、直し方を出す。
+    // 表示できるようになったら、通知を元に戻す（前は一度出ると消えなかった）
+    let statusBeforeNoData = null;
+    function showNoDataStatus(year) {
+      const status = document.getElementById('status');
+      if (statusBeforeNoData === null) statusBeforeNoData = status.innerText;
+      const col = getColumnLetter(csvData.columns.indexOf(year));
+      status.innerText = `✕ ${col}列に数値がないため表示できません。カテゴリ列・画像列の設定を確かめてください`;
+    }
+    function clearNoDataStatus() {
+      if (statusBeforeNoData === null) return;
+      document.getElementById('status').innerText = statusBeforeNoData;
+      statusBeforeNoData = null;
+    }
+
     function renderPreviewFrame(yearIndex, { instant = false, reset = false, nextYearIndex = null, transitionProgress = 0, timelinePosition = yearIndex, yearLabelOverride = null, rowMotionDuration = null } = {}) {
       if (!years.length) return;
       const metrics = getActiveMetrics();
@@ -5411,9 +5426,10 @@
         : getYearData(year, motionTopN, layout);
       const yearData = yearDataWithOverflow.slice(0, layout.topN);
       if (!yearData.length) {
-        document.getElementById('status').innerText = "✕ 表示できるデータがありません";
+        showNoDataStatus(year);
         return;
       }
+      clearNoDataStatus();
       const axisSettings = getAxisSettings();
       const frameMetrics = {
         ...metrics,

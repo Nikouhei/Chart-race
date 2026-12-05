@@ -11,7 +11,8 @@ I18N.registerText('en', {
   // ── 読み取り結果カード（チップ型）──
   'カテゴリなし': 'No category',
   '画像なし': 'No images',
-  '自動で直した：': 'Auto-fixed:',
+  '自動調整：': 'Auto-adjusted:',
+  '✕ 数値が読めないため表示できません。カテゴリ列・画像列の設定を確かめてください': '✕ No numbers could be read, so nothing can be shown. Check the category and image column settings.',
   'カテゴリ列を使わない': "Don't use category column",
   '画像列を使わない': "Don't use image column",
   // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
@@ -501,6 +502,7 @@ I18N.registerPatterns('en', [
   [/^(\d+)件$/, '$1 items'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
   [/^(\d+)項目$/, '$1 items'],
+  [/^✕ ([A-Z]+)列に数値がないため表示できません。カテゴリ列・画像列の設定を確かめてください$/, '✕ Column $1 has no numbers, so nothing can be shown. Check the category and image column settings.'],
   [/^数値を(\d+)か所修正$/, 'Fixed $1 numbers'],
   [/^合計行（(.+)）を除外$/, function (m, t) { return 'Removed total row (' + t + ')'; }],
   // 列の説明（A列・C列以降 など）

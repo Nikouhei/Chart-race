@@ -157,6 +157,10 @@
     .grs-data-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 2px 0 8px; }
     .grs-data-links .grs-format { margin: 0; }
     .grs-data-links .grs-format[open] { flex-basis: 100%; }
+    .grs-open-table.is-open { background: var(--panel-bg, #fff); color: var(--accent-strong, #5B4FE0); border: 1.5px solid var(--accent, #6E62F0); }
+    .grs-save-link { display: none; }
+    .grs-step-back { display: none; }
+    .grs-step-back::after { content: none; }
     html.grs-layout-new #dataTab .grs-file-group > label { display: none; }
     html.grs-layout-new #dataTab .data-hint { display: none !important; }
     .grs-format { margin: 4px 0 12px; font-size: 12px; color: var(--text-muted, #6b7280); }
@@ -195,6 +199,8 @@
       html.grs-layout-new.grs-sheet-open body .control-panel { transform: none; visibility: visible; }
       html.grs-layout-new .grs-sheet-close { display: inline-flex; }
       html.grs-layout-new .grs-open-table { display: none; }
+      html.grs-layout-new .grs-save-link { display: inline-flex; margin: 4px 0 8px; }
+      html.grs-layout-new .grs-step-back { display: inline-flex; margin: 0 0 6px; }
     }
   `;
 
@@ -389,6 +395,10 @@
       const box = el('div', { class: 'grs-sec' });
       box.appendChild(storage);
       stepEls.save.appendChild(box);
+      // スマホでは「保存」はデータのステップからたどるので、戻り先を出す
+      const back = el('button', { type: 'button', class: 'grs-sec-link grs-step-back', id: 'grsLink_save_data' }, '← データに戻る');
+      back.addEventListener('click', () => go('data', { open: true }));
+      stepEls.save.insertBefore(back, stepEls.save.firstChild);
     }
 
     // データ
@@ -583,7 +593,18 @@
 
     // 表を中央に開く（PC）
     const openBtn = el('button', { type: 'button', class: 'grs-open-table', id: 'grsOpenTable' }, svg('table') + '<span>表を開いて編集</span>');
-    openBtn.addEventListener('click', () => api && api.openTable());
+    openBtn.addEventListener('click', () => {
+      if (!api) return;
+      if (document.body.classList.contains('desktop-data-active')) api.closeTable(); else api.openTable();
+    });
+    // 表を中央に開いている間は、同じボタンを「プレビューを表示」にする
+    const syncOpenBtn = () => {
+      const open = document.body.classList.contains('desktop-data-active');
+      openBtn.innerHTML = open ? svg('chart') + '<span>プレビューを表示</span>' : svg('table') + '<span>表を開いて編集</span>';
+      openBtn.classList.toggle('is-open', open);
+    };
+    syncOpenBtn();
+    new MutationObserver(syncOpenBtn).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     // データの形式（説明）は折りたたむ
     const hint = document.getElementById('dataFormatHint');
@@ -608,9 +629,9 @@
     const links = el('div', { class: 'grs-data-links' });
     format.parentNode.insertBefore(links, format);
     links.appendChild(format);
-    const sl = el('button', { type: 'button', class: 'grs-sec-link grs-save-link', id: 'grsLink_data_save' }, '保存済みデータ');
+    const sl = el('button', { type: 'button', class: 'grs-sec-link grs-save-link', id: 'grsLink_data_save' }, '保存済みデータ・バックアップ');
     sl.addEventListener('click', () => api && api.go('save', { open: true }));
-    links.appendChild(sl);
+    links.parentNode.insertBefore(sl, links.nextSibling);
 
     // 読み込む前と後で見せ方を変える（後はドロップ枠を1行にして、読み取り結果と「表を開いて編集」を上に）
     const editor = document.getElementById('dataEditor');
