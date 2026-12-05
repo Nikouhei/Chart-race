@@ -445,6 +445,8 @@ I18N.registerText('en', {
   '合計の見出し': 'Total label',
   '合計': 'Total',
   '合計の行を残す': 'Keep total row',
+  '✓ 貼り付けたデータを反映しました': '✓ Pasted data applied',
+  '✓ 合計の行を残しました': '✓ Total row kept',
   '円を描く場所が足りません。キャンバスを広げるか、文字サイズ・凡例を小さくしてください': 'Not enough room for the pie. Make the canvas bigger or reduce the text size or legend.',
 });
 
