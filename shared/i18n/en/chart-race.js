@@ -21,7 +21,11 @@ I18N.registerText('en', {
   'アスペクト比': 'Aspect ratio',
   'セーフエリア': 'Safe area',
   '9:16 の基準': '9:16 guide for',
-  '3つすべて（いちばん狭い枠）': 'All three (tightest frame)',
+  '推奨（通常の投稿）': 'Recommended (regular posts)',
+  '広告用（TikTok・Shorts・Reels を重ねて表示）': 'Ads (TikTok, Shorts, Reels overlaid)',
+  '点線の外（上下12.5%）は、Instagram のプロフィール一覧（3:4）で切れる範囲です。ストーリーの上下の表示（各8%）もこの中に入ります。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame (top/bottom 12.5%) gets cropped in the Instagram profile grid (3:4); story UI at top/bottom (8% each) also falls there. Keep key text inside. Preview only; not exported.',
+  '点線の外（上下10%・左右5%）は、フィードや一覧表示で切れたり隠れたりしやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame (top/bottom 10%, sides 5%) may be cropped or covered in feeds and grids. Keep key text inside. Preview only; not exported.',
+  '色つきの点線の外は、各アプリの広告でボタンや説明文と重なりやすい範囲です（公式の数値はなく、テンプレートの実測や広告ガイドの目安）。大事な文字はすべての枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside each colored frame, that app\'s buttons and captions may cover ads (no official numbers; based on template measurements and ad guides). Keep key text inside all frames. Preview only; not exported.',
   'セーフエリアを表示': 'Show safe area',
   '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame (5% on each side), some screens and players may crop or cover your video. Keep key text inside. Preview only; not exported.',
   '読み取り結果': 'What we read',
@@ -462,7 +466,6 @@ I18N.registerText('en', {
 I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
-  [/^(.+)：点線の外（上([\d.]+)%・下([\d.]+)%・左([\d.]+)%・右([\d.]+)%）は、アプリのボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。$/, function (m, l, t, b, le, r) { var n = { 'TikTok（公式テンプレートの実測値）': 'TikTok (measured from official template)', 'YouTube Shorts（公式の数値がないため一般的な目安）': 'YouTube Shorts (common guideline; no official numbers)', 'Instagram Reels（広告向けの目安）': 'Instagram Reels (ad guideline)', '3つすべてを満たす枠': 'Frame that fits all three' }[l] || l; return n + ': outside the dotted frame (top ' + t + '%, bottom ' + b + '%, left ' + le + '%, right ' + r + '%), app buttons and captions may cover your video. Keep key text inside. Preview only; not exported.'; }],
   [/^(\d+)件$/, '$1 items'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
   [/^数値を(\d+)か所修正$/, 'Fixed $1 numbers'],

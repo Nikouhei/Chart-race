@@ -53,7 +53,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120507" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120508" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
@@ -1136,8 +1136,11 @@
     .data-cleanup-note .read-result-grid .col-badge { margin-right: 4px; }
     .safe-area-guide { position: absolute; inset: 0; pointer-events: none; z-index: 50; display: none; }
     .safe-area-guide.visible { display: block; }
-    .safe-area-guide .safe-zone { position: absolute; top: 5%; bottom: 5%; left: 5%; right: 5%; border: 2px dashed rgba(77,171,247,0.9); box-shadow: 0 0 0 9999px rgba(15,23,42,0.28); border-radius: 6px; }
-        .safe-area-guide.vertical .safe-zone { top: var(--sa-top); bottom: var(--sa-bottom); left: var(--sa-left); right: var(--sa-right); }
+    .safe-area-guide .safe-zone { position: absolute; border: 2px dashed var(--sa-color, rgba(77,171,247,0.9)); border-radius: 6px; }
+    .safe-area-guide .safe-zone.shade { box-shadow: 0 0 0 9999px rgba(15,23,42,0.28); }
+    .safe-area-guide .safe-zone-label { position: absolute; top: 4px; left: 8px; font: 700 22px/1.2 sans-serif; color: var(--sa-color); opacity: 0.75; white-space: nowrap; }
+    .safe-area-guide .safe-zone-label.pos-br { top: auto; left: auto; bottom: 4px; right: 8px; }
+    .safe-area-guide .safe-zone-label.pos-bl { top: auto; bottom: 4px; }
     .data-cleanup-note .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 6px 0 0; padding: 3px 10px; font-size: 11.5px; border-radius: 4px; border: 1px solid currentColor; background: #fff; color: inherit; cursor: pointer; }
     #status .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
     /* 保存・プロジェクト系ボタン（セカンダリ調） */
@@ -1360,10 +1363,8 @@
       <div id="safeAreaPlatformRow" style="margin-top:6px;">
         <span style="font-size:11px; color:#aaa;">9:16 の基準</span>
         <select id="safeAreaPlatform" data-track="safe_area_platform">
-          <option value="all" selected>3つすべて（いちばん狭い枠）</option>
-          <option value="tiktok">TikTok</option>
-          <option value="shorts">YouTube Shorts</option>
-          <option value="reels">Instagram Reels</option>
+          <option value="recommended" selected>推奨（通常の投稿）</option>
+          <option value="ad">広告用（TikTok・Shorts・Reels を重ねて表示）</option>
         </select>
       </div>
       <p id="safeAreaHint" style="font-size:11px; color:#8a94a6; margin:6px 0 0;"></p>
@@ -2031,7 +2032,7 @@
         <div id="totalDisplay" class="total-text"></div>
         <div id="sourceDisplay" class="source-text"></div>
         <svg id="svgChart"></svg>
-        <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"><div class="safe-zone"></div></div>
+        <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"></div>
       </div>
     </div>
     <div class="timeline-bar">
@@ -5126,34 +5127,61 @@
       source.style.color = document.getElementById('sourceColor').value || '#666666';
     }
 
-    // セーフエリア：9:16 は縦型ショート動画のボタン位置、それ以外は四辺5%の目安枠をプレビューに重ねる（data-grs-skip で書き出しには描かない）
-    // 9:16 のセーフエリア（%）。どのサービスも公式の数値は出していないので、次を出典にした目安。
-    //  TikTok: 公式 In-Feed テンプレートの実測 上240/下660/左右120px（1080×1920）＋右下アイコン列180px
-    //          https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs
-    //  Reels : 上14%・下20〜35%（説明文の長さ次第。35%を採用）・左右6%  https://billo.app/blog/meta-ads-safe-zones
-    //  Shorts: 公式・実測の数値が見つからず、まとめ記事の目安 上15%・下25〜35%・左右10〜15% の中間  https://reap.video/blog/short-form-video-safe-zones
-    const SAFE_AREA_PRESETS = {
-      tiktok: { top: 12.5, bottom: 34, left: 11, right: 17, label: 'TikTok（公式テンプレートの実測値）' },
-      shorts: { top: 15, bottom: 30, left: 10, right: 15, label: 'YouTube Shorts（公式の数値がないため一般的な目安）' },
-      reels: { top: 14, bottom: 35, left: 6, right: 6, label: 'Instagram Reels（広告向けの目安）' },
-      all: { top: 15, bottom: 35, left: 11, right: 17, label: '3つすべてを満たす枠' }
-    };
+    // セーフエリア（%）。プレビューにだけ重ねる（data-grs-skip で書き出しには描かない）
+    // 推奨（通常の投稿）：MARKETING ONE「Instagramクリエイティブのサイズ・比率」の図と説明を参考に縦横比ごとに当てはめた目安
+    //   https://marketingone.co.jp/instagram-creative-size-ratio-tips-2025/
+    //   9:16 … プロフィールのグリッド表示（3:4＝1080×1440）で上下240pxずつ切れる → 上下12.5%。ストーリーの「上下155px（8%）」はこの中に収まる。左右は図の帯に合わせ5%
+    //   4:5  … 「上下端に重要要素を置かない」→ 上下10%・左右5%（3:4 のグリッドでは左右が約3%ずつ切れる）
+    //   その他 … 四辺5%（一般的なタイトルセーフの目安）
+    // 広告用（9:16 のみ）：どのサービスも公式の数値は出していないので、次を出典にした目安
+    //   TikTok: 公式 In-Feed テンプレートの実測 上240/下660/左右120px（1080×1920）＋右下アイコン列180px
+    //           https://www.manypixels.co/blog/social-media-design/tiktok-ad-specs
+    //   Reels : 上14%・下20〜35%（説明文の長さ次第。35%を採用）・左右6%  https://billo.app/blog/meta-ads-safe-zones
+    //   Shorts: 公式・実測の数値が見つからず、まとめ記事の目安 上15%・下25〜35%・左右10〜15% の中間  https://reap.video/blog/short-form-video-safe-zones
+    const SAFE_AREA_AD_ZONES = [
+      { name: 'TikTok', color: '#e8336d', pos: 'tl', top: 12.5, bottom: 34, left: 11, right: 17 },
+      { name: 'YouTube Shorts', color: '#f08c00', pos: 'br', top: 15, bottom: 30, left: 10, right: 15 },
+      { name: 'Instagram Reels', color: '#7048e8', pos: 'bl', top: 14, bottom: 35, left: 6, right: 6 }
+    ];
+
+    function getRecommendedSafeArea(ratio) {
+      if (Math.abs(ratio - 9 / 16) < 0.02) return { top: 12.5, bottom: 12.5, left: 5, right: 5,
+        hint: '点線の外（上下12.5%）は、Instagram のプロフィール一覧（3:4）で切れる範囲です。ストーリーの上下の表示（各8%）もこの中に入ります。大事な文字は枠の中に。' };
+      if (Math.abs(ratio - 4 / 5) < 0.02) return { top: 10, bottom: 10, left: 5, right: 5,
+        hint: '点線の外（上下10%・左右5%）は、フィードや一覧表示で切れたり隠れたりしやすい範囲です。大事な文字は枠の中に。' };
+      return { top: 5, bottom: 5, left: 5, right: 5,
+        hint: '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。' };
+    }
 
     function updateSafeAreaGuide() {
       const guide = document.getElementById('safeAreaGuide');
       if (!guide) return;
       const w = resolveCanvasWidth(), h = resolveCanvasHeight();
-      const vertical = h > 0 && Math.abs(w / h - 9 / 16) < 0.02;
+      const ratio = h > 0 ? w / h : 1;
+      const vertical = Math.abs(ratio - 9 / 16) < 0.02;
+      const ad = vertical && document.getElementById('safeAreaPlatform')?.value === 'ad';
       guide.classList.toggle('visible', !!document.getElementById('showSafeArea')?.checked);
-      guide.classList.toggle('vertical', vertical);
-      const preset = SAFE_AREA_PRESETS[document.getElementById('safeAreaPlatform')?.value] || SAFE_AREA_PRESETS.all;
-      ['top', 'bottom', 'left', 'right'].forEach(k => guide.style.setProperty(`--sa-${k}`, `${preset[k]}%`));
       const row = document.getElementById('safeAreaPlatformRow');
       if (row) row.style.display = vertical ? '' : 'none';
+      const zone = (z, shade) => {
+        const el = document.createElement('div');
+        el.className = `safe-zone${shade ? ' shade' : ''}`;
+        Object.assign(el.style, { top: `${z.top}%`, bottom: `${z.bottom}%`, left: `${z.left}%`, right: `${z.right}%` });
+        if (z.color) {
+          el.style.setProperty('--sa-color', z.color);
+          const label = document.createElement('span');
+          label.className = `safe-zone-label pos-${z.pos}`;
+          label.textContent = z.name;
+          el.appendChild(label);
+        }
+        return el;
+      };
+      const rec = getRecommendedSafeArea(ratio);
+      guide.replaceChildren(...(ad ? SAFE_AREA_AD_ZONES.map(z => zone(z, false)) : [zone(rec, true)]));
       const hint = document.getElementById('safeAreaHint');
-      if (hint) hint.textContent = vertical
-        ? `${preset.label}：点線の外（上${preset.top}%・下${preset.bottom}%・左${preset.left}%・右${preset.right}%）は、アプリのボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。`
-        : '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。';
+      if (hint) hint.textContent = (ad
+        ? '色つきの点線の外は、各アプリの広告でボタンや説明文と重なりやすい範囲です（公式の数値はなく、テンプレートの実測や広告ガイドの目安）。大事な文字はすべての枠の中に。'
+        : rec.hint) + 'プレビューだけの表示で、書き出しには出ません。';
     }
 
     function refreshCurrentPreview({ reset = true } = {}) {
