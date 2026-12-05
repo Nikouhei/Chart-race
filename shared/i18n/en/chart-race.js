@@ -444,10 +444,25 @@ I18N.registerText('en', {
   '合計を円の下に表示': 'Show total below the pie',
   '合計の見出し': 'Total label',
   '合計': 'Total',
+  '合計の行を残す': 'Keep total row',
   '円を描く場所が足りません。キャンバスを広げるか、文字サイズ・凡例を小さくしてください': 'Not enough room for the pie. Make the canvas bigger or reduce the text size or legend.',
 });
 
 I18N.registerPatterns('en', [
+  // 読み込み時の自動整形（shared/data-cleanup.js の describe）
+  [/^(?=.)(?:自動で整えた数値: (\d+)セル（(.+?)）)?(?: \/ )?(?:合計の行を外しました: (.+))?$/, function (m, cells, kinds, totals) {
+    var KIND = {
+      '全角の数字を半角に': 'full-width digits',
+      '通貨記号を除去': 'currency symbols',
+      '「万・億」などの単位を数値に': 'units like k / M / 万 / 億',
+      '(1,234) をマイナスに': '(1,234) as negative',
+      '数字の後ろの文字（%・人など）を除去': 'text after numbers (%, units)'
+    };
+    var out = [];
+    if (cells) out.push('Auto-fixed ' + cells + ' cells (' + kinds.split('、').map(function (k) { return KIND[k] || k; }).join(', ') + ')');
+    if (totals) out.push('Removed total rows: ' + totals.split('、').join(', '));
+    return out.join(' / ');
+  }],
   // 列の説明（A列・C列以降 など）
   [/^([A-Z]+)列: 項目名$/, 'Column $1: item name'],
   [/^([A-Z]+)列: カテゴリ$/, 'Column $1: category'],
