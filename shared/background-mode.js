@@ -8,7 +8,7 @@
  *   どの映像の上でも読めるようにする（どちらも設定で変えられる）。明るい映像には「文字色」で
  *   黒＋白フチに切り替える（透過のときだけ出る。計測は id がそのまま tool_ui_click の button_id）。プレビューは市松模様で見せ、
  *   書き出し（shared/video-export.js）は #chartArea の .grs-transparent を見て透過で書き出す
- *     押す → upgrade_click（button_id: transparentExport）※HTML の data-track で送る
+ *     押す → feature_toggle（button_id: transparentExport）※HTML の data-track で送る
  *   今後 Polar で有料化するときは、ここに課金判定を入れる
  * - 文字のフチ（textOutlineWidth / textOutlineColor）と影（textShadowStrength）は #chartArea の .grs-outlined と CSS 変数で付ける。
  *   計測：太さを変えると tool_ui_click（button_id: textOutlineWidth）、影の強さを変えると tool_ui_click（button_id: textShadowStrength）
