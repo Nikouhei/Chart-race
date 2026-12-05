@@ -8,6 +8,7 @@ const TEXT_STYLE = { date: '2026-11-07', isNew: true, text: 'Text is easier to r
 const VIDEO_EXPORT = { date: '2026-10-10', text: 'Added video export: save your animation as an MP4 or WebM file, including from a phone browser.' };
 const SAVE_BUTTON = { date: '2026-10-17', text: 'Added a “Save video” button to the timeline, and a save prompt when the preview finishes. If the page is opened inside an in-app browser (such as LINE), you are told up front that saving may not work.' };
 const BGM = { date: '2026-11-27', isNew: true, text: 'Added background music: hear it in the preview and export it straight into your MP4 or WebM video. Tracks loop smoothly for longer videos and finish with a clean closing sting.' };
+const SAFE_AREA = { date: '2026-12-05', isNew: true, text: 'After loading data, a “What we read” card shows which columns were used, the item count, the period and anything fixed automatically. Added a “Safe area” guide showing where TikTok, YouTube Shorts and Instagram Reels buttons and captions may cover your video (preview only; not exported).' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },
@@ -21,6 +22,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-12-05', isNew: true, text: 'Bar, line and pie chart races: added a “What we read” card for your data and a “Safe area” guide showing where social app buttons may cover your video.' },
     { date: '2026-11-29', isNew: true, text: 'Home: the examples at the top are now real videos exported from each tool, including a new line chart race example.' },
     { date: '2026-11-28', isNew: true, text: 'Ranking Video: added background music. Choose from eight tracks, all free.' },
     { date: '2026-11-28', isNew: true, text: 'Ranking Derby: added race music, with six tracks each for 2D and 3D (some are free).' },
@@ -42,6 +44,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    SAFE_AREA,
     BGM,
     { date: '2026-11-24', isNew: true, text: 'You can now adjust how round the corners are (0–100%) on rounded bars. Bars are sorted largest first by default, so your data appears in ranking order right away.' },
     PAID_CHART('transparent-background export (MOV), rounded bars, images to the right of the bars, a total value display'),
@@ -55,6 +58,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'line-chart-race': [
+    SAFE_AREA,
     BGM,
     PAID_CHART('transparent-background export (MOV), text color for transparent exports, a total value display'),
     { ...TEXT_STYLE, text: TEXT_STYLE.text + ' The line no longer jumps when the axis maximum is set to “Auto”.' },
@@ -68,6 +72,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'pie-chart-race': [
+    SAFE_AREA,
     BGM,
     PAID_CHART('transparent-background export (MOV), text color for transparent exports'),
     TEXT_STYLE,
