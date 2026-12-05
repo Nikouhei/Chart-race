@@ -67,7 +67,7 @@
     { key: 'data', label: 'データ', desc: '表を読み込む・確かめる' },
     { key: 'type', label: '種類', desc: 'グラフの種類と見せ方' },
     { key: 'elements', label: 'グラフ要素', desc: 'グラフの中の部品（形・色・ラベル・画像・軸）' },
-    { key: 'text', label: 'テキスト', desc: 'グラフの外の表示（タイトル・年・合計値・凡例）' },
+    { key: 'text', label: 'テキスト', desc: 'グラフの外の表示（タイトル・期間・合計値・凡例）' },
     { key: 'canvas', label: 'キャンバス', desc: '画面のサイズ・背景・基本の文字' },
     { key: 'motion', label: 'モーション', desc: '動画の長さ・動き方' },
     { key: 'audio', label: '音', desc: 'BGM' }
@@ -91,8 +91,17 @@
       art: '<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-90 20 20)"><circle cx="20" cy="20" r="14" fill="none" stroke="#7F77DD" stroke-width="8" stroke-dasharray="40 88"/><circle cx="20" cy="20" r="14" fill="none" stroke="#1D9E75" stroke-width="8" stroke-dasharray="27 88" stroke-dashoffset="-40"/><circle cx="20" cy="20" r="14" fill="none" stroke="#D85A30" stroke-width="8" stroke-dasharray="21 88" stroke-dashoffset="-67"/></g></svg>'
     }
   };
-  // バーチャートの見せ方（棒の長さはどちらも数値。違うのは項目名・数値・順位の置き方）
+  // 見せ方の2択（バーチャート：データスコア／ランキング、円グラフ：円／ドーナツ）。
+  // バーは棒の長さがどちらも数値で、違うのは項目名・数値・順位の置き方
   const STYLE_INFO = {
+    pie: {
+      desc: '中まで塗りつぶした円',
+      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><g transform="rotate(-90 60 18)"><circle cx="60" cy="18" r="8" fill="none" stroke="#7F77DD" stroke-width="16" stroke-dasharray="22 50.3"/><circle cx="60" cy="18" r="8" fill="none" stroke="#1D9E75" stroke-width="16" stroke-dasharray="15 50.3" stroke-dashoffset="-22"/><circle cx="60" cy="18" r="8" fill="none" stroke="#D85A30" stroke-width="16" stroke-dasharray="13.3 50.3" stroke-dashoffset="-37"/></g></svg>'
+    },
+    donut: {
+      desc: '真ん中に穴。期間や合計を中に出せる',
+      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><g transform="rotate(-90 60 18)"><circle cx="60" cy="18" r="12" fill="none" stroke="#7F77DD" stroke-width="7" stroke-dasharray="33 75.4"/><circle cx="60" cy="18" r="12" fill="none" stroke="#1D9E75" stroke-width="7" stroke-dasharray="23 75.4" stroke-dashoffset="-33"/><circle cx="60" cy="18" r="12" fill="none" stroke="#D85A30" stroke-width="7" stroke-dasharray="19.4 75.4" stroke-dashoffset="-56"/></g><text x="60" y="20.5" font-size="7" fill="#3C3489" text-anchor="middle">2020</text></svg>'
+    },
     score: {
       desc: '左に項目名、棒の右に数値',
       art: '<svg viewBox="0 0 120 36" aria-hidden="true"><text x="2" y="9" font-size="7" fill="#5F5E5A">日本</text><rect x="22" y="3" width="70" height="7" rx="1.5" fill="#7F77DD"/><text x="96" y="9" font-size="7" fill="#3C3489">120</text><text x="2" y="21" font-size="7" fill="#5F5E5A">米国</text><rect x="22" y="15" width="48" height="7" rx="1.5" fill="#AFA9EC"/><text x="74" y="21" font-size="7" fill="#3C3489">80</text><text x="2" y="33" font-size="7" fill="#5F5E5A">中国</text><rect x="22" y="27" width="28" height="7" rx="1.5" fill="#CECBF6"/><text x="54" y="33" font-size="7" fill="#3C3489">45</text></svg>'
@@ -188,6 +197,7 @@
     .grs-style-opt svg { display: block; width: 100%; height: auto; }
     .grs-style-name { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--text-strong, #111); }
     .grs-style-desc { font-size: 10.5px; line-height: 1.5; color: var(--text-muted, #6b7280); }
+    .grs-style-extra { margin-top: 10px; }
     .grs-chart-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; font-size: 11px; color: var(--text-muted, #6b7280); }
 
     /* ---- データのステップ ---- */
@@ -616,6 +626,9 @@
     box.appendChild(list);
     const check = '<svg class="grs-chart-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
     const styleSel = opts.styleSelect ? document.getElementById(opts.styleSelect) : null;
+    // 描き直すたびに一覧を空にするので、ぶら下げる設定は最初に1回だけ取っておく
+    const styleExtra = opts.styleExtra ? document.querySelector(opts.styleExtra) : null;
+    if (styleExtra) { styleExtra.classList.add('grs-style-extra'); styleExtra.dataset.grsReplaced = '1'; }
 
     const render = () => {
       list.replaceChildren();
@@ -650,6 +663,8 @@
             grid.appendChild(b);
           });
           sbox.appendChild(grid);
+          // 見せ方にぶら下がる設定（円グラフの「穴の大きさ」など。出し入れはツール側のまま）
+          if (styleExtra) sbox.appendChild(styleExtra);
           list.appendChild(sbox);
         }
       });

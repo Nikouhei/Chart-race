@@ -18,6 +18,9 @@ I18N.registerText('en', {
   // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
   'キャンバスサイズ': 'Canvas size',
   'サイズ': 'Size',
+  '期間の表示': 'Period display',
+  '期間・合計の表示': 'Period & total',
+  '期間（年など）の表示場所': 'Where to show the period (year, etc.)',
   '背景と文字の基本': 'Background & base text',
   '形と並び': 'Shape & order',
   '線と並び': 'Lines & order',

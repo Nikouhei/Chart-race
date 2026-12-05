@@ -53,14 +53,14 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120706" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120707" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
-  <script src="../../shared/editor-layout.js?v=2026120706"></script>
+  <script src="../../shared/editor-layout.js?v=2026120708"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -1939,7 +1939,7 @@
       <label>時系列表示</label>
       <div class="setting-row">
         <div class="setting-field" style="flex:1 1 100%;">
-          <span>表示する場所</span>
+          <span>期間（年など）の表示場所</span>
           <select id="pieTimePosition">
             <option value="center" selected>ドーナツの中央</option>
             <option value="corner">背景に大きく（位置を指定）</option>
@@ -7549,10 +7549,8 @@ ${cols}
           toolbar: toolbar && toolbar.element,
           switchTab: switchPanelTab,
           lockMirror: ['categoryLegendControls'],
+          chartPicker: { styleSelect: 'pieType', styleExtra: '#donutHoleField' },
           steps: {
-            type: [
-              { title: '円の形', items: ['pieType', 'donutHoleRatio'] }
-            ],
             elements: [
               { title: '円と並び', items: ['pieMaxItems', 'pieOrder', 'pieRadiusScale', 'pieStartAngle', 'pieDirection', 'pieGroupOthers', '#pieOthersRow', 'pieGapWidth', 'pieGapColor', 'pieCornerRadius', 'pieExplodeTop', 'pieShadow'] },
               { title: '色', items: [{ section: 'barColorMode' }] },
@@ -7561,7 +7559,7 @@ ${cols}
             ],
             text: [
               { title: 'タイトル・出典', items: ['titleInput', 'titleSize', 'titleColor', 'sourceInput', 'sourceSize', 'sourceColor'] },
-              { title: '年・合計の表示', items: [{ section: 'pieTimePosition' }] },
+              { title: '期間・合計の表示', items: [{ section: 'pieTimePosition' }] },
               { title: '凡例', items: [{ section: 'pieShowLegend' }] }
             ],
             canvas: [
