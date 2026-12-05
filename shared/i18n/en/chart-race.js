@@ -8,6 +8,26 @@
 I18N.skip('#chartArea, #dataEditorTable tbody, #timelineSvg, .storage-item-title');
 
 I18N.registerText('en', {
+  // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
+  'キャンバスサイズ': 'Canvas size',
+  'X軸・目盛り': 'X axis & ticks',
+  '軸・目盛り': 'Axes & ticks',
+  'X軸の動き': 'X axis motion',
+  'バー': 'Bars',
+  '年の表示': 'Year display',
+  '全体': 'General',
+  '線の本数': 'Number of lines',
+  '項目の凡例': 'Item legend',
+  '線の見た目': 'Line style',
+  '円': 'Pie',
+  '画像の大きさ': 'Image size',
+  '年・合計の表示': 'Year & total',
+  '円の飾り': 'Pie details',
+  'タイトル・年・合計値の色': 'Title, year & total colors',
+  'タイトル・出典の色': 'Title & source colors',
+  '文字の色は「色・装飾」で変えられます': 'Change text colors in “Style”',
+  '凡例の色・背景は「色・装飾」で変えられます': 'Change legend colors in “Style”',
+  '凡例の表示・位置は「レイアウト」で変えられます': 'Change legend visibility and position in “Layout”',
   // ── ページ ──
   'バーチャートレース作成ツール｜無料・ブラウザだけで動くグラフ動画メーカー': 'Bar Chart Race Maker | Create animated chart videos in your browser',
 
