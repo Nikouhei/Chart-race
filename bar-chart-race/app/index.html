@@ -5136,17 +5136,19 @@
     // 通常投稿：インスタ … https://marketingone.co.jp/instagram-creative-size-ratio-tips-2025/ の図から
     //         リール＝プロフィール一覧（3:4）で上下12.5%ずつ切れる／4:5＝上下端を避ける（10%）／1:1＝特になし（5%）
     //       TikTok … 通常投稿も同じ画面（ボタン・説明文）なので広告と同じ実測値
+    //       YouTube Shorts … https://note.com/0cello/n/nb023a2aadd08 の目安：上10%・下20%（チャンネル名・タイトル）・左右5%・右下20%（アイコン）→ 右は20%
     //       Facebook リール … Meta の Reels の目安（広告と同じ値。通常投稿用の数値は見つからない）
     //       Facebook 1:1・4:5 … フィードにボタンが重ならないので四辺5%
     const SA_COLORS = { tiktok: '#e8336d', shorts: '#f08c00', reels: '#7048e8', insta: '#c2255c', facebook: '#1c7ed6' };
     const SA_ZONES = {
       ad_tiktok: { name: 'TikTok', color: SA_COLORS.tiktok, top: 12.5, bottom: 34, left: 11, right: 17 },
       ad_shorts: { name: 'YouTube Shorts', color: SA_COLORS.shorts, top: 15, bottom: 30, left: 10, right: 15 },
-      ad_reels: { name: 'Instagram Reels', color: SA_COLORS.reels, top: 14, bottom: 35, left: 6, right: 6 },
+      ad_reels: { name: 'インスタ リール', color: SA_COLORS.reels, top: 14, bottom: 35, left: 6, right: 6 },
       insta_reel: { name: 'インスタ リール', color: SA_COLORS.insta, top: 12.5, bottom: 12.5, left: 5, right: 5 },
       insta_45: { name: 'インスタ 4:5', color: SA_COLORS.insta, top: 10, bottom: 10, left: 5, right: 5 },
       insta_11: { name: 'インスタ 1:1', color: SA_COLORS.insta, top: 5, bottom: 5, left: 5, right: 5 },
       tiktok: { name: 'TikTok', color: SA_COLORS.tiktok, top: 12.5, bottom: 34, left: 11, right: 17 },
+      shorts: { name: 'YouTube Shorts', color: SA_COLORS.shorts, top: 10, bottom: 20, left: 5, right: 20 },
       fb_reel: { name: 'Facebook リール', color: SA_COLORS.facebook, top: 14, bottom: 35, left: 6, right: 6 },
       fb_feed: { name: 'Facebook', color: SA_COLORS.facebook, top: 5, bottom: 5, left: 5, right: 5 },
       generic: { name: '', color: 'rgba(77,171,247,0.9)', top: 5, bottom: 5, left: 5, right: 5 }
@@ -5155,7 +5157,7 @@
     const SA_MENUS = {
       '9:16': {
         ad: { items: ['ad_tiktok', 'ad_shorts', 'ad_reels'], hint: '枠の外はアプリのボタンや広告の説明文で隠れやすい範囲です。' },
-        organic: { items: ['insta_reel', 'tiktok', 'fb_reel'], hint: '枠の外は一覧表示で切れたり、ボタン・説明文で隠れたりしやすい範囲です。' }
+        organic: { items: ['insta_reel', 'tiktok', 'shorts', 'fb_reel'], hint: '枠の外は一覧表示で切れたり、ボタン・説明文で隠れたりしやすい範囲です。' }
       },
       '4:5': { organic: { items: ['insta_45', 'fb_feed'], hint: '枠の外は一覧表示で切れやすい範囲です。' } },
       '1:1': { organic: { items: ['insta_11', 'fb_feed'], hint: '端ぎりぎりを避けるための目安です。' } }
@@ -5192,7 +5194,7 @@
       return menu;
     }
 
-    // 外側（どの枠にも入らない）＝薄いグレー、枠の中＝その枠の色を半透明で塗る（重なる所は色が混ざって濃くなる）
+    // 外側（どの枠にも入らない）＝薄いグレー、全部の枠に入る範囲＝白抜き、一部の枠だけの範囲＝その枠の色を薄く
     function paintSafeAreaFill(canvas, zones) {
       const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, W, H);
@@ -5203,12 +5205,13 @@
         for (let j = 0; j < ys.length - 1; j++) {
           const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
           const inside = rects.filter(r => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1);
+          if (inside.length === rects.length) continue;
           const w = xs[i + 1] - xs[i], h = ys[j + 1] - ys[j];
           if (!inside.length) {
             ctx.fillStyle = 'rgba(15,23,42,0.28)';
             ctx.fillRect(xs[i], ys[j], w, h);
           } else {
-            ctx.globalAlpha = 0.14;
+            ctx.globalAlpha = 0.22 / inside.length;
             inside.forEach(r => { ctx.fillStyle = r.color; ctx.fillRect(xs[i], ys[j], w, h); });
             ctx.globalAlpha = 1;
           }
@@ -5228,8 +5231,7 @@
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(w / 4));
       canvas.height = Math.max(1, Math.round(h / 4));
-      if (zones.length > 1) paintSafeAreaFill(canvas, zones);
-      else paintSafeAreaFill(canvas, zones.map(z => ({ ...z, color: 'transparent' })));
+      paintSafeAreaFill(canvas, zones);
       const positions = ['tl', 'br', 'bl', 'tr'];
       guide.replaceChildren(canvas, ...zones.map((z, i) => {
         const el = document.createElement('div');
