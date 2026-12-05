@@ -53,10 +53,11 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120709" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120710" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
+  <script src="../../shared/project-store.js?v=20261205"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
@@ -2311,7 +2312,6 @@
     const PANEL_MIN_WIDTH = 320;
     const PREVIEW_MIN_WIDTH = 480;
     const PANEL_WIDTH_STORAGE_KEY = 'chartToolPanelWidth';
-    const PROJECT_STORAGE_KEY = 'chartToolSavedProjects';
     const DEFAULT_COLUMN_WIDTH = 112;
     const MIN_COLUMN_WIDTH = 40;
     const MAX_COLUMN_WIDTH = 640;
@@ -2538,17 +2538,9 @@
       document.getElementById('exportProjectBtn').disabled = !hasData;
     }
 
+    // 保存済みデータは IndexedDB（shared/project-store.js）。新しい順の配列を返す Promise
     function getStoredProjects() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(PROJECT_STORAGE_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        return [];
-      }
-    }
-
-    function setStoredProjects(projects) {
-      localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projects));
+      return window.GRSProjectStore.list().catch(() => []);
     }
 
     function getProjectSettingsSnapshot() {
@@ -2832,10 +2824,10 @@
       }).join('');
     }
 
-    function renderStorageList() {
+    async function renderStorageList() {
       const list = document.getElementById('storageList');
       if (!list) return;
-      const projects = getStoredProjects();
+      const projects = await getStoredProjects();
       if (!projects.length) {
         list.innerHTML = '<div class="storage-empty">まだ保存されていません。データを読み込んだ後に「保存」を押してください。</div>';
         return;
@@ -2848,10 +2840,10 @@
       list.innerHTML = renderStorageItems(visibleProjects) + showAllButton;
     }
 
-    function renderStorageModalList() {
+    async function renderStorageModalList() {
       const modalList = document.getElementById('storageModalList');
       if (!modalList) return;
-      const projects = getStoredProjects();
+      const projects = await getStoredProjects();
       modalList.innerHTML = projects.length
         ? renderStorageItems(projects)
         : '<div class="storage-empty">まだ保存されていません。</div>';
@@ -2866,10 +2858,10 @@
       document.getElementById('storageSelectModal')?.classList.remove('active');
     }
 
-    function handleStorageAction(button) {
+    async function handleStorageAction(button) {
       const item = button.closest('.storage-item');
       const projectId = item?.dataset.projectId;
-      const projects = getStoredProjects();
+      const projects = await getStoredProjects();
       const project = projects.find(entry => entry.id === projectId);
       if (!project) return;
 
@@ -2885,10 +2877,15 @@
 
       if (button.dataset.storageAction === 'delete') {
         if (!window.confirm(`「${project.name || '無題のデータ'}」を削除しますか？`)) return;
-        setStoredProjects(projects.filter(entry => entry.id !== projectId));
-        renderStorageList();
-        renderStorageModalList();
-        if (!getStoredProjects().length) closeStorageSelectModal();
+        try {
+          await window.GRSProjectStore.remove(projectId);
+        } catch (err) {
+          document.getElementById('status').innerText = '✕ 削除できませんでした';
+          return;
+        }
+        await renderStorageList();
+        await renderStorageModalList();
+        if (!(await getStoredProjects()).length) closeStorageSelectModal();
         document.getElementById('status').innerText = '✓ 保存済みデータを削除しました';
       }
     }
@@ -2900,15 +2897,12 @@
       const name = window.prompt('保存名を入力してください', fallbackName);
       if (name === null) return;
       const cleanName = name.trim() || fallbackName;
-      const projects = getStoredProjects();
-      projects.unshift(makeProjectPayload(cleanName));
-      try {
-        setStoredProjects(projects);
+      window.GRSProjectStore.add(makeProjectPayload(cleanName)).then(() => {
         renderStorageList();
         document.getElementById('status').innerText = `✓ 「${cleanName}」を保存しました`;
-      } catch (err) {
+      }).catch(() => {
         document.getElementById('status').innerText = '✕ 保存できませんでした。バックアップ書き出しを使ってください';
-      }
+      });
     }
 
     function validateProjectPayload(project) {
@@ -2982,18 +2976,15 @@
         try {
           const project = validateProjectPayload(JSON.parse(event.target.result));
           loadProjectPayload(project);
-          const projects = getStoredProjects();
-          projects.unshift({
+          window.GRSProjectStore.add({
             ...project,
             id: `project-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             savedAt: new Date().toISOString()
-          });
-          try {
-            setStoredProjects(projects);
+          }).then(() => {
             renderStorageList();
-          } catch (err) {
+          }).catch(() => {
             document.getElementById('status').innerText = '✓ 復元しました。ブラウザ内保存には失敗したため、バックアップファイルを保管してください';
-          }
+          });
         } catch (err) {
           document.getElementById('status').innerText = "✕ バックアップ読込失敗: " + err.message;
         } finally {

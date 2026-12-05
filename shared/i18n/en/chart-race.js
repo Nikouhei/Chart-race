@@ -385,6 +385,7 @@ I18N.registerText('en', {
   // ── ステータス表示 ──
   '準備中... CSV または Excel ファイルを選択してください。': 'Ready. Choose a CSV or Excel file.',
   '✓ 保存済みデータを削除しました': '✓ Saved data deleted',
+  '✕ 削除できませんでした': '✕ Couldn’t delete',
   '保存名を入力してください': 'Name this save',
   '✕ 保存できませんでした。バックアップ書き出しを使ってください': '✕ Couldn’t save. Please use “Back up” instead.',
   '保存データの形式が正しくありません': 'The saved data format is invalid',
