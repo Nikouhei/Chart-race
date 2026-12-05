@@ -5192,7 +5192,7 @@
       return menu;
     }
 
-    // 外側（どの枠にも入らない）＝薄いグレー、全部の枠に入る範囲＝塗らない、一部の枠だけの範囲＝その枠の色を薄く
+    // 外側（どの枠にも入らない）＝薄いグレー、枠の中＝その枠の色を半透明で塗る（重なる所は色が混ざって濃くなる）
     function paintSafeAreaFill(canvas, zones) {
       const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, W, H);
@@ -5203,13 +5203,12 @@
         for (let j = 0; j < ys.length - 1; j++) {
           const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
           const inside = rects.filter(r => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1);
-          if (inside.length === rects.length) continue;
           const w = xs[i + 1] - xs[i], h = ys[j + 1] - ys[j];
           if (!inside.length) {
             ctx.fillStyle = 'rgba(15,23,42,0.28)';
             ctx.fillRect(xs[i], ys[j], w, h);
           } else {
-            ctx.globalAlpha = 0.22 / inside.length;
+            ctx.globalAlpha = 0.14;
             inside.forEach(r => { ctx.fillStyle = r.color; ctx.fillRect(xs[i], ys[j], w, h); });
             ctx.globalAlpha = 1;
           }
@@ -5229,7 +5228,8 @@
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(w / 4));
       canvas.height = Math.max(1, Math.round(h / 4));
-      paintSafeAreaFill(canvas, zones);
+      if (zones.length > 1) paintSafeAreaFill(canvas, zones);
+      else paintSafeAreaFill(canvas, zones.map(z => ({ ...z, color: 'transparent' })));
       const positions = ['tl', 'br', 'bl', 'tr'];
       guide.replaceChildren(canvas, ...zones.map((z, i) => {
         const el = document.createElement('div');
