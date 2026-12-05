@@ -11,6 +11,20 @@ I18N.register('en', {
 });
 
 I18N.registerText('en', {
+  // ── 編集画面の上部バー（shared/editor-toolbar.js）──
+  '編集ツールバー': 'Editor toolbar',
+  '縦横比': 'Aspect ratio',
+  '縦横比 16:9': 'Aspect ratio 16:9', '縦横比 9:16': 'Aspect ratio 9:16', '縦横比 1:1': 'Aspect ratio 1:1',
+  '縦横比 4:5': 'Aspect ratio 4:5', '縦横比 3:4': 'Aspect ratio 3:4', '縦横比 4:3': 'Aspect ratio 4:3',
+  '編集の履歴': 'Edit history',
+  '元に戻す': 'Undo',
+  'やり直す': 'Redo',
+  '元に戻す（⌘Z / Ctrl+Z）': 'Undo (⌘Z / Ctrl+Z)',
+  'やり直す（⇧⌘Z / Ctrl+Y）': 'Redo (⇧⌘Z / Ctrl+Y)',
+  '画像で保存': 'Save image',
+  '最後の場面を PNG 画像で保存（サムネイル用）': 'Save the last frame as a PNG (for thumbnails)',
+  '画像の一部が保存を許可していないため、PNG を作れませんでした': "Couldn't create the PNG because some images don't allow saving.",
+  'PNG の保存に失敗しました': 'Failed to save the PNG.',
   'BGM（有料の曲）': 'BGM (paid tracks)',
   // ── 共通の短い文言 ──
   'GraphRace Studio ロゴ': 'GraphRace Studio logo',

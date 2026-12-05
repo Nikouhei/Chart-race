@@ -53,12 +53,13 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120502" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120503" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
+  <script src="../../shared/editor-toolbar.js?v=2026120501" defer></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -1330,6 +1331,7 @@
           <option value="1:1">1:1</option>
           <option value="9:16" selected>9:16</option>
           <option value="16:9">16:9</option>
+          <option value="4:5">4:5</option>
           <option value="3:4">3:4</option>
           <option value="4:3">4:3</option>
         </select>
@@ -7302,6 +7304,15 @@ ${cols}
           window.GRSExportCTA.init({ startBtn, timelineBar: document.querySelector('.timeline-bar') })
             .forEach(b => window.GRSVideoExport.attach(Object.assign({}, exportCfg, { button: b })));
         }
+        // プレビュー上部のバー（縦横比・元に戻す／やり直す・最後の場面をPNGで保存。shared/editor-toolbar.js）
+        window.GRSEditorToolbar?.init({
+          host: document.querySelector('.preview-area'),
+          aspectSelect: document.getElementById('aspectRatioPreset'),
+          canUndo: () => undoStack.length > 0, undo: undoEdit,
+          canRedo: () => redoStack.length > 0, redo: redoEdit,
+          adapter: Object.assign({}, adapter, { onNotReady: exportCfg.onNotReady }),
+          fileBase: exportCfg.fileBase
+        });
       };
       // 共有スクリプトは defer なので、この時点ではまだ無いことがある
       if (window.GRSVideoExport) attach();
