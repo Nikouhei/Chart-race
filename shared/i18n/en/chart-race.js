@@ -19,6 +19,11 @@ I18N.registerText('en', {
   // ── キャンバスサイズ ──
   'キャンバスサイズ (幅 x 高さ px)': 'Canvas size (W × H px)',
   'アスペクト比': 'Aspect ratio',
+  '9:16 でボタンが重なる範囲を表示（書き出しには出ません）': 'Show where app buttons overlap in 9:16 (not exported)',
+  '読み取り結果': 'What we read',
+  '数値': 'Values',
+  '使う': 'used',
+  '自動で直した点': 'Auto-fixed',
   'カスタム': 'Custom',
   '項目数に応じて高さを自動拡張': 'Grow height with the number of items',
 
@@ -453,6 +458,8 @@ I18N.registerText('en', {
 I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
+  [/^(\d+)件$/, '$1 items'],
+  [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
   [/^数値を(\d+)か所修正$/, 'Fixed $1 numbers'],
   [/^合計行（(.+)）を除外$/, function (m, t) { return 'Removed total row (' + t + ')'; }],
   // 列の説明（A列・C列以降 など）

@@ -1129,6 +1129,15 @@
     #status .status-cleanup { margin-top: 6px; font-size: 11.5px; line-height: 1.5; opacity: 0.85; }
     .data-cleanup-note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; line-height: 1.6; }
     .data-cleanup-note[hidden] { display: none; }
+    .data-cleanup-note .read-result-title { font-weight: 700; margin-bottom: 4px; }
+    .data-cleanup-note .read-result-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+    .data-cleanup-note .read-result-grid dt { color: #047857; opacity: 0.85; }
+    .data-cleanup-note .read-result-grid dd { margin: 0; }
+    .data-cleanup-note .read-result-grid .col-badge { margin-right: 4px; }
+    .safe-area-guide { position: absolute; inset: 0; pointer-events: none; z-index: 50; display: none; }
+    .safe-area-guide.visible { display: block; }
+    .safe-area-guide .safe-zone { position: absolute; top: 14%; bottom: 22%; left: 5%; right: 15%; border: 2px dashed rgba(77,171,247,0.9); box-shadow: 0 0 0 9999px rgba(15,23,42,0.28); border-radius: 6px; }
+    .safe-area-guide .safe-note { position: absolute; left: 5%; bottom: 8%; right: 15%; text-align: center; font: 600 24px/1.4 sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
     .data-cleanup-note .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 6px 0 0; padding: 3px 10px; font-size: 11.5px; border-radius: 4px; border: 1px solid currentColor; background: #fff; color: inherit; cursor: pointer; }
     #status .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
     /* 保存・プロジェクト系ボタン（セカンダリ調） */
@@ -1339,6 +1348,10 @@
       <div class="checkbox-group">
         <input type="checkbox" id="autoHeight">
         <span>項目数に応じて高さを自動拡張</span>
+      </div>
+      <div class="checkbox-group" title="ショート動画アプリのボタンや説明文が重なりやすい範囲を、プレビューだけに表示します">
+        <input type="checkbox" id="showSafeArea" checked>
+        <span>9:16 でボタンが重なる範囲を表示（書き出しには出ません）</span>
       </div>
     </div>
 
@@ -2004,6 +2017,7 @@
         <div id="totalDisplay" class="total-text"></div>
         <div id="sourceDisplay" class="source-text"></div>
         <svg id="svgChart"></svg>
+        <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"><div class="safe-zone"></div><div class="safe-note">この外側はボタンや説明文と重なりやすい範囲</div></div>
       </div>
     </div>
     <div class="timeline-bar">
@@ -4388,38 +4402,54 @@
       } : null);
     }
 
-    // 自動で整えた内容は、データタブのファイル欄の下にだけ出す（プレビュー右上に出すとグラフに重なるため）
+    // 読み取り結果カード：列の役割・項目数・期間・自動で直した内容を、データタブのファイル欄の下に出す
+    // （プレビュー右上に出すとグラフに重なるため）
     function showCleanupNote(report, onKeepTotals) {
       const panelNote = document.getElementById('dataCleanupNote');
+      if (!panelNote) return;
+      panelNote.replaceChildren();
+      const years = getYearColumns(); // 貼り付け直後は全体の years がまだ古いことがあるので、表から数え直す
+      if (!years.length) { panelNote.hidden = true; return; }
+      const roles = getColumnRoles();
+      const L = getColumnLetter;
+      const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+      const badge = (role, text) => el('span', `col-badge role-${role}`, text);
+      const grid = el('dl', 'read-result-grid');
+      const addRow = (label, ...parts) => {
+        grid.appendChild(el('dt', '', label));
+        const dd = el('dd');
+        parts.forEach(p => dd.append(p));
+        grid.appendChild(dd);
+      };
+      const firstYear = years[0], lastYear = years[years.length - 1];
+      const itemCount = csvData.slice(1).filter(row => String(row[csvData.columns[roles.labelIdx]] ?? '').trim()).length;
+      addRow('項目名', badge('label', L(roles.labelIdx)), el('span', '', `${itemCount}件`));
+      addRow('カテゴリ', ...(roles.categoryIdx >= 0 ? [badge('category', L(roles.categoryIdx)), el('span', '', '使う')] : [el('span', '', 'なし')]));
+      addRow('画像', ...(roles.imageIdx >= 0 ? [badge('image', L(roles.imageIdx)), el('span', '', '使う')] : [el('span', '', 'なし')]));
+      addRow('数値', badge('value', `${L(csvData.columns.indexOf(firstYear))}〜${L(csvData.columns.indexOf(lastYear))}`),
+        el('span', '', `${years.length}期間（${getYearLabel(firstYear) || L(csvData.columns.indexOf(firstYear))} 〜 ${getYearLabel(lastYear) || L(csvData.columns.indexOf(lastYear))}）`));
       const note = window.GRSDataCleanup?.describe(report);
-      if (panelNote) { panelNote.hidden = true; panelNote.replaceChildren(); }
-      if (!note) return;
-      const build = className => {
-        const detail = document.createElement('div');
-        detail.className = className;
+      const fixDd = [];
+      if (note) {
         // 1項目ずつ別の要素にする（英語表示の辞書が項目ごとに訳せるように）
         note.split(' / ').forEach((part, index) => {
-          if (index) detail.append(' / ');
-          const span = document.createElement('span');
-          span.textContent = part;
-          detail.appendChild(span);
+          if (index) fixDd.push(' / ');
+          fixDd.push(el('span', '', part));
         });
-        if (report.removedTotals?.length && onKeepTotals) {
-          const undo = document.createElement('button');
-          undo.type = 'button';
-          undo.className = 'status-cleanup-undo';
-          undo.textContent = '合計の行を残す';
-          undo.dataset.track = 'data_cleanup_keep_totals';
-          undo.addEventListener('click', onKeepTotals);
-          detail.appendChild(undo);
-        }
-        return detail;
-      };
-      if (panelNote) {
-        panelNote.appendChild(build('data-cleanup-note-body'));
-        panelNote.hidden = false;
+      } else {
+        fixDd.push(el('span', '', 'なし'));
       }
-      window.grsTrack?.('data_cleanup');
+      addRow('自動で直した点', ...fixDd);
+      panelNote.append(el('div', 'read-result-title', '読み取り結果'), grid);
+      if (report?.removedTotals?.length && onKeepTotals) {
+        const undo = el('button', 'status-cleanup-undo', '合計の行を残す');
+        undo.type = 'button';
+        undo.dataset.track = 'data_cleanup_keep_totals';
+        undo.addEventListener('click', onKeepTotals);
+        panelNote.appendChild(undo);
+      }
+      panelNote.hidden = false;
+      if (note) window.grsTrack?.('data_cleanup');
     }
 
     // SheetJS(XLSX) は xlsx の読込/書出し時のみ使用。初期表示を軽くするため遅延ロードする。
@@ -5082,8 +5112,18 @@
       source.style.color = document.getElementById('sourceColor').value || '#666666';
     }
 
+    // 9:16 のときだけ、縦型ショート動画のボタンと重なりやすい範囲をプレビューに重ねる（data-grs-skip で書き出しには描かない）
+    function updateSafeAreaGuide() {
+      const guide = document.getElementById('safeAreaGuide');
+      if (!guide) return;
+      const w = resolveCanvasWidth(), h = resolveCanvasHeight();
+      const on = document.getElementById('showSafeArea')?.checked && h > 0 && Math.abs(w / h - 9 / 16) < 0.02;
+      guide.classList.toggle('visible', !!on);
+    }
+
     function refreshCurrentPreview({ reset = true } = {}) {
       syncOverlayText();
+      updateSafeAreaGuide();
       if (!years.length) {
         fitToScreen();
         return;
@@ -6401,6 +6441,7 @@ ${cols}
       document.getElementById(id).addEventListener('change', onColumnRoleSettingChange);
     });
     document.getElementById('aspectRatioPreset').addEventListener('change', applyAspectRatioPreset);
+    document.getElementById('showSafeArea').addEventListener('change', updateSafeAreaGuide);
     document.getElementById('canvasWidth').addEventListener('input', () => {
       document.getElementById('aspectRatioPreset').value = 'custom';
       onLayoutSettingChange('canvasWidth');
