@@ -47,6 +47,10 @@
   const ICON = {
     data: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
     chart: '<path d="M4 20V11M10 20V5M16 20v-6M3 20h18"/>',
+    type: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M13.5 17.25h7.5M17.25 13.5V21"/>',
+    elements: '<path d="M4 20V12M10 20V6M16 20v-8M3 20h18"/><circle cx="16" cy="6" r="2.2"/><path d="M17.6 7.6 20 10"/>',
+    text: '<path d="M5 6V4.5h14V6M12 4.5V19.5M9 19.5h6"/>',
+    canvas: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16l3.5-4 3 3 2-2.5L19 16"/>',
     layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M10 9v12"/>',
     style: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
     motion: '<path d="M3 7h6M3 12h9M3 17h6"/><path d="m14 7 7 5-7 5z"/>',
@@ -61,13 +65,16 @@
 
   const STEPS = [
     { key: 'data', label: 'データ', desc: '表を読み込む・確かめる' },
-    { key: 'chart', label: 'グラフ', desc: 'グラフの種類・数値の見せ方・軸' },
-    { key: 'layout', label: 'レイアウト', desc: 'どこに・どの大きさで置くか' },
-    { key: 'style', label: '色・装飾', desc: '色・文字・飾り' },
+    { key: 'type', label: '種類', desc: 'グラフの種類と見せ方' },
+    { key: 'elements', label: 'グラフ要素', desc: 'グラフの中の部品（形・色・ラベル・画像・軸）' },
+    { key: 'text', label: 'テキスト', desc: 'グラフの外の表示（タイトル・年・合計値・凡例）' },
+    { key: 'canvas', label: 'キャンバス', desc: '画面のサイズ・背景・基本の文字' },
     { key: 'motion', label: 'モーション', desc: '動画の長さ・動き方' },
     { key: 'audio', label: '音', desc: 'BGM' }
   ];
   const SAVE_STEP = { key: 'save', label: '保存', desc: '保存済みデータ・バックアップ' };
+  // カードを折りたたみにするステップ（開くのは1枚だけ）
+  const COLLAPSIBLE = ['elements', 'text', 'canvas'];
 
   // グラフの種類カード（一覧はツール切り替えの選択肢から作る。ここは見本の絵と一言だけ）
   const CHART_INFO = {
@@ -145,6 +152,16 @@
     .grs-sec-body > * { margin-bottom: 10px; }
     .grs-sec-body > .setting-row { margin-bottom: 10px; }
     .grs-sec-body > .setting-row:last-child, .grs-sec-body > *:last-child { margin-bottom: 4px; }
+    .grs-sec.is-collapsible { padding: 0; border-top: 0; margin-bottom: 8px; border: 1px solid var(--panel-border, #e5e7eb); border-radius: 12px; background: var(--panel-bg, #fff); }
+    .grs-sec.is-collapsible > h3 { margin: 0; }
+    .grs-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--text-strong, #111); cursor: pointer; border-radius: 12px; }
+    .grs-card-toggle:hover { background: var(--panel-surface-2, #f6f7f9); }
+    .grs-card-toggle:focus-visible { outline: 2px solid var(--accent, #6E62F0); outline-offset: -2px; }
+    .grs-card-toggle svg { width: 16px; height: 16px; color: var(--text-muted, #6b7280); transition: transform .15s; }
+    .grs-sec.is-collapsible.is-open .grs-card-toggle svg { transform: rotate(180deg); }
+    .grs-sec.is-collapsible > .grs-sec-body { display: none; padding: 2px 14px 12px; }
+    .grs-sec.is-collapsible.is-open > .grs-sec-body { display: block; }
+    .grs-step-head + .grs-sec.is-collapsible { margin-top: 10px; }
     .grs-sec-link { all: unset; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent-strong, #5B4FE0); cursor: pointer; }
     .grs-sec-link:hover { text-decoration: underline; }
     .grs-sec-link::after { content: "→"; }
@@ -242,8 +259,9 @@
       html.grs-layout-new .grs-appbar-tool { max-width: 46vw; height: 32px; font-size: 12.5px !important; }
       html.grs-layout-new .grs-appbar #timelineExportBtn { height: 34px; padding: 0 12px; }
       html.grs-layout-new body .preview-area { display: flex !important; flex: 1 1 auto !important; min-height: 0; order: 1; }
-      html.grs-layout-new .grs-rail { order: 2; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--panel-border, #e5e7eb); overflow: visible; }
-      html.grs-layout-new .grs-rail button { padding: 6px 0 5px; font-size: 10.5px; gap: 3px; border-radius: 10px; }
+      html.grs-layout-new .grs-rail { order: 2; flex: 0 0 auto; flex-direction: row; gap: 2px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--panel-border, #e5e7eb); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+      html.grs-layout-new .grs-rail::-webkit-scrollbar { display: none; }
+      html.grs-layout-new .grs-rail button { flex: 0 0 auto; width: auto; min-width: 64px; padding: 6px 6px 5px; font-size: 10.5px; gap: 3px; border-radius: 10px; white-space: nowrap; scroll-snap-align: start; }
       html.grs-layout-new .grs-rail button svg { width: 21px; height: 21px; }
       html.grs-layout-new .grs-rail-spacer, html.grs-layout-new .grs-rail-save { display: none !important; }
       html.grs-layout-new body .control-panel { position: fixed !important; left: 0; right: 0; bottom: var(--grs-tabbar-h, 62px); z-index: 400; height: min(56dvh, 500px) !important; width: auto !important; max-width: none !important; min-width: 0 !important; flex: none !important; padding: 14px 16px 28px !important; overflow-y: auto !important; border-radius: 18px 18px 0 0; border: 1px solid var(--panel-border, #e5e7eb); border-bottom: 0; box-shadow: 0 -10px 30px rgba(0,0,0,.16) !important; transform: translateY(calc(100% + var(--grs-tabbar-h, 62px) + 20px)); transition: transform .24s ease; visibility: hidden; }
@@ -393,8 +411,17 @@
     STEPS.concat(SAVE_STEP).forEach(makeStep);
 
     const addSection = (stepKey, sec) => {
-      const box = el('div', { class: 'grs-sec' });
-      if (sec.title) box.appendChild(el('h3', {}, sec.title));
+      const collapsible = COLLAPSIBLE.includes(stepKey) && !!sec.title;
+      const box = el('div', { class: 'grs-sec' + (collapsible ? ' is-collapsible' : ''), 'data-card': sec.title || '' });
+      if (collapsible) {
+        const h = el('h3', {});
+        const t = el('button', { type: 'button', class: 'grs-card-toggle', 'aria-expanded': 'false' },
+          '<span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+        t.querySelector('span').textContent = sec.title;
+        t.addEventListener('click', () => toggleCard(box));
+        h.appendChild(t);
+        box.appendChild(h);
+      } else if (sec.title) box.appendChild(el('h3', {}, sec.title));
       const secBody = el('div', { class: 'grs-sec-body' });
       box.appendChild(secBody);
       let row = null;
@@ -439,6 +466,18 @@
       });
       if (secBody.children.length) stepEls[stepKey].appendChild(box);
     };
+    // 折りたたみのカード：開くと同じステップのほかのカードは閉じる
+    function toggleCard(box, forceOpen) {
+      const open = forceOpen === true ? true : !box.classList.contains('is-open');
+      const step = box.closest('.grs-step');
+      if (open && step) step.querySelectorAll('.grs-sec.is-collapsible.is-open').forEach(b => { if (b !== box) setCard(b, false); });
+      setCard(box, open);
+    }
+    function setCard(box, open) {
+      box.classList.toggle('is-open', open);
+      const t = box.querySelector('.grs-card-toggle');
+      if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
 
     // 保存（データタブの中にあるので、データのステップを組む前に取り出す）
     const storage = document.querySelector('.storage-panel');
@@ -462,8 +501,14 @@
       sections.forEach(sec => addSection(key, sec));
     });
 
-    // グラフの種類（カード）。グラフのステップの一番上に置く
-    if (stepEls.chart && cfg.chartPicker !== false) buildChartPicker(stepEls.chart, cfg.chartPicker || {});
+    // 各ステップの最初のカードは開いておく
+    COLLAPSIBLE.forEach(k => {
+      const firstCard = stepEls[k] && stepEls[k].querySelector('.grs-sec.is-collapsible');
+      if (firstCard) setCard(firstCard, true);
+    });
+
+    // グラフの種類（カード）。「種類」のステップの一番上に置く
+    if (stepEls.type && cfg.chartPicker !== false) buildChartPicker(stepEls.type, cfg.chartPicker || {});
 
     // 最後に止める時間（書き出し画面の「最後に止める」と同じ設定。書き出し画面を開くとこの値が入っている）
     if (stepEls.motion) addEndHold(stepEls.motion);
@@ -514,7 +559,13 @@
     // 表は「表を開いて編集」で中央に開く。ふだんは中央をプレビューにしておく
     const switchTab = typeof cfg.switchTab === 'function' ? cfg.switchTab : null;
     const showPreview = () => { if (switchTab) switchTab('previewTab'); };
-    api = { go, openTable, closeTable, closeSheet };
+    // openCard：プレビューの部品を押すとそのカードを開く（案B、今後使う）
+    const openCard = (stepKey, title) => {
+      go(stepKey, { open: true });
+      const box = stepEls[stepKey] && stepEls[stepKey].querySelector(`.grs-sec[data-card="${title}"]`);
+      if (box) { if (box.classList.contains('is-collapsible')) toggleCard(box, true); box.scrollIntoView({ block: 'start' }); }
+    };
+    api = { go, openTable, closeTable, closeSheet, openCard };
 
     function openTable() {
       if (!switchTab || isMobile()) return;
@@ -537,6 +588,7 @@
         if (k === key) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
       try { sessionStorage.setItem(STEP_KEY, key); } catch (e) {}
+      if (isMobile() && railBtns[key] && railBtns[key].scrollIntoView) railBtns[key].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       panel.scrollTop = 0;
       if (opts && opts.open && isMobile()) root.classList.add('grs-sheet-open');
     }
