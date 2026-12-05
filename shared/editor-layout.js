@@ -69,6 +69,33 @@
   ];
   const SAVE_STEP = { key: 'save', label: '保存', desc: '保存済みデータ・バックアップ' };
 
+  // グラフの種類カード（一覧はツール切り替えの選択肢から作る。ここは見本の絵と一言だけ）
+  const CHART_INFO = {
+    'bar-chart-race': {
+      desc: '順位の入れ替わりを横棒で見せる',
+      art: '<svg viewBox="0 0 48 34" aria-hidden="true"><rect x="2" y="3" width="40" height="7" rx="1.5" fill="#7F77DD"/><rect x="2" y="13.5" width="29" height="7" rx="1.5" fill="#1D9E75"/><rect x="2" y="24" width="19" height="7" rx="1.5" fill="#D85A30"/></svg>'
+    },
+    'regular-chart': {
+      desc: '推移を線で追いかける',
+      art: '<svg viewBox="0 0 48 34" aria-hidden="true"><path d="M3 29 L14 22 L24 24 L34 12 L45 6" fill="none" stroke="#7F77DD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 31 L14 27 L24 18 L34 20 L45 15" fill="none" stroke="#1D9E75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    'pie-chart-race': {
+      desc: '割合（シェア）の変化を見せる',
+      art: '<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-90 20 20)"><circle cx="20" cy="20" r="14" fill="none" stroke="#7F77DD" stroke-width="8" stroke-dasharray="40 88"/><circle cx="20" cy="20" r="14" fill="none" stroke="#1D9E75" stroke-width="8" stroke-dasharray="27 88" stroke-dashoffset="-40"/><circle cx="20" cy="20" r="14" fill="none" stroke="#D85A30" stroke-width="8" stroke-dasharray="21 88" stroke-dashoffset="-67"/></g></svg>'
+    }
+  };
+  // バーチャートの見せ方（棒の長さはどちらも数値。違うのは項目名・数値・順位の置き方）
+  const STYLE_INFO = {
+    score: {
+      desc: '左に項目名、棒の右に数値',
+      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><text x="2" y="9" font-size="7" fill="#5F5E5A">日本</text><rect x="22" y="3" width="70" height="7" rx="1.5" fill="#7F77DD"/><text x="96" y="9" font-size="7" fill="#3C3489">120</text><text x="2" y="21" font-size="7" fill="#5F5E5A">米国</text><rect x="22" y="15" width="48" height="7" rx="1.5" fill="#AFA9EC"/><text x="74" y="21" font-size="7" fill="#3C3489">80</text><text x="2" y="33" font-size="7" fill="#5F5E5A">中国</text><rect x="22" y="27" width="28" height="7" rx="1.5" fill="#CECBF6"/><text x="54" y="33" font-size="7" fill="#3C3489">45</text></svg>'
+    },
+    ranking: {
+      desc: '左に順位、棒の右に項目名・中に数値',
+      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><text x="2" y="9" font-size="7" fill="#5F5E5A">1位</text><rect x="16" y="3" width="70" height="7" rx="1.5" fill="#7F77DD"/><text x="80" y="9" font-size="6" fill="#fff" text-anchor="end">120</text><text x="90" y="9" font-size="7" fill="#3C3489">日本</text><text x="2" y="21" font-size="7" fill="#5F5E5A">2位</text><rect x="16" y="15" width="48" height="7" rx="1.5" fill="#AFA9EC"/><text x="58" y="21" font-size="6" fill="#fff" text-anchor="end">80</text><text x="68" y="21" font-size="7" fill="#3C3489">米国</text><text x="2" y="33" font-size="7" fill="#5F5E5A">3位</text><rect x="16" y="27" width="28" height="7" rx="1.5" fill="#CECBF6"/><text x="40" y="33" font-size="6" fill="#3C3489" text-anchor="end">45</text><text x="48" y="33" font-size="7" fill="#3C3489">中国</text></svg>'
+    }
+  };
+
   const CSS = `
     html.grs-layout-pending body { visibility: hidden; }
 
@@ -121,6 +148,30 @@
     .grs-sec-link { all: unset; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent-strong, #5B4FE0); cursor: pointer; }
     .grs-sec-link:hover { text-decoration: underline; }
     .grs-sec-link::after { content: "→"; }
+
+    /* ---- グラフの種類 ---- */
+    .grs-chart-list { display: flex; flex-direction: column; gap: 8px; }
+    .grs-chart-card { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--panel-border, #e5e7eb); background: var(--panel-bg, #fff); cursor: pointer; }
+    .grs-chart-card:hover { border-color: var(--accent, #6E62F0); }
+    .grs-chart-card:focus-visible { outline: 2px solid var(--accent, #6E62F0); outline-offset: 1px; }
+    .grs-chart-card.is-current { border: 2px solid var(--accent, #6E62F0); padding: 9px; background: var(--accent-soft, rgba(110,98,240,0.08)); cursor: default; }
+    .grs-chart-thumb { flex: none; width: 64px; height: 48px; border-radius: 8px; border: 1px solid var(--panel-border, #e5e7eb); background: #fff; display: flex; align-items: center; justify-content: center; }
+    .grs-chart-thumb svg { width: 48px; height: 36px; }
+    .grs-chart-name { font-size: 13.5px; font-weight: 700; color: var(--text-strong, #111); }
+    .grs-chart-desc { font-size: 11.5px; color: var(--text-muted, #6b7280); margin-top: 2px; }
+    .grs-chart-card.is-current .grs-chart-name { color: var(--accent-strong, #5B4FE0); }
+    .grs-chart-check { margin-left: auto; flex: none; width: 20px; height: 20px; color: var(--accent, #6E62F0); }
+    .grs-style-box { margin: 0 0 4px 12px; padding: 2px 0 4px 12px; border-left: 2px solid color-mix(in srgb, var(--accent, #6E62F0) 40%, transparent); }
+    .grs-style-label { font-size: 11px; color: var(--text-muted, #6b7280); margin: 4px 0 6px; }
+    .grs-style-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grs-style-opt { all: unset; box-sizing: border-box; display: block; padding: 8px; border-radius: 10px; border: 1px solid var(--panel-border, #e5e7eb); background: var(--panel-bg, #fff); cursor: pointer; }
+    .grs-style-opt:hover { border-color: var(--accent, #6E62F0); }
+    .grs-style-opt:focus-visible { outline: 2px solid var(--accent, #6E62F0); outline-offset: 1px; }
+    .grs-style-opt.is-on { border: 2px solid var(--accent, #6E62F0); padding: 7px; }
+    .grs-style-opt svg { display: block; width: 100%; height: auto; }
+    .grs-style-name { font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--text-strong, #111); }
+    .grs-style-desc { font-size: 10.5px; line-height: 1.5; color: var(--text-muted, #6b7280); }
+    .grs-chart-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; font-size: 11px; color: var(--text-muted, #6b7280); }
 
     /* ---- データのステップ ---- */
     .grs-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; width: 100%; min-height: 150px; margin: 8px 0 12px; padding: 20px 16px; border: 2px dashed color-mix(in srgb, var(--accent, #6E62F0) 45%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--accent, #6E62F0) 4%, var(--panel-bg, #fff)); text-align: center; cursor: pointer; outline: none; transition: background .15s, border-color .15s; }
@@ -411,6 +462,9 @@
       sections.forEach(sec => addSection(key, sec));
     });
 
+    // グラフの種類（カード）。グラフのステップの一番上に置く
+    if (stepEls.chart && cfg.chartPicker !== false) buildChartPicker(stepEls.chart, cfg.chartPicker || {});
+
     // 最後に止める時間（書き出し画面の「最後に止める」と同じ設定。書き出し画面を開くとこの値が入っている）
     if (stepEls.motion) addEndHold(stepEls.motion);
 
@@ -439,6 +493,7 @@
       const left = Array.from(document.querySelectorAll('#settingsTab input, #settingsTab select, #settingsTab textarea, #settingsTab button'))
         .filter(n => n.type !== 'hidden' && !n.closest('[hidden]') && !n.classList.contains('accordion-toggle')
           && !/display:\s*none/.test(n.closest('.input-group')?.getAttribute('style') || '')
+          && !n.dataset.grsReplaced
           && !['startBtn', 'exportVideoBtn'].includes(n.id));
       if (left.length) console.warn('[layout] ステップに載っていない部品', left.map(n => n.id || n.name || n.outerHTML.slice(0, 60)));
     }
@@ -498,6 +553,66 @@
 
     requestAnimationFrame(() => root.classList.remove('grs-layout-pending'));
     return api;
+  }
+
+  function buildChartPicker(step, opts) {
+    const toolSel = document.getElementById('chartToolSwitcher');
+    if (!toolSel) return;
+    toolSel.dataset.grsReplaced = '1';
+    const box = el('div', { class: 'grs-sec grs-chart-sec' }, '<h3>グラフの種類</h3>');
+    const list = el('div', { class: 'grs-chart-list', role: 'radiogroup', 'aria-label': 'グラフの種類' });
+    box.appendChild(list);
+    const check = '<svg class="grs-chart-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+    const styleSel = opts.styleSelect ? document.getElementById(opts.styleSelect) : null;
+
+    const render = () => {
+      list.replaceChildren();
+      Array.from(toolSel.options).forEach(o => {
+        const info = CHART_INFO[o.value] || {};
+        const current = o.value === toolSel.value;
+        const card = el('button', { type: 'button', class: 'grs-chart-card' + (current ? ' is-current' : ''), id: 'grsChart_' + o.value, role: 'radio', 'aria-checked': current ? 'true' : 'false' },
+          `<span class="grs-chart-thumb">${info.art || ''}</span><span><span class="grs-chart-name"></span>${info.desc ? `<span class="grs-chart-desc" style="display:block">${info.desc}</span>` : ''}</span>` + (current ? check : ''));
+        card.querySelector('.grs-chart-name').textContent = o.textContent;
+        if (!current) card.addEventListener('click', () => {
+          toolSel.value = o.value;
+          toolSel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        list.appendChild(card);
+        // バーチャートの見せ方（データスコア／ランキング）は、選んでいるカードのすぐ下に出す
+        if (current && styleSel && styleSel.tagName === 'SELECT') {
+          styleSel.dataset.grsReplaced = '1';
+          const sbox = el('div', { class: 'grs-style-box' }, '<div class="grs-style-label">見せ方</div>');
+          const grid = el('div', { class: 'grs-style-opts', role: 'radiogroup', 'aria-label': '見せ方' });
+          Array.from(styleSel.options).forEach(so => {
+            const sinfo = STYLE_INFO[so.value] || {};
+            const on = styleSel.value === so.value;
+            const b = el('button', { type: 'button', class: 'grs-style-opt' + (on ? ' is-on' : ''), id: 'grsStyle_' + so.value, role: 'radio', 'aria-checked': on ? 'true' : 'false' },
+              (sinfo.art || '') + '<div class="grs-style-name"></div>' + (sinfo.desc ? `<div class="grs-style-desc">${sinfo.desc}</div>` : ''));
+            b.querySelector('.grs-style-name').textContent = so.textContent;
+            b.addEventListener('click', () => {
+              if (styleSel.value === so.value) return;
+              styleSel.value = so.value;
+              styleSel.dispatchEvent(new Event('change', { bubbles: true }));
+              render();
+            });
+            grid.appendChild(b);
+          });
+          sbox.appendChild(grid);
+          list.appendChild(sbox);
+        }
+      });
+    };
+    render();
+    // 保存データの読み込みなどで値が変わったときも合わせる
+    new MutationObserver(render).observe(toolSel, { childList: true });
+    if (styleSel) {
+      styleSel.addEventListener('change', render);
+      let last = styleSel.value;
+      setInterval(() => { if (styleSel.value !== last) { last = styleSel.value; render(); } }, 800);
+    }
+    box.appendChild(el('div', { class: 'grs-chart-note' }, '<span>切り替えても、今のデータはそのまま引き継がれます</span>'));
+    const head = step.querySelector('.grs-step-head');
+    step.insertBefore(box, head ? head.nextSibling : step.firstChild);
   }
 
   function addEndHold(step) {
