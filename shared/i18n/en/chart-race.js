@@ -21,7 +21,7 @@ I18N.registerText('en', {
   'アスペクト比': 'Aspect ratio',
   'セーフエリア': 'Safe area',
   'セーフエリアを表示': 'Show safe area',
-  '点線の外は、ショート動画（Shorts・TikTok・リール）のボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame, Shorts/TikTok/Reels buttons and captions may cover your video. Keep key text inside. Preview only; not exported.',
+  '点線の外（上14%・下35%・左11%・右17%）は、ショート動画（Shorts・TikTok・リール）のボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame (top 14%, bottom 35%, left 11%, right 17%), Shorts/TikTok/Reels buttons and captions may cover your video. Keep key text inside. Preview only; not exported.',
   '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。': 'Outside the dotted frame (5% on each side), some screens and players may crop or cover your video. Keep key text inside. Preview only; not exported.',
   '読み取り結果': 'What we read',
   '数値': 'Values',

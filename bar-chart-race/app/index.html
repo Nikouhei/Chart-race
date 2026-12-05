@@ -53,7 +53,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120505" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120506" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
@@ -1137,9 +1137,8 @@
     .safe-area-guide { position: absolute; inset: 0; pointer-events: none; z-index: 50; display: none; }
     .safe-area-guide.visible { display: block; }
     .safe-area-guide .safe-zone { position: absolute; top: 5%; bottom: 5%; left: 5%; right: 5%; border: 2px dashed rgba(77,171,247,0.9); box-shadow: 0 0 0 9999px rgba(15,23,42,0.28); border-radius: 6px; }
-    .safe-area-guide.vertical .safe-zone { top: 14%; bottom: 22%; left: 5%; right: 15%; }
-    .safe-area-guide .safe-note { display: none; }
-    .safe-area-guide.vertical .safe-note { display: block; position: absolute; left: 5%; bottom: 8%; right: 15%; text-align: center; font: 600 24px/1.4 sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+    /* TikTok 公式テンプレートの実測（上12.5%・下34%・左右11%・右下アイコン列17%）と Meta Reels の目安（上14%・下35%・左右6%）を両方満たす枠 */
+    .safe-area-guide.vertical .safe-zone { top: 14%; bottom: 35%; left: 11%; right: 17%; }
     .data-cleanup-note .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 6px 0 0; padding: 3px 10px; font-size: 11.5px; border-radius: 4px; border: 1px solid currentColor; background: #fff; color: inherit; cursor: pointer; }
     #status .status-cleanup-undo { display: inline-block; width: auto; min-height: 0; margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
     /* 保存・プロジェクト系ボタン（セカンダリ調） */
@@ -2024,7 +2023,7 @@
         <div id="totalDisplay" class="total-text"></div>
         <div id="sourceDisplay" class="source-text"></div>
         <svg id="svgChart"></svg>
-        <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"><div class="safe-zone"></div><div class="safe-note">この外側はボタンや説明文と重なりやすい範囲</div></div>
+        <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"><div class="safe-zone"></div></div>
       </div>
     </div>
     <div class="timeline-bar">
@@ -5129,7 +5128,7 @@
       guide.classList.toggle('vertical', vertical);
       const hint = document.getElementById('safeAreaHint');
       if (hint) hint.textContent = vertical
-        ? '点線の外は、ショート動画（Shorts・TikTok・リール）のボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。'
+        ? '点線の外（上14%・下35%・左11%・右17%）は、ショート動画（Shorts・TikTok・リール）のボタンや説明文と重なりやすい範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。'
         : '点線の外（四辺5%）は、表示する端末や再生画面によって切れたり隠れたりすることがある範囲です。大事な文字は枠の中に。プレビューだけの表示で、書き出しには出ません。';
     }
 
