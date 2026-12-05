@@ -143,13 +143,35 @@
     var draft = window.loadSessionDraft(toolId);
     if (!draft || !draft.payload) return;
 
-    var when = '';
+    var when = window.formatShortDateTime(draft.savedAt);
+    window.showContinueBar({
+      message: when ? '前回の続き（' + when + '）が残っています。' : '前回の続きが残っています。',
+      primaryLabel: '復元',
+      secondaryLabel: '破棄',
+      onPrimary: function () {
+        window.clearSessionDraft(toolId);
+        try { onRestore(draft.payload); } catch (e) {}
+      },
+      onSecondary: function () { window.clearSessionDraft(toolId); }
+    });
+  };
+
+  // 「12/05 22:48」のような短い日時（表示言語に合わせる）
+  window.formatShortDateTime = function (value) {
     try {
+      var d = new Date(value);
+      if (isNaN(d.getTime())) return '';
       var fmtLocale = (window.I18N && window.I18N.formatLocale) ? window.I18N.formatLocale() : 'ja-JP';
-      when = new Date(draft.savedAt).toLocaleString(fmtLocale, {
-        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-      });
-    } catch (e) {}
+      return d.toLocaleString(fmtLocale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  };
+
+  // 画面上部に出す控えめなバナー（前回の続き など）。
+  // opts: { message, primaryLabel, secondaryLabel, onPrimary, onSecondary }。どちらのボタンでも閉じる
+  window.showContinueBar = function (opts) {
+    opts = opts || {};
+    var old = document.querySelector('.cts-restore-bar');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
 
     // スマホ幅では縦積みに切り替えるためのレスポンシブCSSを一度だけ注入する。
     // インラインスタイルより優先度が低いため !important で上書きする。
@@ -178,9 +200,7 @@
     ].join(';');
 
     var msg = document.createElement('span');
-    msg.textContent = when
-      ? '前回の続き（' + when + '）が残っています。'
-      : '前回の続きが残っています。';
+    msg.textContent = opts.message || '';
     msg.style.cssText = 'flex:1;min-width:0;';
 
     function makeBtn(label, primary) {
@@ -197,19 +217,18 @@
       return b;
     }
 
-    var restoreBtn = makeBtn('復元', true);
-    var discardBtn = makeBtn('破棄', false);
+    var restoreBtn = makeBtn(opts.primaryLabel || 'OK', true);
+    var discardBtn = makeBtn(opts.secondaryLabel || '閉じる', false);
 
     function remove() { if (bar.parentNode) bar.parentNode.removeChild(bar); }
 
     restoreBtn.addEventListener('click', function () {
-      window.clearSessionDraft(toolId);
       remove();
-      try { onRestore(draft.payload); } catch (e) {}
+      try { if (opts.onPrimary) opts.onPrimary(); } catch (e) {}
     });
     discardBtn.addEventListener('click', function () {
-      window.clearSessionDraft(toolId);
       remove();
+      try { if (opts.onSecondary) opts.onSecondary(); } catch (e) {}
     });
 
     var btns = document.createElement('div');

@@ -53,11 +53,12 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120710" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120711" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
-  <script src="../../shared/registry.js?v=20261026"></script>
-  <script src="../../shared/project-store.js?v=20261205"></script>
+  <script src="../../shared/registry.js?v=20261205"></script>
+  <script src="../../shared/project-store.js?v=2026120502"></script>
+  <script src="../../shared/project-manager.js?v=20261205"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
@@ -2143,7 +2144,7 @@
       <div class="storage-panel">
         <label>保存済みデータ</label>
         <div class="storage-actions">
-          <button type="button" id="saveProjectBtn" disabled>保存</button>
+          <button type="button" id="saveProjectBtn" disabled>名前を付ける</button>
           <button type="button" id="exportProjectBtn" disabled>バックアップ</button>
           <button type="button" id="importProjectBtn" class="wide">バックアップ読込</button>
           <input type="file" id="projectImportFile" accept="application/json,.json" hidden>
@@ -2538,11 +2539,6 @@
       document.getElementById('exportProjectBtn').disabled = !hasData;
     }
 
-    // 保存済みデータは IndexedDB（shared/project-store.js）。新しい順の配列を返す Promise
-    function getStoredProjects() {
-      return window.GRSProjectStore.list().catch(() => []);
-    }
-
     function getProjectSettingsSnapshot() {
       const settings = {};
       PROJECT_SETTING_IDS.forEach(id => {
@@ -2794,117 +2790,6 @@
       return (window.I18N && window.I18N.translate) ? window.I18N.translate(ja) : ja;
     }
 
-    function formatSavedAt(value) {
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return '';
-      const fmtLocale = (window.I18N && window.I18N.formatLocale) ? window.I18N.formatLocale() : 'ja-JP';
-      return date.toLocaleString(fmtLocale, {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function renderStorageItems(projects) {
-      return projects.map(project => {
-        const rowCount = Math.max(0, project.data?.rows?.length ? project.data.rows.length - 1 : 0);
-        const yearCount = Math.max(0, (project.data?.columns?.length || 0) - 2);
-        return `
-          <div class="storage-item" data-project-id="${escapeHtml(project.id)}">
-            <div class="storage-item-title">${escapeHtml(project.name || '無題のデータ')}</div>
-            <div class="storage-item-meta">${escapeHtml(formatSavedAt(project.savedAt))} / ${rowCount}行 / ${yearCount}期間</div>
-            <div class="storage-item-actions">
-              <button type="button" data-storage-action="load">復元</button>
-              <button type="button" class="danger" data-storage-action="delete">削除</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function renderStorageList() {
-      const list = document.getElementById('storageList');
-      if (!list) return;
-      const projects = await getStoredProjects();
-      if (!projects.length) {
-        list.innerHTML = '<div class="storage-empty">まだ保存されていません。データを読み込んだ後に「保存」を押してください。</div>';
-        return;
-      }
-
-      const visibleProjects = projects.length >= 3 ? projects.slice(0, 2) : projects;
-      const showAllButton = projects.length >= 3
-        ? `<button type="button" class="storage-show-all" id="storageShowAllBtn">全て表示（${projects.length}件）</button>`
-        : '';
-      list.innerHTML = renderStorageItems(visibleProjects) + showAllButton;
-    }
-
-    async function renderStorageModalList() {
-      const modalList = document.getElementById('storageModalList');
-      if (!modalList) return;
-      const projects = await getStoredProjects();
-      modalList.innerHTML = projects.length
-        ? renderStorageItems(projects)
-        : '<div class="storage-empty">まだ保存されていません。</div>';
-    }
-
-    function openStorageSelectModal() {
-      renderStorageModalList();
-      document.getElementById('storageSelectModal')?.classList.add('active');
-    }
-
-    function closeStorageSelectModal() {
-      document.getElementById('storageSelectModal')?.classList.remove('active');
-    }
-
-    async function handleStorageAction(button) {
-      const item = button.closest('.storage-item');
-      const projectId = item?.dataset.projectId;
-      const projects = await getStoredProjects();
-      const project = projects.find(entry => entry.id === projectId);
-      if (!project) return;
-
-      if (button.dataset.storageAction === 'load') {
-        try {
-          loadProjectPayload(project);
-          closeStorageSelectModal();
-        } catch (err) {
-          document.getElementById('status').innerText = "✕ 復元失敗: " + err.message;
-        }
-        return;
-      }
-
-      if (button.dataset.storageAction === 'delete') {
-        if (!window.confirm(`「${project.name || '無題のデータ'}」を削除しますか？`)) return;
-        try {
-          await window.GRSProjectStore.remove(projectId);
-        } catch (err) {
-          document.getElementById('status').innerText = '✕ 削除できませんでした';
-          return;
-        }
-        await renderStorageList();
-        await renderStorageModalList();
-        if (!(await getStoredProjects()).length) closeStorageSelectModal();
-        document.getElementById('status').innerText = '✓ 保存済みデータを削除しました';
-      }
-    }
-
-    function saveCurrentProject() {
-      if (!csvData.length || !csvData.columns?.length) return;
-      commitCellEdit();
-      const fallbackName = document.getElementById('titleInput').value.trim() || `チャートデータ ${formatSavedAt(new Date().toISOString())}`;
-      const name = window.prompt('保存名を入力してください', fallbackName);
-      if (name === null) return;
-      const cleanName = name.trim() || fallbackName;
-      window.GRSProjectStore.add(makeProjectPayload(cleanName)).then(() => {
-        renderStorageList();
-        document.getElementById('status').innerText = `✓ 「${cleanName}」を保存しました`;
-      }).catch(() => {
-        document.getElementById('status').innerText = '✕ 保存できませんでした。バックアップ書き出しを使ってください';
-      });
-    }
-
     function validateProjectPayload(project) {
       if (!project?.data?.rows?.length || !project.data.columns?.length || project.data.columns.length < 2) {
         throw new Error('保存データの形式が正しくありません');
@@ -2923,7 +2808,8 @@
       return out;
     }
 
-    function loadProjectPayload(project) {
+    // source: project（一覧から）/ sample / handoff（ツール切替）/ import（バックアップ読込）。自動保存の扱いが変わる
+    function loadProjectPayload(project, source = 'project') {
       validateProjectPayload(project);
       stopPlayback();
       undoStack = [];
@@ -2958,6 +2844,7 @@
       document.getElementById('status').innerText = project.name === '__active__'
         ? '✓ 編集中のデータを引き継ぎました'
         : `✓ 「${project.name || '保存済みデータ'}」を復元しました`;
+      window.GRSProjects?.onProjectLoaded(project, source);
     }
 
     function exportCurrentProject() {
@@ -2975,16 +2862,8 @@
       reader.onload = event => {
         try {
           const project = validateProjectPayload(JSON.parse(event.target.result));
-          loadProjectPayload(project);
-          window.GRSProjectStore.add({
-            ...project,
-            id: `project-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            savedAt: new Date().toISOString()
-          }).then(() => {
-            renderStorageList();
-          }).catch(() => {
-            document.getElementById('status').innerText = '✓ 復元しました。ブラウザ内保存には失敗したため、バックアップファイルを保管してください';
-          });
+          // 一覧には新しい項目として自動で入る（shared/project-manager.js）
+          loadProjectPayload(project, 'import');
         } catch (err) {
           document.getElementById('status').innerText = "✕ バックアップ読込失敗: " + err.message;
         } finally {
@@ -4488,6 +4367,8 @@
       updateProjectActionButtons();
       resetFileInput();
       if (rolesChanged) onColumnRoleSettingChange();
+      // 新しく読み込んだデータは一覧に自動で入る（合計行を戻すだけの読み直しは同じ項目のまま）
+      window.GRSProjects?.onDataLoaded({ keep: keepTotals });
     }
 
     // 列の中身（B列・C列）から カテゴリ列・画像列 の有無を推定し、設定と違えば切り替える。切り替えたら新しい設定を返す
@@ -6682,7 +6563,6 @@
     updateDataFormatHint();
     defaultProjectSettings = getProjectSettingsSnapshot();
     previousBarColorMode = document.getElementById('barColorMode')?.value || 'pattern';
-    renderStorageList();
     renderDataEditor();
     updateProjectActionButtons();
 
@@ -6695,7 +6575,7 @@
         if (targetId === 'pie-chart-race') return; // 自分自身は何もしない
         try { commitCellEdit(); } catch (err) {}
         const payload = (typeof hasEditableContent === 'function' && hasEditableContent())
-          ? makeProjectPayload('__active__')
+          ? { ...makeProjectPayload('__active__'), ...(window.GRSProjects?.handoffInfo() || {}) }
           : null;
         window.saveActiveProjectAndGo(targetId, payload);
       });
@@ -6790,7 +6670,7 @@ ${cols}
         try {
           const res = await fetch(`../samples/${file}`, { cache: 'no-cache' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          loadProjectPayload(validateProjectPayload(await res.json()));
+          loadProjectPayload(validateProjectPayload(await res.json()), 'sample');
           switchPanelTab('settingsTab');
           // URLから sample を除去（リロード時の再読込＝編集消失を防止）
           // ?lang= は残す（表示言語を保つ）
@@ -6807,7 +6687,7 @@ ${cols}
       const handoff = window.consumeActiveProject();
       if (handoff) {
         try {
-          loadProjectPayload(handoff);
+          loadProjectPayload(handoff, 'handoff');
           handoffLoaded = true;
         } catch (err) {
           document.getElementById('status').innerText = '引き継ぎデータを読み込めませんでした: ' + err.message;
@@ -6819,9 +6699,8 @@ ${cols}
     function persistSessionDraft() {
       if (!window.saveSessionDraft) return;
       try { commitCellEdit(); } catch (e) {}
-      if (typeof hasEditableContent === 'function' && hasEditableContent()) {
-        window.saveSessionDraft('pie-chart-race', makeProjectPayload('前回の続き'));
-      }
+      // 自動保存し終わっていない変更だけ、下書き（localStorage）に残す。次に開いたとき一覧へ戻る
+      window.GRSProjects?.persistDraft();
     }
     // pagehide が離脱時に最も確実。モバイル等の取りこぼしに備え hidden でも保存。
     window.addEventListener('pagehide', persistSessionDraft);
@@ -6829,18 +6708,23 @@ ${cols}
       if (document.visibilityState === 'hidden') persistSessionDraft();
     });
 
-    // --- 引き継ぎ・サンプル読込が無いときだけ、前回の自動下書きから復元を提案 ---
-    if (!sampleId && !handoffLoaded && window.offerSessionDraftRestore) {
-      window.offerSessionDraftRestore('pie-chart-race', payload => {
-        try {
-          loadProjectPayload(payload);
-        } catch (err) {
-          document.getElementById('status').innerText = '前回の続きを読み込めませんでした: ' + err.message;
-        }
-      });
-    }
+    // --- 保存済みデータ（自動保存・一覧・前回の続き）。shared/project-manager.js ---
+    // 引き継ぎ・サンプル読込が無いときだけ「前回の続き」を出す
+    window.GRSProjects?.init({
+      toolId: 'pie-chart-race',
+      hasContent: () => hasEditableContent(),
+      makePayload: name => makeProjectPayload(name),
+      loadPayload: project => loadProjectPayload(project, 'project'),
+      getStage: () => document.getElementById('chartArea'),
+      getDefaultName: () => {
+        const title = document.getElementById('titleInput')?.value.trim();
+        if (title) return title;
+        const file = document.getElementById('selectedFileName')?.innerText.trim() || '';
+        return file === '選択されていません' ? '' : file.replace(/\.(csv|tsv|txt|xlsx?|json)$/i, '');
+      },
+      offerContinue: !sampleId && !handoffLoaded
+    });
 
-    document.getElementById('saveProjectBtn').addEventListener('click', saveCurrentProject);
     document.getElementById('exportProjectBtn').addEventListener('click', exportCurrentProject);
     document.getElementById('importProjectBtn').addEventListener('click', () => {
       document.getElementById('projectImportFile').click();
@@ -6849,24 +6733,6 @@ ${cols}
       const file = e.target.files[0];
       if (!file) return;
       importProjectFile(file);
-    });
-    document.getElementById('storageList').addEventListener('click', e => {
-      if (e.target.closest('#storageShowAllBtn')) {
-        openStorageSelectModal();
-        return;
-      }
-      const button = e.target.closest('button[data-storage-action]');
-      if (!button) return;
-      handleStorageAction(button);
-    });
-    document.getElementById('storageModalList').addEventListener('click', e => {
-      const button = e.target.closest('button[data-storage-action]');
-      if (!button) return;
-      handleStorageAction(button);
-    });
-    document.getElementById('storageSelectClose').addEventListener('click', closeStorageSelectModal);
-    document.getElementById('storageSelectModal').addEventListener('click', e => {
-      if (e.target.id === 'storageSelectModal') closeStorageSelectModal();
     });
 
     const panelResizer = document.getElementById('panelResizer');

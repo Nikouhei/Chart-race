@@ -10,7 +10,8 @@
  *
  * 使い方（どれも Promise を返す）:
  *   GRSProjectStore.list()        … 新しい順の配列
- *   GRSProjectStore.add(project)  … 1件追加（project.id が必要）
+ *   GRSProjectStore.get(id)       … 1件（なければ null）
+ *   GRSProjectStore.add(project)  … 1件追加。同じ id があれば上書き（project.id が必要）
  *   GRSProjectStore.remove(id)    … 1件削除
  */
 (function () {
@@ -122,12 +123,24 @@
     });
   }
 
+  function get(id) {
+    return getDb().then(function (db) {
+      var legacy = readLegacy().filter(function (p) { return p && p.id === id; })[0] || null;
+      if (!db) return legacy;
+      var tx = db.transaction(STORE, 'readonly');
+      return reqToPromise(tx.objectStore(STORE).get(id)).then(function (row) { return row || legacy; });
+    });
+  }
+
   function add(project) {
     if (!project || !project.id) return Promise.reject(new Error('id がありません'));
     return getDb().then(function (db) {
       if (!db) {
-        var projects = readLegacy();
-        projects.unshift(project);
+        // localStorage には画像（サムネイルの Blob）を入れられないので外す。同じ id があれば置き換える
+        var plain = {};
+        Object.keys(project).forEach(function (k) { if (k !== 'thumb') plain[k] = project[k]; });
+        var projects = readLegacy().filter(function (p) { return p && p.id !== project.id; });
+        projects.unshift(plain);
         writeLegacy(projects);
         return;
       }
@@ -152,6 +165,7 @@
 
   window.GRSProjectStore = {
     list: list,
+    get: get,
     add: add,
     remove: remove,
     isFallback: function () { return useLegacy; }
