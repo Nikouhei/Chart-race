@@ -17,6 +17,7 @@
  *     canRedo: () => redoStack.length > 0, redo: redoEdit,
  *     adapter,            // video-export.js と同じ adapter（PNG 保存に使う）
  *     fileBase: 'bar-chart-race',
+ *     onLayoutChange: fitToScreen,  // プレビュー枠の大きさが変わったときに縮尺を計算し直す
  *   });
  *
  * 計測:
@@ -201,6 +202,27 @@
 
     cfg.host.insertBefore(bar, cfg.host.firstChild);
     cfg.host.classList.add('has-grs-toolbar');
+    // バーを差し込むとプレビュー枠が低くなる。ツールは読み込み直後にキャンバスの縮尺を決めているので、
+    // 枠の大きさが変わったら縮尺を計算し直してもらう（他ツールから移ってきた直後に大きく表示される不具合の対策）
+    if (typeof cfg.onLayoutChange === 'function') {
+      const wrapper = cfg.host.querySelector('#chartAreaWrapper') || cfg.host;
+      let last = '';
+      let frame = 0;
+      const refit = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { try { cfg.onLayoutChange(); } catch (e) {} });
+      };
+      refit();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(entries => {
+          const r = entries[0] && entries[0].contentRect;
+          const key = r ? Math.round(r.width) + 'x' + Math.round(r.height) : '';
+          if (key === last) return;
+          last = key;
+          refit();
+        }).observe(wrapper);
+      }
+    }
 
     // 状態の同期：縦横比はツール側のコードが value を直接書き換えることがある（幅を手で変えると custom、
     // 保存データの復元など）ので、軽い間隔で見に行く

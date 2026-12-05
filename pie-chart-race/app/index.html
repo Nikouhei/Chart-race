@@ -59,7 +59,7 @@
   <script src="../../shared/registry.js?v=20261026"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
-  <script src="../../shared/editor-toolbar.js?v=2026120502" defer></script>
+  <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -7309,7 +7309,8 @@ ${cols}
           canUndo: () => undoStack.length > 0, undo: undoEdit,
           canRedo: () => redoStack.length > 0, redo: redoEdit,
           adapter: Object.assign({}, adapter, { onNotReady: exportCfg.onNotReady }),
-          fileBase: exportCfg.fileBase
+          fileBase: exportCfg.fileBase,
+          onLayoutChange: fitToScreen
         });
       };
       // 共有スクリプトは defer なので、この時点ではまだ無いことがある
