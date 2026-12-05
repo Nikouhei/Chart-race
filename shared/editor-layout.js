@@ -134,16 +134,35 @@
     .grs-data-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
     .grs-data-ways-label { width: 100%; font-size: 11.5px; color: var(--text-muted, #6b7280); }
     .grs-data-ways .grs-ai-btn, .grs-btn-sub { width: auto !important; margin: 0 !important; }
-    .grs-btn-sub { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--panel-border, #d9dbe1); background: var(--panel-bg, #fff); font-size: 12.5px; font-weight: 600; color: var(--text-main, #222); cursor: pointer; }
+    .grs-btn-sub { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--panel-border, #d9dbe1); background: var(--panel-bg, #fff); font-size: 12.5px; font-weight: 600; color: var(--text-main, #222); cursor: pointer; }
     .grs-btn-sub:hover { border-color: var(--accent, #6E62F0); color: var(--accent-strong, #5B4FE0); }
     .grs-btn-sub svg { width: 16px; height: 16px; }
-    .grs-open-table { width: 100%; justify-content: center; height: 40px; margin: 2px 0 12px; }
+    .grs-open-table { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 40px; margin: 2px 0 12px; border-radius: 999px; background: var(--accent, #6E62F0); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .grs-open-table:hover { background: var(--accent-strong, #5B4FE0); }
+    .grs-open-table:focus-visible { outline: 2px solid var(--accent, #6E62F0); outline-offset: 2px; }
+    .grs-open-table svg { width: 17px; height: 17px; }
+    #dataTab:not(.grs-has-data) .grs-open-table { display: none; }
+    .grs-drop-change { display: none; }
+    #dataTab:not(.grs-has-data) .input-group:has(#useCategoryColumn) { display: none; }
+    #dataTab.grs-has-data .grs-drop { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 0; margin: 2px 0 10px; padding: 7px 12px; border-width: 1.5px; border-radius: 10px; }
+    #dataTab.grs-has-data .grs-drop > svg { width: 18px; height: 18px; flex: none; }
+    #dataTab.grs-has-data .grs-drop-title, #dataTab.grs-has-data .grs-drop-sub { display: none; }
+    #dataTab.grs-has-data .grs-drop .file-picker-row { flex: 1; min-width: 0; margin: 0; }
+    #dataTab.grs-has-data .grs-drop .file-name-display { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; background: none; border: 0; font-size: 12.5px; font-weight: 600; color: var(--text-main, #222); text-align: left; }
+    #dataTab.grs-has-data .grs-drop-change { display: inline; flex: none; font-size: 12px; font-weight: 600; color: var(--accent-strong, #5B4FE0); }
+    #dataTab.grs-has-data .grs-data-ways-label { display: none; }
+    #dataTab.grs-has-data .grs-file-group { margin: 0 0 12px; padding: 0; border: 0; }
+    #dataTab.grs-has-data .grs-drop .file-picker-row { background: none; border: 0; padding: 0; box-shadow: none; }
+    #dataTab .grs-file-group .data-cleanup-note { margin-top: 0; }
+    .grs-data-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 2px 0 8px; }
+    .grs-data-links .grs-format { margin: 0; }
+    .grs-data-links .grs-format[open] { flex-basis: 100%; }
     html.grs-layout-new #dataTab .grs-file-group > label { display: none; }
     html.grs-layout-new #dataTab .data-hint { display: none !important; }
     .grs-format { margin: 4px 0 12px; font-size: 12px; color: var(--text-muted, #6b7280); }
     .grs-format summary { cursor: pointer; font-weight: 600; }
     .grs-format #dataFormatHint { margin-top: 8px !important; color: var(--text-muted, #6b7280) !important; line-height: 1.7; }
-    .grs-save-link { margin: 4px 0 0; }
+    .grs-step[data-step=save] .storage-panel > label { display: none; }
     .grs-table-close { all: unset; position: absolute; top: 14px; right: 18px; z-index: 30; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--panel-bg, #fff); border: 1px solid var(--panel-border, #d9dbe1); font-size: 12.5px; font-weight: 600; color: var(--text-main, #222); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
     .grs-table-close svg { width: 16px; height: 16px; }
     .grs-table-close:hover { border-color: var(--accent, #6E62F0); color: var(--accent-strong, #5B4FE0); }
@@ -177,7 +196,6 @@
       html.grs-layout-new .grs-sheet-close { display: inline-flex; }
       html.grs-layout-new .grs-open-table { display: none; }
     }
-    @media (min-width: 901px) { .grs-save-link { display: none; } }
   `;
 
   if (enabled) {
@@ -508,6 +526,7 @@
       '<div class="grs-drop-title">CSV・Excel をここにドロップ</div>' +
       '<div class="grs-drop-sub">クリックでファイルを選ぶ／表をコピーしてここで貼り付け（Ctrl+V・⌘V）</div>');
     if (pickerRow) drop.appendChild(pickerRow);
+    drop.appendChild(el('span', { class: 'grs-drop-change' }, '別のファイル'));
 
     const loadFile = file => {
       if (!fileInput || !file) return;
@@ -554,8 +573,8 @@
     const sample = el('button', { type: 'button', class: 'grs-btn-sub', id: 'grsDataSample' }, svg('chart') + '<span>サンプルで試す</span>');
     sample.addEventListener('click', () => {
       const editor = document.getElementById('dataEditor');
-      const hasData = editor && !editor.classList.contains('empty-data-editor');
-      if (hasData && !window.confirm('サンプルのデータを読み込みます。今のデータは置き換わります（保存していない変更は消えます）。')) return;
+      const hasData = (typeof window.hasLoadedData === 'function') ? window.hasLoadedData() : (editor && !editor.classList.contains('empty-data-editor'));
+      if (hasData && dataTab.classList.contains('grs-has-data') && !window.confirm('サンプルのデータを読み込みます。今のデータは置き換わります（保存していない変更は消えます）。')) return;
       const url = new URL(location.href);
       url.searchParams.set('sample', '1');
       location.href = url.pathname + url.search;
@@ -563,7 +582,7 @@
     ways.appendChild(sample);
 
     // 表を中央に開く（PC）
-    const openBtn = el('button', { type: 'button', class: 'grs-btn-sub grs-open-table', id: 'grsOpenTable' }, svg('table') + '<span>表を開いて編集</span>');
+    const openBtn = el('button', { type: 'button', class: 'grs-open-table', id: 'grsOpenTable' }, svg('table') + '<span>表を開いて編集</span>');
     openBtn.addEventListener('click', () => api && api.openTable());
 
     // データの形式（説明）は折りたたむ
@@ -585,12 +604,26 @@
     openBtn.parentNode.insertBefore(ways, openBtn.nextSibling);
     ways.parentNode.insertBefore(format, ways.nextSibling);
 
-    // スマホでは「保存」をタブに出さないので、データの下からたどれるようにする
-    const saveLink = el('div', { class: 'grs-save-link' });
-    const sl = el('button', { type: 'button', class: 'grs-sec-link', id: 'grsLink_data_save' }, '保存済みデータ・バックアップ');
+    // データの形式・保存済みデータは1行のリンクにまとめる（スマホでは「保存」をタブに出さないので、ここからたどる）
+    const links = el('div', { class: 'grs-data-links' });
+    format.parentNode.insertBefore(links, format);
+    links.appendChild(format);
+    const sl = el('button', { type: 'button', class: 'grs-sec-link grs-save-link', id: 'grsLink_data_save' }, '保存済みデータ');
     sl.addEventListener('click', () => api && api.go('save', { open: true }));
-    saveLink.appendChild(sl);
-    format.parentNode.insertBefore(saveLink, format.nextSibling);
+    links.appendChild(sl);
+
+    // 読み込む前と後で見せ方を変える（後はドロップ枠を1行にして、読み取り結果と「表を開いて編集」を上に）
+    const editor = document.getElementById('dataEditor');
+    // 空のツールにも直接入力用の空の表があるので、「期間（年）の列が読めたか」で判定する（ツール側の years）。
+    // 表の描き直しと、念のため軽い間隔で見に行く
+    const hasData = () => {
+      try { if (typeof years !== 'undefined' && Array.isArray(years)) return years.length > 0; } catch (e) {}
+      return !!editor && !editor.classList.contains('empty-data-editor');
+    };
+    const syncLoaded = () => dataTab.classList.toggle('grs-has-data', hasData());
+    syncLoaded();
+    if (editor) new MutationObserver(syncLoaded).observe(editor, { attributes: true, childList: true });
+    setInterval(syncLoaded, 700);
 
     // 中央に開いた表を閉じるボタン
     const stage = document.getElementById('dataStage');

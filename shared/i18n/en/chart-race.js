@@ -8,6 +8,12 @@
 I18N.skip('#chartArea, #dataEditorTable tbody, #timelineSvg, .storage-item-title');
 
 I18N.registerText('en', {
+  // ── 読み取り結果カード（チップ型）──
+  'カテゴリなし': 'No category',
+  '画像なし': 'No images',
+  '自動で直した：': 'Auto-fixed:',
+  'カテゴリ列を使わない': "Don't use category column",
+  '画像列を使わない': "Don't use image column",
   // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
   'キャンバスサイズ': 'Canvas size',
   'X軸・目盛り': 'X axis & ticks',
@@ -494,6 +500,7 @@ I18N.registerPatterns('en', [
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
+  [/^(\d+)項目$/, '$1 items'],
   [/^数値を(\d+)か所修正$/, 'Fixed $1 numbers'],
   [/^合計行（(.+)）を除外$/, function (m, t) { return 'Removed total row (' + t + ')'; }],
   // 列の説明（A列・C列以降 など）
