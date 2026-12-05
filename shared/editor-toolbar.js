@@ -193,7 +193,7 @@
       pngBtn = el('button', {
         type: 'button', id: 'grsTbPng', 'data-track': 'export_start', 'data-track-export-format': 'png_frame',
         title: '最後の場面を PNG 画像で保存（サムネイル用）'
-      }, ICON.image + '<span class="grs-tb-label">画像で保存</span>');
+      }, ICON.image + '<span class="grs-tb-label">最後の場面を画像に</span>');
       pngBtn.addEventListener('click', () => saveLastFrame(cfg, pngBtn));
       group.appendChild(pngBtn);
       bar.appendChild(group);
