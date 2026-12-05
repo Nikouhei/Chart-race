@@ -165,7 +165,13 @@
     if (counts.paren) parts.push('(1,234) をマイナスに');
     if (counts.suffix) parts.push('数字の後ろの文字（%・人など）を除去');
     let text = '';
-    if (report.changedCells) text += `自動で整えた数値: ${report.changedCells}セル（${parts.join('、')}）`;
+    if (report.roles) {
+      text += `列の設定を中身に合わせました: カテゴリ列${report.roles.useCategory ? 'あり' : 'なし'}・画像列${report.roles.useImage ? 'あり' : 'なし'}`;
+    }
+    if (report.changedCells) {
+      if (text) text += ' / ';
+      text += `自動で整えた数値: ${report.changedCells}セル（${parts.join('、')}）`;
+    }
     if (removedTotals.length) {
       if (text) text += ' / ';
       text += `合計の行を外しました: ${removedTotals.join('、')}`;
@@ -173,5 +179,25 @@
     return text;
   }
 
-  window.GRSDataCleanup = { parseNumber, analyze, cleanTable, describe, isTotalLabel: label => TOTAL_LABEL_RE.test(String(label ?? '').normalize('NFKC').trim()) };
+  // 列の中身から「カテゴリ列・画像列があるか」を推定する（B列・C列を見る）
+  // table: 値の配列の配列（table[0] は見出し）。分からなければ null
+  function classifyColumn(table, index) {
+    const cells = table.slice(1).map(row => String(row[index] ?? '').trim()).filter(Boolean);
+    if (!cells.length) return 'empty';
+    const ratio = test => cells.filter(test).length / cells.length;
+    if (ratio(v => /^(https?:\/\/|data:image\/|\/)/i.test(v)) >= 0.6) return 'url';
+    if (ratio(v => parseNumber(v) !== null) >= 0.6) return 'number';
+    return 'text';
+  }
+  function detectColumnRoles(table) {
+    if (!Array.isArray(table) || table.length < 2) return null;
+    const b = classifyColumn(table, 1);
+    const c = classifyColumn(table, 2);
+    if (b === 'url') return { useCategory: false, useImage: true };
+    if (b === 'text') return { useCategory: true, useImage: c === 'url' || c === 'empty' };
+    if (b === 'number') return { useCategory: false, useImage: false };
+    return null; // B列が空：画像列（空欄）として今の設定のまま
+  }
+
+  window.GRSDataCleanup = { parseNumber, analyze, cleanTable, describe, detectColumnRoles, isTotalLabel: label => TOTAL_LABEL_RE.test(String(label ?? '').normalize('NFKC').trim()) };
 })();

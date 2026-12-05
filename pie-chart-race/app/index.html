@@ -53,12 +53,12 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120402" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120501" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261026"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
-  <script src="../../shared/data-cleanup.js?v=2026120401"></script>
+  <script src="../../shared/data-cleanup.js?v=2026120501"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -4265,19 +4265,25 @@
       });
 
       if (!changed) return;
-      const cleanup = table.length > 1 ? cleanPastedData() : null;
+      const rolesChanged = startRow === 0 && startCol === 0 && table.length > 1 ? applyDetectedColumnRoles(table) : null;
+      let cleanup = table.length > 1 ? cleanPastedData() : null;
+      if (rolesChanged) {
+        onColumnRoleSettingChange();
+        cleanup = cleanup || { report: { changedCells: 0, counts: {}, removedTotals: [] }, pastedState: null };
+        cleanup.report.roles = rolesChanged;
+      }
       if (cleanup) renderDataEditor();
       selectPastedRange(startRow, startCol, table.length, Math.max(...table.map(row => row.length)));
       recordSnapshot(before, cloneDataState());
       scheduleChartRefreshFromEditor();
       if (cleanup) {
         document.getElementById('status').innerText = '✓ 貼り付けたデータを反映しました';
-        showCleanupNote(cleanup.report, () => {
+        showCleanupNote(cleanup.report, cleanup.pastedState && (() => {
           const beforeKeep = cloneDataState();
           restoreDataState(cleanup.pastedState);
           recordSnapshot(beforeKeep, cloneDataState());
           document.getElementById('status').innerText = '✓ 合計の行を残しました';
-        });
+        }));
       }
     }
 
@@ -4413,7 +4419,12 @@
       stopPlayback();
       undoStack = [];
       redoStack = [];
+      const rolesChanged = applyDetectedColumnRoles([
+        columns || [],
+        ...rows.slice(0, 50).map(row => Array.isArray(row) ? row : (columns || []).map(col => row[col] ?? ''))
+      ]);
       const normalized = normalizeLoadedData(rows, columns, { keepTotals });
+      if (rolesChanged && normalized.cleanupReport) normalized.cleanupReport.roles = rolesChanged;
       lastLoadedSource = { rows, columns };
       if (!preserveStyle) resetStyleSettingsToDefault();
       csvData = normalized.rows;
@@ -4432,6 +4443,19 @@
       renderPreviewFrame(0, { instant: true, reset: true });
       updateProjectActionButtons();
       resetFileInput();
+      if (rolesChanged) onColumnRoleSettingChange();
+    }
+
+    // 列の中身（B列・C列）から カテゴリ列・画像列 の有無を推定し、設定と違えば切り替える。切り替えたら新しい設定を返す
+    function applyDetectedColumnRoles(table) {
+      const roles = window.GRSDataCleanup?.detectColumnRoles(table);
+      if (!roles) return null;
+      const cat = document.getElementById('useCategoryColumn');
+      const img = document.getElementById('useImageColumn');
+      if (!cat || !img || (cat.checked === roles.useCategory && img.checked === roles.useImage)) return null;
+      cat.checked = roles.useCategory;
+      img.checked = roles.useImage;
+      return roles;
     }
 
     // 読み込み完了の表示。自動で整えた内容があれば並べて出し、合計行を外したときは戻せるようにする

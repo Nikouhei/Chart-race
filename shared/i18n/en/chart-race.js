@@ -452,7 +452,7 @@ I18N.registerText('en', {
 
 I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
-  [/^(?=.)(?:自動で整えた数値: (\d+)セル（(.+?)）)?(?: \/ )?(?:合計の行を外しました: (.+))?$/, function (m, cells, kinds, totals) {
+  [/^(?=.)(?:列の設定を中身に合わせました: カテゴリ列(あり|なし)・画像列(あり|なし))?(?: \/ )?(?:自動で整えた数値: (\d+)セル（(.+?)）)?(?: \/ )?(?:合計の行を外しました: (.+))?$/, function (m, cat, img, cells, kinds, totals) {
     var KIND = {
       '全角の数字を半角に': 'full-width digits',
       '通貨記号を除去': 'currency symbols',
@@ -461,6 +461,7 @@ I18N.registerPatterns('en', [
       '数字の後ろの文字（%・人など）を除去': 'text after numbers (%, units)'
     };
     var out = [];
+    if (cat) out.push('Columns set from your data: category ' + (cat === 'あり' ? 'on' : 'off') + ', image ' + (img === 'あり' ? 'on' : 'off'));
     if (cells) out.push('Auto-fixed ' + cells + ' cells (' + kinds.split('、').map(function (k) { return KIND[k] || k; }).join(', ') + ')');
     if (totals) out.push('Removed total rows: ' + totals.split('、').join(', '));
     return out.join(' / ');
