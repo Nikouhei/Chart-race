@@ -58,7 +58,7 @@ I18N.registerText('en', {
   'グラフの外の表示（タイトル・期間・合計値・凡例）': 'Things around the chart (title, period, total, legend)',
   '中まで塗りつぶした円': 'A solid, filled circle',
   '真ん中に穴。期間や合計を中に出せる': 'A hole in the middle for the period or total',
-  '画面のサイズ・背景・基本の文字': 'Canvas size, background and base text',
+  '画面のサイズ・背景・全体の文字': 'Canvas size, background and all text',
   '順位の入れ替わりを横棒で見せる': 'Horizontal bars that overtake each other',
   '推移を線で追いかける': 'Lines that trace the trend',
   '割合（シェア）の変化を見せる': 'Shares changing over time',

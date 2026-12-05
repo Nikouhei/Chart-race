@@ -18,6 +18,10 @@ I18N.registerText('en', {
   // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
   'キャンバスサイズ': 'Canvas size',
   'サイズ': 'Size',
+  '背景・全体の文字': 'Background & all text',
+  'タイトル': 'Title',
+  '出典': 'Source',
+  'フォント・文字の色・フチ・影は、タイトルやラベルなど画面のすべての文字に効きます。個別の色や大きさは、それぞれのカードで変えられます。': 'Font, text color, outline and shadow apply to every piece of text, like the title and labels. Change individual colors and sizes in each card.',
   '期間の表示': 'Period display',
   '期間・合計の表示': 'Period & total',
   '期間（年など）の表示場所': 'Where to show the period (year, etc.)',

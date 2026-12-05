@@ -68,7 +68,7 @@
     { key: 'type', label: '種類', desc: 'グラフの種類と見せ方' },
     { key: 'elements', label: 'グラフ要素', desc: 'グラフの中の部品（形・色・ラベル・画像・軸）' },
     { key: 'text', label: 'テキスト', desc: 'グラフの外の表示（タイトル・期間・合計値・凡例）' },
-    { key: 'canvas', label: 'キャンバス', desc: '画面のサイズ・背景・基本の文字' },
+    { key: 'canvas', label: 'キャンバス', desc: '画面のサイズ・背景・全体の文字' },
     { key: 'motion', label: 'モーション', desc: '動画の長さ・動き方' },
     { key: 'audio', label: '音', desc: 'BGM' }
   ];
@@ -100,7 +100,7 @@
     },
     donut: {
       desc: '真ん中に穴。期間や合計を中に出せる',
-      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><g transform="rotate(-90 60 18)"><circle cx="60" cy="18" r="12" fill="none" stroke="#7F77DD" stroke-width="7" stroke-dasharray="33 75.4"/><circle cx="60" cy="18" r="12" fill="none" stroke="#1D9E75" stroke-width="7" stroke-dasharray="23 75.4" stroke-dashoffset="-33"/><circle cx="60" cy="18" r="12" fill="none" stroke="#D85A30" stroke-width="7" stroke-dasharray="19.4 75.4" stroke-dashoffset="-56"/></g><text x="60" y="20.5" font-size="7" fill="#3C3489" text-anchor="middle">2020</text></svg>'
+      art: '<svg viewBox="0 0 120 36" aria-hidden="true"><g transform="rotate(-90 60 18)"><circle cx="60" cy="18" r="12" fill="none" stroke="#7F77DD" stroke-width="7" stroke-dasharray="33 75.4"/><circle cx="60" cy="18" r="12" fill="none" stroke="#1D9E75" stroke-width="7" stroke-dasharray="23 75.4" stroke-dashoffset="-33"/><circle cx="60" cy="18" r="12" fill="none" stroke="#D85A30" stroke-width="7" stroke-dasharray="19.4 75.4" stroke-dashoffset="-56"/></g></svg>'
     },
     score: {
       desc: '左に項目名、棒の右に数値',
@@ -164,13 +164,16 @@
     .grs-sec.is-collapsible { padding: 0; border-top: 0; margin-bottom: 8px; border: 1px solid var(--panel-border, #e5e7eb); border-radius: 12px; background: var(--panel-bg, #fff); }
     .grs-sec.is-collapsible > h3 { margin: 0; }
     .grs-card-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--text-strong, #111); cursor: pointer; border-radius: 12px; }
-    .grs-card-toggle:hover { background: var(--panel-surface-2, #f6f7f9); }
+    .grs-card-toggle:hover { background: color-mix(in srgb, var(--panel-surface-2, #f3f4f6) 60%, transparent); }
     .grs-card-toggle:focus-visible { outline: 2px solid var(--accent, #6E62F0); outline-offset: -2px; }
     .grs-card-toggle svg { width: 16px; height: 16px; color: var(--text-muted, #6b7280); transition: transform .15s; }
     .grs-sec.is-collapsible.is-open .grs-card-toggle svg { transform: rotate(180deg); }
     .grs-sec.is-collapsible > .grs-sec-body { display: none; padding: 2px 14px 12px; }
     .grs-sec.is-collapsible.is-open > .grs-sec-body { display: block; }
     .grs-step-head + .grs-sec.is-collapsible { margin-top: 10px; }
+    .grs-sec-note { margin: 0 0 10px !important; font-size: 11.5px; line-height: 1.6; color: var(--text-muted, #6b7280); }
+    .grs-sec-caption { display: block; margin: 4px 0 5px !important; font-size: 11px; color: var(--text-muted, #8a8f98); }
+    .grs-sec-caption + input { margin-top: 0 !important; }
     .grs-sec-link { all: unset; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent-strong, #5B4FE0); cursor: pointer; }
     .grs-sec-link:hover { text-decoration: underline; }
     .grs-sec-link::after { content: "→"; }
@@ -446,6 +449,12 @@
           row = null;
           return;
         }
+        // 説明の一文、入力欄の見出し
+        if (obj && (obj.note || obj.caption)) {
+          secBody.appendChild(el(obj.note ? 'p' : 'span', { class: obj.note ? 'grs-sec-note' : 'grs-sec-caption' }, obj.note || obj.caption));
+          row = null;
+          return;
+        }
         if (obj && obj.section) {
           sectionContent(obj.section).forEach(n => {
             if (n.nodeType === 1) used.add(n);
@@ -476,12 +485,9 @@
       });
       if (secBody.children.length) stepEls[stepKey].appendChild(box);
     };
-    // 折りたたみのカード：開くと同じステップのほかのカードは閉じる
+    // 折りたたみのカード：いくつでも開ける（ほかを閉じると位置がずれて操作しにくいため）
     function toggleCard(box, forceOpen) {
-      const open = forceOpen === true ? true : !box.classList.contains('is-open');
-      const step = box.closest('.grs-step');
-      if (open && step) step.querySelectorAll('.grs-sec.is-collapsible.is-open').forEach(b => { if (b !== box) setCard(b, false); });
-      setCard(box, open);
+      setCard(box, forceOpen === true ? true : !box.classList.contains('is-open'));
     }
     function setCard(box, open) {
       box.classList.toggle('is-open', open);
