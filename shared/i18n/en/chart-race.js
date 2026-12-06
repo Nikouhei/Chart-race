@@ -337,9 +337,25 @@ I18N.registerText('en', {
   // 保存済みデータ（自動保存・一覧。shared/project-manager.js）
   '名前を付ける': 'Name it',
   // 項目画像のアップロード（shared/image-upload.js）
-  '画像をまとめて追加': 'Add images',
-  '項目名と同じ名前の画像（例：日本.png）を選ぶと、その行に入ります。表の行に画像をドロップしても入れられます。': 'Pick images named after your items (e.g. Japan.png) and each goes into its row. You can also drop an image onto a row in the table.',
   'この行に画像を入れる': 'Add an image to this row',
+  '項目の画像': 'Item images',
+  'まとめて追加': 'Add several',
+  '項目ごとに画像（国旗・ロゴ・写真など）を付けられます。': 'Add an image (a flag, logo or photo) to each item.',
+  '画像を付ける': 'Add images',
+  '枠を押すか、画像をドロップ': 'Click a box or drop an image on it',
+  'アップロード': 'Uploaded',
+  'URLを貼る': 'Paste URL',
+  '画像の操作': 'Image options',
+  '画像を選ぶ': 'Choose image',
+  '画像を差し替える': 'Replace image',
+  'URLを変える': 'Change URL',
+  'URLにする': 'Use a URL',
+  '画像を外す': 'Remove image',
+  '少なく表示': 'Show less',
+  '画像のURLを入力してください（https:// から始まるもの）': 'Enter the image URL (starting with https://)',
+  'https:// から始まるURLを入力してください': 'Enter a URL that starts with https://',
+  '✓ 画像のURLを入れました': '✓ Image URL added',
+  '✓ 画像を外しました': '✓ Image removed',
   'アップロード画像': 'Uploaded image',
   'アップロードした画像（ダブルクリックで差し替え）': 'Uploaded image (double-click to replace)',
   '✕ 先にデータを読み込んでから、画像を入れてください': '✕ Load your data first, then add images.',
@@ -571,6 +587,7 @@ I18N.registerPatterns('en', [
   [/^「(.*)」を削除しますか？$/, 'Delete “$1”?'],
   [/^✓ 「(.*)」を保存しました$/, '✓ Saved “$1”'],
   [/^✓ 自動保存 (.+)$/, '✓ Auto-saved $1'],
+  [/^全部表示（(\d+)件）$/, 'Show all ($1)'],
   [/^✓ 画像を(\d+)件入れました(?: \/ 名前が合わなかった画像: (.+?))?(?: \/ 読み込めなかった画像: (\d+)件)?$/, (m, n, names, failed) =>
     `✓ Added ${n} image${n === '1' ? '' : 's'}` + (names ? ` / No matching item: ${names}` : '') + (failed ? ` / Couldn’t read ${failed}` : '')],
   [/^✓ 名前を「(.*)」に変えました$/, '✓ Renamed to “$1”'],
@@ -591,3 +608,4 @@ I18N.registerPatterns('en', [
 
 // CSS の content で出している文字（データ編集中の小さなプレビューの見出し）
 document.documentElement.style.setProperty('--grs-preview-label', '"Preview"');
+document.documentElement.style.setProperty('--grs-img-pick-label', '"+ Choose image"');
