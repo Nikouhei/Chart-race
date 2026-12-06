@@ -85,7 +85,7 @@ export const UPDATES_EN = {
     { date: '2026-11-27', isNew: true, text: 'Tidied up the settings panel into clear sections: Play & save, Horses, Race, Screen & overlays, Intro & sound, and Results. Every section can be collapsed. The rider icon size now updates as soon as you move the slider.' },
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} (7-Day Pass, monthly and yearly): export without the watermark, in 1080p, and with sound. Also added an export quality option, fanfare volume and crown decorations on the race card, and fixed the race title not showing before the start in 3D.` },
     { date: '2026-10-17', isNew: true, text: 'Videos can now be saved as MP4, rendered frame by frame so they stay smooth even on slower devices and play right away on phones.' },
-    { date: '2026-08-02', isNew: true, text: 'Added the 3D mode, where horses race on a realistic course. Switch modes with the buttons at the top; your entries and race settings carry over.' },
+    { date: '2026-08-02', text: 'Added the 3D mode, where horses race on a realistic course. Switch modes with the buttons at the top; your entries and race settings carry over.' },
     { date: '2026-07-18', text: 'Released Ranking Derby, a horse-race style ranking video maker.' },
   ],
   'ranking-video': [
@@ -93,11 +93,11 @@ export const UPDATES_EN = {
     { date: '2026-11-27', isNew: true, text: 'The title card can now be hidden.' },
     { date: '2026-11-27', isNew: true, text: 'Added video export: save your countdown as an MP4 or WebM file with no screen recording. Free, with no watermark.' },
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} for other tools. The Ranking Video maker is not affected: every feature stays free, with no watermark.` },
-    { date: '2026-07-07', isNew: true, text: 'Released the Ranking Video maker, where ranking cards slide in from the right.' },
+    { date: '2026-07-07', text: 'Released the Ranking Video maker, where ranking cards slide in from the right.' },
   ],
   tournament: [
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} for other tools. The Tournament Bracket animator is not affected: every feature stays free, with no watermark.` },
-    { date: '2026-08-30', isNew: true, text: 'Added card background colors (white, soft gray, cream, lavender or a custom color).' },
+    { date: '2026-08-30', text: 'Added card background colors (white, soft gray, cream, lavender or a custom color).' },
     { date: '2026-08-14', text: 'Added card and image size settings.' },
     { date: '2026-07-04', text: 'Released the Tournament Bracket animator, where winners advance with animation.' },
   ],
