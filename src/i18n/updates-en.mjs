@@ -22,6 +22,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-12-06', isNew: true, text: 'Ranking Derby: added themes to the 2D mode. In the Christmas theme, horses become reindeer and race on a snowy night course.' },
     { date: '2026-12-05', isNew: true, text: 'Bar, line and pie chart races: added a “What we read” card for your data and a “Safe area” guide showing where social app buttons may cover your video.' },
     { date: '2026-11-29', isNew: true, text: 'Home: the examples at the top are now real videos exported from each tool, including a new line chart race example.' },
     { date: '2026-11-28', isNew: true, text: 'Ranking Video: added background music. Choose from eight tracks, all free.' },
@@ -79,6 +80,7 @@ export const UPDATES_EN = {
     { date: '2026-10-26', isNew: true, text: 'Released the Pie Chart Race maker: switch between pie and donut, group small items into “Other”, fine-tune labels and the legend, and save as MP4 or WebM.' },
   ],
   'horse-race-ranking-maker': [
+    { date: '2026-12-06', isNew: true, text: 'Added themes to the 2D mode. In the Christmas theme, horses become reindeer and race on a snowy night course. Each reindeer wears a scarf in its horse’s color, so you can still tell them apart. Pick a theme from the picture cards; only the look changes, so the race and finishing order stay the same.' },
     { date: '2026-11-28', isNew: true, text: 'Added race music: pick from six tracks each for 2D and 3D. The music plays from the moment the gates open until the winner crosses the line, and you can listen before choosing. You can now also adjust the volume of the crowd and hoofbeats.' },
     { date: '2026-11-27', isNew: true, text: 'Tidied up the settings panel into clear sections: Play & save, Horses, Race, Screen & overlays, Intro & sound, and Results. Every section can be collapsed. The rider icon size now updates as soon as you move the slider.' },
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} (7-Day Pass, monthly and yearly): export without the watermark, in 1080p, and with sound. Also added an export quality option, fanfare volume and crown decorations on the race card, and fixed the race title not showing before the start in 3D.` },
