@@ -793,8 +793,13 @@
       if (document.body.classList.contains('desktop-data-active')) api.closeTable(); else api.openTable();
     });
     // 表を中央に開いている間は、同じボタンを「プレビューを表示」にする
+    // body の class は表の操作のたびに書き直される（mouseup で resizing-column を外す など）。
+    // 状態が変わらないのに中身を作り直すと、押している最中のボタンの中身が消えてクリックが届かないので、変わったときだけ描き直す
+    let lastOpen = null;
     const syncOpenBtn = () => {
       const open = document.body.classList.contains('desktop-data-active');
+      if (open === lastOpen) return;
+      lastOpen = open;
       openBtn.innerHTML = open ? svg('chart') + '<span>プレビューを表示</span>' : svg('table') + '<span>表を開いて編集</span>';
       openBtn.classList.toggle('is-open', open);
     };
