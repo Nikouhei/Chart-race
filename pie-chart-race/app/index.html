@@ -3345,12 +3345,13 @@
         const role = getDataColumnRole(colIndex);
         return `<th tabindex="0" data-header-col="${colIndex}" data-column-role="${role.key}" data-column-tooltip="${role.title}">${escapeHtml(getColumnLetter(colIndex))}<span class="col-resize-handle" data-resize-col="${colIndex}" title="ドラッグで幅変更 / ダブルクリックで自動調整"></span></th>`;
       }).join('');
+      const realImageColumn = hasRealImageColumn();
       const bodyRows = csvData.map((row, rowIndex) => {
         const cells = csvData.columns.map((column, colIndex) => {
           const role = getDataColumnRole(colIndex);
           const value = row[column] ?? '';
           // 画像列：アップロードは小さな画像と短い表示（ダブルクリックで差し替え）、URL は小さな画像つき、空は「＋ 画像を選ぶ」
-          const imageCell = (rowIndex > 0 && role.key === 'image') ? imageCellParts(String(value).trim(), rowIndex) : null;
+          const imageCell = (rowIndex > 0 && role.key === 'image' && realImageColumn) ? imageCellParts(String(value).trim(), rowIndex) : null;
           if (imageCell) {
             const uploadAttr = imageCell.upload ? ` data-upload="1" title="${escapeHtml(imageCell.title)}"` : '';
             return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}" data-img-val="${escapeHtml(String(value).trim())}"${uploadAttr}>${imageCell.html}</td>`;
@@ -3823,10 +3824,21 @@
       return Boolean(window.GRSImageUpload?.isUploaded(value));
     }
 
+    // 「画像列を使う」がオンでも、その位置の列が数値（年の列など）なら画像列ではない。
+    // （読み取り結果の「画像なし ＋」やチェックで列の読み方だけ切り替えたとき。そのまま入れると数値を上書きしてしまう）
+    function hasRealImageColumn() {
+      const roles = getColumnRoles();
+      const column = roles.imageIdx >= 0 ? csvData.columns?.[roles.imageIdx] : null;
+      if (!column) return false;
+      const values = csvData.slice(1).map(row => String(row[column] ?? '').trim()).filter(Boolean);
+      const looksImage = value => isUploadedImage(value) || /^https?:\/\//i.test(value);
+      return !values.some(value => !looksImage(value) && parseNumber(value) !== null);
+    }
+
     // 画像列が無ければ作る（項目名・カテゴリ列の次）。作ったら true
     function ensureImageColumn() {
       const roles = getColumnRoles();
-      if (roles.imageIdx >= 0) return false;
+      if (hasRealImageColumn()) return false;
       const index = roles.categoryIdx >= 0 ? roles.categoryIdx + 1 : 1;
       const name = makeBlankColumnKey(0, new Set(csvData.columns));
       csvData.columns.splice(index, 0, name);
@@ -3901,6 +3913,10 @@
     // 「項目の画像」一覧・表の … から：URL を入れる、'' で外す（元に戻すの対象）
     function setImageCell(rowIndex, value) {
       commitCellEdit();
+      if (!hasRealImageColumn()) {
+        if (!value || !ensureImageColumn()) return;
+        afterImageColumnCreated();
+      }
       const colIndex = getColumnRoles().imageIdx;
       const column = csvData.columns[colIndex];
       if (colIndex < 0 || !column || !csvData[rowIndex]) return;
@@ -4415,7 +4431,7 @@
     function repaintImageCells() {
       const colIndex = getColumnRoles().imageIdx;
       const column = csvData.columns?.[colIndex];
-      if (colIndex < 0 || !column) return;
+      if (colIndex < 0 || !column || !hasRealImageColumn()) return;
       document.querySelectorAll(`#dataEditorTable td[data-col="${colIndex}"][data-row]`).forEach(cell => {
         const rowIndex = +cell.dataset.row;
         if (rowIndex === 0 || cell === editingCell || !csvData[rowIndex]) return;
@@ -6883,13 +6899,13 @@ ${cols}
         const roles = getColumnRoles();
         const loaded = hasEditableContent();
         const nameColumn = csvData.columns?.[roles.labelIdx];
-        const imageColumn = roles.imageIdx >= 0 ? csvData.columns?.[roles.imageIdx] : null;
+        const imageColumn = hasRealImageColumn() ? csvData.columns?.[roles.imageIdx] : null;
         const items = loaded ? csvData.slice(1).map((row, i) => ({
           rowIndex: i + 1,
           name: String(row[nameColumn] ?? ''),
           value: imageColumn ? String(row[imageColumn] ?? '').trim() : ''
         })) : [];
-        return { loaded, enabled: roles.imageIdx >= 0, items };
+        return { loaded, enabled: hasRealImageColumn(), items };
       },
       applyFiles: (files, opts) => applyImageFiles(files, opts),
       setValue: (rowIndex, value) => setImageCell(rowIndex, value),
