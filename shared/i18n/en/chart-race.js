@@ -96,6 +96,13 @@ I18N.registerText('en', {
   '白': 'White',
   '黒': 'Black',
   '透過': 'Transparent',
+  '背景の画像': 'Background image',
+  '画像を変える': 'Change image',
+  '収め方': 'Fit',
+  '全体を覆う': 'Fill',
+  '全体を見せる': 'Fit whole image',
+  '暗さ(%)': 'Darken (%)',
+  '✕ 背景の画像を読み込めませんでした': '✕ Couldn’t load the background image.',
   '有料予定': 'Paid (planned)',
 
   // ── グラフ ──

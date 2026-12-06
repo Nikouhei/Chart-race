@@ -1692,6 +1692,7 @@
         if (paidScales.indexOf(c.scale) >= 0) used.push("hd_1080");
         if (c.mark === "off") used.push("no_watermark");
         if (typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage())) used.push("transparent_export");
+        if (window.GRSBackground && window.GRSBackground.isImage()) used.push("background_image"); // shared/background-mode.js
         if (typeof adapter.getPaidFeatures === "function") {
           try { used = used.concat(adapter.getPaidFeatures(c) || []); } catch (e) {}
         }
@@ -1704,7 +1705,7 @@
           if (locked.indexOf("hd_max") >= 0) c.scale = 1.5;
           if (locked.indexOf("hd_1080") >= 0) c.scale = scales[0];
           if (locked.indexOf("no_watermark") >= 0) c.mark = "on";
-          if (locked.indexOf("transparent_export") >= 0) {
+          if (locked.indexOf("transparent_export") >= 0 || locked.indexOf("background_image") >= 0) {
             var whiteBtn = document.querySelector('[data-bg-mode="white"]');
             if (whiteBtn) whiteBtn.click();
           }

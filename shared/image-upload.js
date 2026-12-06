@@ -75,14 +75,18 @@
     });
   }
 
-  function toDataUrl(file) {
+  // opts: { maxSide, quality, type }（背景画像は大きめに縮小する。既定は項目画像用の 320px・WebP）
+  function toDataUrl(file, opts) {
+    opts = opts || {};
+    var maxSide = opts.maxSide || MAX_SIDE;
+    var quality = opts.quality || QUALITY;
     if (!isImageFile(file)) return Promise.reject(new Error('画像ではありません'));
     if (file.size > MAX_FILE_BYTES) return Promise.reject(new Error('画像が大きすぎます'));
     return loadImage(file).then(function (loaded) {
       var img = loaded.img;
       var w = img.naturalWidth || img.width || MAX_SIDE;
       var h = img.naturalHeight || img.height || MAX_SIDE;
-      var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+      var scale = Math.min(1, maxSide / Math.max(w, h));
       var canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
@@ -90,7 +94,7 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(loaded.url);
-      var out = canvas.toDataURL('image/webp', QUALITY);
+      var out = canvas.toDataURL('image/webp', quality);
       // WebP で書き出せないブラウザでは PNG になる（透過を残すため JPEG にはしない）
       if (out.slice(0, 15) !== 'data:image/webp') out = canvas.toDataURL('image/png');
       return out;

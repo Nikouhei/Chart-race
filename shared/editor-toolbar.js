@@ -89,6 +89,7 @@
     const stage = adapter.getStage();
     const features = (adapter.getPaidFeatures?.() || []).filter(f => f !== 'bgm');
     if (stage.classList.contains('grs-transparent')) features.push('transparent_export');
+    if (window.GRSBackground?.isImage()) features.push('background_image');
     if (window.GRSPlan) {
       const result = await window.GRSPlan.gate(features, { from: 'png_frame' });
       if (result === 'cancel') return;

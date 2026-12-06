@@ -13,7 +13,12 @@
  * - 文字のフチ（textOutlineWidth / textOutlineColor）と影（textShadowStrength）は #chartArea の .grs-outlined と CSS 変数で付ける。
  *   計測：太さを変えると tool_ui_click（button_id: textOutlineWidth）、影の強さを変えると tool_ui_click（button_id: textShadowStrength）
  * - 計測：白・黒のボタンは id（bgWhite / bgBlack）がそのまま tool_ui_click の button_id になる
- * - 以前の「背景画像」は廃止（古い保存データに残っていても使わない）
+ * - 「画像」（N7・2026-12）：アップロードした画像を背景にする。有料（背景画像 background_image。選んでプレビューまでは無料、書き出しで判定）。
+ *   画像は長い辺 1920px の WebP にして #bgImageData に入れる（保存・バックアップ・ツール切替は設定と一緒に運ばれる）。
+ *   文字は透過と同じ白＋黒フチ（「文字色」で黒にもできる）。「暗さ」で画像の上に黒を重ねて文字を読みやすくする。
+ *   暗さは画像そのものに焼き込んだ絵を作って background-image にする（書き出しはステージの背景画像をそのまま描くため）。
+ *   2026-10 に廃止した古い「背景画像」（enableBackgroundImage / backgroundImageDataUrl）とは別の項目なので、古い保存データは今も使わない。
+ *   計測：「画像」ボタンは feature_toggle（button_id: backgroundImage）、画像を選んだら image_upload（via: background）
  */
 (function () {
   'use strict';
@@ -73,6 +78,9 @@
     '.grs-bg-mode button:hover{transform:none}',
     '.grs-bg-mode button.active{background:#fff;color:var(--text-strong,#111);box-shadow:var(--shadow-soft,0 1px 3px rgba(0,0,0,.12))}',
     '.grs-bg-mode small{display:block;font-size:10px;opacity:.75;margin-top:1px}',
+    '.grs-bg-image{display:flex;align-items:center;gap:10px}',
+    '.grs-bg-image-thumb{flex:0 0 auto;width:64px;height:40px;border-radius:6px;background:#000 center/cover no-repeat;border:1px solid rgba(127,127,127,.3)}',
+    '.grs-bg-image button{flex:1;margin:0}',
     // 透過のプレビュー用の市松模様（style 属性の background-* より優先する）。書き出しには写らない
     '#chartArea.grs-transparent{background-image:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%)!important;background-size:16px 16px!important;background-position:0 0!important;background-repeat:repeat!important}',
     // 文字のフチ。線を文字の後ろに描くので、太くしても文字は細らない。
@@ -103,7 +111,14 @@
     return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
   }
 
+  function imageOn() {
+    var on = $('enableBgImage');
+    var data = $('bgImageData');
+    return !!(on && on.checked && data && data.value);
+  }
+
   function currentMode() {
+    if (imageOn()) return 'image';
     var bg = $('layoutBackgroundColor');
     var useBg = $('enableBackgroundColor');
     if (useBg && !useBg.checked) return 'transparent';
@@ -120,10 +135,19 @@
     // 透過のときは下の「文字色」（白／黒）で決めるので、テキスト色の欄は隠す
     var textInput = $('layoutTextColor');
     var textField = textInput && textInput.closest('.setting-field');
-    if (textField) textField.style.display = mode === 'transparent' ? 'none' : '';
+    var overlay = mode === 'transparent' || mode === 'image';
+    if (textField) textField.style.display = overlay ? 'none' : '';
+    var imgRow = $('grsBgImageRow');
+    if (imgRow) imgRow.style.display = mode === 'image' ? '' : 'none';
+    var thumb = $('bgImageThumb');
+    var data = $('bgImageData');
+    if (thumb && data && thumb.getAttribute('data-src') !== data.value) {
+      thumb.setAttribute('data-src', data.value);
+      thumb.style.backgroundImage = data.value ? 'url("' + data.value + '")' : 'none';
+    }
     var tone = $('grsTextTone');
     if (tone) {
-      tone.style.display = mode === 'transparent' ? '' : 'none';
+      tone.style.display = overlay ? '' : 'none';
       var text = $('layoutTextColor');
       var current = text && isDark(text.value) ? 'dark' : 'light';
       tone.querySelectorAll('[data-text-tone]').forEach(function (b) {
@@ -151,11 +175,22 @@
     var useBg = $('enableBackgroundColor');
     if (!bg) return;
 
-    // 透過のまま押し直しても、自分で変えた色やフチは戻さない
-    if (mode === 'transparent' && currentMode() === 'transparent') return;
+    // 透過・画像のまま押し直しても、自分で変えた色やフチは戻さない
+    if ((mode === 'transparent' || mode === 'image') && currentMode() === mode) return;
 
-    // 文字・軸などの色
-    var colors = mode === 'transparent' ? OVERLAY : mode === 'black' ? DARK : null;
+    // 画像：まだ選んでいなければ先に選んでもらう（選ばなければ何も変えない）
+    if (mode === 'image' && !($('bgImageData') && $('bgImageData').value)) {
+      pickBackground(function () { applyMode('image'); });
+      return;
+    }
+    var imgOn = $('enableBgImage');
+    var wasImage = currentMode() === 'image';
+    if (imgOn && imgOn.checked !== (mode === 'image')) { imgOn.checked = mode === 'image'; fire(imgOn); }
+    if (mode === 'image' && wasImage) { syncButtons(); return; }
+
+    // 文字・軸などの色（画像の上は透過と同じ白＋黒フチ）
+    var overlay = mode === 'transparent' || mode === 'image';
+    var colors = overlay ? OVERLAY : mode === 'black' ? DARK : null;
     Object.keys(DARK).forEach(function (id) {
       var el = $(id);
       if (!el) return;
@@ -170,14 +205,14 @@
     // 線グラフの右端のラベル。線の色のままだと黒フチに沈むので、透過では白文字にする
     var useLineColor = $('labelUseLineColor');
     if (useLineColor) {
-      var wantLineColor = mode === 'transparent' ? false : useLineColor.defaultChecked;
+      var wantLineColor = overlay ? false : useLineColor.defaultChecked;
       if (useLineColor.checked !== wantLineColor) { useLineColor.checked = wantLineColor; fire(useLineColor); }
     }
 
     // 文字のフチ
     var outlineW = $('textOutlineWidth'), outlineC = $('textOutlineColor'), shadowS = $('textShadowStrength');
-    if (outlineW) setValue(outlineW, mode === 'transparent' ? OVERLAY_OUTLINE : 0);
-    if (shadowS) setValue(shadowS, mode === 'transparent' ? OVERLAY_SHADOW : 0);
+    if (outlineW) setValue(outlineW, overlay ? OVERLAY_OUTLINE : 0);
+    if (shadowS) setValue(shadowS, overlay ? OVERLAY_SHADOW : 0);
     if (outlineC) setValue(outlineC, '#000000');
 
     if (mode === 'transparent') {
@@ -187,10 +222,85 @@
     }
 
     if (useBg && !useBg.checked) { useBg.checked = true; fire(useBg); }
-    bg.value = BG[mode];
+    // 画像のときの背景色は黒（「全体を見せる」で画像の外に出る帯の色）
+    bg.value = mode === 'image' ? BG.black : BG[mode];
     fire(bg);
     syncButtons();
   }
+
+  // --- 背景画像 ---------------------------------------------------------
+  function pickBackground(done) {
+    var IU = window.GRSImageUpload;
+    if (!IU) return;
+    IU.pick({ multiple: false }).then(function (files) {
+      var file = files[0];
+      if (!file) return;
+      return IU.toDataUrl(file, { maxSide: 1920, quality: 0.85 }).then(function (url) {
+        var data = $('bgImageData');
+        if (!data) return;
+        data.value = url;
+        fire(data);
+        if (window.grsTrack) window.grsTrack('image_upload', { via: 'background', file_kind: 'image' });
+        syncButtons();
+        if (done) done();
+      });
+    }).catch(function () {
+      var st = $('status');
+      if (st) st.innerText = '✕ 背景の画像を読み込めませんでした';
+    });
+  }
+
+  // 暗さを焼き込んだ絵（data URL）を作って覚えておく
+  var composed = { key: '', url: '' };
+  var composing = null;
+  function compose(src, dim) {
+    var key = dim + '|' + src.length + '|' + src.slice(-64);
+    if (composed.key === key) return Promise.resolve(composed.url);
+    if (!dim) { composed = { key: key, url: src }; return Promise.resolve(src); }
+    if (composing && composing.key === key) return composing.p;
+    var p = new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        ctx.fillStyle = 'rgba(0,0,0,' + (dim / 100) + ')';
+        ctx.fillRect(0, 0, c.width, c.height);
+        var url = c.toDataURL('image/jpeg', 0.9);
+        composed = { key: key, url: url };
+        resolve(url);
+      };
+      img.onerror = function () { resolve(src); };
+      img.src = src;
+    });
+    composing = { key: key, p: p };
+    return p;
+  }
+
+  // ツールの applyLayoutAppearance から呼ぶ：#chartArea に背景画像を付ける（画像でなければ外す）
+  var applySeq = 0;
+  function applyTo(chart) {
+    if (!chart) return;
+    var seq = ++applySeq;
+    var fit = ($('bgImageFit') && $('bgImageFit').value) === 'contain' ? 'contain' : 'cover';
+    chart.style.backgroundSize = fit;
+    chart.style.backgroundPosition = 'center';
+    chart.style.backgroundRepeat = 'no-repeat';
+    if (!imageOn()) { chart.style.backgroundImage = 'none'; return; }
+    var dim = Math.max(0, Math.min(80, parseFloat(($('bgImageDim') || {}).value) || 0));
+    compose($('bgImageData').value, dim).then(function (url) {
+      if (seq !== applySeq) return;
+      chart.style.backgroundImage = 'url("' + url + '")';
+    });
+  }
+
+  window.GRSBackground = {
+    applyTo: applyTo,
+    isImage: imageOn,
+    // 「有料機能を外して書き出す」：白に戻す
+    strip: function () { applyMode('white'); }
+  };
 
   function init() {
     if (!document.querySelector('.grs-bg-mode')) return;
@@ -222,6 +332,9 @@
         b.addEventListener('click', function () { applyTone(b.getAttribute('data-text-tone')); });
       });
     }
+
+    var change = $('bgImageChange');
+    if (change) change.addEventListener('click', function () { pickBackground(); });
 
     var outline = $('textOutlineWidth');
     if (outline) outline.addEventListener('change', function () {

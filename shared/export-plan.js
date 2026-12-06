@@ -72,6 +72,7 @@
     hd_1080: "高画質（1080p）",
     no_watermark: "透かしなし",
     transparent_export: "透過書き出し",
+    background_image: "背景画像",
     rounded_bar: "角丸バー",
     image_right: "画像の位置：バーの右",
     derby_fanfare: "ファンファーレ",

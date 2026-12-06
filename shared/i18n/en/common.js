@@ -232,6 +232,7 @@ I18N.registerText('en', {
   '決済画面を開く': 'Open checkout',
   '決済画面を開けませんでした。しばらくしてからもう一度お試しください': 'We could not open the checkout page. Please try again in a moment.',
   '透過書き出し': 'Transparent export',
+  '背景画像': 'Background image',
   '角丸バー': 'Rounded bars',
   '画像の位置：バーの右': 'Image position: right of bar',
   'ライセンスキーをお持ちの方': 'I have a license key',
