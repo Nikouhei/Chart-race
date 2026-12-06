@@ -10,9 +10,10 @@
  *   「最後に使った1つ」だけ覚えて、次に開いたときも自動で使える。別のパソコンで保存データを開いたときは選び直してもらう
  * - 設定欄：ファイルの情報（名前・長さ・使用中かどうか）、「この音楽を使う」「ファイルを変える」「外す」、音量（#bgmVolume と同じ値）、
  *   フェードイン #musicFadeIn・フェードアウト #musicFadeOut（各ツールの PROJECT_SETTING_IDS に入れて保存・復元）、
- *   「動画の長さを音楽に合わせる」（動画の長さを「秒数を指定」にして、音楽の長さ（切り上げ）を入れる）
+ *   「動画の長さを音楽に合わせる」（動画の長さを「秒数を指定」にして、音楽の長さ（切り上げ）を入れる）。押すと緑の「✓ 合わせました（0:20）」と「元に戻す」に変わり、
+ *   押す前の設定に戻せる（動画の長さを別の値に変えたり、音楽を外すと元のボタンに戻る）
  * - 計測：「自分の音楽」を使う状態になると bgm_select（sound: custom。各ツール側が曲の change で送る）、ファイルを選ぶと file_import（自動）、
- *   音量・フェード・「長さを合わせる」・外す は tool_ui_click（button_id: musicVolume / musicFadeIn / musicFadeOut / musicFit / musicRemove）
+ *   音量・フェード・「長さを合わせる」・その「元に戻す」・外す は tool_ui_click（button_id: musicVolume / musicFadeIn / musicFadeOut / musicFit / musicFitUndo / musicRemove）
  */
 (function () {
   'use strict';
@@ -81,6 +82,10 @@
     '.grs-music-actions button{flex:1 1 auto;width:auto;margin:0;padding:7px 10px;white-space:nowrap}',
     '#musicUse{background:var(--accent,#6E62F0);color:#fff}',
     '#musicFit{margin:0;width:100%}',
+    '.grs-music-fitdone{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#e6f7ee;color:#1f8a4c;font-size:12px;font-weight:600}',
+    '.grs-music-fitdone[hidden]{display:none}',
+    '.grs-music-fitdone span{flex:1;min-width:0}',
+    '.grs-music-fitdone button{flex:0 0 auto;width:auto;margin:0;padding:4px 10px;background:#fff;color:#1f8a4c}',
     '.grs-music-hint{margin:0;font-size:11px;line-height:1.5;color:var(--text-muted,#6b7280)}',
     '.grs-music-pill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#fff4d6;color:#9a6b00;font-size:12px;font-weight:700;line-height:1.5}',
     '.grs-music-pill[hidden]{display:none}',
@@ -115,6 +120,7 @@
           '<div class="setting-field"><span>フェードアウト(秒)</span><input type="number" id="musicFadeOut" value="2" min="0" max="30" step="0.5"></div>' +
         '</div>' +
         '<button type="button" id="musicFit">動画の長さを音楽に合わせる</button>' +
+        '<div id="musicFitDone" class="grs-music-fitdone" hidden><span id="musicFitMsg"></span><button type="button" id="musicFitUndo">元に戻す</button></div>' +
       '</div>' +
       '<p class="grs-music-msg" id="musicMsg" hidden></p>' +
       '<p class="grs-music-hint">使う音楽の権利はご自身でご確認ください。</p>';
@@ -160,6 +166,7 @@
       show('musicUse', !inUse);
       var fit = $('musicFit');
       if (fit) fit.disabled = !inUse;
+      syncFit(info);
     }
     // 音量は上の BGM と同じ値
     var vol = $('musicVolume'), main = $('bgmVolume');
@@ -171,6 +178,39 @@
     // 有料パスがある人には有料の表示を出さない
     var pill = $('musicPaidPill');
     if (pill) pill.hidden = !(window.GRSPlan && window.GRSPlan.canUse && window.GRSPlan.canUse('bgm') === false);
+  }
+
+  // 「動画の長さを音楽に合わせる」を押したあとの状態（押す前の設定を覚えておき、「元に戻す」で戻せる）
+  var fitState = null;   // { prevMode, prevSecs, secs }
+
+  // 押した状態が今も続いているか（動画の長さを別の値に変えたり、音楽を外したら終わり）
+  function fitActive(info) {
+    var mode = $('playbackLengthMode'), secs = $('playbackCustomSeconds');
+    return !!(fitState && info.has && mode && secs && mode.value === 'custom' && String(secs.value) === String(fitState.secs));
+  }
+
+  function syncFit(info) {
+    var active = fitActive(info);
+    if (!active) fitState = null;
+    var fit = $('musicFit'), done = $('musicFitDone'), msgEl = $('musicFitMsg');
+    if (fit) fit.hidden = active;
+    if (done) done.hidden = !active;
+    if (active && msgEl) msgEl.textContent = '✓ 動画の長さを音楽に合わせました（' + fmt(fitState.secs) + '）';
+  }
+
+  function unfitLength() {
+    if (!fitState) return;
+    var mode = $('playbackLengthMode'), secs = $('playbackCustomSeconds');
+    var prev = fitState;
+    fitState = null;
+    if (mode && secs) {
+      secs.value = prev.prevSecs;
+      mode.value = prev.prevMode;
+      fire(mode, 'change');
+      fire(secs, 'input');
+    }
+    syncUi();
+    track('tool_ui_click', { button_id: 'musicFitUndo', button_label: '動画の長さを元に戻す' });
   }
 
   function applyFades() {
@@ -259,10 +299,13 @@
     if (!info.has) return;
     var mode = $('playbackLengthMode'), secs = $('playbackCustomSeconds');
     if (!mode || !secs) return;
-    secs.value = String(Math.max(3, Math.ceil(info.duration)));
+    var next = String(Math.max(3, Math.ceil(info.duration)));
+    fitState = { prevMode: mode.value, prevSecs: secs.value, secs: next };
+    secs.value = next;
     mode.value = 'custom';
     fire(mode, 'change');
     fire(secs, 'input');
+    syncUi();
     track('tool_ui_click', { button_id: 'musicFit', button_label: '動画の長さを音楽に合わせる' });
   }
 
@@ -308,6 +351,8 @@
     if (use) use.addEventListener('click', selectCustom);
     if (rm) rm.addEventListener('click', removeFile);
     if (fit) fit.addEventListener('click', fitLength);
+    var fitUndo = $('musicFitUndo');
+    if (fitUndo) fitUndo.addEventListener('click', unfitLength);
 
     // 音量は上の BGM の欄と同じ値にそろえる
     var vol = $('musicVolume'), main = $('bgmVolume');
