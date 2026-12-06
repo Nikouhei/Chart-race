@@ -124,6 +124,13 @@ I18N.registerText('en', {
   '大波乱': 'Chaotic',
   '大逃げ・大まくり・失速、なんでもあり': 'Runaways, big late moves, collapses — anything goes',
   'どれを選んでも、ゴールの着順は設定どおりです。': 'Whatever you choose, horses finish in your order.',
+  // テーマ（競馬風）
+  'テーマ': 'Theme',
+  '競馬場': 'Racecourse',
+  'クリスマス': 'Christmas',
+  '季節': 'Seasonal',
+  '見た目だけが変わり、展開や着順はそのままです。': 'Only the look changes. The race and finishing order stay the same.',
+  'クリスマス杯': 'The Christmas Cup',
   '展開': 'Race style',
   '展開について': 'About race style',
   '見せ場を作る仕掛けや叩き合いを入れて、直線でドラマが起きるようにします': 'Adds moves and duels so there’s drama down the stretch',
