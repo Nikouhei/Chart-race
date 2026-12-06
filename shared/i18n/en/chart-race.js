@@ -254,7 +254,7 @@ I18N.registerText('en', {
   '詳細設定': 'Advanced',
   '横にずらす(%)': 'Shift horizontally (%)',
   '縦にずらす(%)': 'Shift vertically (%)',
-  '右・下がプラス。選んだ位置（右上など）から動かします。ずらすと、グラフの余白の確保（重なり防止）はやめます。': 'Right and down are positive. Moves the legend from the position you chose (e.g. top right). Once shifted, space is no longer reserved for it, so it may overlap the chart.',
+  '右・下がプラス。選んだ位置（右上など）から動かします。縦にずらした分は、グラフも押されて凡例に重なりません。': 'Right and down are positive. Moves the legend from the position you chose (e.g. top right). When you shift it vertically, the chart is pushed along so it does not overlap the legend.',
   // ── グラフの位置（左右・上下の余白。2026-12）──
   'グラフの位置': 'Chart position',
   '左の位置（X軸 0 の位置）': 'Left position (where x = 0 sits)',
