@@ -59,7 +59,7 @@
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
   <script src="../../shared/project-manager.js?v=20261205"></script>
-  <script src="../../shared/image-upload.js?v=2026120603"></script>
+  <script src="../../shared/image-upload.js?v=2026120604"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
@@ -3320,11 +3320,10 @@
           const role = getDataColumnRole(colIndex);
           const value = row[column] ?? '';
           // 画像列：アップロードは小さな画像と短い表示（ダブルクリックで差し替え）、URL は小さな画像つき、空は「＋ 画像を選ぶ」
-          const imageCell = (rowIndex > 0 && role.key === 'image') ? window.GRSItemImages?.cellHtml(value, rowIndex) : null;
-          if (imageCell != null) {
-            const uploadTitle = window.I18N?.translate ? window.I18N.translate('アップロードした画像（ダブルクリックで差し替え）') : 'アップロードした画像（ダブルクリックで差し替え）';
-            const uploadAttr = isUploadedImage(value) ? ` data-upload="1" title="${escapeHtml(uploadTitle)}"` : '';
-            return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}"${uploadAttr}>${imageCell}</td>`;
+          const imageCell = (rowIndex > 0 && role.key === 'image') ? imageCellParts(String(value).trim(), rowIndex) : null;
+          if (imageCell) {
+            const uploadAttr = imageCell.upload ? ` data-upload="1" title="${escapeHtml(imageCell.title)}"` : '';
+            return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}" data-img-val="${escapeHtml(String(value).trim())}"${uploadAttr}>${imageCell.html}</td>`;
           }
           return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}">${escapeHtml(value)}</td>`;
         }).join('');
@@ -3419,8 +3418,7 @@
         const cell = getEditorCell(change.rowIndex, change.colIndex);
         if (cell) cell.innerText = value;
       });
-      const imageIdx = getColumnRoles().imageIdx;
-      if (changes.some(change => change.colIndex === imageIdx)) renderDataEditor();
+      repaintImageCells();
       scheduleChartRefreshFromEditor();
     }
 
@@ -4182,7 +4180,7 @@
       cell.removeAttribute('contenteditable');
       cell.classList.remove('editing-cell');
       window.getSelection()?.removeAllRanges();
-      if (cell.dataset.columnRole === 'image') renderDataEditor();
+      if (cell.dataset.columnRole === 'image') { delete cell.dataset.imgVal; repaintImageCells(); }
     }
 
     function clearSelectedCells() {
@@ -4374,7 +4372,41 @@
       scrollCellIntoView(rowIndex, colIndex, rowDelta !== 0, colDelta !== 0);
     }
 
+    // 画像列のセルの中身（shared/image-upload.js）。null なら普通の文字セル
+    function imageCellParts(value, rowIndex) {
+      const html = window.GRSItemImages?.cellHtml(value, rowIndex);
+      if (html == null) return null;
+      const titleJa = 'アップロードした画像（ダブルクリックで差し替え）';
+      return { html, upload: isUploadedImage(value), title: window.I18N?.translate ? window.I18N.translate(titleJa) : titleJa };
+    }
+
+    // 文字の編集・貼り付け・削除・元に戻すのあと、画像列のセルを描き直す（編集中のセルは除く）。
+    // これがないと、編集したセルが文字だけになり、小さな画像・…・「＋ 画像を選ぶ」が消える
+    function repaintImageCells() {
+      const colIndex = getColumnRoles().imageIdx;
+      const column = csvData.columns?.[colIndex];
+      if (colIndex < 0 || !column) return;
+      document.querySelectorAll(`#dataEditorTable td[data-col="${colIndex}"][data-row]`).forEach(cell => {
+        const rowIndex = +cell.dataset.row;
+        if (rowIndex === 0 || cell === editingCell || !csvData[rowIndex]) return;
+        const value = String(csvData[rowIndex][column] ?? '').trim();
+        const parts = imageCellParts(value, rowIndex);
+        // 値が同じでも、文字で上書きされてボタンが消えていたら描き直す（同じ値で確定・貼り付けしたとき）
+        if (cell.dataset.imgVal === value && (!parts || cell.querySelector('.cell-img-btn'))) return;
+        cell.innerHTML = parts ? parts.html : escapeHtml(value);
+        cell.dataset.imgVal = value;
+        if (parts?.upload) {
+          cell.dataset.upload = '1';
+          cell.title = parts.title;
+        } else {
+          delete cell.dataset.upload;
+          cell.removeAttribute('title');
+        }
+      });
+    }
+
     function refreshChartFromEditor() {
+      repaintImageCells();
       if (!csvData.length || !csvData.columns?.length) return;
 
       years = getYearColumns();

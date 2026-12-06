@@ -253,9 +253,10 @@
   function askUrl(item) {
     var current = isUrl(item.value) ? item.value : '';
     var url = window.prompt('画像のURLを入力してください（https:// から始まるもの）', current);
-    if (url === null) return;
+    if (url === null) return; // キャンセル：何も変えない
     url = url.trim();
-    if (url && !isUrl(url)) { window.alert('https:// から始まるURLを入力してください'); return; }
+    if (!url || url === current) return; // 空のまま OK も何も変えない（外すときは「画像を外す」）
+    if (!isUrl(url)) { window.alert('https:// から始まるURLを入力してください'); return; }
     tool.setValue(item.rowIndex, url);
   }
 
