@@ -53,16 +53,17 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120711" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120712" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026110805" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
   <script src="../../shared/project-manager.js?v=20261205"></script>
+  <script src="../../shared/image-upload.js?v=20261206"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
   <script src="../../shared/editor-toolbar.js?v=2026120601" defer></script>
-  <script src="../../shared/editor-layout.js?v=2026120710"></script>
+  <script src="../../shared/editor-layout.js?v=2026120711"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -2139,6 +2140,10 @@
           <span id="selectedFileName" class="file-name-display">選択されていません</span>
         </div>
         <div id="dataCleanupNote" class="data-cleanup-note" role="status" hidden></div>
+        <div id="imageUploadRow" class="image-upload-row" hidden>
+          <button type="button" id="imageUploadBtn">画像をまとめて追加</button>
+          <span class="image-upload-hint">項目名と同じ名前の画像（例：日本.png）を選ぶと、その行に入ります。表の行に画像をドロップしても入れられます。</span>
+        </div>
       </div>
 
       <div class="storage-panel">
@@ -2252,6 +2257,7 @@
     <button type="button" data-menu-action="unpivot" disabled>列を結合（unpivot）</button>
     <div class="separator"></div>
     <button type="button" data-menu-action="upload-file">ファイルを読み込む</button>
+    <button type="button" data-menu-action="upload-image">この行に画像を入れる</button>
   </div>
 
   <div id="editorCornerMenu" class="context-menu">
@@ -2537,6 +2543,8 @@
       const hasData = hasEditableContent();
       document.getElementById('saveProjectBtn').disabled = !hasData;
       document.getElementById('exportProjectBtn').disabled = !hasData;
+      const imageRow = document.getElementById('imageUploadRow');
+      if (imageRow) imageRow.hidden = !hasData;
     }
 
     function getProjectSettingsSnapshot() {
@@ -3346,7 +3354,12 @@
       const bodyRows = csvData.map((row, rowIndex) => {
         const cells = csvData.columns.map((column, colIndex) => {
           const role = getDataColumnRole(colIndex);
-          return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}">${escapeHtml(row[column] ?? '')}</td>`;
+          const value = row[column] ?? '';
+          if (rowIndex > 0 && isUploadedImage(value)) {
+            // アップロードした画像は長い文字なので、小さな画像と短い表示にする（押すと差し替え）
+            return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}" data-upload="1" title="アップロードした画像（ダブルクリックで差し替え）"><span class="cell-upload"><img src="${escapeHtml(value)}" alt=""><span>アップロード画像</span></span></td>`;
+          }
+          return `<td tabindex="0" data-row="${rowIndex}" data-col="${colIndex}" data-column-role="${role.key}">${escapeHtml(value)}</td>`;
         }).join('');
         const rowHeaderTip = rowIndex === 0 ? ' data-column-tooltip="時系列"' : '';
         return `<tr><td tabindex="0" data-row-header="${rowIndex}"${rowHeaderTip}>${rowIndex + 1}</td>${cells}</tr>`;
@@ -3438,6 +3451,7 @@
         const cell = getEditorCell(change.rowIndex, change.colIndex);
         if (cell) cell.innerText = value;
       });
+      if (changes.some(change => isUploadedImage(change.before) || isUploadedImage(change.after))) renderDataEditor();
       scheduleChartRefreshFromEditor();
     }
 
@@ -3806,6 +3820,94 @@
       tooltip.style.top = `${Math.max(8, headerRect.top - tooltipRect.height - 8)}px`;
     }
 
+    // --- 項目画像のアップロード（shared/image-upload.js）---
+    // 画像は縮小して data URL（文字）で画像列のセルに入れる。URL と同じように表示・書き出し・保存される
+    function isUploadedImage(value) {
+      return Boolean(window.GRSImageUpload?.isUploaded(value));
+    }
+
+    // 画像列が無ければ作る（項目名・カテゴリ列の次）。作ったら true
+    function ensureImageColumn() {
+      const roles = getColumnRoles();
+      if (roles.imageIdx >= 0) return false;
+      const index = roles.categoryIdx >= 0 ? roles.categoryIdx + 1 : 1;
+      const name = makeBlankColumnKey(0, new Set(csvData.columns));
+      csvData.columns.splice(index, 0, name);
+      csvData.forEach((row, i) => { row[name] = i === 0 ? '画像' : ''; });
+      columnWidths.splice(index, 0, DEFAULT_COLUMN_WIDTH);
+      document.getElementById('useImageColumn').checked = true;
+      return true;
+    }
+
+    // 画像ファイルを行に入れる。rowIndex を渡したときは（1枚なら）その行、渡さないときはファイル名と項目名で合わせる
+    async function applyImageFiles(files, { rowIndex = null, via = 'bulk' } = {}) {
+      const IU = window.GRSImageUpload;
+      if (!IU) return;
+      const images = [...(files || [])].filter(file => IU.isImageFile(file));
+      if (!images.length) return;
+      const status = document.getElementById('status');
+      if (!hasEditableContent()) {
+        status.innerText = '✕ 先にデータを読み込んでから、画像を入れてください';
+        return;
+      }
+      commitCellEdit();
+      let pairs;
+      let unmatched = [];
+      if (rowIndex !== null && rowIndex > 0 && images.length === 1) {
+        pairs = [{ rowIndex, file: images[0] }];
+      } else {
+        const nameColumn = csvData.columns[getColumnRoles().labelIdx];
+        const names = csvData.map((row, i) => (i === 0 ? null : String(row[nameColumn] ?? '')));
+        ({ matches: pairs, unmatched } = IU.matchFiles(images, names));
+      }
+      if (!pairs.length) {
+        status.innerText = '✕ 項目名と同じ名前の画像がありませんでした（例：項目「日本」なら 日本.png）';
+        return;
+      }
+      status.innerText = '画像を読み込んでいます…';
+      const converted = await Promise.all(pairs.map(pair =>
+        IU.toDataUrl(pair.file).then(url => ({ ...pair, url })).catch(() => null)
+      ));
+      const before = cloneDataState();
+      const created = ensureImageColumn();
+      const imageColumn = csvData.columns[getColumnRoles().imageIdx];
+      let count = 0;
+      converted.forEach(item => {
+        if (!item || !csvData[item.rowIndex]) return;
+        csvData[item.rowIndex][imageColumn] = item.url;
+        count++;
+      });
+      if (created) {
+        // 列の役割（画像列を使う）は元に戻すの対象外なので、列を作ったときは履歴を区切る
+        undoStack = [];
+        redoStack = [];
+        onColumnRoleSettingChange();
+        const note = document.getElementById('dataCleanupNote');
+        if (note && !note.hidden && lastCleanupNoteArgs) showCleanupNote(...lastCleanupNoteArgs);
+      } else {
+        recordSnapshot(before, cloneDataState());
+        renderDataEditor();
+        refreshChartFromEditor();
+      }
+      const failed = converted.filter(item => !item).length;
+      let message = `✓ 画像を${count}件入れました`;
+      if (unmatched.length) message += ` / 名前が合わなかった画像: ${unmatched.slice(0, 3).map(file => file.name).join(', ')}${unmatched.length > 3 ? ` (+${unmatched.length - 3})` : ''}`;
+      if (failed) message += ` / 読み込めなかった画像: ${failed}件`;
+      status.innerText = message;
+      window.grsTrack?.('image_upload', { via, file_kind: 'image' });
+    }
+
+    function pickImageForRow(rowIndex) {
+      window.GRSImageUpload?.pick({ multiple: false }).then(files => applyImageFiles(files, { rowIndex, via: 'row' }));
+    }
+
+    function pickImagesForAllRows() {
+      window.GRSImageUpload?.pick({ multiple: true }).then(files => applyImageFiles(files, { via: 'bulk' }));
+    }
+
+    // 別の部品（新しい編集画面のドロップ枠）から画像を渡すとき用
+    window.grsHandleImageFiles = files => applyImageFiles(files, { via: 'drop' });
+
     function runContextMenuAction(action) {
       const target = contextMenuTarget || activeCell || { rowIndex: 0, colIndex: 0 };
       const rowIndices = getSelectedRowIndices(target.rowIndex);
@@ -3823,6 +3925,10 @@
       else if (action === 'sort-asc') sortByColumn(target.colIndex, 'asc');
       else if (action === 'sort-desc') sortByColumn(target.colIndex, 'desc');
       else if (action === 'upload-file') document.getElementById('dataFile').click();
+      else if (action === 'upload-image') {
+        if (target.rowIndex > 0) pickImageForRow(target.rowIndex);
+        else document.getElementById('status').innerText = '✕ 画像を入れる行（2行目から）を選んでください';
+      }
       hideDataContextMenu();
     }
 
@@ -4048,13 +4154,19 @@
       commitCellEdit();
       const rowIndex = +cell.dataset.row;
       const colIndex = +cell.dataset.col;
+      if (cell.dataset.upload && replacementText === null) {
+        pickImageForRow(rowIndex);
+        return;
+      }
       selectedCells = new Set([cellKey(rowIndex, colIndex)]);
       activeCell = { rowIndex, colIndex };
       selectionAnchor = { rowIndex, colIndex };
       paintCellSelection();
 
       editingCell = cell;
-      editingOriginalValue = cell.innerText;
+      editingOriginalValue = cell.dataset.upload
+        ? String(csvData[rowIndex]?.[csvData.columns[colIndex]] ?? '')
+        : cell.innerText;
       cell.classList.add('editing-cell');
       cell.setAttribute('contenteditable', 'true');
       cell.innerText = replacementText ?? editingOriginalValue;
@@ -4086,6 +4198,7 @@
       cell.removeAttribute('contenteditable');
       cell.classList.remove('editing-cell');
       window.getSelection()?.removeAllRanges();
+      if (cell.dataset.upload) renderDataEditor();
     }
 
     function clearSelectedCells() {
@@ -4394,7 +4507,9 @@
 
     // 読み取り結果カード：列の役割・項目数・期間・自動で直した内容を、データタブのファイル欄の下に出す
     // （プレビュー右上に出すとグラフに重なるため）。カテゴリ・画像のチップを押すと「使う列」を切り替える
+    let lastCleanupNoteArgs = null; // 画像を入れて画像列ができたとき、カードを描き直す用
     function showCleanupNote(report, onKeepTotals) {
+      lastCleanupNoteArgs = [report, onKeepTotals];
       const panelNote = document.getElementById('dataCleanupNote');
       if (!panelNote) return;
       const colsGroup = document.getElementById('useCategoryColumn')?.closest('.input-group');
@@ -4552,6 +4667,12 @@
     document.getElementById('dataFile').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
+      // 画像ファイルなら、表の読み込みではなく項目画像として入れる
+      if (window.GRSImageUpload?.isImageFile(file)) {
+        applyImageFiles([...e.target.files], { via: 'drop' });
+        resetFileInput();
+        return;
+      }
 
       if (hasLoadedData()) {
         openReloadConfirm(file);
@@ -6764,6 +6885,26 @@ ${cols}
     });
 
     const dataEditor = document.getElementById('dataEditor');
+    // 画像ファイルを表にドロップ：1枚を行の上に落とすとその行、それ以外はファイル名と項目名で合わせる
+    const draggingFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+    dataEditor.addEventListener('dragover', e => {
+      if (!draggingFiles(e)) return;
+      e.preventDefault();
+      dataEditor.classList.add('grs-image-over');
+    });
+    dataEditor.addEventListener('dragleave', e => {
+      if (!dataEditor.contains(e.relatedTarget)) dataEditor.classList.remove('grs-image-over');
+    });
+    dataEditor.addEventListener('drop', e => {
+      if (!draggingFiles(e)) return;
+      e.preventDefault();
+      dataEditor.classList.remove('grs-image-over');
+      const files = [...(e.dataTransfer.files || [])];
+      if (!files.some(file => window.GRSImageUpload?.isImageFile(file))) return;
+      const cell = e.target.closest?.('#dataEditorTable td[data-row]');
+      applyImageFiles(files, { rowIndex: cell ? +cell.dataset.row : null, via: 'drop' });
+    });
+    document.getElementById('imageUploadBtn')?.addEventListener('click', pickImagesForAllRows);
 
     dataEditor.addEventListener('mousedown', e => {
       if (e.button !== 0) return;

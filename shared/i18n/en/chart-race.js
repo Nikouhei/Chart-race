@@ -336,6 +336,16 @@ I18N.registerText('en', {
   '無題のデータ': 'Untitled',
   // 保存済みデータ（自動保存・一覧。shared/project-manager.js）
   '名前を付ける': 'Name it',
+  // 項目画像のアップロード（shared/image-upload.js）
+  '画像をまとめて追加': 'Add images',
+  '項目名と同じ名前の画像（例：日本.png）を選ぶと、その行に入ります。表の行に画像をドロップしても入れられます。': 'Pick images named after your items (e.g. Japan.png) and each goes into its row. You can also drop an image onto a row in the table.',
+  'この行に画像を入れる': 'Add an image to this row',
+  'アップロード画像': 'Uploaded image',
+  'アップロードした画像（ダブルクリックで差し替え）': 'Uploaded image (double-click to replace)',
+  '✕ 先にデータを読み込んでから、画像を入れてください': '✕ Load your data first, then add images.',
+  '✕ 項目名と同じ名前の画像がありませんでした（例：項目「日本」なら 日本.png）': '✕ No image names matched your items (e.g. use Japan.png for the item “Japan”).',
+  '画像を読み込んでいます…': 'Loading images…',
+  '✕ 画像を入れる行（2行目から）を選んでください': '✕ Select a row (row 2 or below) to add an image to.',
   '開く': 'Open',
   '名前変更': 'Rename',
   '複製': 'Duplicate',
@@ -561,6 +571,8 @@ I18N.registerPatterns('en', [
   [/^「(.*)」を削除しますか？$/, 'Delete “$1”?'],
   [/^✓ 「(.*)」を保存しました$/, '✓ Saved “$1”'],
   [/^✓ 自動保存 (.+)$/, '✓ Auto-saved $1'],
+  [/^✓ 画像を(\d+)件入れました(?: \/ 名前が合わなかった画像: (.+?))?(?: \/ 読み込めなかった画像: (\d+)件)?$/, (m, n, names, failed) =>
+    `✓ Added ${n} image${n === '1' ? '' : 's'}` + (names ? ` / No matching item: ${names}` : '') + (failed ? ` / Couldn’t read ${failed}` : '')],
   [/^✓ 名前を「(.*)」に変えました$/, '✓ Renamed to “$1”'],
   [/^✓ 「(.*)」を作りました$/, '✓ Created “$1”'],
   [/^前回の続き「(.*)」（(.*)）を開きますか？$/, 'Pick up where you left off with “$1” ($2)?'],

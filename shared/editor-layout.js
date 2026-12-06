@@ -747,7 +747,14 @@
     drop.addEventListener('drop', e => {
       e.preventDefault();
       drop.classList.remove('is-over');
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      const files = (e.dataTransfer && e.dataTransfer.files) || [];
+      // 画像ファイルだけなら、表の読み込みではなく項目画像として入れる（shared/image-upload.js）
+      const IU = window.GRSImageUpload;
+      if (files.length && IU && window.grsHandleImageFiles && Array.prototype.every.call(files, f => IU.isImageFile(f))) {
+        window.grsHandleImageFiles(Array.prototype.slice.call(files));
+        return;
+      }
+      const file = files[0];
       if (file) loadFile(file);
     });
     // Excel・スプレッドシートからコピーした表（タブ区切り）や CSV の文字をそのまま読み込む
