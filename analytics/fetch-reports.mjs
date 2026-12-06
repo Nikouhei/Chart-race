@@ -331,7 +331,7 @@ const CUSTOM_DIMENSIONS = [
   ["from_sample", "サンプルから開始"], ["plan", "プラン"],
   ["error_message", "エラー内容"], ["error_source", "エラー発生ファイル"], ["error_line", "エラー行番号"],
   // 動画書き出し（shared/video-export.js）
-  ["watermark", "透かし"], ["export_scale", "書き出し画質"], ["export_fps", "書き出しfps"], ["aspect_ratio", "アスペクト比"],
+  ["watermark", "透かし"], ["bg_tone", "背景の明暗"], ["export_scale", "書き出し画質"], ["export_fps", "書き出しfps"], ["aspect_ratio", "アスペクト比"],
   // 音の設定。格付けダービー（export_start / sound_preview）はファンファーレの種類・none・-nosfx・mute、チャートレースの bgm_select は曲ID（epic-a など）
   ["sound", "サウンド設定"],
   // 格付けダービーの書き出し時のモード（2d=競馬風 / 3d=リアル競馬風）

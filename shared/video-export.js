@@ -734,6 +734,8 @@
   var MARK_TEXT = "GraphRace Studio";
   var MARK_STYLE = "tile";
   var MARK_OPACITY = { tile: 0.10, center: 0.16, band: 0.14, grid: 0.12, drift: 0.13 };
+  var MARK_DARK_BOOST = 2.2;  // 白い透かし（暗い背景）の濃さの倍率（tile: 0.10 → 0.22）
+  var MARK_DARK_MAX = 0.3;
   var MARK_ANGLE = -24 * Math.PI / 180;
   var markTone = "#000000";
   var logoPromise = null, logoImg = null;
@@ -744,8 +746,8 @@
     return logoPromise;
   }
 
-  // 背景色から透かしの色（黒 or 白）を決める
-  function setMarkToneFrom(stage) {
+  // ステージの背景の明るさ（0〜1）。背景が取れなければ白（1）とみなす
+  function stageBgLuminance(stage) {
     var c = "";
     try {
       var el = stage;
@@ -755,7 +757,19 @@
         el = el.parentElement;
       }
     } catch (e) {}
-    var lum = luminance(c);
+    return luminance(c);
+  }
+
+  // 計測用: 背景の明暗（export_start の bg_tone）。透過書き出しは "transparent"
+  function bgToneOf(stage) {
+    if (!stage) return "light";
+    if (isAlphaStage(stage)) return "transparent";
+    return stageBgLuminance(stage) < 0.5 ? "dark" : "light";
+  }
+
+  // 背景色から透かしの色（黒 or 白）を決める
+  function setMarkToneFrom(stage) {
+    var lum = stageBgLuminance(stage);
     markTone = lum < 0.5 ? "#ffffff" : "#000000";
     // 透過のときは後ろの色が分からないので、文字と同じ色味にする
     if (isAlphaStage(stage)) markTone = luminance(getComputedStyle(stage).color) < 0.5 ? "#000000" : "#ffffff";
@@ -807,7 +821,10 @@
     var short = Math.min(W, H), diag = Math.sqrt(W * W + H * H);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = MARK_OPACITY[style] || 0.13;
+    var alpha = MARK_OPACITY[style] || 0.13;
+    // 白い透かし（暗い背景）は同じ不透明度だと見えにくく、MP4 圧縮でも潰れるので濃くする
+    if (markTone === "#ffffff") alpha = Math.min(MARK_DARK_MAX, alpha * MARK_DARK_BOOST);
+    ctx.globalAlpha = alpha;
     ctx.translate(W / 2, H / 2);
     if (style === "center") {
       var hc = short * 0.075;
@@ -1645,6 +1662,7 @@
       }[c.format];
       startBtn.setAttribute("data-track-export-format", alpha ? { mov: "mov_png_alpha", mov_rle: "mov_animation_alpha", png: "png_sequence" }[c.format] : c.format);
       startBtn.setAttribute("data-track-watermark", c.mark);
+      startBtn.setAttribute("data-track-bg-tone", bgToneOf(adapter.getStage()));
       startBtn.setAttribute("data-track-export-scale", c.scale + "x");
       startBtn.setAttribute("data-track-export-fps", String(c.fps));
       startBtn.setAttribute("data-track-aspect-ratio", aspectLabel(size0.width, size0.height));
