@@ -82,6 +82,9 @@
     '#musicUse{background:var(--accent,#6E62F0);color:#fff}',
     '#musicFit{margin:0;width:100%}',
     '.grs-music-hint{margin:0;font-size:11px;line-height:1.5;color:var(--text-muted,#6b7280)}',
+    '.grs-music-pill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#fff4d6;color:#9a6b00;font-size:12px;font-weight:700;line-height:1.5}',
+    '.grs-music-pill[hidden]{display:none}',
+    '.grs-music-pill .grs-crown{margin:0;vertical-align:0}',
     '.grs-music-msg{margin:0;font-size:12px;color:#b42318}'
   ].join('');
 
@@ -90,10 +93,11 @@
     st.textContent = STYLE;
     document.head.appendChild(st);
     mount.innerHTML =
+      '<div id="musicPaidPill" class="grs-music-pill">' + (window.GRSPlan && window.GRSPlan.crownHtml ? window.GRSPlan.crownHtml() : '👑') + '有料機能（試聴は無料）</div>' +
       '<div id="musicEmpty" class="grs-music-drop" role="button" tabindex="0" aria-label="音楽ファイルを選ぶ">' +
         NOTE_SVG +
         '<strong id="musicEmptyTitle">音楽ファイルを選ぶ</strong>' +
-        '<span id="musicEmptyHint">ここにドロップ、または押して選びます（MP3・M4A・WAV など）</span>' +
+        '<span id="musicEmptyHint">ドロップ、または押して選ぶ（MP3・M4A・WAV）</span>' +
       '</div>' +
       '<div id="musicLoaded" class="grs-music-card" hidden>' +
         '<div class="grs-music-file">' + NOTE_SVG +
@@ -113,9 +117,7 @@
         '<button type="button" id="musicFit">動画の長さを音楽に合わせる</button>' +
       '</div>' +
       '<p class="grs-music-msg" id="musicMsg" hidden></p>' +
-      '<p class="grs-music-hint" id="musicPaidHint"><span data-paid-feature="bgm">書き出しには有料パスが必要です（試聴は無料）</span></p>' +
-      '<p class="grs-music-hint">短い音楽はくり返し、長い音楽は動画の終わりで消えます。使ってよい音楽か（著作権・利用規約）はご自身でご確認ください。</p>';
-    if (window.GRSPlan && window.GRSPlan.decoratePaid) window.GRSPlan.decoratePaid(mount);
+      '<p class="grs-music-hint">使う音楽の権利はご自身でご確認ください。</p>';
   }
 
   function fmt(sec) {
@@ -145,8 +147,8 @@
       var t = $('musicEmptyTitle'), h = $('musicEmptyHint');
       if (t) t.textContent = inUse ? '音楽ファイルを選び直してください' : '音楽ファイルを選ぶ';
       if (h) h.textContent = inUse
-        ? 'この保存データは自分の音楽を使っていましたが、このブラウザにファイルがありません。ここにドロップ、または押して選びます'
-        : 'ここにドロップ、または押して選びます（MP3・M4A・WAV など）';
+        ? 'この保存データは自分の音楽を使っていました。ドロップ、または押して選ぶ'
+        : 'ドロップ、または押して選ぶ（MP3・M4A・WAV）';
     } else {
       var name = $('musicName'), meta = $('musicMeta'), badge = $('musicBadge');
       if (name) { name.textContent = info.name; name.title = info.name; }
@@ -166,10 +168,9 @@
     var ending = $('bgmEnding');
     var endingLabel = ending && ending.closest('label');
     if (endingLabel) endingLabel.style.display = inUse ? 'none' : '';
-    // 有料パスがある人には有料の案内を出さない
-    var hint = $('musicPaidHint');
-    // （使用中は、上の BGM の欄が同じ案内を出すので重ねない）
-    if (hint) hint.hidden = inUse || !(window.GRSPlan && window.GRSPlan.canUse && window.GRSPlan.canUse('bgm') === false);
+    // 有料パスがある人には有料の表示を出さない
+    var pill = $('musicPaidPill');
+    if (pill) pill.hidden = !(window.GRSPlan && window.GRSPlan.canUse && window.GRSPlan.canUse('bgm') === false);
   }
 
   function applyFades() {
