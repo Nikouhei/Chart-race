@@ -73,6 +73,7 @@
     no_watermark: "透かしなし",
     transparent_export: "透過書き出し",
     background_image: "背景画像",
+    custom_logo: "自分のロゴ",
     rounded_bar: "角丸バー",
     image_right: "画像の位置：バーの右",
     derby_fanfare: "ファンファーレ",

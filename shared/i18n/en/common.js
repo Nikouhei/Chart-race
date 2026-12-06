@@ -26,6 +26,7 @@ I18N.registerText('en', {
   '画像の一部が保存を許可していないため、PNG を作れませんでした': "Couldn't create the PNG because some images don't allow saving.",
   'PNG の保存に失敗しました': 'Failed to save the PNG.',
   'BGM（有料の曲）': 'BGM (paid tracks)',
+  '自分のロゴ': 'Your own logo',
   // ── 新しい編集画面のレイアウト（shared/editor-layout.js。?layout=new）──
   '編集のステップ': 'Editing steps',
   'モーション': 'Motion',

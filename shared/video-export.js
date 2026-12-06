@@ -1020,6 +1020,7 @@
 
   // 全フレームを順に ctx へ描き、1枚ごとに emit(i) を呼ぶ
   async function paintFrames(opts, ctx, size, timing, emit) {
+    if (window.GRSLogo) await window.GRSLogo.ready();
     var adapter = opts.adapter, fps = opts.fps, total = timing.total;
     var ownMark = !!adapter.ownWatermark;
     var custom = typeof adapter.paintFrame === "function";
@@ -1039,6 +1040,7 @@
         painter.paint();
       }
       if (opts.watermark && !ownMark) drawWatermark(ctx, size.width, size.height, i / fps);
+      if (window.GRSLogo) window.GRSLogo.draw(ctx, size.width, size.height); // 自分のロゴ（shared/logo-frame.js）
       await emit(i);
       if (i % 3 === 0 || i === total - 1) {
         var elapsed = performance.now() - started;
@@ -1624,6 +1626,7 @@
       if (typeof adapter.paintFrame === "function") {
         try {
           adapter.paintFrame(tctx, tw, th, { preview: true, watermark: c.mark === "on" });
+          if (window.GRSLogo) window.GRSLogo.draw(tctx, tw, th);
           if (c.mark === "on" && !adapter.ownWatermark) {
             loadLogo().then(function () { if (closed) return; adapter.paintFrame(tctx, tw, th, { preview: true, watermark: true }); setMarkToneFrom(stage); drawWatermark(tctx, tw, th, 0); });
           }
@@ -1633,6 +1636,7 @@
       var draw = function () {
         try {
           new Painter(tctx, stage, tw).paint();
+          if (window.GRSLogo) window.GRSLogo.draw(tctx, tw, th);
           if (c.mark === "on") { setMarkToneFrom(stage); drawWatermark(tctx, tw, th, 0); }
         } catch (e) {}
       };
@@ -1711,6 +1715,7 @@
         if (c.mark === "off") used.push("no_watermark");
         if (typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage())) used.push("transparent_export");
         if (window.GRSBackground && window.GRSBackground.isImage()) used.push("background_image"); // shared/background-mode.js
+        if (window.GRSLogo && window.GRSLogo.isOn()) used.push("custom_logo"); // shared/logo-frame.js
         if (typeof adapter.getPaidFeatures === "function") {
           try { used = used.concat(adapter.getPaidFeatures(c) || []); } catch (e) {}
         }
@@ -1727,6 +1732,7 @@
             var whiteBtn = document.querySelector('[data-bg-mode="white"]');
             if (whiteBtn) whiteBtn.click();
           }
+          if (locked.indexOf("custom_logo") >= 0 && window.GRSLogo) window.GRSLogo.strip();
           if (typeof adapter.stripPaidFeatures === "function") {
             try { adapter.stripPaidFeatures(locked); } catch (e) {}
           }

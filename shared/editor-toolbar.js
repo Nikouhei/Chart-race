@@ -90,10 +90,14 @@
     const features = (adapter.getPaidFeatures?.() || []).filter(f => f !== 'bgm');
     if (stage.classList.contains('grs-transparent')) features.push('transparent_export');
     if (window.GRSBackground?.isImage()) features.push('background_image');
+    if (window.GRSLogo?.isOn()) features.push('custom_logo');
     if (window.GRSPlan) {
       const result = await window.GRSPlan.gate(features, { from: 'png_frame' });
       if (result === 'cancel') return;
-      if (result === 'strip') adapter.stripPaidFeatures?.(features);
+      if (result === 'strip') {
+        adapter.stripPaidFeatures?.(features);
+        if (window.GRSLogo?.isOn() && window.GRSPlan.lockedOf(features).includes('custom_logo')) window.GRSLogo.strip();
+      }
     }
     const watermark = window.GRSPlan ? !window.GRSPlan.canUse('no_watermark') : true;
 
@@ -117,6 +121,7 @@
       const ctx = canvas.getContext('2d');
       VE.paintStage(ctx, stage, size.width);
       if (watermark) VE.drawWatermark(ctx, size.width, size.height, 0);
+      if (window.GRSLogo) { await window.GRSLogo.ready(); window.GRSLogo.draw(ctx, size.width, size.height); }
 
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG を作れませんでした');

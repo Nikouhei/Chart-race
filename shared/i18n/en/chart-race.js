@@ -103,6 +103,17 @@ I18N.registerText('en', {
   '全体を見せる': 'Fit whole image',
   '暗さ(%)': 'Darken (%)',
   '✕ 背景の画像を読み込めませんでした': '✕ Couldn’t load the background image.',
+  // ── 自分のロゴ（shared/logo-frame.js・2026-12）──
+  'ロゴ': 'Logo',
+  'ロゴ（隅に1つ）': 'Logo (one, in a corner)',
+  'ロゴを選ぶ': 'Choose a logo',
+  'ロゴを変える': 'Change logo',
+  '外す': 'Remove',
+  '位置': 'Position',
+  '大きさ(%)': 'Size (%)',
+  '濃さ(%)': 'Opacity (%)',
+  '自分のチャンネルや会社のロゴを動画の隅に入れます。透過PNGがきれいです。GraphRace の透かしとは別に付きます。書き出しは有料、プレビューは無料です。': 'Place your own channel or company logo in a corner of the video. A transparent PNG looks best. It is added separately from the GraphRace watermark. Exporting is paid; the preview is free.',
+  '✕ ロゴの画像を読み込めませんでした': '✕ Couldn’t load the logo image.',
   '有料予定': 'Paid (planned)',
 
   // ── グラフ ──
@@ -286,6 +297,19 @@ I18N.registerText('en', {
   '自動（1期間 1.2秒）': 'Auto (1.2s per period)',
   '秒数を指定': 'Custom seconds',
   '秒数': 'Seconds',
+  // ── 自分の音楽（shared/music-upload.js・2026-12）──
+  '自分の音楽': 'My own music',
+  '自分の音楽 👑': 'My own music 👑',
+  '（まだ選んでいません）': '(none chosen yet)',
+  'ファイルを選ぶ': 'Choose a file',
+  'ファイルを変える': 'Change file',
+  'フェードイン(秒)': 'Fade in (sec)',
+  'フェードアウト(秒)': 'Fade out (sec)',
+  '動画の長さを音楽に合わせる': 'Match video length to the music',
+  '短い音楽はくり返し、長い音楽は動画の終わりで消えます。使ってよい音楽か（著作権・利用規約）はご自身でご確認ください。': 'Short music loops; long music fades out at the end of the video. Please check yourself that you are allowed to use the music (copyright and terms of use).',
+  'ファイルが大きすぎます（60MBまで）': 'The file is too large (up to 60 MB).',
+  '音楽が長すぎます（30分まで）': 'The music is too long (up to 30 minutes).',
+  'この音楽ファイルを読み込めませんでした（MP3・M4A・WAV などをお試しください）': 'Couldn’t load this music file. Try MP3, M4A or WAV.',
   // ── BGM（shared/bgm.js）──
   '曲': 'Track',
   '音量': 'Volume',
@@ -561,6 +585,7 @@ I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
+  [/^音楽の長さ (\d+:\d\d)$/, 'Music length $1'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
   [/^(\d+)項目$/, '$1 items'],
   [/^✕ ([A-Z]+)列に数値がないため表示できません。カテゴリ列・画像列の設定を確かめてください$/, '✕ Column $1 has no numbers, so nothing can be shown. Check the category and image column settings.'],

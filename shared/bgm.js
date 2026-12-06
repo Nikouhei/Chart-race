@@ -7,6 +7,9 @@
  * - 書き出し: mix() が AudioBuffer を作り、shared/video-export.js の adapter.getAudio() から渡す
  * - プレビュー: attachPreview() がツールの再生位置を見て、同じミックスを鳴らす
  * - 有料: FREE_TRACKS 以外は shared/export-plan.js の機能 "bgm"
+ * - 自分の音楽（N5・2026-12）: 曲ID "custom"。shared/music-upload.js が選ばれたファイルをデコードして setCustom() で渡す。
+ *   動画より短ければクロスフェードでくり返し、最初のフェードイン・最後のフェードアウトの秒数は setCustomFades() で決める。
+ *   有料の扱いは有料の曲と同じ（機能 "bgm"）。
  * 曲は ElevenLabs（Eleven Music）で生成。
  */
 (function () {
@@ -51,7 +54,9 @@
   var RATE = 48000;
 
   function moodOf(id) { return String(id || "").replace(/-[ab]$/, ""); }
-  function isTrack(id) { return !!TRACKS[id]; }
+  // 自分の音楽（読み込み済みのとき "custom" も曲として扱う）
+  var custom = { buf: null, name: "", version: 0, fadeIn: 0, fadeOut: 2 };
+  function isTrack(id) { return !!TRACKS[id] || (id === "custom" && !!custom.buf); }
   function isPaid(id) { return isTrack(id) && !FREE_TRACKS[id]; }
   function trackLabel(id) {
     var m = MOODS[moodOf(id)];
@@ -77,6 +82,7 @@
     if (!isTrack(id) || !(totalSec > 0)) return null;
     opts = opts || {};
     var vol = opts.volume == null ? 0.8 : Math.max(0, Math.min(1, opts.volume));
+    if (id === "custom") return mixCustom(totalSec, vol);
     var mood = moodOf(id), meta = TRACKS[id], endMeta = MOODS[mood].ending;
     var useEnding = opts.ending !== false;
     var main = await load(id);
@@ -140,6 +146,47 @@
     return ctx.startRendering();
   }
 
+  // 自分の音楽：頭から鳴らし、短ければくり返す。最初と最後はフェード
+  function mixCustom(T, vol) {
+    var buf = custom.buf;
+    var ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(T * RATE)), RATE);
+    var out = ctx.createGain();   // フェード用
+    out.connect(ctx.destination);
+    var master = ctx.createGain();
+    master.gain.value = vol;
+    master.connect(out);
+    var seg = buf.duration;
+    var xf = Math.min(LOOP_XFADE, seg / 4);
+    var step = Math.max(0.5, seg - xf);
+    for (var t = 0, k = 0; t < T; t += step, k++) {
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var g = ctx.createGain();
+      var len = Math.min(seg, T - t);
+      if (k > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + xf); }
+      else g.gain.setValueAtTime(1, 0);
+      if (t + seg < T) {   // 次の回とのつなぎ目で消えていく
+        g.gain.setValueAtTime(1, t + seg - xf);
+        g.gain.linearRampToValueAtTime(0, t + seg);
+      }
+      src.connect(g); g.connect(master);
+      src.start(t, 0, len);
+    }
+    // 最初のフェードイン・最後のフェードアウト（足して動画の長さを超えないようにする）
+    var fi = Math.max(0, custom.fadeIn), fo = Math.max(0, custom.fadeOut);
+    if (fi + fo > T) { var r = T / (fi + fo); fi *= r; fo *= r; }
+    out.gain.setValueAtTime(fi > 0 ? 0.0001 : 1, 0);
+    if (fi > 0) out.gain.linearRampToValueAtTime(1, fi);
+    if (fo > 0) {
+      out.gain.setValueAtTime(1, Math.max(fi, T - fo));
+      out.gain.linearRampToValueAtTime(0.0001, T);
+    }
+    return ctx.startRendering();
+  }
+  function decodeBuffer(ab) {
+    return new OfflineAudioContext(2, RATE, RATE).decodeAudioData(ab);
+  }
+
   // ── プレビュー ──────────────────────────────────────
   /*
    * opts.getState() が { playing, sec, total, rate, trackId, volume, ending } を返す。
@@ -170,7 +217,7 @@
       if (!s || !isTrack(s.trackId) || !(s.total > 0)) { stop(); return; }
       var rate = s.rate > 0 ? s.rate : 1;
       var total = s.total / rate, sec = s.sec / rate;
-      var k = [s.trackId, total.toFixed(2), s.volume, s.ending].join("|");
+      var k = [s.trackId, total.toFixed(2), s.volume, s.ending, s.trackId === "custom" ? [custom.version, custom.fadeIn, custom.fadeOut].join(",") : ""].join("|");
       // 再生前から作っておく（押してから作ると、そのぶん音の出だしが遅れる）
       if (k !== key && wanted !== k) {
         wanted = k;
@@ -204,6 +251,14 @@
     label: trackLabel,
     load: load,
     mix: mix,
-    attachPreview: attachPreview
+    attachPreview: attachPreview,
+    // 自分の音楽（shared/music-upload.js が使う）
+    decode: decodeBuffer,
+    setCustom: function (buf, name) { custom.buf = buf || null; custom.name = name || ""; custom.version++; },
+    setCustomFades: function (fadeIn, fadeOut) {
+      custom.fadeIn = isFinite(fadeIn) ? Math.max(0, Math.min(30, fadeIn)) : 0;
+      custom.fadeOut = isFinite(fadeOut) ? Math.max(0, Math.min(30, fadeOut)) : 0;
+    },
+    customInfo: function () { return { has: !!custom.buf, name: custom.name, duration: custom.buf ? custom.buf.duration : 0 }; }
   };
 })();
