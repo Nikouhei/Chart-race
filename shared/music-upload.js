@@ -13,7 +13,7 @@
  *   「最後に使った1つ」だけ覚えて、次に開いたときも自動で使える。別のパソコンで保存データを開いたときは選び直してもらう
  * - 設定欄：ファイルの情報（名前・長さ）、「ファイルを変える」「外す」、
  *   フェードイン #musicFadeIn・フェードアウト #musicFadeOut（各ツールの PROJECT_SETTING_IDS に入れて保存・復元）、
- *   「動画の長さを音楽に合わせる」（動画の長さを「秒数を指定」にして、音楽の長さ（切り上げ）を入れる）。押すと緑の「✓ 合わせました（0:20）」と「元に戻す」に変わり、
+ *   「動画の長さを音楽に合わせる」（動画の長さを「秒数を指定」にして、音楽の長さから「最後に止める」秒数（書き出し画面の設定）を引いた秒数（切り捨て）を入れる）。押すと緑の「✓ 合わせました（0:20）」と「元に戻す」に変わり、
  *   押す前の設定に戻せる（動画の長さを別の値に変えたり、音楽を外すと元のボタンに戻る）
  * - 計測：「自分の音楽」を使う状態になると bgm_select（sound: custom。各ツール側が曲の change で送る）、ファイルを選ぶと file_import（自動）、
  *   フェード・「長さを合わせる」・その「元に戻す」・外す は tool_ui_click（button_id: musicFadeIn / musicFadeOut / musicFit / musicFitUndo / musicRemove）
@@ -212,7 +212,7 @@
   }
 
   // 「動画の長さを音楽に合わせる」を押したあとの状態（押す前の設定を覚えておき、「元に戻す」で戻せる）
-  var fitState = null;   // { prevMode, prevSecs, secs }
+  var fitState = null;   // { prevMode, prevSecs, secs, hold }
 
   // 押した状態が今も続いているか（動画の長さを別の値に変えたり、音楽を外したら終わり）
   function fitActive(info) {
@@ -226,7 +226,7 @@
     var fit = $('musicFit'), done = $('musicFitDone'), msgEl = $('musicFitMsg');
     if (fit) fit.hidden = active;
     if (done) done.hidden = !active;
-    if (active && msgEl) msgEl.textContent = '✓ 動画の長さを音楽に合わせました（' + fmt(fitState.secs) + '）';
+    if (active && msgEl) msgEl.textContent = '✓ 動画の長さを音楽に合わせました（' + fitState.secs + '秒＋最後に止める' + fitState.hold + '秒）';
   }
 
   function unfitLength() {
@@ -330,8 +330,15 @@
     if (!info.has) return;
     var mode = $('playbackLengthMode'), secs = $('playbackCustomSeconds');
     if (!mode || !secs) return;
-    var next = String(Math.max(3, Math.ceil(info.duration)));
-    fitState = { prevMode: mode.value, prevSecs: secs.value, secs: next };
+    // 書き出した動画は「動画の長さ」のあとに「最後に止める」秒数が足される（書き出し画面の設定。初期値 2秒）ので、
+    // 音楽の長さからそのぶんを引く。音楽より長くならないよう切り捨てる（短いと音楽がくり返されてしまう）
+    var hold = 2;
+    try {
+      var prefs = JSON.parse(localStorage.getItem('grs_export_prefs') || 'null');
+      if (prefs && isFinite(prefs.hold) && prefs.hold >= 0) hold = prefs.hold;
+    } catch (e) {}
+    var next = String(Math.max(3, Math.floor(info.duration - hold)));
+    fitState = { prevMode: mode.value, prevSecs: secs.value, secs: next, hold: hold };
     secs.value = next;
     mode.value = 'custom';
     fire(mode, 'change');

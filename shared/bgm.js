@@ -157,7 +157,8 @@
     master.connect(out);
     var seg = buf.duration;
     var xf = Math.min(LOOP_XFADE, seg / 4);
-    var step = Math.max(0.5, seg - xf);
+    // 動画が音楽より少し長いだけ（0.5秒以内。書き出しは最後の1コマぶん長くなる）なら、くり返さず1回で終える
+    var step = T <= seg + 0.5 ? Infinity : Math.max(0.5, seg - xf);
     for (var t = 0, k = 0; t < T; t += step, k++) {
       var src = ctx.createBufferSource();
       src.buffer = buf;
@@ -165,7 +166,7 @@
       var len = Math.min(seg, T - t);
       if (k > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + xf); }
       else g.gain.setValueAtTime(1, 0);
-      if (t + seg < T) {   // 次の回とのつなぎ目で消えていく
+      if (step !== Infinity && t + seg < T) {   // 次の回とのつなぎ目で消えていく
         g.gain.setValueAtTime(1, t + seg - xf);
         g.gain.linearRampToValueAtTime(0, t + seg);
       }

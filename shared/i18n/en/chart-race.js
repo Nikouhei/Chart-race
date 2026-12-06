@@ -607,7 +607,7 @@ I18N.registerPatterns('en', [
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
   [/^長さ (\d+:\d\d)$/, 'Length $1'],
-  [/^✓ 動画の長さを音楽に合わせました（(\d+:\d\d)）$/, '✓ Video length matched to the music ($1)'],
+  [/^✓ 動画の長さを音楽に合わせました（(\d+)秒＋最後に止める([\d.]+)秒）$/, '✓ Video length matched to the music ($1 s + $2 s hold at the end)'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],
   [/^(\d+)項目$/, '$1 items'],
   [/^✕ ([A-Z]+)列に数値がないため表示できません。カテゴリ列・画像列の設定を確かめてください$/, '✕ Column $1 has no numbers, so nothing can be shown. Check the category and image column settings.'],
