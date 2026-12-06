@@ -9,8 +9,11 @@
  *   左右（*-left / *-right）は帯の中での寄せで、右なら右揃え・左なら左揃えの凡例になる
  * - そこから「横にずらす(%)」「縦にずらす(%)」（#categoryLegendX / #categoryLegendY。キャンバスの幅・高さに対する%、右・下がプラス）で
  *   自由に動かせる。ずらしている間は余白の確保をやめる（置く場所は利用者の判断）。0 に戻すと帯に戻る
- * - 使い方：GRSLegendBand.place({ width, height, topEdge, bottomEdge, gap }) が { top, bottom }（足す高さ px）を返す。
+ * - 使い方：GRSLegendBand.place({ width, height, topEdge, bottomEdge, gap, leftEdge, rightEdge }) が { top, bottom }（足す高さ px）を返す。
  *   topEdge は「上端から凡例の上までの距離」、bottomEdge は「下端から凡例の下までの距離」（どちらも px）
+ *   leftEdge / rightEdge は「グラフの左端・右端」の位置（左端は左から、右端は右からの距離 px）。左揃えの凡例はグラフの左端に、
+ *   右揃えの凡例はグラフの右端に揃うので、グラフの位置（開始位置・終了位置など）を動かすと凡例もついていく。省略すると端から2%
+ *   グラフの寸法があとで決まるツールは、place() のあとに align({ width, leftEdge, rightEdge }) で横位置だけ決め直せる
  * - 高さは凡例の中身・大きさ・向き・キャンバス幅が同じ間は使い回す（毎フレーム測らない）
  * - 帯は高さの 1/4 まで（縦に長い凡例が小さなグラフをつぶさないよう、それ以上は重ねる）
  */
@@ -23,6 +26,23 @@
   function offset(id) {
     var v = parseFloat((document.getElementById(id) || {}).value);
     return isFinite(v) ? Math.max(-100, Math.min(100, v)) : 0;
+  }
+
+  // 横：右揃えなら右端から、左揃えなら左端からの距離を決める（グラフの端に揃え、「ずらす」ぶんを足す）
+  function horizontal(legend, atRight, o) {
+    var dx = offset('categoryLegendX') / 100 * o.width;
+    var side = o.width * SIDE;
+    var left = Math.max(side, isFinite(o.leftEdge) ? o.leftEdge : side);
+    var right = Math.max(side, isFinite(o.rightEdge) ? o.rightEdge : side);
+    if (atRight) { legend.style.right = (right - dx) + 'px'; legend.style.left = 'auto'; }
+    else { legend.style.left = (left + dx) + 'px'; legend.style.right = 'auto'; }
+  }
+
+  function align(o) {
+    var legend = document.getElementById('categoryLegend');
+    if (!legend || !legend.classList.contains('active')) return;
+    var pos = legend.dataset.pos || 'top-right';
+    horizontal(legend, pos.slice(-5) === 'right', o);
   }
 
   function place(o) {
@@ -47,9 +67,7 @@
     var dy = offset('categoryLegendY') / 100 * o.height;
     var moved = dx !== 0 || dy !== 0;
 
-    // 横：右揃えなら右端から、左揃えなら左端からの距離を決める
-    if (atRight) { legend.style.right = (o.width * SIDE - dx) + 'px'; legend.style.left = 'auto'; }
-    else { legend.style.left = (o.width * SIDE + dx) + 'px'; legend.style.right = 'auto'; }
+    horizontal(legend, atRight, o);
     // 縦：帯の位置を基準にずらす（ずらし始めても凡例が飛ばない）
     if (atTop) { legend.style.top = (o.topEdge + dy) + 'px'; legend.style.bottom = 'auto'; }
     else { legend.style.bottom = (o.bottomEdge - dy) + 'px'; legend.style.top = 'auto'; }
@@ -58,5 +76,5 @@
     return atTop ? { top: height + o.gap, bottom: 0 } : { top: 0, bottom: height + o.gap };
   }
 
-  window.GRSLegendBand = { place: place };
+  window.GRSLegendBand = { place: place, align: align };
 })();

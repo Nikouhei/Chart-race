@@ -2,16 +2,17 @@
  * グラフ系ツール共通：自分の音楽を BGM にする（N5・2026-12）
  * （バーチャートレース・線グラフレース・円グラフレースで共通）
  *
- * - BGM の「曲」に選択肢 value="custom"（自分の音楽）がある。選ぶとファイルを選ぶ画面が開き、選んだ音楽が BGM になる
+ * - 「自分の音楽」は、内蔵の曲のドロップダウンとは別の専用の欄（#grsMusicMount）に出す。
+ *   音楽ファイルをドロップ／押して選ぶと、その音楽が BGM になる（内部では曲 value="custom"。ドロップダウンの option は非表示）
  * - 音のミックス・プレビュー・書き出しは shared/bgm.js（GRSBgm）が行う。ここは「ファイルを選ぶ・覚える・設定欄」だけ
  * - 有料の扱いは有料の曲と同じ（機能 "bgm"。試聴は無料、書き出しで判定）。外すときは各ツールの stripPaidFeatures が曲を「なし」に戻す
  * - 音楽ファイルは重いので、プロジェクトの保存データには入れない。このブラウザの IndexedDB（DB grs-music）に
- *   「最後に使った1つ」だけ覚えて、次に開いたときも自動で使う。別のパソコンで保存データを開いたときは選び直してもらう
- * - 設定欄は、ページに <div id="grsMusicMount"></div> があればその中に作る（BGM の入力グループの中に置く）
- *   フェードの秒数は #musicFadeIn / #musicFadeOut（各ツールの PROJECT_SETTING_IDS に入れて保存・復元）
- * - 「動画の長さを音楽に合わせる」：動画の長さを「秒数を指定」にして、音楽の長さ（切り上げ）を入れる
- * - 計測：曲に「自分の音楽」を選ぶと bgm_select（sound: custom。各ツール側）、ファイルを選ぶと file_import（自動）、
- *   フェード・「長さを合わせる」は tool_ui_click（button_id: musicFadeIn / musicFadeOut / musicFit）
+ *   「最後に使った1つ」だけ覚えて、次に開いたときも自動で使える。別のパソコンで保存データを開いたときは選び直してもらう
+ * - 設定欄：ファイルの情報（名前・長さ・使用中かどうか）、「この音楽を使う」「ファイルを変える」「外す」、音量（#bgmVolume と同じ値）、
+ *   フェードイン #musicFadeIn・フェードアウト #musicFadeOut（各ツールの PROJECT_SETTING_IDS に入れて保存・復元）、
+ *   「動画の長さを音楽に合わせる」（動画の長さを「秒数を指定」にして、音楽の長さ（切り上げ）を入れる）
+ * - 計測：「自分の音楽」を使う状態になると bgm_select（sound: custom。各ツール側が曲の change で送る）、ファイルを選ぶと file_import（自動）、
+ *   音量・フェード・「長さを合わせる」・外す は tool_ui_click（button_id: musicVolume / musicFadeIn / musicFadeOut / musicFit / musicRemove）
  */
 (function () {
   'use strict';
@@ -57,14 +58,31 @@
   }
 
   // --- 設定欄 -------------------------------------------------------------
+  var NOTE_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>';
+
   var STYLE = [
-    '.grs-music-row{display:flex;align-items:center;gap:8px}',
-    '.grs-music-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}',
-    '.grs-music-row button{flex:0 0 auto;width:auto;margin:0;padding:6px 12px;white-space:nowrap}',
-    '#musicFit{margin:0}',
-    '#musicFit{width:100%;margin-top:6px}',
-    '.grs-music-hint{margin:4px 0 0;font-size:11px;line-height:1.5;opacity:.7}',
-    '.grs-music-msg{margin:4px 0 0;font-size:12px;color:#b42318}'
+    '.grs-music-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 14px;border:1.5px dashed var(--panel-border-strong,#C9CCD3);border-radius:12px;',
+    'background:var(--panel-surface-2,#F2F3F5);color:var(--text-muted,#6b7280);text-align:center;cursor:pointer;outline:none}',
+    '.grs-music-drop:hover,.grs-music-drop:focus-visible,.grs-music-drop.is-over{border-color:var(--accent,#6E62F0);background:var(--accent-soft,rgba(110,98,240,.10));color:var(--accent-strong,#5B4FE0)}',
+    '.grs-music-drop[hidden],.grs-music-card[hidden]{display:none}',
+    '.grs-music-drop strong{font-size:14px;color:var(--text-strong,#1A1B1E)}',
+    '.grs-music-drop span{font-size:12px;line-height:1.5}',
+    '.grs-music-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--panel-border,#ECEDEF);border-radius:12px;background:var(--panel-surface-2,#F2F3F5)}',
+    '.grs-music-card.is-over{border-color:var(--accent,#6E62F0);background:var(--accent-soft,rgba(110,98,240,.10))}',
+    '.grs-music-file{display:flex;align-items:center;gap:10px;min-width:0}',
+    '.grs-music-file>svg{flex:0 0 auto;color:var(--accent,#6E62F0)}',
+    '.grs-music-info{flex:1;min-width:0}',
+    '.grs-music-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text-strong,#1A1B1E)}',
+    '.grs-music-meta{font-size:11px;color:var(--text-muted,#6b7280)}',
+    '.grs-music-badge{flex:0 0 auto;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6}',
+    '.grs-music-badge.is-on{background:#e6f7ee;color:#1f8a4c}',
+    '.grs-music-badge.is-off{background:#eceef2;color:#6b7280}',
+    '.grs-music-actions{display:flex;flex-wrap:wrap;gap:6px}',
+    '.grs-music-actions button{flex:1 1 auto;width:auto;margin:0;padding:7px 10px;white-space:nowrap}',
+    '#musicUse{background:var(--accent,#6E62F0);color:#fff}',
+    '#musicFit{margin:0;width:100%}',
+    '.grs-music-hint{margin:0;font-size:11px;line-height:1.5;color:var(--text-muted,#6b7280)}',
+    '.grs-music-msg{margin:0;font-size:12px;color:#b42318}'
   ].join('');
 
   function buildUi(mount) {
@@ -72,20 +90,32 @@
     st.textContent = STYLE;
     document.head.appendChild(st);
     mount.innerHTML =
-      '<div id="grsMusicBox" style="display:none;margin-top:8px;">' +
-        '<div class="grs-music-row">' +
-          '<span id="musicName" class="grs-music-name"></span>' +
-          '<button type="button" id="musicPick">ファイルを選ぶ</button>' +
+      '<div id="musicEmpty" class="grs-music-drop" role="button" tabindex="0" aria-label="音楽ファイルを選ぶ">' +
+        NOTE_SVG +
+        '<strong id="musicEmptyTitle">音楽ファイルを選ぶ</strong>' +
+        '<span id="musicEmptyHint">ここにドロップ、または押して選びます（MP3・M4A・WAV など）</span>' +
+      '</div>' +
+      '<div id="musicLoaded" class="grs-music-card" hidden>' +
+        '<div class="grs-music-file">' + NOTE_SVG +
+          '<div class="grs-music-info"><div id="musicName" class="grs-music-name"></div><div id="musicMeta" class="grs-music-meta"></div></div>' +
+          '<span id="musicBadge" class="grs-music-badge"></span>' +
         '</div>' +
-        '<p class="grs-music-hint" id="musicMeta"></p>' +
-        '<p class="grs-music-msg" id="musicMsg" hidden></p>' +
-        '<div class="setting-row" style="margin-top:8px;">' +
+        '<div class="grs-music-actions">' +
+          '<button type="button" id="musicUse">この音楽を使う</button>' +
+          '<button type="button" id="musicPick">ファイルを変える</button>' +
+          '<button type="button" id="musicRemove">外す</button>' +
+        '</div>' +
+        '<div class="setting-field"><span>音量</span><input type="range" id="musicVolume" min="0" max="100" step="5" value="80" style="width:100%;"></div>' +
+        '<div class="setting-row">' +
           '<div class="setting-field"><span>フェードイン(秒)</span><input type="number" id="musicFadeIn" value="0" min="0" max="30" step="0.5"></div>' +
           '<div class="setting-field"><span>フェードアウト(秒)</span><input type="number" id="musicFadeOut" value="2" min="0" max="30" step="0.5"></div>' +
         '</div>' +
         '<button type="button" id="musicFit">動画の長さを音楽に合わせる</button>' +
-        '<p class="grs-music-hint">短い音楽はくり返し、長い音楽は動画の終わりで消えます。使ってよい音楽か（著作権・利用規約）はご自身でご確認ください。</p>' +
-      '</div>';
+      '</div>' +
+      '<p class="grs-music-msg" id="musicMsg" hidden></p>' +
+      '<p class="grs-music-hint" id="musicPaidHint"><span data-paid-feature="bgm">書き出しには有料パスが必要です（試聴は無料）</span></p>' +
+      '<p class="grs-music-hint">短い音楽はくり返し、長い音楽は動画の終わりで消えます。使ってよい音楽か（著作権・利用規約）はご自身でご確認ください。</p>';
+    if (window.GRSPlan && window.GRSPlan.decoratePaid) window.GRSPlan.decoratePaid(mount);
   }
 
   function fmt(sec) {
@@ -100,23 +130,46 @@
     el.hidden = !text;
   }
 
+  function show(id, on) { var el = $(id); if (el) el.hidden = !on; }
+
   function syncUi() {
     var sel = $('bgmTrack');
-    var on = !!sel && sel.value === 'custom';
-    var box = $('grsMusicBox');
-    if (box) box.style.display = on ? '' : 'none';
+    var info = window.GRSBgm && window.GRSBgm.customInfo();
+    if (!sel || !info) return;
+    var inUse = sel.value === 'custom';
+
+    show('musicEmpty', !info.has);
+    show('musicLoaded', info.has);
+    if (!info.has) {
+      // 保存データが自分の音楽を使っていたのに、このブラウザにファイルが無いとき
+      var t = $('musicEmptyTitle'), h = $('musicEmptyHint');
+      if (t) t.textContent = inUse ? '音楽ファイルを選び直してください' : '音楽ファイルを選ぶ';
+      if (h) h.textContent = inUse
+        ? 'この保存データは自分の音楽を使っていましたが、このブラウザにファイルがありません。ここにドロップ、または押して選びます'
+        : 'ここにドロップ、または押して選びます（MP3・M4A・WAV など）';
+    } else {
+      var name = $('musicName'), meta = $('musicMeta'), badge = $('musicBadge');
+      if (name) { name.textContent = info.name; name.title = info.name; }
+      if (meta) meta.textContent = '長さ ' + fmt(info.duration);
+      if (badge) {
+        badge.textContent = inUse ? '使用中' : '未使用';
+        badge.className = 'grs-music-badge ' + (inUse ? 'is-on' : 'is-off');
+      }
+      show('musicUse', !inUse);
+      var fit = $('musicFit');
+      if (fit) fit.disabled = !inUse;
+    }
+    // 音量は上の BGM と同じ値
+    var vol = $('musicVolume'), main = $('bgmVolume');
+    if (vol && main && vol.value !== main.value && document.activeElement !== vol) vol.value = main.value;
     // しめくくり音は内蔵の曲用なので、自分の音楽のときは隠す
     var ending = $('bgmEnding');
     var endingLabel = ending && ending.closest('label');
-    if (endingLabel) endingLabel.style.display = on ? 'none' : '';
-    var info = window.GRSBgm && window.GRSBgm.customInfo();
-    var name = $('musicName'), meta = $('musicMeta'), pick = $('musicPick'), fit = $('musicFit');
-    if (!name || !info) return;
-    name.textContent = info.has ? info.name : '（まだ選んでいません）';
-    name.title = info.has ? info.name : '';
-    if (meta) meta.textContent = info.has ? '音楽の長さ ' + fmt(info.duration) : '';
-    if (pick) pick.textContent = info.has ? 'ファイルを変える' : 'ファイルを選ぶ';
-    if (fit) fit.disabled = !info.has;
+    if (endingLabel) endingLabel.style.display = inUse ? 'none' : '';
+    // 有料パスがある人には有料の案内を出さない
+    var hint = $('musicPaidHint');
+    // （使用中は、上の BGM の欄が同じ案内を出すので重ねない）
+    if (hint) hint.hidden = inUse || !(window.GRSPlan && window.GRSPlan.canUse && window.GRSPlan.canUse('bgm') === false);
   }
 
   function applyFades() {
@@ -136,8 +189,21 @@
     syncUi();
   }
 
+  // 自分の音楽を「使う」状態にする（曲の選択を custom にする）
+  function selectCustom() {
+    var sel = $('bgmTrack');
+    if (!sel || sel.value === 'custom') return;
+    sel.value = 'custom';
+    fire(sel, 'change');
+    syncUi();
+  }
+
   function loadFile(file) {
     if (!file) return Promise.resolve(false);
+    if (!/^audio\//.test(file.type || '') && !/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(file.name || '')) {
+      msg('音楽ファイルではありません（MP3・M4A・WAV などをお試しください）');
+      return Promise.resolve(false);
+    }
     if (file.size > MAX_BYTES) { msg('ファイルが大きすぎます（60MBまで）'); return Promise.resolve(false); }
     return file.arrayBuffer().then(function (ab) {
       // デコードで中身が消えるので、保存用に複製を持っておく
@@ -146,6 +212,7 @@
         if (buf.duration > MAX_SECONDS) { msg('音楽が長すぎます（30分まで）'); return false; }
         useBuffer(buf, file.name);
         idbPut({ name: file.name, type: file.type, data: keep }).catch(function () {});
+        selectCustom();   // 選んだ音楽をそのまま使う
         return true;
       });
     }).catch(function () {
@@ -176,6 +243,16 @@
     }).catch(function () {});
   }
 
+  function removeFile() {
+    var sel = $('bgmTrack');
+    window.GRSBgm.setCustom(null, '');
+    idbPut(null).catch(function () {});
+    if (sel && sel.value === 'custom') { sel.value = ''; fire(sel, 'change'); }
+    msg('');
+    syncUi();
+    track('tool_ui_click', { button_id: 'musicRemove', button_label: '自分の音楽を外す' });
+  }
+
   function fitLength() {
     var info = window.GRSBgm.customInfo();
     if (!info.has) return;
@@ -188,6 +265,27 @@
     track('tool_ui_click', { button_id: 'musicFit', button_label: '動画の長さを音楽に合わせる' });
   }
 
+  // ドロップ（空の枠にも、読み込み済みのカードにも）
+  function bindDrop(el) {
+    if (!el) return;
+    ['dragenter', 'dragover'].forEach(function (type) {
+      el.addEventListener(type, function (e) {
+        e.preventDefault();
+        el.classList.add('is-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      el.addEventListener(type, function (e) {
+        e.preventDefault();
+        el.classList.remove('is-over');
+      });
+    });
+    el.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) loadFile(f);
+    });
+  }
+
   function init() {
     var sel = $('bgmTrack');
     var mount = $('grsMusicMount');
@@ -195,9 +293,29 @@
     if (!sel.querySelector('option[value="custom"]')) return; // 選択肢が無いページでは何もしない
     buildUi(mount);
 
-    var pick = $('musicPick'), fit = $('musicFit');
+    var empty = $('musicEmpty');
+    if (empty) {
+      empty.addEventListener('click', function () { pickFile(); });
+      empty.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFile(); }
+      });
+    }
+    bindDrop(empty);
+    bindDrop($('musicLoaded'));
+    var pick = $('musicPick'), use = $('musicUse'), rm = $('musicRemove'), fit = $('musicFit');
     if (pick) pick.addEventListener('click', function () { pickFile(); });
+    if (use) use.addEventListener('click', selectCustom);
+    if (rm) rm.addEventListener('click', removeFile);
     if (fit) fit.addEventListener('click', fitLength);
+
+    // 音量は上の BGM の欄と同じ値にそろえる
+    var vol = $('musicVolume'), main = $('bgmVolume');
+    if (vol && main) {
+      vol.value = main.value;
+      vol.addEventListener('input', function () { main.value = vol.value; fire(main, 'input'); });
+      vol.addEventListener('change', function () { track('tool_ui_click', { button_id: 'musicVolume', button_label: '自分の音楽の音量' }); });
+      main.addEventListener('input', syncUi);
+    }
     [['musicFadeIn', 'フェードイン'], ['musicFadeOut', 'フェードアウト']].forEach(function (a) {
       var el = $(a[0]);
       if (!el) return;
@@ -208,19 +326,8 @@
       });
     });
 
-    sel.addEventListener('change', function () {
-      syncUi();
-      // 「自分の音楽」を選んだのにまだファイルが無いときは、すぐに選んでもらう。選ばなかったら「なし」に戻す
-      if (sel.value === 'custom' && !window.GRSBgm.customInfo().has) {
-        pickFile().then(function (ok) {
-          if (!ok && sel.value === 'custom' && !window.GRSBgm.customInfo().has) {
-            sel.value = '';
-            fire(sel, 'input');
-            syncUi();
-          }
-        });
-      }
-    });
+    sel.addEventListener('change', syncUi);
+    sel.addEventListener('input', syncUi);
 
     applyFades();
     syncUi();
