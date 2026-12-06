@@ -31,6 +31,22 @@
 
 export const EN_BLOG_POSTS = [
   {
+    id: 'blog-horse-race-simulator',
+    slug: 'horse-race-simulator',
+    title: 'Free 3D Virtual Horse Race Simulator: Build Custom Races Like a Live Broadcast',
+    excerpt: 'Simulate custom 3D horse races in your browser with realistic tracks, per-horse running styles (front-runner, stalker, closer), reproducible race seeds, and direct MP4 export.',
+    category: 'Guide',
+    publishedAt: '2026-12-06',
+    updatedAt: '2026-12-06',
+    eyecatch: {
+      webp: '/en/blog/horse-race-simulator/eyecatch.webp',
+      jpg: '/en/blog/horse-race-simulator/eyecatch.jpg',
+      alt: '3D virtual horse race simulator Ranking Derby showing four 3D horses battling down the homestretch toward the finish post with English name labels',
+      width: 1280,
+      height: 720,
+    },
+  },
+  {
     id: 'blog-how-to-make-bar-chart-race',
     slug: 'how-to-make-bar-chart-race',
     title: 'How to Make a Bar Chart Race Video (Free & No Coding)',

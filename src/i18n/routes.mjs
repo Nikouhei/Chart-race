@@ -29,6 +29,7 @@ export const PAGES = [
 
   // ブログ記事（英語版を作る記事だけここに追加する）
   { id: 'blog-how-to-make-bar-chart-race', paths: { ja: '/blog/how-to-make-bar-chart-race/', en: '/en/blog/how-to-make-bar-chart-race/' } },
+  { id: 'blog-horse-race-simulator', paths: { ja: '/blog/horse-race-simulator/', en: '/en/blog/horse-race-simulator/' } },
 
   { id: 'about', paths: { ja: '/about.html', en: '/en/about.html' } },
   { id: 'terms', paths: { ja: '/terms.html', en: '/en/terms.html' } },

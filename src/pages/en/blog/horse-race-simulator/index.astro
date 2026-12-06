@@ -1,0 +1,499 @@
+---
+import BlogPostLayout from '../../../../layouts/BlogPostLayout.astro';
+
+const faqs = [
+  {
+    q: 'Is this 3D virtual horse race simulator free to use?',
+    a: 'Yes. Ranking Derby is free to use in your browser with no account or download required, and you can use exported videos commercially on YouTube, TikTok, or events. Free exports render at 540p with a subtle GraphRace Studio watermark that serves as credit. Watermark-free 1080p export, race fanfares, crowd and hoofbeat sound effects, and the full music library are available on paid plans (no credit required).',
+  },
+  {
+    q: 'Does the 3D horse race simulator work on mobile phones?',
+    a: 'Yes, it runs in mobile and tablet browsers. Because 3D Real Race renders real-time 3D graphics, older phones may run more slowly than a desktop. The first time you open 3D mode, it downloads roughly 4 MB of 3D horse models and caches them for future visits.',
+  },
+  {
+    q: 'Can I use this simulator to predict real horse races or handicap bets?',
+    a: 'No. Ranking Derby does not analyze real-world past performances or predict real race outcomes. You choose the finishing order yourself, and the engine simulates a realistic race unfolding to that exact result. You can, however, enter your own race picks and watch how your predicted order might play out on track.',
+  },
+  {
+    q: 'Can I replay the exact same simulated race more than once?',
+    a: 'Yes. Every race is driven by a Race seed number. As long as the seed, field, running styles, track, and race style stay the same, the simulation reproduces the exact same race every time. Change the seed by even one digit to generate a completely new mid-race story with the same finishing order.',
+  },
+  {
+    q: 'Do I have to assign running styles to every horse manually?',
+    a: 'No. You can leave running styles on Auto to let the simulator draw styles randomly (capped at one Runaway leader per race), or assign specific styles like Leader (front-runner), Stalker, Closer, or Deep closer to selected horses while leaving the rest on Auto.',
+  },
+  {
+    q: 'What video formats can I export?',
+    a: 'You can export directly to MP4 or WebM with no screen recorder needed. The exported clip runs from the starting gate (plus optional countdown or fanfare) all the way through the results board. MP4 is recommended for iPhone, Android, YouTube, TikTok, and Instagram Reels.',
+  },
+  {
+    q: 'How many horses can run in a single race?',
+    a: 'You can run anywhere from 2 to 16 horses. The starting gate and turf course are sized for a full 16-horse field, though 8 to 12 runners usually offer the cleanest balance of drama and label readability.',
+  },
+];
+
+const related = [
+  {
+    href: '/en/horse-race-ranking-maker/',
+    title: 'Ranking Derby — Free 2D & 3D Horse Race Ranking Video Maker',
+  },
+  {
+    href: '/en/blog/how-to-make-bar-chart-race/',
+    title: 'How to Make a Bar Chart Race Video (Free & No Coding)',
+  },
+  {
+    href: '/en/ranking-video-maker/',
+    title: 'Ranking Video Maker — Countdown & Top-10 Reveal Generator',
+  },
+];
+---
+<BlogPostLayout
+  pageId="blog-horse-race-simulator"
+  headline="Free 3D Virtual Horse Race Simulator: Build Custom Races Like a Live Broadcast"
+  title="Free 3D Virtual Horse Race Simulator | GraphRace Studio"
+  breadcrumbTitle="3D Virtual Horse Race Simulator"
+  description="Free 3D virtual horse race simulator in your browser. Set the finishing order, assign front-runner or closer styles, replay with race seeds, and export MP4."
+  ogTitle="Free 3D Virtual Horse Race Simulator: Build Custom Races Like a Live Broadcast"
+  ogDescription="Run custom 3D virtual horse races in your browser with realistic tracks, front-runner to deep closer running styles, race seeds, and direct MP4 export."
+  category="Guide"
+  publishedAt="2026-12-06"
+  updatedAt="2026-12-06"
+  eyecatch={{
+    webp: '/en/blog/horse-race-simulator/eyecatch.webp',
+    jpg: '/en/blog/horse-race-simulator/eyecatch.jpg',
+    alt: '3D virtual horse race simulator Ranking Derby showing four 3D horses battling down the homestretch toward the finish post with English name labels, track map, and position panel',
+    width: 1280,
+    height: 720,
+  }}
+  faqs={faqs}
+  related={related}
+>
+  <Fragment slot="head">
+    <style is:inline>
+      .faq-list {
+        margin: 16px 0 28px;
+      }
+      .faq-item {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--panel-border-soft, #eceef3);
+      }
+      .faq-item:first-child {
+        border-top: 1px solid var(--panel-border-soft, #eceef3);
+      }
+      .faq-q {
+        font-weight: 700;
+        color: var(--text-strong);
+        margin: 0 0 6px;
+      }
+      .faq-a {
+        margin: 0;
+      }
+    </style>
+  </Fragment>
+
+  <p class="lede">
+    Want to stage a fantasy stakes race with custom horses, visualize your dream matchup, or turn a top-10 ranking into a nail-biting finish? <strong>Ranking Derby</strong> is a free browser-based <strong>3D virtual horse race simulator</strong> that turns your custom lineup into a live TV-style broadcast — complete with CG thoroughbreds, realistic track geometry, and direct MP4 export.
+  </p>
+
+  <p>
+    Using it takes seconds: enter your horses, drag them into the finishing order you want, and press Start. The engine simulates every break from the gate, pace battle, and stretch drive dynamically — yet always finishes in your exact order. No sign-up, no software install, and free to use right in your browser (watermark-free 1080p export, race fanfares, and sound effects are available on <a href="/en/pricing.html">paid plans</a>).
+  </p>
+
+  <div class="box pick">
+    <span class="bt">4 Things That Set Ranking Derby Apart</span>
+    <ul style="margin-bottom:0">
+      <li><strong>Realistic 3D galloping horses:</strong> Four natural thoroughbred coats (bay, gray, dark bay, black) moving at real racehorse speed (~17 m/s / 38 mph).</li>
+      <li><strong>Real-world track proportions:</strong> Choose 469 m, 1,000 m, or 2,400 m courses, clockwise or counterclockwise, with automatic broadcast camera cuts.</li>
+      <li><strong>Per-horse running styles:</strong> Assign Runaway, Leader (front-runner), Stalker, Closer, or Deep closer to each horse to shape the pace.</li>
+      <li><strong>Virtually infinite race replays:</strong> Every Race seed generates a brand-new trip from gate to wire — and the same seed replays it identically.</li>
+    </ul>
+  </div>
+
+  <div class="box note">
+    <span class="bt">A Quick Note Before You Start</span>
+    <p style="margin-bottom:0">
+      Ranking Derby is a <strong>custom race video simulator where you choose the finishing order</strong> and watch a realistic race unfold to that result. It does not predict real-world horse races or calculate betting odds. If you are looking for a breeding sim, a random name picker, or a handicapping tool, check the 5 simulator types below to find the best fit.
+    </p>
+  </div>
+
+  <div class="cta">
+    <span class="bt">Try the 3D Virtual Horse Race Simulator Free</span>
+    <p>Switch to 3D Real Race and hit “Start race” with the preloaded 12-horse field to watch your first broadcast-style simulation in seconds.</p>
+    <div class="cta-actions">
+      <a class="cta-btn" href="/en/horse-race-ranking-maker/">Launch Ranking Derby (Free)</a>
+    </div>
+  </div>
+
+  <div class="toc">
+    <span class="bt">In This Guide</span>
+    <ol>
+      <li><a href="#s1">5 Types of Horse Race Simulators (and Which One You Need)</a></li>
+      <li><a href="#s2">How Ranking Derby Works: 2D Mode vs. 3D Real Race</a></li>
+      <li><a href="#s3">4 Features Behind the Broadcast-Style 3D Engine</a></li>
+      <li><a href="#s4">Creative Ways to Use a Custom Virtual Horse Race</a></li>
+      <li><a href="#s5">How to Run Your First 3D Race in 3 Steps</a></li>
+      <li><a href="#s6">What It Can — and Cannot — Do</a></li>
+      <li><a href="#s7">Frequently Asked Questions</a></li>
+      <li><a href="#s8">Wrapping Up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="s1">5 Types of Horse Race Simulators (and Which One You Need)</h2>
+
+  <p>
+    People searching for a “horse race simulator” or “virtual horse race” often mean completely different things — from full stable-management games to classroom randomizers or physical riding machines. Breaking them down by goal makes it easy to pick the right tool:
+  </p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>What It Simulates</th>
+          <th>Typical Format</th>
+          <th>Well-Known Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Breeding &amp; Management Games</th>
+          <td>Owning, training, and breeding racehorses across seasons to win trophies</td>
+          <td>Mobile apps, PC games, browser MMOs</td>
+          <td>Rival Stars Horse Racing, Starters Orders, Digital Downs, Sulkyland</td>
+        </tr>
+        <tr>
+          <th>Random Race Pickers &amp; Party Games</th>
+          <td>Randomly generated outcomes for raffles, party bets, or fantasy draft orders</td>
+          <td>Browser randomizers, party tools</td>
+          <td>HorseRacer, 10015 Tools, Online Stopwatch Horse Race</td>
+        </tr>
+        <tr>
+          <th><strong>Custom Race Video Simulators</strong></th>
+          <td><strong>Scripted finishing order with realistic mid-race drama, built to watch and export as video</strong></td>
+          <td><strong>Browser video tool</strong></td>
+          <td><strong>Ranking Derby (GraphRace Studio)</strong></td>
+        </tr>
+        <tr>
+          <th>Handicapping &amp; Pace Predictors</th>
+          <td>Analyzing past performances, speed figures, and pace scenarios for real races</td>
+          <td>Racing databases, analytics software</td>
+          <td>Timeform, Racing Post, Equibase, Brisnet pace projectors</td>
+        </tr>
+        <tr>
+          <th>Mechanical Riding Simulators</th>
+          <td>Physical jockey posture, balance, and rein/leg aids</td>
+          <td>Equestrian center hardware</td>
+          <td>Racewood Racehorse Simulator</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-note">Swipe horizontally to view the full table</p>
+
+  <p>
+    Ranking Derby sits squarely in the third category: a <strong>custom race video simulator</strong>. Instead of asking you to train horses for weeks or leaving the winner up to a coin flip, it focuses entirely on one thing — <strong>turning your chosen finishing order into a convincing, broadcast-quality horse race you can save and share</strong>.
+  </p>
+
+  <h2 id="s2">How Ranking Derby Works: 2D Mode vs. 3D Real Race</h2>
+
+  <p>
+    <a href="/en/horse-race-ranking-maker/">Ranking Derby</a> includes two visual modes that share the exact same horse list and settings, so you can toggle between them with one click at the top of the tool:
+  </p>
+
+  <div class="tw">
+    <table class="narrow">
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Look &amp; Feel</th>
+          <th>Best Use Case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>2D Race</th>
+          <td>Side-view illustrated track. Instant load and lightweight on any phone; supports custom rider icons and seasonal themes (like Christmas reindeer)</td>
+          <td>Quick ranking reveals, party games, and videos with custom avatar icons</td>
+        </tr>
+        <tr>
+          <th>3D Real Race</th>
+          <td>3D CG thoroughbreds on a scaled turf track with automatic TV-style camera angles</td>
+          <td><strong>True horse race simulation.</strong> Supports per-horse running styles, track distances, direction, and race seeds</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    For a realistic virtual horse race simulation, <strong>3D Real Race</strong> is where the tool shines. The rest of this guide focuses on the 3D engine.
+  </p>
+
+  <figure class="fig">
+    <video controls loop muted playsinline preload="none"
+      poster="/en/blog/horse-race-simulator/horse-race-simulator-3d-poster.webp" width="1280" height="720"
+      aria-label="3D virtual horse race simulator demo video showing 12 horses racing over the 469m Short track from the starting gate through the turn, homestretch, finish line, and results board">
+      <source src="/en/blog/horse-race-simulator/horse-race-simulator-3d.webm" type="video/webm">
+    </video>
+    <figcaption>3D Real Race demo: 12 horses on the Short 469 m track with Race style set to “Real”. Track map on the bottom left; live position panel at the bottom center.</figcaption>
+  </figure>
+
+  <h2 id="s3">4 Features Behind the Broadcast-Style 3D Engine</h2>
+
+  <p>
+    Every part of the 3D engine was tuned around one benchmark: <em>does a five-second clip look and feel like a real horse racing broadcast?</em> Here are the four design choices that make the biggest difference.
+  </p>
+
+  <h3 id="s3-1">1. Lifelike 3D Galloping Horses at Real Racing Speed</h3>
+
+  <p>
+    Nothing breaks immersion faster than stiff models sliding across grass. Each horse in 3D Real Race runs with a full <strong>gallop animation cycle</strong> layered with natural head bobbing and tail movement, so a crowded pack feels alive from every angle.
+  </p>
+
+  <p>
+    You can choose between two coat modes: <strong>Real (natural coats)</strong> — featuring authentic <strong>bay, gray, dark bay, and black</strong> textures — or <strong>Color</strong>, which tints a clean white coat with each horse’s assigned color so all 16 runners stay unmistakable at a glance.
+  </p>
+
+  <p>
+    Speed is physically grounded, too. Early prototypes ran faster to keep clips short, but the stride length stopped matching the ground speed and the horses looked like they were skating. We locked cruising speed to roughly <strong>17 m/s (about 38 mph / 60 km/h)</strong> — right in line with real thoroughbreds — and let the chosen track distance determine the natural video length.
+  </p>
+
+  <h3 id="s3-2">2. Scaled Turf Tracks and Automatic Broadcast Cameras</h3>
+
+  <p>
+    Pick from three turf layouts modeled on real racecourse proportions. Because speed is fixed to real-world galloping pace, selecting a track automatically sets your video duration:
+  </p>
+
+  <div class="tw">
+    <table class="narrow">
+      <thead>
+        <tr>
+          <th>Track</th>
+          <th>Distance</th>
+          <th>Video Length</th>
+          <th>Course Layout</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Short</th>
+          <td>469 m (~2.3 furlongs)</td>
+          <td>~30 sec</td>
+          <td>Backstretch start → single turn → homestretch sprint</td>
+        </tr>
+        <tr>
+          <th>Small track</th>
+          <td>1,000 m (~5 furlongs)</td>
+          <td>~61 sec</td>
+          <td>One full lap around a compact 1 km oval</td>
+        </tr>
+        <tr>
+          <th>Large track</th>
+          <td>2,400 m (~1½ miles)</td>
+          <td>~2 min 27 sec</td>
+          <td>Classic Derby-distance course with a long homestretch</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-note">Swipe horizontally to view the full table</p>
+
+  <p>Small structural details keep the track feeling authentic:</p>
+
+  <ul>
+    <li><strong>Run-up after the gate:</strong> Every course starts with a straight chute before the first turn so horses settle into stride naturally.</li>
+    <li><strong>Run-out past the wire:</strong> Extra straightaway after the finish post prevents horses from abruptly banking into a turn the moment they cross the line.</li>
+    <li><strong>Clockwise &amp; counterclockwise:</strong> Flip between left-handed (US / North American style) and right-handed (European / Japanese style) ovals — camera angles mirror automatically.</li>
+    <li><strong>Full 16-stall starting gate:</strong> Wide enough for a full 16-horse field without clipping or overlap.</li>
+  </ul>
+
+  <p>
+    Camera cuts follow classic TV racing coverage automatically: wide gate break, overhead turn shot, split-screen backstretch view, dramatic homestretch angle, and side-on finish at the wire — paired with a live track map and running-order position bar along the bottom.
+  </p>
+
+  <figure class="fig">
+    <img
+      src="/en/blog/horse-race-simulator/horse-race-simulator-3d-corner.webp"
+      alt="Overhead turn camera in the 3D horse race simulator showing Iron Lady leading a stretched-out field of 12 horses around the bend"
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
+    >
+    <figcaption>An elevated inside-rail camera tracks the full pack smoothly around the turn as front-runners separate from closers.</figcaption>
+  </figure>
+
+  <h3 id="s3-3">3. Per-Horse Running Styles: Front-Runner, Stalker, Closer &amp; Deep Closer</h3>
+
+  <p>
+    In real racing, “pace makes the race.” Ranking Derby lets you assign a <strong>running style</strong> to every individual horse (or leave it on <strong>Auto</strong> to draw styles randomly):
+  </p>
+
+  <div class="tw">
+    <table class="narrow">
+      <thead>
+        <tr>
+          <th>Running Style (UI Label)</th>
+          <th>Racing Term &amp; Mid-Race Behavior</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Runaway</th>
+          <td><strong>Runaway front-runner:</strong> Bolts from the gate and opens a massive early lead (capped at 1 per race)</td>
+        </tr>
+        <tr>
+          <th>Leader</th>
+          <td><strong>Front-runner / pacesetter:</strong> Sets the early tempo right at the front of the pack</td>
+        </tr>
+        <tr>
+          <th>Stalker</th>
+          <td><strong>Stalker / pace presser:</strong> Tracks just behind the leaders in striking position</td>
+        </tr>
+        <tr>
+          <th>Closer</th>
+          <td><strong>Closer (off-the-pace):</strong> Conserves energy mid-pack and rallies down the homestretch</td>
+        </tr>
+        <tr>
+          <th>Deep closer</th>
+          <td><strong>Deep closer / trailer:</strong> Lags near the back before unleashing a dramatic late kick</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-note">Swipe horizontally to view the full table</p>
+
+  <p>
+    This completely transforms the storytelling. <strong>The exact same winner feels totally different depending on whether it wires the field as a front-runner or storms from last to first as a deep closer.</strong>
+  </p>
+
+  <p>
+    Pack spacing mirrors real broadcasts, too: tightly bunched leaving the gate, then stretching into distinct pace groups spanning 40–60 meters down the backstretch before converging in the stretch. You can also toggle between two <strong>Race style</strong> presets:
+  </p>
+
+  <ul>
+    <li><strong>Real:</strong> Horses hold true to their assigned running styles with restrained mid-race lead changes — ideal for lifelike simulations.</li>
+    <li><strong>Dramatic:</strong> Injects extra surges, stretch duels, and late rallies — built for maximum hype in ranking videos and party reveals.</li>
+  </ul>
+
+  <div class="box pick">
+    <span class="bt">Tip for Maximum Realism</span>
+    <p style="margin-bottom:0">When recreating a real-world or historical race, set Race style to <strong>Real</strong> and match each runner’s style (Leader, Stalker, Closer, Deep closer) to how they actually run. The pace shape instantly looks familiar.</p>
+  </div>
+
+  <h3 id="s3-4">4. Deterministic Race Seeds for Virtually Infinite Replays</h3>
+
+  <p>
+    Every simulated race is generated from a <strong>Race seed</strong> number. Changing the seed alters gate breaks, early jostling, lane choices, and when closers launch their bids — creating a fresh race every time.
+  </p>
+
+  <p>
+    Combine the seed with field size, running styles, track distance, direction, and race style, and the number of possible trips is effectively endless. Yet two rules never break:
+  </p>
+
+  <ul>
+    <li><strong>Exact reproducibility:</strong> The same seed + settings always produce the exact same race. Note down a favorite seed to replay or export it later.</li>
+    <li><strong>Guaranteed finish order:</strong> No matter which seed you pick, the horses always cross the finish line in the order you arranged.</li>
+  </ul>
+
+  <p>
+    That tension — knowing who wins, but never knowing <em>how</em> they will pull it off until the gates fly open — is what makes experimenting with seeds so addictive.
+  </p>
+
+  <h2 id="s4">Creative Ways to Use a Custom Virtual Horse Race</h2>
+
+  <h3>Stage Fantasy Stakes &amp; Dream “What-If” Matchups</h3>
+  <p>
+    Customize every horse’s name, post position, coat color, running style, and the race title. Pit legendary horses from different eras against each other, or invent your own fantasy stable. The results board displays authentic racing margins — <em>Nose</em>, <em>Head</em>, <em>Neck</em>, <em>½ length</em>, and <em>lengths</em>.
+  </p>
+
+  <h3>Visualize Your Own Race Picks</h3>
+  <p>
+    Got a bold prediction for the Kentucky Derby, Royal Ascot, or Melbourne Cup? Plug in your top contenders in your predicted order, match their real running styles, and watch your scenario play out on a 3D turf track. (Just remember it visualizes your picks for fun — it is not a betting predictor.)
+  </p>
+
+  <h3>Turn Top-10 Rankings &amp; Fan Battles into Videos</h3>
+  <p>
+    Runners do not have to be racehorses. Enter movies, snacks, anime characters, sports teams, or viewer poll choices and reveal the winner at the wire. Export in <strong>16:9</strong> for YouTube or <strong>9:16</strong> vertical for TikTok, YouTube Shorts, and Instagram Reels.
+  </p>
+
+  <h3>Live Streams, Watch Parties &amp; Fantasy Draft Reveals</h3>
+  <p>
+    Use the 2,400 m Large track (~2.5 minutes) for a full-length main event during a Twitch stream, Discord watch party, office award ceremony, or fantasy football draft order reveal where everyone cheers down the stretch together.
+  </p>
+
+  <h2 id="s5">How to Run Your First 3D Race in 3 Steps</h2>
+
+  <ol class="steps">
+    <li><b>Set your field and finishing order</b>Enter up to 16 names and drag them into finishing order (1st place at the top). In 3D Real Race, pick each horse’s running style and coat color here.</li>
+    <li><b>Choose track, direction, and race seed</b>Select Short (469 m), Small track (1,000 m), or Large track (2,400 m), choose Clockwise or Counterclockwise, set Race style (Real / Dramatic), and tweak the Race seed if you want a new trip.</li>
+    <li><b>Run the simulation and export video</b>Press <strong>Start race</strong> to watch live. When you get a finish you love, click <strong>Save video (MP4 / WebM)</strong> to render a smooth, frame-by-frame video directly in your browser.</li>
+  </ol>
+
+  <div class="cta">
+    <span class="bt">Ready to Build Your Own Virtual Horse Race?</span>
+    <p>No account, no downloads, and free to use right now. Switch to 3D Real Race and watch the gates fly open.</p>
+    <div class="cta-actions">
+      <a class="cta-btn" href="/en/horse-race-ranking-maker/">Open Ranking Derby Free</a>
+    </div>
+  </div>
+
+  <h2 id="s6">What It Can — and Cannot — Do</h2>
+
+  <div class="fit">
+    <div class="fit-y">
+      <span class="ft">What You Can Do</span>
+      <ul>
+        <li>Simulate 2–16 custom horses with exact finishing order, post positions, coats, and running styles</li>
+        <li>Generate endless mid-race scenarios with reproducible Race seeds</li>
+        <li>Automatic TV-style camera cuts, commentary captions, and margin-based results board</li>
+        <li>Direct frame-by-frame MP4 / WebM video export (with optional fanfare, crowd/hoofbeats, and race music on paid plans)</li>
+      </ul>
+    </div>
+    <div class="fit-n">
+      <span class="ft">What It Doesn’t Do</span>
+      <ul>
+        <li>Real-world race prediction, handicapping, or betting simulations</li>
+        <li>Manual free-roam camera controls</li>
+        <li>Dirt track surfaces or custom meter distances outside the 3 presets</li>
+        <li>Custom avatar icons on 3D horses (icons are supported in 2D Race mode)</li>
+        <li>Spoken AI/voice commentary audio tracks (on-screen text captions are included)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Tips Before Publishing Your Video</span>
+    <ul style="margin-bottom:0">
+      <li>If you use real racehorse or event names, label your video clearly as a custom simulation so viewers do not mistake it for official broadcast footage.</li>
+      <li>Free exports include a GraphRace Studio watermark that acts as credit — please do not crop or cover it.</li>
+      <li>Watermark-free 1080p export, race fanfares, crowd &amp; hoofbeat audio, and the full BGM library are unlocked on <a href="/en/pricing.html">paid plans</a> (starting at a one-time 7-Day Pass).</li>
+      <li>Real-time 3D rendering is GPU-intensive; keep the browser tab active while exporting a video so frame rendering stays uninterrupted.</li>
+    </ul>
+  </div>
+
+  <h2 id="s7">Frequently Asked Questions</h2>
+
+  <div class="faq-list">
+    {faqs.map((item) => (
+      <div class="faq-item">
+        <p class="faq-q">{item.q}</p>
+        <p class="faq-a">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <h2 id="s8">Wrapping Up</h2>
+
+  <div class="box pick">
+    <span class="bt">Key Takeaways</span>
+    <ul style="margin-bottom:0">
+      <li><strong>Ranking Derby</strong> is a free 3D virtual horse race simulator built to turn your chosen finishing order into a realistic TV-style race video.</li>
+      <li>Real galloping speed (~17 m/s), scaled turf courses (469 m / 1,000 m / 2,400 m), and per-horse running styles (Runaway, Leader, Stalker, Closer, Deep closer) give every race authentic pace and drama.</li>
+      <li>Change the <strong>Race seed</strong> to explore endless race stories — and save the exact seed you love to MP4 or WebM.</li>
+    </ul>
+  </div>
+
+  <p>
+    The magic of horse racing isn’t just who crosses first — it’s everything that happens between the starting gate and the wire. Ranking Derby puts that entire two-minute drama in your hands. Open 3D Real Race with the default field, roll a few race seeds, and see how differently the very same finish can unfold.
+  </p>
+</BlogPostLayout>
