@@ -59,7 +59,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120718" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120719" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026120601" defer></script>
   <script src="../../shared/legend-band.js?v=2026120701"></script>
@@ -376,7 +376,6 @@
     /* 凡例の表示位置（top/bottom は %、left/right は 2% で本文と揃える） */
     .category-legend[data-pos="top-left"] { top: 4%; bottom: auto; left: 2%; right: auto; justify-content: flex-start; }
     .category-legend[data-pos="bottom-right"] { top: auto; bottom: 4%; left: auto; right: 2%; justify-content: flex-end; }
-    .category-legend[data-pos="free"] { right: auto; justify-content: flex-start; }
     .category-legend[data-pos="bottom-left"] { top: auto; bottom: 4%; left: 2%; right: auto; justify-content: flex-start; }
     /* 縦並び */
     .category-legend[data-layout="vertical"] { flex-direction: column; flex-wrap: nowrap; gap: 0.25em; max-width: 34%; align-items: flex-start; }
@@ -1799,7 +1798,6 @@
               <option value="top-left">左上</option>
               <option value="bottom-right">右下</option>
               <option value="bottom-left">左下</option>
-              <option value="free">自由（X・Y を指定）</option>
             </select>
           </div>
           <div class="setting-field">
@@ -1810,17 +1808,18 @@
             </select>
           </div>
         </div>
-        <!-- 位置を「自由」にしたときだけ出す。凡例の左上の角を、キャンバスの幅・高さに対する%で指定（グラフの余白は確保しない） -->
-        <div class="setting-row" id="categoryLegendFreeRow" style="display:none;">
+        <!-- 4隅の位置から、さらに自由にずらせる。ずらすと、グラフの余白の確保はやめる（0 に戻すと戻る） -->
+        <div class="setting-row" id="categoryLegendOffsetRow">
           <div class="setting-field">
-            <span>X位置(%)</span>
-            <input type="number" id="categoryLegendX" value="2" min="0" max="100" step="1">
+            <span>横にずらす(%)</span>
+            <input type="number" id="categoryLegendX" value="0" min="-100" max="100" step="1">
           </div>
           <div class="setting-field">
-            <span>Y位置(%)</span>
-            <input type="number" id="categoryLegendY" value="10" min="0" max="100" step="1">
+            <span>縦にずらす(%)</span>
+            <input type="number" id="categoryLegendY" value="0" min="-100" max="100" step="1">
           </div>
         </div>
+        <p class="playback-hint" style="margin:-2px 0 8px;font-size:11px;">右・下がプラス。選んだ位置（右上など）から動かします。ずらすと、グラフの余白の確保（重なり防止）はやめます。</p>
         <div class="setting-row">
           <div class="setting-field">
             <span>文字サイズ(%)</span>
@@ -2407,7 +2406,7 @@
       'pieShowLegend', 'pieLegendPosition', 'pieLegendOrder', 'pieTimePosition', 'pieShowTotal', 'pieCenterSize', 'pieCenterColor', 'pieTotalLabel', 'pieImageScale'
     ];
     const COLUMN_ROLE_DEFAULTS = { useCategoryColumn: false, useImageColumn: true, showCategoryLegend: false, categoryLegendSize: '2.2',
-      categoryLegendPosition: 'top-right', categoryLegendX: '2', categoryLegendY: '10', categoryLegendLayout: 'horizontal', categoryLegendColor: '#222222', categoryLegendSwatch: 'square', categoryLegendBg: 'none' };
+      categoryLegendPosition: 'top-right', categoryLegendX: '0', categoryLegendY: '0', categoryLegendLayout: 'horizontal', categoryLegendColor: '#222222', categoryLegendSwatch: 'square', categoryLegendBg: 'none' };
     const COLOR_PALETTES = {
       // 白背景で見分けやすい濃いめの10色。隣り合う色どうしが似ないよう並び順も調整済み
       standard: ['#2563EB', '#EA580C', '#16A34A', '#9333EA', '#DC2626', '#0891B2', '#DB2777', '#A16207', '#4F46E5', '#0D9488'],
@@ -5913,8 +5912,6 @@
       legend.style.fontSize = Math.max(10, resolveCanvasShortSide() * ((Number.isFinite(sizePct) ? sizePct : 2.2) / 100)) + 'px';
       legend.style.color = document.getElementById('categoryLegendColor')?.value || '';
       legend.dataset.pos = document.getElementById('categoryLegendPosition')?.value || 'top-right';
-      const freeRow = document.getElementById('categoryLegendFreeRow');
-      if (freeRow) freeRow.style.display = legend.dataset.pos === 'free' ? '' : 'none';
       legend.dataset.layout = document.getElementById('categoryLegendLayout')?.value || 'horizontal';
       legend.dataset.swatch = document.getElementById('categoryLegendSwatch')?.value || 'square';
       legend.dataset.bg = document.getElementById('categoryLegendBg')?.value || 'none';
