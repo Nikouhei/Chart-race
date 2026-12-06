@@ -252,6 +252,7 @@ const collectionLd = {
                     width={post.eyecatch.width}
                     height={post.eyecatch.height}
                     loading={idx === 0 ? undefined : 'lazy'}
+                    fetchpriority={idx === 0 ? 'high' : undefined}
                     decoding="async"
                   >
                 </picture>
