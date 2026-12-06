@@ -65,6 +65,11 @@ const fontHref = `https://fonts.googleapis.com/css2?${fontFamily}&display=swap`;
   <link rel="canonical" href={canonical}>
   {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href}>)}
   <meta name="theme-color" content="#6E62F0">
+  <!-- PWA（ホーム画面・デスクトップに追加。public/manifest.webmanifest・public/sw.js・shared/pwa.js） -->
+  <link rel="manifest" href={locale === 'en' ? '/en/manifest.webmanifest' : '/manifest.webmanifest'}>
+  <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="GraphRace">
+  <script is:inline src="/shared/pwa.js?v=20261206" defer></script>
   <!-- Open Graph -->
   <meta property="og:type" content={ogType}>
   <meta property="og:site_name" content="GraphRace Studio">

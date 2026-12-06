@@ -43,6 +43,11 @@
   <meta name="twitter:image" content="https://graphrace-studio.com/bar-chart-race/ogp.png">
   <!-- favicon -->
   <link rel="icon" href="/Logo/GraphRace_Studio_Logo.png?v=1" type="image/png">
+  <!-- PWA（ホーム画面・デスクトップに追加。英語表示のときは shared/pwa.js が英語の manifest に差し替える） -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="GraphRace">
+  <script src="/shared/pwa.js?v=20261206" defer></script>
   <script src="../../shared/vendor/d3-7.9.0.min.js"></script>
   <!-- 共有デザイントークン（単一の真実）。<style> より前に読み込み :root を定義 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

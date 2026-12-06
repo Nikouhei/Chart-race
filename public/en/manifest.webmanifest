@@ -1,0 +1,23 @@
+{
+  "id": "/en/",
+  "name": "GraphRace Studio | Animated charts and ranking videos",
+  "short_name": "GraphRace",
+  "description": "Make bar chart races and ranking videos from a CSV, right in your browser.",
+  "lang": "en",
+  "start_url": "/en/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6E62F0",
+  "icons": [
+    { "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Bar Chart Race", "url": "/bar-chart-race/app/?lang=en&utm_source=pwa", "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Line Chart Race", "url": "/regular-chart/app/?lang=en&utm_source=pwa", "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pie Chart Race", "url": "/pie-chart-race/app/?lang=en&utm_source=pwa", "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ranking Video Maker", "url": "/ranking-video-maker/app/?lang=en&utm_source=pwa", "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
