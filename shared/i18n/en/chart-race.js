@@ -252,6 +252,9 @@ I18N.registerText('en', {
   '大きい順': 'Largest first',
   '小さい順': 'Smallest first',
   '詳細設定': 'Advanced',
+  '自由（X・Y を指定）': 'Free (set X and Y)',
+  'X位置(%)': 'X position (%)',
+  'Y位置(%)': 'Y position (%)',
   // ── グラフの位置（左右・上下の余白。2026-12）──
   'グラフの位置': 'Chart position',
   '左の位置（X軸 0 の位置）': 'Left position (where x = 0 sits)',
