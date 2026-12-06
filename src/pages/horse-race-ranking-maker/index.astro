@@ -1846,6 +1846,19 @@ let exportNoMark=false;   // 競馬風の透かし(流れる文字)を書き出�
 let exportClockMs=0;      // 書き出し中の仮想時計。掲示板のフェードを実時間ではなくこれで進める
 let classicDirty=true;    // 競馬風: 最後にレースを組んだあと設定が変わったか
 const clockNow=()=>exportActive?exportClockMs:performance.now();
+/* レース中のBGMの曲表(説明はファイル後半の「レース中のBGM」)。
+   設定の復元(loadState → syncSfxField → bgmId)で使うので、loadState より前に宣言しておく。
+   後ろに置くと、歓声を「入れない」で保存した人が開き直したときに初期化前の参照エラーでページ全体が止まる */
+const BGMS={
+  "2d-pop-1":{gain:0.76,end:58.5},"2d-pop-2":{gain:0.91,end:58},
+  "2d-gallop-1":{gain:1.12,end:58.5},"2d-gallop-2":{gain:0.76,end:58},
+  "2d-comical-1":{gain:0.98,end:58},"2d-comical-2":{gain:0.77,end:58},
+  "3d-epic-1":{gain:0.62,end:140},"3d-epic-2":{gain:0.63,end:145},
+  "3d-orchestral-1":{gain:0.65,end:145},"3d-orchestral-2":{gain:0.76,end:145},
+  "3d-hybrid-1":{gain:0.59,end:144},"3d-hybrid-2":{gain:0.61,end:146},
+};
+const BGM_FREE={"2d-pop-1":true,"2d-pop-2":true,"3d-epic-1":true};
+const BGM_LEVEL=0.55;   // 歓声・蹄の音に対するBGMの大きさ(BGMの音量100%のとき)
 const STATE_KEY="umarace-state-v2";
 const LEGACY_KEY="umarace-state-v1";   // 競馬風だけだった頃の保存データ
 const SETTING_GROUPS={
@@ -3207,16 +3220,7 @@ function soundActive(){ return soundVolume()>0&&(fanfareId()||sfxOn()||bgmId());
    end : くり返しに使う範囲の終わり[秒]。生成した曲は最後が自然に消えていくので、その手前まで。
          レースがこれより長いときは頭からつないで(端を重ねて)流す
    無料の曲は data-paid-feature を付けていない option(BGM_FREE と合わせること) */
-const BGMS={
-  "2d-pop-1":{gain:0.76,end:58.5},"2d-pop-2":{gain:0.91,end:58},
-  "2d-gallop-1":{gain:1.12,end:58.5},"2d-gallop-2":{gain:0.76,end:58},
-  "2d-comical-1":{gain:0.98,end:58},"2d-comical-2":{gain:0.77,end:58},
-  "3d-epic-1":{gain:0.62,end:140},"3d-epic-2":{gain:0.63,end:145},
-  "3d-orchestral-1":{gain:0.65,end:145},"3d-orchestral-2":{gain:0.76,end:145},
-  "3d-hybrid-1":{gain:0.59,end:144},"3d-hybrid-2":{gain:0.61,end:146},
-};
-const BGM_FREE={"2d-pop-1":true,"2d-pop-2":true,"3d-epic-1":true};
-const BGM_LEVEL=0.55;   // 歓声・蹄の音に対するBGMの大きさ(BGMの音量100%のとき)
+/* BGMS・BGM_FREE・BGM_LEVEL は設定の復元(loadState)より前に置いてある(下の「描画基盤」の前を参照) */
 function bgmSelect(){ return document.getElementById(toolMode==="real"?"bgm3d":"bgm2d"); }
 function bgmId(){
   if(!SOUND_READY)return null;
