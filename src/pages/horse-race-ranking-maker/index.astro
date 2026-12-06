@@ -31,7 +31,7 @@ const soundReady = true;
     <script is:inline src="/shared/export-plan.js?v=2026120301" defer></script>
     <script is:inline src="/shared/video-export.js?v=2026112801" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
-    <script is:inline src="/shared/i18n.js?v=2026120509" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026120710" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
   <style is:inline>
     /* 共有デザイントークン（tokens.cssが読み込めない環境向けのフォールバックを含む定義） */
@@ -531,6 +531,15 @@ const soundReady = true;
     /* モード別の出し分け。DOMは常に両方あり、表示だけ切り替える */
     .umarace[data-tool-mode="classic"] .mode-real{display:none}
     .umarace[data-tool-mode="real"] .mode-classic{display:none}
+    /* テーマ選び(競馬風)。サムネイルは本番と同じ描画関数で高解像度に描く */
+    .theme-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .theme-card{display:flex;flex-direction:column;gap:5px;padding:5px;border:1.5px solid rgba(0,0,0,.12);border-radius:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+    .theme-card:hover{border-color:rgba(0,0,0,.3)}
+    .theme-card[aria-checked="true"]{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}
+    .theme-card:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
+    .theme-thumb{display:block;width:100%;aspect-ratio:3/2;border-radius:5px}
+    .theme-name{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.3}
+    .theme-badge{flex:none;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#c0262b;color:#fff}
     /* ツールの高さを固定し、設定列だけをスクロールさせる。
        ページ全体が出走馬の頭数ぶん伸びてしまうのを防ぎ、
        プレビューを常に同じ位置・同じ大きさで見せるための構成 */
@@ -1001,6 +1010,15 @@ const soundReady = true;
             <div id="entries"></div>
             <button class="btn btn-add" id="addEntry">＋ 出走馬を追加</button>
             <p class="hint">設定は自動保存されます。<a href="#" id="resetState">初期状態に戻す</a></p>
+          </details>
+
+          <!-- 競馬風(2D)の見た目のテーマ。カードはスクリプトのテーマ表(THEMES)から作る。
+               選んだ値は隠した select#theme に入れ、保存・計測はそこを通す -->
+          <details class="panel mode-classic" open>
+            <summary>テーマ</summary>
+            <div class="theme-cards" id="themeCards" role="radiogroup" aria-label="テーマ"></div>
+            <select id="theme" hidden aria-hidden="true" tabindex="-1"></select>
+            <p class="hint">見た目だけが変わり、展開や着順はそのままです。</p>
           </details>
 
           <details class="panel" open>
@@ -1500,8 +1518,33 @@ const DEFAULT_NAMES_EN=[
 const DEFAULT_NAMES=IS_I18N?DEFAULT_NAMES_EN:DEFAULT_NAMES_JA;
 /* 設定は日本語版と英語版で共通に保存される。
    既定のまま（ユーザーが変えていない）の馬名・レース名・掲示板タイトルだけ、開いた言語の既定に入れ替える */
+/* ===== テーマ表(競馬風2Dの見た目) =====
+   1テーマ = 走るキャラ(runner: RUNNERS のキー) + コース(course: COURSES のキー)の組み合わせ。
+   新しいテーマはここに1件、絵が新しければ RUNNERS / COURSES に部品を1つ足す。
+   ・id は GA4 の theme パラメータの値になるので、一度決めたら変えない
+   ・raceName はそのテーマの既定のレース名[日本語, 英語]。既定のままなら切り替え時に入れ替わる
+   ・season の期間中はカードの先頭に「季節」の印つきで出す(期間外でも選べる)
+   ・thumbColor はサムネイルで走るキャラの色(馬は体、トナカイはマフラー)
+   ・label の英語は shared/i18n/en/horse-race.js に足す */
+const THEMES=[
+  {id:"standard",label:"競馬場",runner:"horse",course:"turf",
+   raceName:["第1回 ランキング杯","The 1st Ranking Cup"],season:null,thumbColor:"#8b5a2b"},
+  {id:"xmas",label:"クリスマス",runner:"reindeer",course:"snowNight",
+   raceName:["クリスマス杯","The Christmas Cup"],season:{from:"11-15",to:"12-31"},thumbColor:"#d42a2a"},
+];
+const THEME_BY_ID=Object.fromEntries(THEMES.map(t=>[t.id,t]));
+/* 走るキャラ。どれも (g,x,y,scale,phase,色,名前,画像,画像キャッシュ,アイコン倍率) で描く */
+const RUNNERS={horse:drawHorse,reindeer:drawReindeer};
+/* コース。back=キャラより奥(空・背景・柵・ゴール)、front=キャラより手前(降る雪など)、bar=上部のレース名の帯の色。
+   どれも (ctx,W,H,camX,R) で描く。R が null のときはゴールを描かない(サムネイル) */
+const COURSES={
+  turf:{back:drawTurfCourse,front:null,bar:"rgba(10,25,15,.82)"},
+  snowNight:{back:drawSnowNightCourse,front:drawSnowfall,bar:"rgba(120,18,24,.9)"},
+};
+// 保存・復元は隠した select#theme を通すので、選択肢はテーマ表から作る
+document.getElementById("theme").innerHTML=THEMES.map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
 const LANG_DEFAULT_TEXTS=[
-  ["raceName","第1回 ランキング杯","The 1st Ranking Cup"],
+  ...THEMES.map(t=>["raceName",...t.raceName]),
   ["boardTitle","結果発表","Results"],
 ];
 function localizeUntouchedDefaults(){
@@ -1803,13 +1846,16 @@ const STATE_KEY="umarace-state-v2";
 const LEGACY_KEY="umarace-state-v1";   // 競馬風だけだった頃の保存データ
 const SETTING_GROUPS={
   common :["raceName","countdown","aspect","boardTitle","boardColor","boardImage","boardMargin","fanfare","fanfareVolume","sfx","sfxVolume","volume","bgmVolume"],
-  classic:["duration","drama","captions","iconSize","bgm2d"],
+  classic:["duration","drama","captions","iconSize","bgm2d","theme"],
   real   :["coursePreset","handed","algo","seed","palette","showMap","showField","bgm3d"],
 };
 let toolMode="classic";   // "classic"=競馬風 / "real"=リアル競馬風
 /* 計測：どのモードで起きたイベントか分かるよう、全イベントに tool_mode（2d=競馬風 / 3d=リアル競馬風）を付ける。
    shared/analytics.js が送信のたびに呼ぶ。GA4 のカスタムディメンション tool_mode は登録済みなので枠は増えない */
-window.grsDefaultParams=()=>({tool_mode:toolMode==="real"?"3d":"2d"});
+/* theme は競馬風(2D)の見た目のテーマ(テーマ表 THEMES の id)。3Dにはテーマが無いので付けない */
+window.grsDefaultParams=()=>toolMode==="real"?{tool_mode:"3d"}:{tool_mode:"2d",theme:themeNow()};
+function themeNow(){ const el=document.getElementById("theme"); return el&&THEME_BY_ID[el.value]?el.value:"standard"; }
+function currentTheme(){ return THEME_BY_ID[themeNow()]; }
 let stateLoaded=false;    // 復元完了前の保存を抑止
 let firstVisit=false;     // 保存データが無かった = このブラウザでは初めて開いた
 /* DOMの入力欄に紐づかない覚え書き。
@@ -2069,7 +2115,7 @@ lockSoundUI();
     // 音量・歓声の有無は展開に関係しない。ファンファーレはスタート前の長さだけが変わるので、
     // 競馬風は今のレースのまま前置きだけ付け替える(下の Sound の設定を参照)
     // 馬上アイコンの大きさも見た目だけなので、レースは組み直さず下で今のレースに直接反映する
-    const keep=(id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="iconSize");
+    const keep=(id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="iconSize"||id==="theme");
     el.addEventListener(isText?"input":"change",()=>saveState(keep));
   });
   /* アイコンサイズはドラッグ中もリアルタイムに反映する。
@@ -2086,6 +2132,24 @@ lockSoundUI();
     });
     syncIconSizeLabel();
   }
+  /* テーマは見た目だけ。描画は毎コマ currentTheme() を見るので、レースは組み直さない。
+     レース名がどれかのテーマの既定のままなら、新しいテーマの既定に入れ替える(自分で付けた名前は触らない) */
+  document.getElementById("theme").addEventListener("change",e=>{
+    const t=currentTheme();
+    const rn=document.getElementById("raceName");
+    const defaults=THEMES.flatMap(x=>x.raceName);
+    const want=t.raceName[IS_I18N?1:0];
+    const next=defaults.includes(rn.value)&&rn.value!==want?want:null;
+    syncThemeCards();
+    if(next){
+      rn.value=next;
+      if(race){race.name=next;race.introCard=null;}   // 展開は変えずに名前だけ差し替える
+      saveState(true);
+    }
+    window.grsTrack?.("tool_ui_click",{button_id:"theme",button_label:e.target.value});
+  });
+  // 描画に使う定数(snowT・REINDEER_BODY など)はこのあとで宣言されるので、スクリプトを読み終えてから描く
+  queueMicrotask(buildThemeCards);
   // 見た目だけの設定はレースを組み直さず即座に反映する
   ["showMap","showField"].forEach(id=>{
     document.getElementById(id).addEventListener("change",()=>{
@@ -2103,6 +2167,152 @@ lockSoundUI();
 }
 
 /* ---- 馬のギャロップ描画(サラブレッド体型・3関節脚・砂埃付き) ---- */
+/* ===== トナカイ(クリスマステーマ・フラットイラスト風) =====
+   首を立てて跳ねるように走る細身の体。影も含めてベタ塗りで、グラデーションは鼻の光だけ。
+   体は茶色の数色から馬ごとに選び、馬ごとの色(結果発表の色と同じ)はマフラーに回して見分けられるようにする */
+const REINDEER_BODY=["#cf7b3d","#c06f34","#d68a4c","#b9682f","#c87a45"];
+function reindeerBody(hex){
+  let n=0;for(const c of String(hex))n=(n*31+c.charCodeAt(0))>>>0;
+  return REINDEER_BODY[n%REINDEER_BODY.length];
+}
+function drawReindeer(g,x,y,scale,phase,accent,name,img,imgCache,iconScale){
+  g.save();g.translate(x,y);g.scale(scale,scale);
+  const t=phase*Math.PI*2;
+  const body=reindeerBody(accent), far=shade(body,-42), near=shade(body,-16), cream="#f4e2c4";
+
+  // 雪の上の影と、後脚で蹴り上げる雪煙
+  const airborne=Math.sin(t)*0.5+0.5;
+  g.fillStyle=`rgba(40,60,100,${0.22-airborne*0.08})`;
+  g.beginPath();g.ellipse(4,37,40-airborne*8,6-airborne*2,0,0,7);g.fill();
+  const kick=Math.max(0,Math.sin(t+2.6));
+  if(kick>0.3){
+    g.fillStyle=`rgba(255,255,255,${kick*0.8})`;
+    for(let i=0;i<3;i++){g.beginPath();g.arc(-40-i*11-kick*10,30-i*4-kick*6,4+i*3+kick*3,0,7);g.fill();}
+  }
+
+  // 跳ねる動き(馬より上下動とピッチを大きく)
+  g.translate(0,Math.sin(t)*5.5);g.rotate(Math.sin(t+0.7)*0.09);
+  g.lineCap="round";g.lineJoin="round";
+
+  /* 細長い3関節の脚。振りの式は馬と同じで、太さと長さだけ変える */
+  const leg=(px,py,ph,front,col)=>{
+    const s=t+ph;
+    let a1,a2,a3;
+    if(front){ a1=0.5+Math.sin(s)*1.0; a2=a1+0.35+Math.max(0,Math.sin(s+1.1))*1.2; a3=a2-0.15+Math.sin(s+1.8)*0.45; }
+    else{ a1=-0.5+Math.sin(s)*1.1; a2=a1-0.3-Math.max(0,Math.sin(s+1.0))*1.3; a3=a2+0.2+Math.sin(s+1.7)*0.4; }
+    const L1=front?15:16,L2=front?15:16,L3=8;
+    const j1x=px+Math.sin(a1)*L1, j1y=py+Math.cos(a1)*L1;
+    const j2x=j1x+Math.sin(a2)*L2, j2y=j1y+Math.cos(a2)*L2;
+    const j3x=j2x+Math.sin(a3)*L3, j3y=j2y+Math.cos(a3)*L3;
+    g.strokeStyle=col;
+    g.lineWidth=front?7:8.5;g.beginPath();g.moveTo(px,py);g.lineTo(j1x,j1y);g.stroke();
+    g.lineWidth=4.6;g.beginPath();g.moveTo(j1x,j1y);g.lineTo(j2x,j2y);g.stroke();
+    g.lineWidth=3.6;g.beginPath();g.moveTo(j2x,j2y);g.lineTo(j3x,j3y);g.stroke();
+    g.fillStyle="#3a2416";g.beginPath();g.ellipse(j3x,j3y+1,3.2,2.2,a3*0.4,0,7);g.fill();   // 蹄
+  };
+
+  // 奥側の脚
+  leg(-24,-2,Math.PI*0.92,false,far);
+  leg(20,0,Math.PI*0.42,true,far);
+
+  // 上を向いた短い尻尾(ぴょこぴょこ揺れる)
+  g.save();g.translate(-32,-16);g.rotate(Math.sin(t*2)*0.18);
+  g.fillStyle=near;
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-10,-5,-12,-15,-7,-20);g.bezierCurveTo(-4,-12,0,-7,5,-3);g.closePath();g.fill();
+  g.restore();
+
+  // 胴(丸みのある細身のシルエット)
+  g.fillStyle=body;
+  g.beginPath();
+  g.moveTo(-34,-14);
+  g.bezierCurveTo(-26,-30,18,-32,28,-24);
+  g.bezierCurveTo(36,-18,34,1,22,4);
+  g.bezierCurveTo(4,8,-18,8,-30,2);
+  g.bezierCurveTo(-38,-2,-38,-10,-34,-14);
+  g.closePath();g.fill();
+  // 腹側の少し暗い面(ベタ塗りの2トーン)
+  g.fillStyle=near;
+  g.beginPath();g.moveTo(-30,0);g.bezierCurveTo(-16,7,6,7,22,3);g.bezierCurveTo(10,2,-12,2,-30,0);g.fill();
+  // 背中の斑点
+  g.fillStyle=shade(body,-30);
+  [[-16,-22],[-8,-25],[0,-26],[8,-25],[-12,-17],[-4,-19],[4,-19],[12,-19]].forEach(([sx,sy])=>{g.beginPath();g.arc(sx,sy,1.5,0,7);g.fill();});
+
+  // 首(立てる)とクリーム色の喉
+  g.fillStyle=body;
+  g.beginPath();g.moveTo(12,-22);g.bezierCurveTo(18,-40,28,-54,38,-62);g.lineTo(50,-55);
+  g.bezierCurveTo(42,-44,35,-28,31,-6);g.closePath();g.fill();
+  g.fillStyle=cream;
+  g.beginPath();g.moveTo(29,-10);g.bezierCurveTo(32,-27,39,-41,46,-51);g.lineTo(50,-49);
+  g.bezierCurveTo(44,-39,37,-25,34,-8);g.closePath();g.fill();
+
+  // 頭(頷くように少し揺れる)
+  g.save();g.translate(44,-62);g.rotate(Math.sin(t+0.4)*0.04);
+  // 角(頭より奥。2本目は暗くして奥行きを出す)
+  const antler=(dx,col)=>{
+    g.strokeStyle=col;g.lineWidth=2.4;
+    g.beginPath();g.moveTo(-1+dx,-8);g.bezierCurveTo(-5+dx,-19,-13+dx,-27,-22+dx,-31);g.stroke();
+    g.lineWidth=1.9;
+    g.beginPath();g.moveTo(-6+dx,-19);g.lineTo(0+dx,-30);g.stroke();
+    g.beginPath();g.moveTo(-13+dx,-26);g.lineTo(-15+dx,-37);g.stroke();
+    g.beginPath();g.moveTo(-18+dx,-29);g.lineTo(-27+dx,-28);g.stroke();
+  };
+  antler(5,"#b89a6e");
+  antler(0,"#e0c9a0");
+  // 耳
+  g.fillStyle=near;
+  g.beginPath();g.moveTo(-5,-6);g.bezierCurveTo(-12,-11,-15,-15,-13,-17);g.bezierCurveTo(-9,-15,-5,-11,-2,-8);g.closePath();g.fill();
+  // 顔(丸い額から細い鼻先へ)
+  g.fillStyle=body;
+  g.beginPath();g.moveTo(-6,-2);g.bezierCurveTo(0,-11,14,-11,20,-3);g.lineTo(31,3);
+  g.bezierCurveTo(31,9,22,11,12,9);g.bezierCurveTo(2,9,-6,6,-6,-2);g.closePath();g.fill();
+  g.fillStyle=cream;   // 口元
+  g.beginPath();g.moveTo(16,7);g.bezierCurveTo(22,10,28,9,31,5);g.lineTo(31,7);g.bezierCurveTo(26,12,20,12,16,9);g.closePath();g.fill();
+  g.fillStyle="#2a190e";g.beginPath();g.arc(10,-2,1.7,0,7);g.fill();   // 目
+  // 光る赤い鼻
+  const glow=g.createRadialGradient(32,4,0,32,4,10);
+  glow.addColorStop(0,`rgba(255,90,70,${0.5+Math.sin(t*2)*0.15})`);glow.addColorStop(1,"rgba(255,90,70,0)");
+  g.fillStyle=glow;g.beginPath();g.arc(32,4,10,0,7);g.fill();
+  g.fillStyle="#d8302c";g.beginPath();g.arc(32,4,3.8,0,7);g.fill();
+  g.fillStyle="rgba(255,255,255,.7)";g.beginPath();g.arc(31,2.6,1.1,0,7);g.fill();
+  g.restore();
+
+  // マフラー(馬ごとの色)。巻いた部分と、うしろへなびく端。端には房
+  const wob=Math.sin(t*2)*2.5;
+  g.fillStyle=accent;
+  g.beginPath();g.moveTo(15,-29);g.lineTo(31,-41);g.lineTo(37,-31);g.lineTo(21,-19);g.closePath();g.fill();
+  g.beginPath();g.moveTo(20,-28);g.bezierCurveTo(8,-30+wob,-2,-26+wob,-12,-30+wob*1.6);
+  g.lineTo(-11,-23+wob*1.6);g.bezierCurveTo(-1,-19+wob,9,-22+wob,21,-21);g.closePath();g.fill();
+  g.fillStyle="rgba(255,255,255,.35)";   // 編み目の線
+  g.beginPath();g.moveTo(19,-28);g.lineTo(33,-38.5);g.lineTo(34.5,-36);g.lineTo(20.5,-25.5);g.closePath();g.fill();
+  g.fillStyle="rgba(0,0,0,.18)";
+  for(let k=0;k<3;k++){const fx=-4-k*3;g.fillRect(fx,-28+wob*1.3,1.4,6);}
+  g.strokeStyle=accent;g.lineWidth=1.4;   // 房
+  for(let k=0;k<4;k++){const fy=-29.5+k*2+wob*1.6;g.beginPath();g.moveTo(-11.5,fy);g.lineTo(-16,fy+1+wob*0.3);g.stroke();}
+  // マフラーの縁(白い服やごく淡い色でも雪の上で見えるように)
+  g.strokeStyle="rgba(0,0,0,.25)";g.lineWidth=1;
+  g.beginPath();g.moveTo(15,-29);g.lineTo(31,-41);g.lineTo(37,-31);g.lineTo(21,-19);g.closePath();g.stroke();
+
+  // 手前の脚
+  leg(-22,0,Math.PI*0.5,false,near);
+  leg(23,2,0,true,near);
+
+  // 背中のアイコン画像
+  if(img&&imgCache.ok){
+    const r=18*(iconScale||1);
+    g.save();g.beginPath();g.arc(2,-40,r,0,7);g.closePath();g.clip();
+    g.drawImage(imgCache.el,2-r,-40-r,r*2,r*2);g.restore();
+    g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(2,-40,r,0,7);g.stroke();
+  }
+  // 名前ラベル(角の上に出す)
+  if(name&&name.trim().length>0){
+    g.font="bold 15px 'Hiragino Kaku Gothic ProN',sans-serif";
+    const w=g.measureText(name).width;
+    g.fillStyle="rgba(0,0,0,.55)";
+    roundRect(g,10-w/2-7,-122,w+14,20,5);g.fill();
+    g.fillStyle="#fff";g.textAlign="center";g.fillText(name,10,-107);
+  }
+  g.restore();
+}
 function drawHorse(g,x,y,scale,phase,color,name,img,imgCache,iconScale){
   g.save();g.translate(x,y);g.scale(scale,scale);
   const t=phase*Math.PI*2;
@@ -2564,43 +2774,9 @@ function draw(dt){
     updateCam(R,dt);
     camX=Math.max(0,Math.min(R.cam,COURSE-W*0.75));
   }
-  // 空
-  const sky=ctx.createLinearGradient(0,0,0,H*0.4);
-  sky.addColorStop(0,"#a8d4e8");sky.addColorStop(1,"#dceef4");
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*0.4);
-  // 観客席(パララックス)
-  drawStands(camX*0.4);
-  // 芝
-  const turf=ctx.createLinearGradient(0,H*0.42,0,H);
-  turf.addColorStop(0,"#3f9457");turf.addColorStop(1,"#2a6e3d");
-  ctx.fillStyle=turf;ctx.fillRect(0,H*0.42,W,H);
-  // 芝の刈り模様
-  ctx.fillStyle="rgba(255,255,255,.05)";
-  for(let i=-1;i<10;i++){
-    const x=((i*300-(camX%600))+600)%(W+600)-300;
-    ctx.fillRect(x,H*0.42,150,H);
-  }
-  // ラチ(内柵)
-  ctx.fillStyle="#f5f5f0";
-  ctx.fillRect(0,H*0.435,W,6);
-  for(let i=0;i<20;i++){
-    const x=((i*140-(camX%140))+140)%(W+140)-70;
-    ctx.fillRect(x,H*0.40,5,H*0.045);
-  }
-  // ハロン棒的な距離マーク&ゴール板
-  if(R){
-    const goalX=COURSE-camX;
-    if(goalX>-100&&goalX<W+100){
-      ctx.fillStyle="#d8d8d8";ctx.fillRect(goalX,H*0.30,8,H*0.62);
-      ctx.font="bold 30px sans-serif";ctx.textAlign="center";
-      ctx.save();ctx.translate(goalX+4,H*0.29);
-      ctx.fillStyle="#fff";roundRect(ctx,-52,-40,104,38,5);ctx.fill();
-      ctx.fillStyle="#b3402e";ctx.fillText("GOAL",0,-12);ctx.restore();
-      // ゴール線
-      ctx.fillStyle="rgba(255,255,255,.85)";
-      for(let y=H*0.46;y<H*0.95;y+=24)ctx.fillRect(goalX,y,8,12);
-    }
-  }
+  const theme=currentTheme(), course=COURSES[theme.course];
+  snowT+=dt;
+  course.back(ctx,W,H,camX,R);
   // 馬(レーンは枠順=gateで決まる。リスト順は最終着順)
   if(R){
     const lanes=R.horses.length;
@@ -2618,11 +2794,12 @@ function draw(dt){
         const cadence=3.4*(0.88+0.12*(h.v/base));
         h.phase=(h.phase+dt*R.slowmo*cadence)%1;
       }
-      drawHorse(ctx,x,laneY,scale,h.phase,h.color,h.name,h.img,h.imgCache,R.iconScale);
+      RUNNERS[theme.runner](ctx,x,laneY,scale,h.phase,h.color,h.name,h.img,h.imgCache,R.iconScale);
     });
   }
+  if(course.front)course.front(ctx,W,H,camX);
   // 上部バー(レース名)
-  ctx.fillStyle="rgba(10,25,15,.82)";
+  ctx.fillStyle=course.bar;
   ctx.fillRect(0,0,W,52);
   ctx.fillStyle="#c9a227";ctx.fillRect(0,52,W,3);
   ctx.font="bold 24px 'Hiragino Kaku Gothic ProN',sans-serif";
@@ -2681,7 +2858,221 @@ function draw(dt){
   // 結果掲示板
   if(R&&R.done)drawResults(R);
 }
-function drawStands(off){
+/* ===== テーマ選びのカード =====
+   サムネイルは本番と同じコース・キャラの描画関数で描く(絵の素材を別に用意しない)。
+   論理サイズ 240x160 を実寸 720x480(3倍)で描くので、高解像度の画面でもにじまない。
+   キャラは本番と同じ大きさ(scale 1)で、カードの幅の半分ほどを占める */
+function themeInSeason(t,now=new Date()){
+  if(!t.season)return false;
+  const md=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const {from,to}=t.season;
+  return from<=to?(md>=from&&md<=to):(md>=from||md<=to);   // 年をまたぐ期間(12-20〜01-10など)にも対応
+}
+function paintThemeThumb(cv,t){
+  const LW=240,LH=160,g=cv.getContext("2d");
+  g.setTransform(cv.width/LW,0,0,cv.height/LH,0,0);
+  const course=COURSES[t.course];
+  course.back(g,LW,LH,0,null);
+  RUNNERS[t.runner](g,LW*0.46,LH*0.74,1.0,0.18,t.thumbColor,"",null,{},1);
+  if(course.front)course.front(g,LW,LH,0);
+}
+function buildThemeCards(){
+  const box=document.getElementById("themeCards");
+  if(!box)return;
+  // 季節のテーマを先頭に。それ以外はテーマ表の順
+  const list=[...THEMES].sort((a,b)=>themeInSeason(b)-themeInSeason(a));
+  box.innerHTML="";
+  list.forEach(t=>{
+    /* <button> にすると shared/analytics.js がクリックを自動で tool_ui_click にして二重になる
+       (しかも切り替え前のテーマが付く)。計測は select の change 側の1回だけにしたいので、
+       ボタンではなく role="radio" の要素にしてキーボード操作は自前で付ける */
+    const b=document.createElement("div");
+    b.className="theme-card";b.dataset.theme=t.id;
+    b.setAttribute("role","radio");
+    const cv=document.createElement("canvas");
+    cv.className="theme-thumb";cv.width=720;cv.height=480;cv.setAttribute("aria-hidden","true");
+    const name=document.createElement("span");name.className="theme-name";
+    const label=document.createElement("span");label.textContent=t.label;name.appendChild(label);
+    if(themeInSeason(t)){const s=document.createElement("span");s.className="theme-badge";s.textContent="季節";name.appendChild(s);}
+    b.append(cv,name);
+    b.addEventListener("click",()=>chooseTheme(t.id));
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();chooseTheme(t.id);return;}
+      // 矢印キーで隣のカードへ(ラジオボタンと同じ操作)
+      const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+      if(!d)return;
+      e.preventDefault();
+      const cards=[...box.querySelectorAll(".theme-card")];
+      const next=cards[(cards.indexOf(b)+d+cards.length)%cards.length];
+      chooseTheme(next.dataset.theme);next.focus();
+    });
+    box.appendChild(b);
+    paintThemeThumb(cv,t);
+  });
+  syncThemeCards();
+}
+function chooseTheme(id){
+  const sel=document.getElementById("theme");
+  if(sel.value===id)return;
+  sel.value=id;
+  sel.dispatchEvent(new Event("change",{bubbles:true}));   // 保存・計測・レース名の入れ替えは select 側で行う
+}
+function syncThemeCards(){
+  const id=themeNow();
+  document.querySelectorAll("#themeCards .theme-card").forEach(b=>{
+    const on=b.dataset.theme===id;
+    b.setAttribute("aria-checked",on?"true":"false");
+    b.tabIndex=on?0:-1;
+  });
+}
+
+/* ===== クリスマステーマ(競馬風) =====
+   雪の夜のコース。降る雪は snowT(描画ごとに dt を足す)だけで位置が決まるので、
+   一時停止中は止まり、書き出しでも毎回同じ動きになる */
+let snowT=0;
+const rnd01=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v);};
+const wrapX=(x,span)=>((x%span)+span)%span;
+/* 芝のコース(競馬場テーマ)。引数の ctx/W/H は外側の同名の変数を隠す。
+   本番のキャンバスでもテーマ選びのサムネイルでも、同じ関数で描けるようにするため */
+function drawTurfCourse(ctx,W,H,camX,R){
+  // 空
+  const sky=ctx.createLinearGradient(0,0,0,H*0.4);
+  sky.addColorStop(0,"#a8d4e8");sky.addColorStop(1,"#dceef4");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*0.4);
+  // 観客席(パララックス)
+  drawStands(ctx,W,H,camX*0.4);
+  // 芝
+  const turf=ctx.createLinearGradient(0,H*0.42,0,H);
+  turf.addColorStop(0,"#3f9457");turf.addColorStop(1,"#2a6e3d");
+  ctx.fillStyle=turf;ctx.fillRect(0,H*0.42,W,H);
+  // 芝の刈り模様
+  ctx.fillStyle="rgba(255,255,255,.05)";
+  for(let i=-1;i<10;i++){
+    const x=((i*300-(camX%600))+600)%(W+600)-300;
+    ctx.fillRect(x,H*0.42,150,H);
+  }
+  // ラチ(内柵)
+  ctx.fillStyle="#f5f5f0";
+  ctx.fillRect(0,H*0.435,W,6);
+  for(let i=0;i<20;i++){
+    const x=((i*140-(camX%140))+140)%(W+140)-70;
+    ctx.fillRect(x,H*0.40,5,H*0.045);
+  }
+  // ハロン棒的な距離マーク&ゴール板
+  if(R){
+    const goalX=COURSE-camX;
+    if(goalX>-100&&goalX<W+100){
+      ctx.fillStyle="#d8d8d8";ctx.fillRect(goalX,H*0.30,8,H*0.62);
+      ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+      ctx.save();ctx.translate(goalX+4,H*0.29);
+      ctx.fillStyle="#fff";roundRect(ctx,-52,-40,104,38,5);ctx.fill();
+      ctx.fillStyle="#b3402e";ctx.fillText("GOAL",0,-12);ctx.restore();
+      // ゴール線
+      ctx.fillStyle="rgba(255,255,255,.85)";
+      for(let y=H*0.46;y<H*0.95;y+=24)ctx.fillRect(goalX,y,8,12);
+    }
+  }
+}
+function drawSnowNightCourse(ctx,W,H,camX,R){
+  // 夜空と星
+  const sky=ctx.createLinearGradient(0,0,0,H*0.42);
+  sky.addColorStop(0,"#0f1b3d");sky.addColorStop(1,"#40598f");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*0.42);
+  for(let i=0;i<46;i++){
+    ctx.fillStyle=`rgba(255,255,240,${0.35+0.45*(0.5+0.5*Math.sin(snowT*2+i*1.7))})`;
+    ctx.beginPath();ctx.arc(rnd01(i+1)*W,H*0.06+rnd01(i+50)*H*0.24,0.8+rnd01(i+99)*1.2,0,7);ctx.fill();
+  }
+  // 月
+  const mr=H/720;
+  ctx.fillStyle="rgba(255,248,220,.18)";ctx.beginPath();ctx.arc(W*0.84,H*0.15,46*mr,0,7);ctx.fill();
+  ctx.fillStyle="#fff6d8";ctx.beginPath();ctx.arc(W*0.84,H*0.15,28*mr,0,7);ctx.fill();
+  // 遠くの雪山(ゆっくり流れる)
+  const off=camX*0.4;
+  ctx.fillStyle="#c3d1e6";
+  ctx.beginPath();ctx.moveTo(0,H*0.42);
+  for(let x=0;x<=W+20;x+=20){
+    const u=(x+off*0.5)/160;
+    ctx.lineTo(x,H*0.31+Math.sin(u)*H*0.025+Math.sin(u*2.3)*H*0.012);
+  }
+  ctx.lineTo(W,H*0.42);ctx.closePath();ctx.fill();
+  // もみの木の並木(観客席の代わり)。電飾がまたたく
+  const span=96, total=Math.ceil(W/span)+2;
+  const first=Math.floor(off/span);
+  for(let k=0;k<total;k++){
+    const idx=first+k;
+    const x=idx*span-off+span*0.5;
+    const h=H*(0.09+rnd01(idx*3.1+7)*0.05), base=H*0.425, w=h*0.62;
+    for(let tier=0;tier<3;tier++){
+      const ty=base-h*(tier*0.3), tw=w*(1-tier*0.25), th=h*0.48;
+      ctx.fillStyle=tier%2?"#1f6b42":"#185a37";
+      ctx.beginPath();ctx.moveTo(x-tw/2,ty);ctx.lineTo(x,ty-th);ctx.lineTo(x+tw/2,ty);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.9)";   // 枝に積もった雪
+      ctx.beginPath();ctx.moveTo(x-tw*0.18,ty-th*0.64);ctx.lineTo(x,ty-th);ctx.lineTo(x+tw*0.18,ty-th*0.64);
+      ctx.quadraticCurveTo(x,ty-th*0.56,x-tw*0.18,ty-th*0.64);ctx.fill();
+    }
+    const bulbs=["#ff4d4d","#ffd23f","#4dd0ff","#7cff6b","#ff8ad8"];
+    for(let b=0;b<5;b++){
+      const by=base-h*(0.12+b*0.15), bx=x+(b%2?1:-1)*w*(0.28-b*0.045);
+      const on=Math.sin(snowT*3+idx*1.3+b*2.1)>-0.3;
+      ctx.fillStyle=on?bulbs[(idx+b)%5]:"rgba(80,80,80,.6)";
+      ctx.beginPath();ctx.arc(bx,by,2.6,0,7);ctx.fill();
+    }
+    if(idx%3===0){   // 星飾り
+      ctx.fillStyle="#ffd84a";ctx.save();ctx.translate(x,base-h*0.96);ctx.beginPath();
+      for(let p=0;p<10;p++){const r=p%2?2.6:6.5,a=-Math.PI/2+p*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+      ctx.closePath();ctx.fill();ctx.restore();
+    }
+  }
+  // 雪のコース
+  const snow=ctx.createLinearGradient(0,H*0.42,0,H);
+  snow.addColorStop(0,"#eef4fb");snow.addColorStop(1,"#c9d7e8");
+  ctx.fillStyle=snow;ctx.fillRect(0,H*0.42,W,H);
+  ctx.fillStyle="rgba(110,140,185,.07)";   // そりの跡のような帯
+  for(let i=-1;i<10;i++){
+    const x=((i*300-(camX%600))+600)%(W+600)-300;
+    ctx.fillRect(x,H*0.42,150,H);
+  }
+  // キャンディケインの柵
+  ctx.fillStyle="#fff";ctx.fillRect(0,H*0.435,W,6);
+  ctx.fillStyle="#d42a2a";
+  for(let x=-(camX%16);x<W;x+=16)ctx.fillRect(x,H*0.435,7,6);
+  for(let i=0;i<20;i++){
+    const x=((i*140-(camX%140))+140)%(W+140)-70;
+    ctx.fillStyle="#fff";ctx.fillRect(x,H*0.40,5,H*0.045);
+    ctx.fillStyle="#d42a2a";
+    for(let y=H*0.40;y<H*0.445;y+=8)ctx.fillRect(x,y,5,4);
+  }
+  // ゴール(キャンディケインの柱)
+  if(R){
+    const goalX=COURSE-camX;
+    if(goalX>-100&&goalX<W+100){
+      ctx.fillStyle="#fff";ctx.fillRect(goalX,H*0.30,8,H*0.62);
+      ctx.fillStyle="#d42a2a";
+      for(let y=H*0.30;y<H*0.92;y+=14)ctx.fillRect(goalX,y,8,7);
+      ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+      ctx.save();ctx.translate(goalX+4,H*0.29);
+      ctx.fillStyle="#fff";roundRect(ctx,-52,-40,104,38,5);ctx.fill();
+      ctx.strokeStyle="#1e7a3c";ctx.lineWidth=3;roundRect(ctx,-52,-40,104,38,5);ctx.stroke();
+      ctx.fillStyle="#c0262b";ctx.fillText("GOAL",0,-12);ctx.restore();
+      ctx.fillStyle="rgba(212,42,42,.8)";
+      for(let y=H*0.46;y<H*0.95;y+=24)ctx.fillRect(goalX,y,8,12);
+    }
+  }
+}
+// 降る雪。大きい粒ほど手前にあるので、カメラに合わせて速く流れる
+function drawSnowfall(ctx,W,H,camX){
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  // 本番のキャンバス(どの画面サイズでも高さ720以上)はそのまま。テーマ選びの小さなサムネイルだけ、粒を細かく少なくする
+  const small=H<500, zk=small?0.4:1, n=small?28:110;
+  for(let i=0;i<n;i++){
+    const r=(0.9+rnd01(i+300)*2.6)*zk, depth=r/(3.5*zk);
+    const sp=24+depth*55;
+    const y=wrapX(rnd01(i+400)*(H+20)+snowT*sp,H+20)-10;
+    const x=wrapX(rnd01(i+500)*(W+40)-camX*(0.15+depth*0.5)+Math.sin(snowT*0.9+i)*12,W+40)-20;
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  }
+}
+function drawStands(ctx,W,H,off){
   ctx.fillStyle="#c9c2b4";
   ctx.fillRect(0,H*0.30,W,H*0.12);
   ctx.fillStyle="#9a938a";

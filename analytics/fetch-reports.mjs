@@ -336,6 +336,8 @@ const CUSTOM_DIMENSIONS = [
   ["sound", "サウンド設定"],
   // 格付けダービーの書き出し時のモード（2d=競馬風 / 3d=リアル競馬風）
   ["tool_mode", "ツールモード"],
+  // 格付けダービー競馬風(2D)の見た目のテーマ。値はページ内のテーマ表 THEMES の id（standard=競馬場 / xmas=クリスマス …）
+  ["theme", "テーマ"],
   // 有料化の判定・購入案内（shared/export-plan.js）
   ["plan_feature", "有料機能"], ["upgrade_from", "購入案内の表示元"], ["license_result", "ライセンス確認結果"],
   // 有料化アンケート（shared/export-plan.js）
@@ -441,6 +443,13 @@ async function main() {
   try {
     out.ga4_tool_links = await ga4(token, propertyId, { ...range, dimensions: ["pagePath", "customEvent:target_tool", "customEvent:target_page_type"], metrics: ["eventCount", "totalUsers"], orderBy: "eventCount", filter: { filter: { fieldName: "eventName", stringFilter: { value: "tool_link_click" } } } });
   } catch { out.ga4_tool_links = []; }
+  // 格付けダービー競馬風(2D)のテーマ別（theme ディメンション登録後に取れる）
+  try {
+    out.ga4_derby_themes = await ga4(token, propertyId, { ...range, dimensions: ["eventName", "customEvent:theme"], metrics: ["eventCount", "totalUsers"], orderBy: "eventCount", filter: { filter: { fieldName: "customEvent:tool_name", stringFilter: { value: "horse_race" } } } });
+  } catch {
+    out.ga4_derby_themes = [];
+    notes.push("格付けダービーのテーマ別はまだ取れません（theme のカスタムディメンション未登録、または登録から24時間以内）。`node analytics/fetch-reports.mjs --setup-dimensions` を一度実行してください。");
+  }
 
   if (!gscError) {
     console.log(`Search Console 取得中（${gscStart} 〜 ${gscEnd}）…`);
@@ -533,6 +542,30 @@ function buildReport({ out, start, end, gscStart, gscEnd, propertyId, siteUrl, g
   if (out.ga4_buttons.length) {
     L.push("## よく押されたボタン（上位30）", "");
     L.push(mdTable(out.ga4_buttons.slice(0, 30), ["eventName", "customEvent:tool_name", "customEvent:button_id", "customEvent:button_label", "eventCount", "totalUsers"], ["イベント", "ツール", "ボタンID", "表示名", "回数", "UU"]));
+  }
+
+  // 格付けダービーのテーマ別。theme が空(3D)の行は除く
+  const th = (out.ga4_derby_themes || []).filter((r) => r["customEvent:theme"] && r["customEvent:theme"] !== "(not set)");
+  if (th.length) {
+    const ids = [...new Set(th.map((r) => r["customEvent:theme"]))];
+    const evOf = (id, name, m = "eventCount") => sum(th.filter((r) => r["customEvent:theme"] === id && r.eventName === name), m);
+    // 選ばれた回数は「切り替え先」のテーマで数える（tool_ui_click の button_id=theme、button_label=テーマのid）
+    const picked = (id) => sum(out.ga4_buttons.filter((r) => r.eventName === "tool_ui_click" && r["customEvent:tool_name"] === "horse_race" && r["customEvent:button_id"] === "theme" && r["customEvent:button_label"] === id), "eventCount");
+    const rows = ids.map((id) => {
+      const row = {
+        theme: id, picked: picked(id),
+        preview_start: evOf(id, "preview_start"), export_start: evOf(id, "export_start"),
+        export_complete: evOf(id, "export_complete"), export_users: evOf(id, "export_complete", "totalUsers"),
+        upgrade_click: evOf(id, "upgrade_click"), license_activate: evOf(id, "license_activate"),
+      };
+      row.export_rate = pct(row.export_complete, row.preview_start);
+      return row;
+    }).sort((a, b) => b.export_complete - a.export_complete);
+    L.push("## 格付けダービー：テーマ別（競馬風2D）", "");
+    L.push("テーマはページ内のテーマ表（THEMES）の id。書出率＝書き出し完了÷プレビュー。選択回数はそのテーマに切り替えた回数。", "");
+    L.push(mdTable(rows,
+      ["theme", "picked", "preview_start", "export_start", "export_complete", "export_users", "export_rate", "upgrade_click", "license_activate"],
+      ["テーマ", "選択回数", "プレビュー", "書出ボタン", "書出完了", "書出UU", "書出率", "購入系", "ライセンス"]));
   }
 
   // ブログ → ツール
