@@ -2827,7 +2827,7 @@ function draw(dt){
   if(!exportNoMark){
   ctx.save();
   // 画面録画で持ち出されても消しにくいよう、3D版と同じく大きめ・はっきりめにする
-  ctx.font="bold 44px 'Hiragino Kaku Gothic ProN',sans-serif";
+  ctx.font="bold 52px 'Hiragino Kaku Gothic ProN',sans-serif";
   const wmText=_t("GraphRace Studio 格付けダービー");
   const wmW=ctx.measureText(wmText).width;
   if(wmX==null)wmX=W;
@@ -2835,10 +2835,10 @@ function draw(dt){
   if(wmX<-wmW)wmX=W;
   ctx.globalAlpha=.5;
   ctx.textAlign="left";ctx.lineJoin="round";
-  ctx.lineWidth=6;ctx.strokeStyle="rgba(0,0,0,.6)";
-  ctx.strokeText(wmText,wmX,H-24);
+  ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.6)";
+  ctx.strokeText(wmText,wmX,H-26);
   ctx.fillStyle="#fff";
-  ctx.fillText(wmText,wmX,H-24);
+  ctx.fillText(wmText,wmX,H-26);
   ctx.restore();
   }
   // 実況テロップ(設定で非表示にできる)。出走前シーンのあいだは出馬表を見せるので出さない
