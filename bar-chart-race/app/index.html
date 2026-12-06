@@ -59,9 +59,10 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120716" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120717" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026120601" defer></script>
+  <script src="../../shared/legend-band.js?v=2026120701"></script>
   <script src="../../shared/logo-frame.js?v=2026120701" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
@@ -1769,26 +1770,32 @@
             <option value="data">データ順</option>
           </select>
         </div>
-        <div class="setting-field">
-          <span>詳細設定</span>
-          <div class="segmented-control" aria-label="詳細設定">
-            <button type="button" data-bar-advanced="false">オフ</button>
-            <button type="button" class="active" data-bar-advanced="true">オン</button>
-          </div>
-          <input type="checkbox" id="showAdvancedBarSettings" checked hidden>
-        </div>
       </div>
-      <div id="barAdvancedSettings" class="bar-advanced-settings active">
-        <div class="setting-field">
-          <span>バー開始位置（X軸 0 の位置）</span>
-          <input type="number" id="barStartOffset" value="0" step="1">
+      <!-- 昔の「詳細設定」の切り替えは廃止（値は残すので保存データは壊れない） -->
+      <input type="checkbox" id="showAdvancedBarSettings" checked hidden>
+      <!-- グラフの位置（左右は元の「バー開始位置／バー終了位置」。上下は2026-12に追加。1 = 5px） -->
+      <div id="grsChartPos">
+        <div class="setting-row">
+          <div class="setting-field">
+            <span>左の位置（X軸 0 の位置）</span>
+            <input type="number" id="barStartOffset" value="0" step="1">
+          </div>
+          <div class="setting-field">
+            <span>右の余白</span>
+            <input type="number" id="barEndOffset" value="0" min="0" step="1">
+          </div>
         </div>
-        <p style="font-size:11px; margin:8px 0 0; color:#aaa;">1 = 5px / 0 = 標準 / マイナス = 0軸が左 / プラス = 0軸が右<br>項目名・バー・X軸目盛が連動（グラフ幅は固定）</p>
-        <div class="setting-field" style="margin-top:10px;">
-          <span>バー終了位置（右端 / 最大値の位置）</span>
-          <input type="number" id="barEndOffset" value="0" min="0" step="1">
+        <div class="setting-row">
+          <div class="setting-field">
+            <span>上の余白</span>
+            <input type="number" id="chartOffsetTop" value="0" min="0" step="1">
+          </div>
+          <div class="setting-field">
+            <span>下の余白</span>
+            <input type="number" id="chartOffsetBottom" value="0" min="0" step="1">
+          </div>
         </div>
-        <p style="font-size:11px; margin:8px 0 0; color:#aaa;">0 = 標準（右端まで）/ プラスでバーが短くなり右側に余白ができる（項目名の見切れ防止）<br>短くしすぎるとバーが極端に縮むため自動で上限を適用</p>
+        <p style="font-size:11px; margin:8px 0 0; color:#aaa;">1 = 5px / 0 = 標準（自動）。左はマイナスで 0軸が左・プラスで右に動き、項目名・バー・X軸目盛が連動します（グラフ幅は固定）。右・上・下はプラスで余白が増え、グラフが小さくなります。右は短くしすぎるとバーが縮むため上限を自動で適用します。</p>
       </div>
     </div>
 
@@ -2227,7 +2234,7 @@
       'chartStyle', 'barColorMode', 'barColorPalette', 'singleBarColor', 'barOrientation', 'barShape', 'barCornerRadius', 'topN', 'barSpacing', 'sortMode', 'sortEnabled', 'showAdvancedBarSettings', 'titleInput', 'sourceInput', 'titleSize', 'titleColor', 'sourceSize', 'sourceColor',
       'labelFontSize', 'nameLabelColor', 'showNameLabels', 'valueLabelColor', 'valueLabelSpace', 'showValueLabels',
       'labelBold', 'showRankingItemAfterBar', 'showRankingValueInsideBar',
-      'imagePosition', 'imageMarginRight', 'imageSizing', 'imageShape', 'barStartOffset', 'barEndOffset',
+      'imagePosition', 'imageMarginRight', 'imageSizing', 'imageShape', 'barStartOffset', 'barEndOffset', 'chartOffsetTop', 'chartOffsetBottom',
       'valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands',
       'showTimeCounter', 'timeCounterColor', 'timeCounterOpacity', 'timeCounterSize', 'timeCounterX', 'timeCounterY',
       'showTotalCounter', 'totalCounterLabel', 'totalCounterColor', 'totalCounterSize', 'totalCounterX', 'totalCounterY',
@@ -4778,6 +4785,9 @@
       const zeroAxisPx = (zeroAxisPoints + ZERO_AXIS_BASE_POINTS) * ZERO_AXIS_PX_PER_POINT;
       const barEndOffsetPoints = Math.max(0, +document.getElementById('barEndOffset').value || 0);
       const barEndOffsetPx = barEndOffsetPoints * ZERO_AXIS_PX_PER_POINT;
+      // グラフの上下の余白（自動で決まる余白に足す）
+      const chartTopPx = Math.max(0, +document.getElementById('chartOffsetTop')?.value || 0) * ZERO_AXIS_PX_PER_POINT;
+      const chartBottomPx = Math.max(0, +document.getElementById('chartOffsetBottom')?.value || 0) * ZERO_AXIS_PX_PER_POINT;
 
       return {
         width,
@@ -4795,6 +4805,8 @@
         zeroAxisPx,
         barEndOffsetPoints,
         barEndOffsetPx,
+        chartTopPx,
+        chartBottomPx,
         tickDuration: 1200
       };
     }
@@ -4995,8 +5007,17 @@
       const axisTextPx = getAxisSettings().textSize;
       const overlayGap = Math.max(8, layout.height * 0.01);
 
-      const marginTop = titleTop + titlePx * 1.35 + overlayGap + axisTextPx + overlayGap;
-      const marginBottom = sourceBottom + sourcePx * 1.35 + overlayGap;
+      // カテゴリの凡例は上か下の「帯」に置く（グラフに重ならないよう、その高さぶん余白を足す）。
+      // 上は タイトルの下、下は 出典の上。ユーザーの上下の余白はその外側（タイトル・出典との間）に入れる
+      const legendBand = window.GRSLegendBand.place({
+        width: layout.width,
+        height: layout.height,
+        topEdge: titleTop + titlePx * 1.35 + overlayGap + layout.chartTopPx,
+        bottomEdge: sourceBottom + sourcePx * 1.35 + overlayGap + layout.chartBottomPx,
+        gap: overlayGap
+      });
+      const marginTop = titleTop + titlePx * 1.35 + overlayGap + layout.chartTopPx + legendBand.top + axisTextPx + overlayGap;
+      const marginBottom = sourceBottom + sourcePx * 1.35 + overlayGap + layout.chartBottomPx + legendBand.bottom;
 
       // 画像を「バーの右（数字の左）」に置くときは、右側に画像1枚分の場所を足す。
       // 画像の大きさはバーの高さで決まるので、行が一番少ない年（＝バーが一番太い）で見積もる
@@ -6702,6 +6723,9 @@ ${cols}
 
     document.getElementById('barStartOffset').addEventListener('input', () => onLayoutSettingChange('barStartOffset'));
     document.getElementById('barEndOffset').addEventListener('input', () => onLayoutSettingChange('barEndOffset'));
+    ['chartOffsetTop', 'chartOffsetBottom'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => onLayoutSettingChange(id));
+    });
     document.getElementById('barColorMode').addEventListener('change', onBarColorModeChange);
     document.getElementById('barColorPalette').addEventListener('change', onBarColorSettingChange);
     document.getElementById('singleBarColor').addEventListener('input', onBarColorSettingChange);
@@ -6722,8 +6746,16 @@ ${cols}
       renderCategoryLegend();
       refreshCurrentPreview({ reset: true });
     });
-    document.getElementById('categoryLegendSize').addEventListener('input', renderCategoryLegend);
-    ['categoryLegendPosition', 'categoryLegendLayout', 'categoryLegendSwatch', 'categoryLegendBg'].forEach(id => {
+    // 凡例の大きさ・向き・位置は、グラフの余白（凡例の帯）にも影響するので、描き直す
+    const onLegendLayoutChange = () => {
+      renderCategoryLegend();
+      refreshCurrentPreview({ reset: true });
+    };
+    document.getElementById('categoryLegendSize').addEventListener('input', onLegendLayoutChange);
+    ['categoryLegendPosition', 'categoryLegendLayout'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', onLegendLayoutChange);
+    });
+    ['categoryLegendSwatch', 'categoryLegendBg'].forEach(id => {
       document.getElementById(id)?.addEventListener('change', renderCategoryLegend);
     });
     document.getElementById('categoryLegendColor')?.addEventListener('input', renderCategoryLegend);
@@ -7019,7 +7051,8 @@ ${cols}
           chartPicker: { styleSelect: 'chartStyle' },
           steps: {
             elements: [
-              { title: '形と並び', items: ['barOrientation', 'topN', 'barSpacing', 'barShape', '#barCornerRadiusRow', 'showAdvancedBarSettings', '#barAdvancedSettings'] },
+              { title: '形と並び', items: ['barOrientation', 'topN', 'barSpacing', 'barShape', '#barCornerRadiusRow'] },
+              { title: 'グラフの位置', items: ['#grsChartPos'] },
               { title: '色', items: [{ section: 'barColorMode' }] },
               { title: 'ラベル・数値', items: [{ section: 'labelFontSize' }, { section: 'valuePrefix' }] },
               { title: '画像', items: ['imagePosition', 'imageMarginRight', 'imageSizing', 'imageShape'] },
