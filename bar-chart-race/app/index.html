@@ -19,7 +19,7 @@
   <script src="../../shared/export-plan.js?v=2026120701" defer></script>
   <script src="../../shared/video-export.js?v=2026120701" defer></script>
   <script src="../../shared/bgm.js?v=2026120702" defer></script>
-  <script src="../../shared/music-upload.js?v=2026120705" defer></script>
+  <script src="../../shared/music-upload.js?v=2026120706" defer></script>
   <script src="../../shared/export-cta.js?v=2026102501" defer></script>
   <meta name="robots" content="noindex">
   <meta charset="UTF-8">
@@ -59,7 +59,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120723" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120724" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026120601" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
@@ -1977,12 +1977,19 @@
       <p class="playback-hint" style="margin-top:2px;">※倍速ボタンはプレビュー用です。書き出しは「動画の長さ」で決まります。</p>
     </div>
 
-    <div class="input-group">
+    <div class="input-group" id="grsBgmGroup">
       <label>BGM</label>
-      <div class="setting-field">
+      <!-- 「なし／内蔵の曲／自分の音楽」の3択と「いま使っているBGM」（shared/music-upload.js が中身を作る） -->
+      <div id="grsBgmSwitchMount"></div>
+      <div class="setting-field" id="grsBgmVolume" style="margin-top:8px;">
+        <span>音量</span>
+        <input type="range" id="bgmVolume" min="0" max="100" step="5" value="80" style="width:100%;">
+      </div>
+      <div id="grsBgmBuiltin">
+      <div class="setting-field" style="margin-top:8px;">
         <span>曲 <span id="bgmPlanBadge" class="bgm-plan-badge" hidden></span></span>
         <select id="bgmTrack" style="width:100%;">
-            <option value="" selected>なし</option>
+            <option value="" selected hidden>なし</option>
             <option value="epic-a">壮大 A</option>
             <option value="epic-b" data-paid-feature="bgm">壮大 B</option>
             <option value="pop-a" data-paid-feature="bgm">明るいポップ A</option>
@@ -1996,14 +2003,13 @@
             <option value="custom" hidden>自分の音楽</option>
         </select>
       </div>
-      <div class="setting-field" style="margin-top:8px;">
-        <span>音量</span>
-        <input type="range" id="bgmVolume" min="0" max="100" step="5" value="80" style="width:100%;">
-      </div>
       <label style="display:flex; align-items:center; gap:6px; font-weight:normal; margin-top:6px;">
         <input type="checkbox" id="bgmEnding" checked style="width:auto; margin:0;"> 最後の約5秒をしめくくり音にする
       </label>
       <p class="playback-hint" id="bgmPlanHint" style="margin-top:2px;" hidden>書き出しには有料パスが必要です（試聴は無料）</p>
+      </div>
+      <!-- 自分の音楽（shared/music-upload.js が中身を作る） -->
+      <div id="grsMusicMount"></div>
       <style>
         .bgm-plan-badge { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; line-height:1.6; vertical-align:middle; }
         .bgm-plan-badge[hidden] { display:none; }
@@ -2012,11 +2018,6 @@
       </style>
     </div>
 
-    <!-- 自分の音楽（ドロップダウンの外に出した専用の欄。shared/music-upload.js が中身を作る） -->
-    <div class="input-group" id="grsMusicGroup">
-      <label>自分の音楽</label>
-      <div id="grsMusicMount"></div>
-    </div>
 
     <button id="startBtn" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>再生プレビュー</span></button>
     <button id="exportVideoBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>動画を書き出す（MP4 / WebM）</span></button>
@@ -7106,8 +7107,7 @@ ${cols}
               { title: '並べ替え', items: ['sortEnabled', 'sortMode'] }
             ],
             audio: [
-              { title: 'BGM（内蔵の曲）', items: [{ section: 'bgmTrack' }] },
-              { title: '自分の音楽', items: ['#grsMusicMount'] }
+              { title: 'BGM', items: [{ section: 'bgmTrack' }] }
             ]
           }
         });
