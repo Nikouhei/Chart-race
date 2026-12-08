@@ -27,6 +27,7 @@ I18N.registerText('en', {
   'PNG の保存に失敗しました': 'Failed to save the PNG.',
   'BGM（有料の曲）': 'BGM (paid tracks)',
   '自分のロゴ': 'Your own logo',
+  'デザインフォント': 'Design fonts',
   // ── 新しい編集画面のレイアウト（shared/editor-layout.js。?layout=new）──
   '編集のステップ': 'Editing steps',
   'モーション': 'Motion',

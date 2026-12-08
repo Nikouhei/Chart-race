@@ -16,8 +16,8 @@
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
   <script src="../../shared/analytics.js?v=20261203" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
-  <script src="../../shared/export-plan.js?v=2026120701" defer></script>
-  <script src="../../shared/video-export.js?v=2026120701" defer></script>
+  <script src="../../shared/export-plan.js?v=2026120801" defer></script>
+  <script src="../../shared/video-export.js?v=2026120801" defer></script>
   <script src="../../shared/bgm.js?v=2026120704" defer></script>
   <script src="../../shared/music-upload.js?v=2026120707" defer></script>
   <script src="../../shared/export-cta.js?v=2026102501" defer></script>
@@ -59,18 +59,19 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026120725" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026120803" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026120601" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
   <script src="../../shared/logo-frame.js?v=2026120701" defer></script>
+  <script src="../../shared/fonts.js?v=2026120803" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
   <script src="../../shared/project-manager.js?v=20261205"></script>
   <script src="../../shared/image-upload.js?v=2026120605"></script>
   <script src="../../shared/ai-helper.js?v=2026120202"></script>
   <script src="../../shared/data-cleanup.js?v=2026120502"></script>
-  <script src="../../shared/editor-toolbar.js?v=2026120701" defer></script>
+  <script src="../../shared/editor-toolbar.js?v=2026120801" defer></script>
   <script src="../../shared/editor-layout.js?v=2026120712"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
@@ -1439,11 +1440,37 @@
         <div class="setting-field">
           <span>フォント</span>
           <select id="mainFont">
-            <option value="'Helvetica Neue', Arial, sans-serif">Helvetica Neue</option>
-            <option value="Arial, sans-serif">Arial</option>
-            <option value="'Hiragino Sans', 'Yu Gothic', sans-serif">Hiragino / Yu Gothic</option>
-            <option value="'Noto Sans JP', sans-serif">Noto Sans JP</option>
-            <option value="Georgia, serif">Georgia</option>
+            <optgroup label="標準（端末のフォント）" data-font-group="standard">
+              <option value="'Helvetica Neue', Arial, sans-serif">Helvetica Neue</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="'Hiragino Sans', 'Yu Gothic', sans-serif">Hiragino / Yu Gothic</option>
+              <option value="Georgia, serif">Georgia</option>
+            </optgroup>
+            <optgroup label="日本語フォント">
+              <option value="'Noto Sans JP', sans-serif">ゴシック（Noto Sans JP）</option>
+              <option value="'M PLUS Rounded 1c', sans-serif">丸ゴシック（M PLUS Rounded 1c）</option>
+              <option value="'Zen Kaku Gothic New', sans-serif">角ゴシック（Zen Kaku Gothic New）</option>
+              <option value="'BIZ UDPGothic', sans-serif">UDゴシック（BIZ UDPGothic）</option>
+              <option value="'Noto Serif JP', serif">明朝（Noto Serif JP）</option>
+            </optgroup>
+            <optgroup label="デザインフォント（有料）">
+              <option value="'Dela Gothic One', sans-serif" data-premium>極太（Dela Gothic One）👑</option>
+              <option value="'Yusei Magic', sans-serif" data-premium>手書きマーカー（Yusei Magic）👑</option>
+              <option value="'DotGothic16', sans-serif" data-premium>ドット（DotGothic16）👑</option>
+              <option value="'Yuji Syuku', serif" data-premium>筆文字（Yuji Syuku）👑</option>
+            </optgroup>
+            <optgroup label="英字フォント（英字のみ）" data-font-group="latin">
+              <option value="Montserrat, sans-serif">Montserrat</option>
+              <option value="Poppins, sans-serif">Poppins</option>
+              <option value="'Roboto Slab', serif">Roboto Slab</option>
+              <option value="'Playfair Display', serif">Playfair Display</option>
+            </optgroup>
+            <optgroup label="英字デザインフォント（有料・英字のみ）" data-font-group="latin">
+              <option value="'Bebas Neue', sans-serif" data-premium>Bebas Neue 👑</option>
+              <option value="Pacifico, cursive" data-premium>Pacifico 👑</option>
+              <option value="'Press Start 2P', monospace" data-premium>Press Start 2P 👑</option>
+              <option value="Lobster, cursive" data-premium>Lobster 👑</option>
+            </optgroup>
           </select>
         </div>
         <div class="setting-field">
@@ -5275,6 +5302,9 @@
       if (html !== lastLegendHtml) {
         legend.innerHTML = html;
         lastLegendHtml = html;
+        // 凡例が出た・中身が変わったときは、凡例の帯の分だけグラフの余白を計算し直す
+        // （読み込み直後など、凡例が出る前に余白を計算していると、タイトルに重なったままになるため）
+        if (chartMetrics) requestAnimationFrame(() => refreshCurrentPreview({ reset: false }));
       }
     }
 

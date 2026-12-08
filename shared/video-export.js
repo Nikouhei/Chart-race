@@ -1716,6 +1716,7 @@
         if (typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage())) used.push("transparent_export");
         if (window.GRSBackground && window.GRSBackground.isImage()) used.push("background_image"); // shared/background-mode.js
         if (window.GRSLogo && window.GRSLogo.isOn()) used.push("custom_logo"); // shared/logo-frame.js
+        if (window.GRSFonts && window.GRSFonts.isPremium()) used.push("premium_font"); // shared/fonts.js
         if (typeof adapter.getPaidFeatures === "function") {
           try { used = used.concat(adapter.getPaidFeatures(c) || []); } catch (e) {}
         }
@@ -1733,12 +1734,15 @@
             if (whiteBtn) whiteBtn.click();
           }
           if (locked.indexOf("custom_logo") >= 0 && window.GRSLogo) window.GRSLogo.strip();
+          if (locked.indexOf("premium_font") >= 0 && window.GRSFonts) window.GRSFonts.strip();
           if (typeof adapter.stripPaidFeatures === "function") {
             try { adapter.stripPaidFeatures(locked); } catch (e) {}
           }
         }
       }
       try { localStorage.setItem("grs_export_prefs", JSON.stringify(c)); } catch (e) {}
+      // 選んだフォントを読み込み終えてから描き始める（shared/fonts.js）
+      if (window.GRSFonts) { try { await window.GRSFonts.ready(adapter.getStage()); } catch (e) {} }
       if (P) P.countExport();
       state.busy = true;
       abort = new AbortController();

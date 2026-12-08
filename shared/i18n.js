@@ -169,7 +169,7 @@
   var texts = {};      // { locale: { '日本語': '訳' } }
   var patterns = {};   // { locale: [[RegExp, '置換後'], ...] }
   var skipSelectors = ['[data-i18n-skip]', 'script', 'style', 'noscript', 'code', 'pre', '.lang-switch'];
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-column-tooltip'];
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-column-tooltip', 'label'];
   var JP = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/;
 
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }

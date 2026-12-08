@@ -91,17 +91,20 @@
     if (stage.classList.contains('grs-transparent')) features.push('transparent_export');
     if (window.GRSBackground?.isImage()) features.push('background_image');
     if (window.GRSLogo?.isOn()) features.push('custom_logo');
+    if (window.GRSFonts?.isPremium()) features.push('premium_font');
     if (window.GRSPlan) {
       const result = await window.GRSPlan.gate(features, { from: 'png_frame' });
       if (result === 'cancel') return;
       if (result === 'strip') {
         adapter.stripPaidFeatures?.(features);
         if (window.GRSLogo?.isOn() && window.GRSPlan.lockedOf(features).includes('custom_logo')) window.GRSLogo.strip();
+        if (window.GRSPlan.lockedOf(features).includes('premium_font')) window.GRSFonts?.strip();
       }
     }
     const watermark = window.GRSPlan ? !window.GRSPlan.canUse('no_watermark') : true;
 
     button.disabled = true;
+    try { await window.GRSFonts?.ready(stage); } catch (e) {}
     const size = adapter.getSize();
     try {
       await adapter.beginExport({ watermark, fps: 30, size });
