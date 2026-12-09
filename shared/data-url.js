@@ -232,7 +232,11 @@
       '.grs-url-go[disabled] { opacity: .6; cursor: default; }' +
       '.grs-url-msg { flex: 1 1 100%; margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-muted, #6b7280); }' +
       '.grs-url-msg.is-error { color: #c0392b; }' +
-      '.grs-url-msg.is-ok { color: #1e8449; }';
+      '.grs-url-msg.is-ok { color: #1e8449; }' +
+      '.grs-urlload.is-inline { margin: 0; }' +
+      '.grs-urlload.is-inline .grs-url-toggle { display: none; }' +
+      '.grs-urlload.is-inline .grs-url-form { margin-top: 0; }' +
+      '.grs-urlload.is-inline .grs-url-msg { order: -1; }';
     document.head.appendChild(st);
   }
 
@@ -248,7 +252,7 @@
       '<form class="grs-url-form" id="grsUrlForm" hidden novalidate>' +
         '<input type="url" id="grsUrlInput" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="データのURL">' +
         '<button type="submit" class="grs-url-go">読み込む</button>' +
-        '<p class="grs-url-msg" id="grsUrlMsg" role="status">Googleスプレッドシート（共有を「リンクを知っている全員」の閲覧者に）、GitHub の CSV、CSV・JSON のURLに対応しています。</p>' +
+        '<p class="grs-url-msg" id="grsUrlMsg" role="status">Googleスプレッドシート（リンクを知っている全員が閲覧可）、GitHub の CSV、CSV・JSON のURLを貼ると読み込みます。</p>' +
       '</form>';
     var toggle = root.querySelector('.grs-url-toggle');
     var form = root.querySelector('form');
@@ -280,7 +284,7 @@
         }
         say('読み込みました', 'is-ok');
         input.value = '';
-        setTimeout(function () { if (msg.classList.contains('is-ok')) { say(DEFAULT_MSG); setOpen(false); } }, 1200);
+        setTimeout(function () { if (msg.classList.contains('is-ok')) { say(DEFAULT_MSG); if (!root.classList.contains('is-inline')) setOpen(false); } }, 1200);
       }).catch(function (err) {
         say(messageOf(err), 'is-error');
       }).then(function () { go.disabled = false; });
@@ -289,10 +293,17 @@
   }
 
   // 置き場所：新しい編集画面は「ほかの入れ方」の行、旧画面はファイル欄の下。何度呼んでもよい（置き直すだけ）
-  function mount(target) {
+  // opts.inline … タブの中に置く形。「URLから読み込む」のボタンは出さず、入力欄をいつも見せる
+  function mount(target, opts) {
     // 新しい編集画面は #dataFile がまだ画面に付く前に呼んでくる（置き場所だけ渡される）ので、置き場所があれば存在を問わない
     if (!target && !document.getElementById('dataFile')) return null;
     if (!root) build();
+    if (opts && opts.inline && target) {
+      root.classList.add('is-inline');
+      root.querySelector('form').hidden = false;
+      if (root.parentNode !== target) target.appendChild(root);
+      return root;
+    }
     // 新しい編集画面は、まだ画面に付いていない「ほかの入れ方」の行を直接渡してくる
     var ways = target || document.querySelector('.grs-data-ways');
     if (ways) {
