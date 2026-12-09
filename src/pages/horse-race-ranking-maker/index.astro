@@ -4192,12 +4192,13 @@ async function switchMode(next){
       statusEl.textContent="「レース開始」を押すと走り出します。";
     }catch(err){
       console.error("[格付けダービー] 3Dの読み込みに失敗:",err);
+      if(err&&err.noWebGL)window.grsTrack?.("js_error",{error_message:"WebGL unavailable",error_source:"horse-race-3d"});
+      loading3d.classList.remove("visible");
+      await switchMode("classic");   // 読めないままでは何も作れないので戻す
+      // 案内は戻したあとに出す(先に出すと switchMode の「出走馬を設定して…」で上書きされる)
       statusEl.textContent=err&&err.noWebGL
         ?"この端末・ブラウザでは3D表示(WebGL)が使えないため、リアル競馬風を開けません。ブラウザの設定で「ハードウェアアクセラレーション」を有効にするか、別のブラウザでお試しください。"
         :"3Dツールを読み込めませんでした。通信環境をご確認ください。";
-      if(err&&err.noWebGL)window.grsTrack?.("js_error",{error_message:"WebGL unavailable",error_source:"horse-race-3d"});
-      loading3d.classList.remove("visible");
-      switchMode("classic");   // 読めないままでは何も作れないので戻す
       return;
     }
     loading3d.classList.remove("visible");
