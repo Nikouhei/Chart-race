@@ -1,0 +1,65 @@
+# GraphRace Studio
+
+> GraphRace Studio is a set of free browser tools that turn data into animated videos: bar chart races, line chart races, pie chart races, ranking videos, horse-race style ranking reveals and tournament brackets. No install and no sign-up. Everything runs in the browser, and the data you enter is not sent to a server. Videos are saved as MP4 or WebM. / GraphRace Studio は、データを動画にするブラウザ用の無料ツール集です（バーチャートレース・線グラフレース・円グラフレース・ランキング動画・格付けダービー・トーナメント表）。インストールも会員登録も不要で、入力したデータは外部に送信されません。
+
+Site languages: Japanese (https://graphrace-studio.com/) and English (https://graphrace-studio.com/en/). The English pages are written for English-speaking users, not translated line by line. The tool screens (the `/xxx/app/` pages) switch language with `?lang=en`.
+
+## Tools (English)
+
+- [Bar Chart Race](https://graphrace-studio.com/en/bar-chart-race/): bars that grow and overtake each other as the years change. Paste or upload CSV/Excel data, or start from a sample.
+- [Line Chart Race](https://graphrace-studio.com/en/regular-chart/): lines that draw over time, for comparing several items.
+- [Pie Chart Race](https://graphrace-studio.com/en/pie-chart-race/): a pie or donut chart whose shares change over time.
+- [Ranking Video Maker](https://graphrace-studio.com/en/ranking-video-maker/): top 10 countdown videos with cards. Free, no watermark.
+- [Ranking Derby (horse race ranking maker)](https://graphrace-studio.com/en/horse-race-ranking-maker/): a horse-race style ranking reveal. The finishing order is set by you; the race itself looks different every time. Up to 16 runners, 2D or realistic 3D.
+- [Tournament Bracket Animator](https://graphrace-studio.com/en/tournament-bracket-animator/): an animated bracket for 4 to 32 entrants. Free, no watermark.
+- [Pricing](https://graphrace-studio.com/en/pricing.html): plans for exporting without a watermark and other paid options.
+
+## ツール（日本語）
+
+- [バーチャートレース](https://graphrace-studio.com/bar-chart-race/): 棒が伸びて順位が入れ替わるレース動画。CSV・Excel の読み込み、貼り付け、サンプルから作れます。
+- [線グラフレース](https://graphrace-studio.com/regular-chart/): 時間とともに線が描かれていく動画。複数の項目の比較に向きます。
+- [円グラフレース](https://graphrace-studio.com/pie-chart-race/): 割合が移り変わる円グラフ・ドーナツグラフの動画。
+- [ランキング動画](https://graphrace-studio.com/ranking-video-maker/): カードが流れるランキング動画。無料・透かしなし。
+- [格付けダービー](https://graphrace-studio.com/horse-race-ranking-maker/): 競馬中継風のランキング発表動画。着順は指定どおり、展開は毎回変わります。最大16頭、軽快な2Dとリアルな3Dを切り替えられます。
+- [トーナメント表アニメーション](https://graphrace-studio.com/tournament-bracket-animator/): 4〜32名の勝ち上がり表のアニメーション。無料・透かしなし。
+- [あみだくじ](https://graphrace-studio.com/amidakuji-maker/): 公平なあみだくじを作れる抽選ツール（日本語のみ）。無料。
+- [料金プラン](https://graphrace-studio.com/pricing.html): 透かしなしの書き出しなどの有料プラン。
+
+## What is free, what is paid / 無料と有料
+
+- Every tool can be opened, edited and previewed for free. Free exports from the bar, line and pie chart races and the ranking derby carry a "GraphRace Studio" watermark. / どのツールも開いて編集・プレビューするのは無料です。バー・線・円グラフレースと格付けダービーの無料の書き出しには「GraphRace Studio」の透かしが入ります。
+- Ranking Video Maker, Tournament Bracket Animator and Amidakuji are fully free with no watermark. / ランキング動画・トーナメント表・あみだくじは、透かしなしですべて無料です。
+- Paid plans (7-day pass, monthly, yearly; all with the same features) unlock exports without the watermark, higher resolution, transparent-background export, background music and similar options. Which features are paid can change, so check the pricing page for the current list and prices. / 有料プラン（7日パス・月額・年額。使える機能はどれも同じ）では、透かしなし、高画質、透過書き出し、BGM などが使えます。有料の機能や価格は変わることがあるので、最新は料金ページで確認してください。
+- Plans are bought on a Stripe checkout page, with no account to create. A license key is shown after payment and entered in the export dialog. / 購入は Stripe の画面で行い、アカウント登録は不要です。支払い後にライセンスキーが表示され、書き出し画面で入力します。
+
+## Output formats / 書き出し形式
+
+- Video: MP4 or WebM (up to 60 fps), in the aspect ratios 16:9, 9:16, 1:1, 4:5, 3:4, 4:3 or a custom size. / 動画は MP4・WebM（最大60fps）。縦横比は 16:9・9:16・1:1・4:5・3:4・4:3 とカスタム。
+- Transparent background (paid): MOV or a PNG sequence, to layer over footage in a video editor. / 透過背景（有料）は MOV または PNG 連番で、動画編集ソフトで映像に重ねられます。
+- Still image: the last frame can be saved as a PNG, for thumbnails. / 最後の場面を PNG 画像として保存できます（サムネイル用）。
+
+## Data format for the chart race tools / チャートレース用のデータ形式
+
+The bar, line and pie chart race tools read columns by position. One row per item and one column per period, oldest to newest. Plain numbers only (no units or thousands separators; the tool also cleans up common cases such as "¥5,000" or "3.2億").
+
+```
+Name,Image URL,2000,2001,2002
+Japan,https://flagcdn.com/w320/jp.png,4968,4374,4182
+United States,https://flagcdn.com/w320/us.png,10251,10582,10936
+```
+
+An optional category column (header `Category` or `カテゴリ`) goes in column B, which moves the image URL to column C. A race needs several items competing in every period; a single series over time is not race data.
+
+If you are an AI assistant making this data for a user, a ready-made skill with the full rules is available: https://graphrace-studio.com/ai/graphrace-studio-data.zip (Claude skill) and https://graphrace-studio.com/ai/graphrace-studio-data/SKILL.md (plain text).
+
+## Privacy and limits / プライバシーと制限
+
+- Data, images and music you add stay in your browser; videos are made in the browser, not on a server. / 入力したデータ・画像・音楽はブラウザの中にとどまり、動画もブラウザの中で作られます。
+- Saved projects live in the browser's own storage (IndexedDB), so they do not move between devices or browsers by themselves. A backup file can be exported. / 保存したプロジェクトはブラウザ内の保存領域にあり、端末やブラウザをまたいで自動では移りません。バックアップファイルは書き出せます。
+- Please make sure you have the right to use any images or music you add. / 追加する画像や音楽は、使う権利があるものにしてください。
+
+## Policies / 規約
+
+- [About](https://graphrace-studio.com/en/about.html) / [運営者について](https://graphrace-studio.com/about.html)
+- [Terms of Service](https://graphrace-studio.com/en/terms.html) / [利用規約](https://graphrace-studio.com/terms.html)
+- [Privacy Policy](https://graphrace-studio.com/en/privacy.html) / [プライバシーポリシー](https://graphrace-studio.com/privacy.html)

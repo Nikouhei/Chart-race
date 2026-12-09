@@ -785,6 +785,8 @@
       location.href = url.pathname + url.search;
     });
     ways.appendChild(sample);
+    // URL から読み込む（shared/data-url.js）。旧画面ではファイル欄の下に出るので、ここで「ほかの入れ方」の行に移す
+    if (window.GRSDataUrl) window.GRSDataUrl.mount(ways);
 
     // 表を中央に開く（PC）
     const openBtn = el('button', { type: 'button', class: 'grs-open-table', id: 'grsOpenTable' }, svg('table') + '<span>表を開いて編集</span>');
