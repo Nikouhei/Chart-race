@@ -2,7 +2,7 @@
  * analytics.js — GraphRace Studio の行動計測（GA4 カスタムイベント）
  *
  * 各ページの gtag スニペットの「後」に読み込むだけで動く。HTML 側の個別改修は不要。
- *   <script src="../shared/analytics.js?v=20261003" defer></script>
+ *   <script src="../shared/analytics.js?v=20261209" defer></script>
  *
  * ── 送るイベント（GA4 のイベント名）──────────────────────────
  *   tool_open        ツール画面を開いた            （/app/ や単体ツールページ）
@@ -343,11 +343,17 @@
   document.addEventListener("paste", function () { markEngaged("paste"); }, true);
 
   // ── このサイトのスクリプトで起きたエラー（書き出し失敗の発見用）──
-  var errCount = 0;
+  // 同じエラーが描画ループなどで繰り返し起きても、同じ内容は1セッション1回だけ送る（sessionStorage で覚える）
+  var errCount = 0, errSeen = {};
+  try { errSeen = JSON.parse(sessionStorage.getItem("grs_err_seen") || "{}") || {}; } catch (e) {}
   window.addEventListener("error", function (ev) {
     if (errCount >= 3) return;
     var src = ev && ev.filename ? String(ev.filename) : "";
     if (src && src.indexOf(location.origin) !== 0) return; // 拡張機能などは除外
+    var key = location.pathname + "|" + clip(ev && ev.message, 100);
+    if (errSeen[key]) return;
+    errSeen[key] = 1;
+    try { sessionStorage.setItem("grs_err_seen", JSON.stringify(errSeen)); } catch (e) {}
     errCount++;
     track("js_error", { error_message: clip(ev && ev.message, 100), error_source: clip(src.replace(location.origin, ""), 80), error_line: ev && ev.lineno });
   });

@@ -338,6 +338,8 @@ const CUSTOM_DIMENSIONS = [
   ["tool_mode", "ツールモード"],
   // 格付けダービー競馬風(2D)の見た目のテーマ。値はページ内のテーマ表 THEMES の id（standard=競馬場 / xmas=クリスマス …）
   ["theme", "テーマ"],
+  // 格付けダービーのコース(秒数)。競馬風=レース時間の秒数(15/25/40)、リアル競馬風=コースの id(short/local/tokyo)
+  ["race_length", "レースの長さ"],
   // 有料化の判定・購入案内（shared/export-plan.js）
   ["plan_feature", "有料機能"], ["upgrade_from", "購入案内の表示元"], ["license_result", "ライセンス確認結果"],
   // 有料化アンケート（shared/export-plan.js）

@@ -120,7 +120,20 @@
         var s = document.createElement("script");
         s.src = url;
         s.onload = res;
-        s.onerror = function () { delete scriptPromises[url]; rej(new Error("ライブラリを読み込めませんでした")); };
+        var tried = 0;
+        // 通信が一瞬切れた・古いキャッシュなどで失敗することがあるので、URL を変えて1回だけ読み直す
+        s.onerror = function () {
+          if (tried++ === 0) {
+            var s2 = document.createElement("script");
+            s2.src = url + (url.indexOf("?") < 0 ? "?" : "&") + "retry=" + Date.now();
+            s2.onload = res;
+            s2.onerror = s.onerror;
+            document.head.appendChild(s2);
+            return;
+          }
+          delete scriptPromises[url];
+          rej(new Error("ライブラリを読み込めませんでした。通信状況を確かめ、広告ブロックなどの拡張機能を一時的に止めてから、ページを再読み込みしてもう一度お試しください"));
+        };
         document.head.appendChild(s);
       });
     }
@@ -1308,13 +1321,28 @@
     return { blob: out.blob, fileExt: out.fileExt, frames: timing.total, failedImages: failedImageCount(), size: size, audioSkipped: false };
   }
 
+  // 一部のPC（ハードウェアエンコーダーがBフレームを使う環境）では、latencyMode:"quality" だと
+  // チャンクの時刻が前後して muxer が「Timestamps must be monotonically increasing」で止まる。
+  // そのときは latencyMode:"realtime"（Bフレームなし）で最初から1回だけ作り直す
   async function encodeVideo(opts) {
     if (opts.transparent) return encodeTransparent(opts);
+    try {
+      return await encodeVideoOnce(opts);
+    } catch (e) {
+      var msg = String(e && e.message || e);
+      if (opts.realtime || !/monotonically|timestamp/i.test(msg) || (opts.signal && opts.signal.aborted)) throw e;
+      try { console.warn("[video-export] 時刻の順序エラーのため realtime で作り直します", msg); } catch (e2) {}
+      return await encodeVideoOnce(Object.assign({}, opts, { realtime: true }));
+    }
+  }
+
+  async function encodeVideoOnce(opts) {
     var adapter = opts.adapter;
     var size = outputSize(adapter.getSize(), opts.scale);
     var fps = opts.fps;
     var pick = await pickConfig(opts.format, size.width, size.height, fps);
     if (!pick) throw new Error(opts.format === "mp4" ? "このブラウザでは MP4 を書き出せません" : "このブラウザでは WebM を書き出せません");
+    if (opts.realtime) pick = { config: Object.assign({}, pick.config, { latencyMode: "realtime" }), muxCodec: pick.muxCodec };
     await loadScript(opts.format === "mp4" ? VENDOR.mp4 : VENDOR.webm);
     if (opts.watermark && !adapter.ownWatermark) { await loadLogo(); setMarkToneFrom(adapter.getStage()); }
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
@@ -1365,7 +1393,11 @@
 
     var encodeError = null;
     var encoder = new VideoEncoder({
-      output: function (chunk, meta) { feedAudio(chunk.timestamp); muxer.addVideoChunk(chunk, meta); },
+      // muxer の例外がコールバックの外へ抜けると捕まえられない（Uncaught になる）ので、ここで受け止めて下で投げ直す
+      output: function (chunk, meta) {
+        if (encodeError) return;
+        try { feedAudio(chunk.timestamp); muxer.addVideoChunk(chunk, meta); } catch (e) { encodeError = e; }
+      },
       error: function (e) { encodeError = e; }
     });
     encoder.configure(pick.config);

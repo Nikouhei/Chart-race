@@ -255,6 +255,7 @@ I18N.registerText('en', {
   '2回目以降はキャッシュから開きます。': 'After that it opens from cache.',
   '3Dモデルを読み込めませんでした。簡易表示で続けます。': 'Couldn’t load the 3D models. Continuing in simple mode.',
   '3Dツールを読み込めませんでした。通信環境をご確認ください。': 'Couldn’t load the 3D tool. Please check your connection.',
+  'この端末・ブラウザでは3D表示(WebGL)が使えないため、リアル競馬風を開けません。ブラウザの設定で「ハードウェアアクセラレーション」を有効にするか、別のブラウザでお試しください。': 'This device or browser can’t show 3D (WebGL), so Realistic mode can’t open. Turn on “hardware acceleration” in your browser settings, or try another browser.',
   '3Dの読み込みが終わってから書き出してください。': 'Please wait for 3D to finish loading before exporting.',
 
   // ── 状況表示 ──

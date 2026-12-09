@@ -188,6 +188,8 @@ I18N.registerText('en', {
   'このブラウザは音声の書き出しに対応していないため、音なしで保存しました。音を入れるにはパソコンの Chrome または Edge をお使いください。': 'This browser can’t export audio, so the video was saved without sound. To include sound, use Chrome or Edge on a computer.',
   'もう一度保存': 'Save again',
   'ライブラリを読み込めませんでした': 'Couldn’t load a required library',
+  'ライブラリを読み込めませんでした。通信状況を確かめ、広告ブロックなどの拡張機能を一時的に止めてから、ページを再読み込みしてもう一度お試しください': 'Couldn’t load a required library. Check your connection, temporarily turn off ad blockers or similar extensions, then reload the page and try again',
+  'グラフの部品を読み込めませんでした。通信状況を確かめてから、ページを再読み込みしてください。': 'Couldn’t load the chart library. Check your connection and reload the page.',
   'プレビューが画面に表示されていないため書き出せません': 'Can’t export because the preview isn’t visible on screen',
   'このブラウザでは MP4 を書き出せません': 'This browser can’t export MP4',
   'このブラウザでは WebM を書き出せません': 'This browser can’t export WebM',

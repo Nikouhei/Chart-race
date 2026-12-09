@@ -29,9 +29,9 @@ const soundReady = true;
 >
   <Fragment slot="head">
     <script is:inline src="/shared/export-plan.js?v=2026120801" defer></script>
-    <script is:inline src="/shared/video-export.js?v=2026120801" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
-    <script is:inline src="/shared/i18n.js?v=2026120803" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026120901" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
   <style is:inline>
     /* 共有デザイントークン（tokens.cssが読み込めない環境向けのフォールバックを含む定義） */
@@ -1870,7 +1870,11 @@ let toolMode="classic";   // "classic"=競馬風 / "real"=リアル競馬風
 /* 計測：どのモードで起きたイベントか分かるよう、全イベントに tool_mode（2d=競馬風 / 3d=リアル競馬風）を付ける。
    shared/analytics.js が送信のたびに呼ぶ。GA4 のカスタムディメンション tool_mode は登録済みなので枠は増えない */
 /* theme は競馬風(2D)の見た目のテーマ(テーマ表 THEMES の id)。3Dにはテーマが無いので付けない */
-window.grsDefaultParams=()=>toolMode==="real"?{tool_mode:"3d"}:{tool_mode:"2d",theme:themeNow()};
+/* race_length はコース(秒数)。競馬風=レース時間の秒数(15/25/40)、リアル競馬風=コースの id(short/local/tokyo)。
+   どの長さが書き出しまで使われているかを見るため、全イベントに付ける */
+window.grsDefaultParams=()=>toolMode==="real"
+  ?{tool_mode:"3d",race_length:document.getElementById("coursePreset")?.value}
+  :{tool_mode:"2d",theme:themeNow(),race_length:document.getElementById("duration")?.value};
 function themeNow(){ const el=document.getElementById("theme"); return el&&THEME_BY_ID[el.value]?el.value:"standard"; }
 function currentTheme(){ return THEME_BY_ID[themeNow()]; }
 let stateLoaded=false;    // 復元完了前の保存を抑止
@@ -2167,6 +2171,12 @@ lockSoundUI();
   });
   // 描画に使う定数(snowT・REINDEER_BODY など)はこのあとで宣言されるので、スクリプトを読み終えてから描く
   queueMicrotask(buildThemeCards);
+  // コース(秒数)を選び直したら計測する（テーマと同じ tool_ui_click。button_label=選んだ値）
+  ["duration","coursePreset"].forEach(id=>{
+    document.getElementById(id)?.addEventListener("change",e=>{
+      window.grsTrack?.("tool_ui_click",{button_id:id,button_label:e.target.value});
+    });
+  });
   // 見た目だけの設定はレースを組み直さず即座に反映する
   ["showMap","showField"].forEach(id=>{
     document.getElementById(id).addEventListener("change",()=>{
@@ -4019,9 +4029,20 @@ function loadScriptOnce(src){
     document.head.appendChild(s);
   });
 }
+function webglAvailable(){
+  try{
+    const c=document.createElement("canvas");
+    const gl=c.getContext("webgl2")||c.getContext("webgl")||c.getContext("experimental-webgl");
+    if(gl){gl.getExtension("WEBGL_lose_context")?.loseContext();return true;}
+  }catch(_){}
+  return false;
+}
 function ensureReal3D(){
   if(real3dLoading)return real3dLoading;
   real3dLoading=(async()=>{
+    // WebGL が使えない端末(古いGPU・ハードウェアアクセラレーション無効など)では
+    // real3d.js の読み込み中に Uncaught Error になるので、先に調べて止める
+    if(!webglAvailable()){const e=new Error("WebGL unavailable");e.noWebGL=true;throw e;}
     for(let i=0;i<REAL3D_SCRIPTS.length;i++){
       loading3dText.textContent=`3Dエンジンを読み込んでいます… (${i+1}/${REAL3D_SCRIPTS.length+1})`;
       await loadScriptOnce(REAL3D_SCRIPTS[i]);
@@ -4175,7 +4196,10 @@ async function switchMode(next){
       statusEl.textContent="「レース開始」を押すと走り出します。";
     }catch(err){
       console.error("[格付けダービー] 3Dの読み込みに失敗:",err);
-      statusEl.textContent="3Dツールを読み込めませんでした。通信環境をご確認ください。";
+      statusEl.textContent=err&&err.noWebGL
+        ?"この端末・ブラウザでは3D表示(WebGL)が使えないため、リアル競馬風を開けません。ブラウザの設定で「ハードウェアアクセラレーション」を有効にするか、別のブラウザでお試しください。"
+        :"3Dツールを読み込めませんでした。通信環境をご確認ください。";
+      if(err&&err.noWebGL)window.grsTrack?.("js_error",{error_message:"WebGL unavailable",error_source:"horse-race-3d"});
       loading3d.classList.remove("visible");
       switchMode("classic");   // 読めないままでは何も作れないので戻す
       return;
