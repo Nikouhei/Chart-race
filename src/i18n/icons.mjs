@@ -19,6 +19,7 @@ const ICONS = {
   pill: '<rect x="3" y="8" width="18" height="8" rx="4"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M20.5 15.5l-4.5-4.5-7.5 8"/>',
   music: '<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  font: '<path d="M5 19 11 5l6 14"/><path d="M7.2 14h7.6"/><path d="M19 8v6M16 11h6" stroke-width="1.5"/>',
   sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-1.5-3.5-5.5-3.5-5-1 .3 1 2 1 5 1zM12 7c1.5-3.5 5.5-3.5 5-1-.3 1-2 1-5 1z"/>',
   // 用途・安心ポイント（トップページ）

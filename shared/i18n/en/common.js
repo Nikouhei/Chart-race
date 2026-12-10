@@ -28,7 +28,7 @@ I18N.registerText('en', {
   'BGM（有料の曲）': 'BGM (paid tracks)',
   '自分のロゴ': 'Your own logo',
   'デザインフォント': 'Design fonts',
-  // ── 新しい編集画面のレイアウト（shared/editor-layout.js。?layout=new）──
+  // ── 新しい編集画面のレイアウト（shared/editor-layout.js。標準）──
   '編集のステップ': 'Editing steps',
   'モーション': 'Motion',
   '色・装飾': 'Style',
@@ -45,6 +45,11 @@ I18N.registerText('en', {
   'クリックでファイルを選ぶ／表をコピーしてここで貼り付け（Ctrl+V・⌘V）': 'Click to choose a file, or copy a table and paste it here (Ctrl+V / ⌘V)',
   'ほかの入れ方': 'Other ways to add data',
   'サンプルで試す': 'Try a sample',
+  '読み込んだデータを外す': 'Remove the loaded data',
+  '読み込んだデータを外して、読み込む前の状態に戻します。\n（外す前の内容は「保存済みデータ」に残ります）': 'This removes the loaded data and returns to the state before loading.\n(What you had is kept in Saved data.)',
+  'または': 'or',
+  'お題を伝えるだけ': 'Just tell it a topic',
+  'データを選ぶと、そのまま読み込まれます。': 'Choose a dataset and it loads right away.',
   // ── URL から読み込む（shared/data-url.js）──
   'URLから読み込む': 'Load from a URL',
   'データのURL': 'Data URL',

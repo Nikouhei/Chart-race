@@ -145,7 +145,7 @@
 
   // ── ツール画面を開いた／最初に操作した ─────────────────────
   if (IS_TOOL_SCREEN) {
-    track("tool_open", { from_sample: /[?&]sample=1/.test(location.search) ? "yes" : "no" });
+    track("tool_open", { from_sample: /[?&]sample=[^&]/.test(location.search) ? "yes" : "no" });
   }
   var engaged = false;
   function markEngaged(how) {

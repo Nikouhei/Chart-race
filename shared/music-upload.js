@@ -2,11 +2,11 @@
  * グラフ系ツール共通：自分の音楽を BGM にする（N5・2026-12）
  * （バーチャートレース・線グラフレース・円グラフレースで共通）
  *
- * - BGM の欄の最上段に「なし／内蔵の曲／自分の音楽」の3択（#grsBgmSwitchMount）と「いま使っているBGM」を出し、選んだものの設定だけを下に出す
- *   （内蔵の曲＝#grsBgmBuiltin、自分の音楽＝#grsMusicMount、音量＝#grsBgmVolume は「なし」のとき隠す）。
- *   状態の元は今までどおり曲の選択 #bgmTrack（"" ＝ なし、"custom" ＝ 自分の音楽、それ以外 ＝ 内蔵の曲）。保存データとの互換はそのまま
+ * - BGM の欄の最上段に「なし／プリセット／自分の音楽」の3択（#grsBgmSwitchMount）と「いま使っているBGM」を出し、選んだものの設定だけを下に出す
+ *   （プリセット＝#grsBgmBuiltin、自分の音楽＝#grsMusicMount、音量＝#grsBgmVolume は「なし」のとき隠す）。
+ *   状態の元は今までどおり曲の選択 #bgmTrack（"" ＝ なし、"custom" ＝ 自分の音楽、それ以外 ＝ プリセット）。保存データとの互換はそのまま
  * - 自分の音楽は、音楽ファイルをドロップ／押して選ぶと、その音楽が BGM になる（ドロップダウンの option value="custom" は非表示）。
- *   別の種類に切り替えても、選んだファイルと、最後に選んだ内蔵の曲は覚えている
+ *   別の種類に切り替えても、選んだファイルと、最後に選んだプリセットは覚えている
  * - 音のミックス・プレビュー・書き出しは shared/bgm.js（GRSBgm）が行う。ここは「ファイルを選ぶ・覚える・設定欄」だけ
  * - 有料の扱いは有料の曲と同じ（機能 "bgm"。試聴は無料、書き出しで判定）。外すときは各ツールの stripPaidFeatures が曲を「なし」に戻す
  * - 音楽ファイルは重いので、プロジェクトの保存データには入れない。このブラウザの IndexedDB（DB grs-music）に
@@ -132,7 +132,7 @@
     mount.innerHTML =
       '<div class="grs-seg" role="group" aria-label="BGMの種類">' +
         '<button type="button" id="bgmSrcNone" data-bgm-src="none">なし</button>' +
-        '<button type="button" id="bgmSrcBuiltin" data-bgm-src="builtin">内蔵の曲</button>' +
+        '<button type="button" id="bgmSrcBuiltin" data-bgm-src="builtin">プリセット</button>' +
         '<button type="button" id="bgmSrcCustom" data-bgm-src="custom">自分の音楽</button>' +
       '</div>' +
       '<p class="grs-bgm-now">いま使っているBGM：<b id="bgmNowName">なし</b></p>';
@@ -141,7 +141,7 @@
   // 曲の選択から「どの種類か」を決める
   function sourceOf(value) { return value === 'custom' ? 'custom' : (value ? 'builtin' : 'none'); }
 
-  // 最後に選んだ内蔵の曲（「内蔵の曲」に切り替えたとき、これに戻す。無ければ無料の曲）
+  // 最後に選んだプリセット（「プリセット」に切り替えたとき、これに戻す。無ければ無料の曲）
   var lastBuiltin = '';
 
   function setSource(src) {
@@ -185,7 +185,7 @@
     var nowEl = $('bgmNowName');
     if (nowEl) {
       var now = 'なし';
-      if (src === 'builtin') now = (window.GRSBgm.label && window.GRSBgm.label(sel.value)) || (sel.options[sel.selectedIndex] || {}).textContent || '内蔵の曲';
+      if (src === 'builtin') now = (window.GRSBgm.label && window.GRSBgm.label(sel.value)) || (sel.options[sel.selectedIndex] || {}).textContent || 'プリセット';
       else if (src === 'custom' && info.has) now = info.name;
       nowEl.textContent = now;
     }

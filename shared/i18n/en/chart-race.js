@@ -15,9 +15,13 @@ I18N.registerText('en', {
   '✕ 数値が読めないため表示できません。カテゴリ列・画像列の設定を確かめてください': '✕ No numbers could be read, so nothing can be shown. Check the category and image column settings.',
   'カテゴリ列を使わない': "Don't use category column",
   '画像列を使わない': "Don't use image column",
-  // ── 新しい編集画面（?layout=new）のステップ内の見出し ──
+  // ── 新しい編集画面（標準）のステップ内の見出し ──
   'キャンバスサイズ': 'Canvas size',
   'サイズ': 'Size',
+  // 「種類」ステップのグラフ見本（SVG）の中の国名
+  '日本': 'Japan',
+  '米国': 'USA',
+  '中国': 'China',
   '背景・全体の文字': 'Background & all text',
   'タイトル': 'Title',
   '出典': 'Source',
@@ -331,7 +335,7 @@ I18N.registerText('en', {
   '音楽ファイルを選ぶ': 'Choose a music file',
   'いま使っているBGM：': 'Now playing: ',
   'BGMの種類': 'BGM source',
-  '内蔵の曲': 'Built-in',
+  'プリセット': 'Presets',
   'ドロップ、または押して選ぶ（MP3・M4A・WAV）': 'Drop a file or click to choose (MP3, M4A, WAV)',
   '有料機能（試聴は無料）': 'Pro feature (preview is free)',
   '使う音楽の権利はご自身でご確認ください。': 'Please check the rights to any music you use.',

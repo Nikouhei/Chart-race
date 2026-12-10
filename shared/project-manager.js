@@ -250,6 +250,16 @@
     setTimeout(tick, 800);
   }
 
+  // 読み込んだデータを外したとき。外す前の内容は一覧に残し、次に読み込むまで自動保存しない
+  function onDataCleared() {
+    resetForNewData();
+    suspended = true;
+    baselinePending = false;
+    forceSave = false;
+    if (cfg && window.clearSessionDraft) window.clearSessionDraft(cfg.toolId);
+    render();
+  }
+
   function onProjectLoaded(project, source) {
     project = project || {};
     loadedAt = Date.now();
@@ -624,6 +634,7 @@
   window.GRSProjects = {
     init: init,
     onDataLoaded: onDataLoaded,
+    onDataCleared: onDataCleared,
     onProjectLoaded: onProjectLoaded,
     handoffInfo: handoffInfo,
     persistDraft: persistDraft,
