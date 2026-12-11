@@ -467,22 +467,42 @@
     .umarace{--tool-h:clamp(540px, calc(100vh - 150px), 760px)}
     .umarace-grid{
       max-width:1200px;margin:0 auto;padding:20px 24px 40px;
-      display:grid;grid-template-columns:360px 1fr;gap:12px 18px;
+      display:grid;grid-template-columns:428px 1fr;gap:12px 18px;
       /* 1行目=設定パネルとプレビュー(同じ高さ) / 2行目=ステータス */
       grid-template-rows:var(--tool-h) auto;
     }
     .umarace-grid .status{grid-column:1/-1}
     /* 子要素の固有幅でグリッド列が広がるのを防ぐ(スマホの横はみ出し対策) */
     .umarace-grid>div{min-width:0}
-    /* 設定列。入り切らない分はここだけがスクロールする */
-    .umarace-side{
-      overflow-y:auto;overscroll-behavior:contain;min-height:0;
-      padding-right:6px;
+    /* 設定列は2段階。左のアイコン列(.side-rail)で項目を選び、右(.side-body)にその項目の設定を出す。
+       「再生・保存」は常に見える位置に固定し、項目の中身(.side-steps)だけがスクロールする */
+    .umarace-side{display:flex;gap:10px;min-height:0;min-width:0}
+    .side-rail{
+      flex:none;width:58px;align-self:flex-start;
+      display:flex;flex-direction:column;gap:4px;padding:5px;
+      background:rgba(0,0,0,.35);border:1px solid #2c4033;border-radius:14px;
+    }
+    .rail-btn{
+      all:unset;box-sizing:border-box;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:8px 2px 6px;border-radius:10px;
+      color:#9db3a6;font-size:10.5px;font-weight:700;letter-spacing:0;line-height:1.2;text-align:center;white-space:nowrap;
+      transition:background .18s ease,color .18s ease;
+    }
+    .rail-btn svg{width:20px;height:20px;flex:none}
+    .rail-btn:hover{color:#f2ecd9}
+    .rail-btn[aria-pressed="true"]{background:var(--gold);color:#1a1408}
+    .rail-btn:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+    .side-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+    .side-pinned{flex:none}
+    .side-steps{
+      flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;
       scrollbar-width:thin;scrollbar-color:#6b6450 transparent;
     }
-    .umarace-side::-webkit-scrollbar{width:8px}
-    .umarace-side::-webkit-scrollbar-thumb{background:#6b6450;border-radius:4px}
-    .umarace-side::-webkit-scrollbar-track{background:transparent}
+    .side-steps::-webkit-scrollbar{width:8px}
+    .side-steps::-webkit-scrollbar-thumb{background:#6b6450;border-radius:4px}
+    .side-steps::-webkit-scrollbar-track{background:transparent}
+    .side-steps>details[hidden]{display:none}
     /* プレビュー列。枠は列の高さいっぱい = 設定パネルと同じ高さ */
     .umarace-preview{min-width:0;min-height:0;height:100%}
     .umarace .stage-wrap{height:100%;min-height:0}
@@ -490,7 +510,14 @@
       /* 縦積み。高さの固定もスクロールもやめて、ページ本来の流れに戻す */
       .umarace{--tool-h:auto}
       .umarace-grid{grid-template-columns:1fr;grid-template-rows:none;padding-bottom:40px}
-      .umarace-side{overflow:visible;padding-right:0}
+      .umarace-side{flex-direction:column;gap:8px}
+      /* スマホ: 「再生・保存」→項目の横並びボタン→選んだ項目の設定、の順に縦に積む */
+      .side-body{display:contents}
+      .side-pinned{order:0}
+      .side-rail{order:1;width:auto;flex-direction:row;overflow-x:auto;align-self:stretch;scrollbar-width:none}
+      .side-rail::-webkit-scrollbar{display:none}
+      .rail-btn{flex:1 0 auto;min-width:56px}
+      .side-steps{order:2;overflow:visible;padding-right:0}
       /* スマホではプレビュー→ステータス→設定の順に見せる */
       .umarace-preview{order:-2;height:auto}
       .umarace-grid .status{order:-1}
@@ -510,7 +537,6 @@
       box-shadow:0 4px 18px rgba(0,0,0,.35);
     }
     /* パネル同士の間隔。.mode-real などで隠れたパネルは数えない */
-    .umarace .umarace-side>.panel+.panel{margin-top:8px}
     /* 再生・保存パネル: ボタンの下のタイムラインを少し離す */
     .umarace .panel>.btn+.field{margin-top:14px}
     .umarace .panel h3{
@@ -519,18 +545,16 @@
     }
     .umarace details.panel summary{
       font-size:13px;letter-spacing:.18em;color:#5c5540;font-weight:700;
-      padding:0;margin:0;cursor:pointer;list-style:none;
+      padding:0;margin:0;cursor:default;list-style:none;
       display:flex;align-items:center;justify-content:space-between;
     }
     .umarace details.panel summary::-webkit-details-marker{display:none}
-    .umarace details.panel summary::after{
-      content:"▸";font-size:12px;color:#8a8060;transition:transform .2s;
-    }
+    /* 項目は1つずつ表示するので、畳む必要はない(矢印は出さない) */
+    .umarace details.panel summary::after{content:none}
     /* 閉じているときは余白も線もなし(文字がパネルの上下中央に来る)。開いたときだけ付ける */
     .umarace details.panel[open] summary{
       padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:12px;
     }
-    .umarace details.panel[open] summary::after{transform:rotate(90deg)}
     .umarace #timeline{width:100%;accent-color:var(--gold);cursor:pointer}
     .umarace #timeline:disabled{cursor:default;opacity:.5}
     .umarace .timeline-time{font-size:11px;color:#8a8060;text-align:right;margin-top:2px}

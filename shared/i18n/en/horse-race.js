@@ -127,6 +127,13 @@ I18N.registerText('en', {
   'どれを選んでも、ゴールの着順は設定どおりです。': 'Whatever you choose, horses finish in your order.',
   // テーマ（競馬風）
   'テーマ': 'Theme',
+  // 設定の2段階展開（左のアイコン列）
+  '設定の項目': 'Settings sections',
+  '出走馬': 'Horses',
+  'レース': 'Race',
+  '画面': 'Screen',
+  '演出・音': 'Sound',
+  '結果': 'Results',
   '競馬場': 'Racecourse',
   'クリスマス': 'Christmas',
   '季節': 'Seasonal',

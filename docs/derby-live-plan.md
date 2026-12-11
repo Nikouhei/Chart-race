@@ -36,6 +36,7 @@ feature/derby-split（作業用・ローカルのみ。worktree）
 - 保存: **出走馬は2D・3Dで共有**（`umarace-state-v2` の `entries`。別タブの変更は `storage` イベントで反映）。設定は3Dが `umarace-state-v2`、2Dが `umarace-2d-state-v1`（初回だけ v2 の設定を写し取る。以後は独立）。「初期状態に戻す」は両方消す
 - 旧 URL の `?mode=classic` / `?mode=real` は、違うほうのページなら移動する
 - **分割（1段階目）は実装済み・localhost で確認済み（未コミット）**: ツールの正は `src/derby-tool/`、2D/3D × 日英の4ページに埋め込み。`routes.mjs`・`ui.mjs`・`shared/analytics.js`・`analytics/fetch-reports.mjs`（tool_name は両方 `horse_race`、違いは `tool_mode`）・`legacy-tool.mjs` を更新
+- **パネルの2段階展開（2段階目）も実装済み（方針A: ページ内で作る）**: 左にアイコン列（出走馬・テーマ(2Dのみ)・レース・画面・演出・音・結果）、右に選んだ項目の設定。「再生・保存」は列の外に固定。スマホは縦積み（再生・保存 → 横並びのボタン → 設定）。計測は既存の `tool_ui_click`（`button_id`=`stepBtn_*`）。イベントモードは項目を1つ足す形で入れる（`src/derby-tool/tool.html` の `.side-rail` と `data-step`）
 - 未対応・次に決めること: 分割の公開時の更新履歴（日英）／トップ・料金・ブログの「格付けダービー」リンク先（いまは3Dページ）／旧ブログ記事の「ツール上部のボタンで切り替え」の文言／2D の常連が3Dのページに来たときの案内
 ---
 

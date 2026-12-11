@@ -13,20 +13,30 @@
       <div class="umarace-grid">
         <!-- 設定はすべてこの列に集約し、入り切らない分はこの列だけをスクロールさせる。
              「レース開始」はいつでも押せるよう先頭に置いている -->
-        <div class="umarace-side">
-          <!-- 再生・保存はいつでも押せるよう先頭に置き、畳まない -->
-          <div class="panel">
-            <h3>再生・保存</h3>
-            <button class="btn btn-start" id="startBtn">▶ レース開始</button>
-            <button class="btn btn-secondary" id="exportVideoBtn" type="button" title="レースを動画ファイル（MP4 / WebM）にして保存します">⬇ 動画を保存（MP4 / WebM）</button>
-            <div class="field">
-              <label>再生タイムライン</label>
-              <input type="range" id="timeline" min="0" max="1000" value="0" disabled>
-              <div class="timeline-time" id="timelineTime">0.0s / 0.0s</div>
+        <div class="umarace-side" id="umaraceSide">
+          <!-- 設定は2段階: 左のアイコン列で項目を選ぶと、右にその項目の設定が出る。「再生・保存」は常に見える位置に固定 -->
+          <nav class="side-rail" id="sideRail" aria-label="設定の項目">
+            <button type="button" class="rail-btn" id="stepBtn_entries" data-step="entries" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>出走馬</span></button>
+            <button type="button" class="rail-btn mode-classic" id="stepBtn_theme" data-step="theme" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg><span>テーマ</span></button>
+            <button type="button" class="rail-btn" id="stepBtn_race" data-step="race" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>レース</span></button>
+            <button type="button" class="rail-btn" id="stepBtn_screen" data-step="screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16l3.5-4 3 3 2-2.5L19 16"/></svg><span>画面</span></button>
+            <button type="button" class="rail-btn" id="stepBtn_sound" data-step="sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>演出・音</span></button>
+            <button type="button" class="rail-btn" id="stepBtn_result" data-step="result" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>結果</span></button>
+          </nav>
+          <div class="side-body">
+            <!-- 再生・保存はいつでも押せるよう先頭に置き、畳まない -->
+            <div class="panel side-pinned">
+              <h3>再生・保存</h3>
+              <button class="btn btn-start" id="startBtn">▶ レース開始</button>
+              <button class="btn btn-secondary" id="exportVideoBtn" type="button" title="レースを動画ファイル（MP4 / WebM）にして保存します">⬇ 動画を保存（MP4 / WebM）</button>
+              <div class="field">
+                <label>再生タイムライン</label>
+                <input type="range" id="timeline" min="0" max="1000" value="0" disabled>
+                <div class="timeline-time" id="timelineTime">0.0s / 0.0s</div>
+              </div>
             </div>
-          </div>
-
-          <details class="panel" open>
+            <div class="side-steps" id="sideSteps">
+          <details data-step="entries" class="panel" open>
             <!-- iマークは文字と並べたいので、矢印と離れるよう span で包む -->
             <summary><span>出走馬(上から最終順位)<span class="info-tip" tabindex="0" role="button" aria-label="出走馬の設定方法">i<span class="info-bubble"><b>⠿ ドラッグ</b>最終順位を入れ替えます<b>数字</b>出走枠。画面のどこを走るかで、着順とは別に決められます<span class="mode-real"><b>脚質</b>大逃げ・逃げ・先行・差し・追込から選ぶ道中の位置取り。大逃げは2番手以下を大きく引き離します。自動なら抽選で決まり、大逃げは出ても1頭だけです</span><b>頭数</b>2〜16頭<p>展開は毎回ランダムですが、必ずこの順位でゴールします。</p></span></span></span></summary>
             <!-- 毛色パターンはリスト内の色の見え方を決める設定なので、リストの直前に置く -->
@@ -44,14 +54,14 @@
 
           <!-- 競馬風(2D)の見た目のテーマ。カードはスクリプトのテーマ表(THEMES)から作る。
                選んだ値は隠した select#theme に入れ、保存・計測はそこを通す -->
-          <details class="panel mode-classic" open>
+          <details data-step="theme" class="panel mode-classic" open>
             <summary>テーマ</summary>
             <div class="theme-cards" id="themeCards" role="radiogroup" aria-label="テーマ"></div>
             <select id="theme" hidden aria-hidden="true" tabindex="-1"></select>
             <p class="hint">見た目だけが変わり、展開や着順はそのままです。</p>
           </details>
 
-          <details class="panel" open>
+          <details data-step="race" class="panel" open>
             <summary>レース設定</summary>
             <div class="field">
               <label>レース名</label>
@@ -109,7 +119,7 @@
           </details>
 
           <!-- 画面に重ねて出すものはモードを問わずここにまとめる -->
-          <details class="panel" open>
+          <details data-step="screen" class="panel" open>
             <summary>画面・表示</summary>
             <div class="field">
               <label>画面サイズ<span class="info-tip" tabindex="0" role="button" aria-label="画面サイズについて">i<span class="info-bubble"><b>16:9</b>YouTubeなど横長の動画向け<b>3:4・1:1</b>SNSのタイムライン投稿向け<b>9:16</b>ショート・リールなど縦長向け</span></span></label>
@@ -152,7 +162,7 @@
             <p class="hint mode-real">表示した内容はそのまま動画にも記録されます。カメラワークは自動です。</p>
           </details>
 
-          <details class="panel" open>
+          <details data-step="sound" class="panel" open>
             <summary>演出・サウンド</summary>
             <div class="field" id="volumeField">
               <label for="volume">全体の音量</label>
@@ -245,7 +255,7 @@
             <p class="hint" id="soundHint">音はプレビューでも流れ、保存する動画にも入ります。</p>
           </details>
 
-          <details class="panel" open>
+          <details data-step="result" class="panel" open>
             <summary>結果発表</summary>
             <div class="field">
               <label>掲示板タイトル</label>
@@ -275,7 +285,8 @@
             </div>
             <p class="hint mode-real">リアル競馬風ではアイコン画像は使われません。設定は競馬風に戻すと残っています。</p>
           </details>
-
+            </div>
+          </div>
         </div>
 
         <div class="umarace-preview">
