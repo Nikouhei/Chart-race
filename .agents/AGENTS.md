@@ -36,7 +36,7 @@
   - グラフ・表の中身などユーザーのデータは訳さない（`I18N.skip('#chartArea, ...')`）。グラフ内にツールが自分で描く文字（例: 順位「1位」）は `I18N.translate('1位')` を通す。
   - CSS の `content` で出す文字は CSS 変数にして、辞書ファイルで差し替える。
   - 英語表示のサンプルデータは各ツールの `samples/sample-en.json`（いまは `bar-chart-race/` `regular-chart/` `pie-chart-race/` の3つ。`?sample=1&lang=en`）。
-  - **格付けダービーの英語版（`/en/horse-race-ranking-maker/`）は、LP の文章だけ `src/pages/en/horse-race-ranking-maker/index.astro` に英語で書き、ツール部分（見た目・設定パネル・スクリプト）はビルドのたびに日本語版 `src/pages/horse-race-ranking-maker/index.astro` から自動で取り出す**（`build/legacy-tool.mjs`）。ツールを直すときは日本語版だけ直し、新しい日本語の文言は `shared/i18n/en/horse-race.js` に足す（訳がないとビルド時に `[i18n] … 訳がない文言` と出る）。キャンバスに描く文字は `_t()` を通す。
+  - **格付けダービーは 2D と 3D で別ページ（2026-12 に分割）。** 3D は元の URL `/horse-race-ranking-maker/`、2D は `/horse-race-2d-ranking-maker/`（英語は `/en/` 付き。計4ページ）。**ツール部分（見た目・設定パネル・スクリプト）の正は `src/derby-tool/`（`tool.css`・`tool.html`・`tool.js`）で、4ページ共通。** ビルドのたびに `build/legacy-tool.mjs` の `horseRaceParts(locale, mode)` が各ページへ埋め込む（英語は HTML の文言をビルド時に英語へ置き換える）。ページ側（`src/pages/horse-race-*/index.astro`・`src/pages/en/…`）には LP の文章だけを書く。ツールを直すときは `src/derby-tool/` だけ直し、新しい日本語の文言は `shared/i18n/en/horse-race.js` に足す（訳がないとビルド時に `[i18n] … 訳がない文言` と出る）。モードはページの `data-tool-mode` で固定（実行中は切り替わらない）。保存データ: 出走馬は2D・3Dで共有（`umarace-state-v2` の `entries`）、設定はページごと（3D: `umarace-state-v2`、2D: `umarace-2d-state-v1`。2D は初回だけ v2 の設定を写し取る）。「初期状態に戻す」は両方消す。キャンバスに描く文字は `_t()` を通す。
   - 英語LPからツールへのリンクには必ず `?lang=en` を付ける。ツール間の移動では自動で引き継ぐ（`shared/registry.js`）。
 - 課金判定は言語に依存させない（プラン表は全言語共通）。
 - GA4: 全イベントと page_view に `site_language`（表示言語）が付く。言語切替ボタンは `language_switch`（パラメータなし。2言語なので行き先はページの言語から分かる）。

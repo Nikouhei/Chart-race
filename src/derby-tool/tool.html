@@ -1,0 +1,304 @@
+    <section class="umarace" id="tool" data-tool-mode="{{MODE}}">
+      <div class="umarace-head">
+        <h2>格付け<span>ダービー</span></h2>
+        <p id="toolTagline"><span class="mode-classic">順位を決めて、走らせるだけ。競馬中継風ランキング動画メーカー</span><span class="mode-real">実際の競馬場のような3Dコースを、CGの馬が走るランキング動画メーカー</span></p>
+        <!-- 2D と 3D は別ページ。切り替えはページ移動のリンク（今のページに aria-current） -->
+        <div class="tool-switch-wrap" id="toolSwitchWrap">
+          <nav class="tool-switch" aria-label="ツールの切り替え">
+            <a id="tabClassic" href="{{URL_2D}}"{{CUR_2D}}>競馬風</a>
+            <a id="tabReal" href="{{URL_3D}}"{{CUR_3D}}>リアル競馬風<span class="tag3d">3D</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="umarace-grid">
+        <!-- 設定はすべてこの列に集約し、入り切らない分はこの列だけをスクロールさせる。
+             「レース開始」はいつでも押せるよう先頭に置いている -->
+        <div class="umarace-side">
+          <!-- 再生・保存はいつでも押せるよう先頭に置き、畳まない -->
+          <div class="panel">
+            <h3>再生・保存</h3>
+            <button class="btn btn-start" id="startBtn">▶ レース開始</button>
+            <button class="btn btn-secondary" id="exportVideoBtn" type="button" title="レースを動画ファイル（MP4 / WebM）にして保存します">⬇ 動画を保存（MP4 / WebM）</button>
+            <div class="field">
+              <label>再生タイムライン</label>
+              <input type="range" id="timeline" min="0" max="1000" value="0" disabled>
+              <div class="timeline-time" id="timelineTime">0.0s / 0.0s</div>
+            </div>
+          </div>
+
+          <details class="panel" open>
+            <!-- iマークは文字と並べたいので、矢印と離れるよう span で包む -->
+            <summary><span>出走馬(上から最終順位)<span class="info-tip" tabindex="0" role="button" aria-label="出走馬の設定方法">i<span class="info-bubble"><b>⠿ ドラッグ</b>最終順位を入れ替えます<b>数字</b>出走枠。画面のどこを走るかで、着順とは別に決められます<span class="mode-real"><b>脚質</b>大逃げ・逃げ・先行・差し・追込から選ぶ道中の位置取り。大逃げは2番手以下を大きく引き離します。自動なら抽選で決まり、大逃げは出ても1頭だけです</span><b>頭数</b>2〜16頭<p>展開は毎回ランダムですが、必ずこの順位でゴールします。</p></span></span></span></summary>
+            <!-- 毛色パターンはリスト内の色の見え方を決める設定なので、リストの直前に置く -->
+            <div class="field field-inline mode-real">
+              <label>毛色<span class="info-tip" tabindex="0" role="button" aria-label="毛色について">i<span class="info-bubble"><b>リアル</b>鹿毛・芦毛・青鹿毛・青毛の4種から選びます<b>カラー</b>白い毛並みに馬体色を乗せるので、16頭すべて見分けられます。競馬風で決めた色がそのまま使われます<p>どちらを選んでも、もう一方の設定は消えません。</p></span></span></label>
+              <select id="palette">
+                <option value="real" selected>リアル</option>
+                <option value="color">カラー</option>
+              </select>
+            </div>
+            <div id="entries"></div>
+            <button class="btn btn-add" id="addEntry">＋ 出走馬を追加</button>
+            <p class="hint">設定は自動保存されます。<a href="#" id="resetState">初期状態に戻す</a></p>
+          </details>
+
+          <!-- 競馬風(2D)の見た目のテーマ。カードはスクリプトのテーマ表(THEMES)から作る。
+               選んだ値は隠した select#theme に入れ、保存・計測はそこを通す -->
+          <details class="panel mode-classic" open>
+            <summary>テーマ</summary>
+            <div class="theme-cards" id="themeCards" role="radiogroup" aria-label="テーマ"></div>
+            <select id="theme" hidden aria-hidden="true" tabindex="-1"></select>
+            <p class="hint">見た目だけが変わり、展開や着順はそのままです。</p>
+          </details>
+
+          <details class="panel" open>
+            <summary>レース設定</summary>
+            <div class="field">
+              <label>レース名</label>
+              <input type="text" id="raceName" value="第1回 ランキング杯" maxlength="40" data-i18n-value>
+            </div>
+            <!-- 尺の決め方が2つのツールで根本的に違うので、あえて別々に持つ。
+                 競馬風=秒を指定 / リアル競馬風=コース距離から逆算。
+                 切り替えても互いを書き換えないので、両方の設定が生き残る -->
+            <div class="field mode-classic">
+              <label>レース時間</label>
+              <select id="duration">
+                <option value="15">ショート 約15秒</option>
+                <option value="25" selected>スタンダード 約25秒</option>
+                <option value="40">ロング 約40秒</option>
+              </select>
+            </div>
+            <div class="field mode-real">
+              <label>コース<span class="info-tip" tabindex="0" role="button" aria-label="コースについて">i<span class="info-bubble">コースの距離で動画の長さが決まります。<p>下に出る1周の長さや直線の距離は、選んだコースの実測値です。</p></span></span></label>
+              <select id="coursePreset">
+                <option value="short" selected>ショート 469m・約30秒</option>
+                <option value="local">小回り 1000m・約61秒</option>
+                <option value="tokyo">広い 2400m・約2分27秒</option>
+              </select>
+            </div>
+            <div class="field mode-real">
+              <label>回り</label>
+              <select id="handed">
+                <option value="right" selected>右回り</option>
+                <option value="left">左回り</option>
+              </select>
+            </div>
+            <!-- 展開の作り方は2つのツールで仕組みがまったく違うので、設定も別々に持つ。
+                 競馬風=揺らぎの強さを4段階 / リアル競馬風=2つの展開アルゴリズムから選択 -->
+            <div class="field mode-classic">
+              <label>展開の派手さ<span class="info-tip" tabindex="0" role="button" aria-label="展開の派手さについて">i<span class="info-bubble"><b>おだやか</b>順位どおりの順当な流れ<b>ふつう</b>ほどよく順位が入れ替わります<b>波乱</b>仕掛け合いが増え、道中の変動が大きくなります<b>大波乱</b>大逃げ・大まくり・失速、なんでもあり<p>どれを選んでも、ゴールの着順は設定どおりです。</p></span></span></label>
+              <select id="drama">
+                <option value="0.6">おだやか</option>
+                <option value="1" selected>ふつう</option>
+                <option value="1.5">波乱</option>
+                <option value="2.1">大波乱</option>
+              </select>
+            </div>
+            <div class="field mode-real">
+              <label>展開<span class="info-tip" tabindex="0" role="button" aria-label="展開について">i<span class="info-bubble"><b>波乱</b>見せ場を作る仕掛けや叩き合いを入れて、直線でドラマが起きるようにします<b>リアル</b>人工的な山を作らず、各馬が脚質どおりの役割を最後まで貫きます</span></span></label>
+              <select id="algo">
+                <option value="drama" selected>波乱</option>
+                <option value="real">リアル</option>
+              </select>
+            </div>
+            <div class="field mode-real">
+              <label>展開シード<span class="info-tip" tabindex="0" role="button" aria-label="展開シードについて">i<span class="info-bubble">同じ着順のまま、道中の展開だけを変えたいときに数字を変えます。<p>同じ数字なら、何度でも同じレースが再現されます。</p></span></span></label>
+              <input type="number" id="seed" value="1" min="0" max="99999" step="1">
+            </div>
+            <p class="hint mode-real" id="courseInfo"></p>
+          </details>
+
+          <!-- 画面に重ねて出すものはモードを問わずここにまとめる -->
+          <details class="panel" open>
+            <summary>画面・表示</summary>
+            <div class="field">
+              <label>画面サイズ<span class="info-tip" tabindex="0" role="button" aria-label="画面サイズについて">i<span class="info-bubble"><b>16:9</b>YouTubeなど横長の動画向け<b>3:4・1:1</b>SNSのタイムライン投稿向け<b>9:16</b>ショート・リールなど縦長向け</span></span></label>
+              <!-- 選択肢はモードで入れ替わる(3:4は競馬風だけ / 1:1はリアルだけ)。
+                   中身は setAspectOptions() が組み直す -->
+              <select id="aspect">
+                <option value="16:9" selected>16:9 横長</option>
+                <option value="3:4">3:4 縦長</option>
+                <option value="9:16">9:16 縦長</option>
+              </select>
+            </div>
+            <div class="field mode-classic">
+              <label>実況テロップ</label>
+              <select id="captions">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <div class="field mode-classic">
+              <label>馬上アイコンの大きさ<span class="info-tip" tabindex="0" role="button" aria-label="馬上アイコンの大きさについて">i<span class="info-bubble">馬の背に乗せた丸いアイコン画像の大きさです。<p>名前ラベルの大きさは変わりません。</p></span></span></label>
+              <div class="range-row">
+                <input type="range" id="iconSize" min="80" max="130" step="5" value="100">
+                <div class="timeline-time" id="iconSizeValue">100%</div>
+              </div>
+            </div>
+            <div class="field mode-real">
+              <label>コースマップ</label>
+              <select id="showMap">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <div class="field mode-real">
+              <label>隊列パネル</label>
+              <select id="showField">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <p class="hint mode-real">表示した内容はそのまま動画にも記録されます。カメラワークは自動です。</p>
+          </details>
+
+          <details class="panel" open>
+            <summary>演出・サウンド</summary>
+            <div class="field" id="volumeField">
+              <label for="volume">全体の音量</label>
+              <div class="range-row">
+                <input type="range" id="volume" min="0" max="100" step="5" value="80">
+                <div class="timeline-time" id="volumeValue">80%</div>
+              </div>
+              <p class="hint">下の音すべてにかかります。</p>
+            </div>
+            <div class="field">
+              <label>スタート前の演出<span class="info-tip" tabindex="0" role="button" aria-label="スタート前の演出について">i<span class="info-bubble"><b>カウントダウン</b>スタート前に3・2・1を出します<b>ファンファーレ</b>ファンファーレが流れ、そのあいだ画面にレース名と出馬表（馬番順）が出ます<p>なしにすると、いきなり走り出します。</p></span></span></label>
+              <select id="countdown">
+                <option value="off">なし（すぐスタート）</option>
+                <option value="on" selected>カウントダウン（3秒）</option>
+                <option value="fanfare" data-paid-feature="derby_fanfare">ファンファーレ</option>
+              </select>
+            </div>
+            <div class="field" id="fanfareField" hidden>
+              <label data-paid-feature="derby_fanfare">ファンファーレの種類</label>
+              <div class="sound-row">
+                <select id="fanfare">
+                  <option value="grade-1" selected>重賞風 1</option>
+                  <option value="grade-2">重賞風 2</option>
+                  <option value="grade-3">重賞風 3</option>
+                  <option value="normal-1">一般戦風 1</option>
+                  <option value="normal-2">一般戦風 2</option>
+                  <option value="normal-3">一般戦風 3</option>
+                  <option value="bugle-1">ラッパ 1</option>
+                  <option value="bugle-2">ラッパ 2</option>
+                  <option value="bugle-3">ラッパ 3</option>
+                  <option value="bugle-4">ラッパ 4</option>
+                </select>
+                <button type="button" class="btn-listen" id="fanfareListen" data-track="sound_preview" title="ファンファーレを試聴">▶ 試聴</button>
+              </div>
+              <!-- ファンファーレだけの音量。歓声や蹄の音とのバランスをここで取る
+                   （「全体の音量」はすべての音にかかる） -->
+              <label class="sub-label" for="fanfareVolume">ファンファーレの音量</label>
+              <div class="range-row">
+                <input type="range" id="fanfareVolume" min="0" max="150" step="5" value="100">
+                <div class="timeline-time" id="fanfareVolumeValue">100%</div>
+              </div>
+            </div>
+            <div class="field">
+              <label data-paid-feature="derby_sound">歓声・蹄の音</label>
+              <select id="sfx">
+                <option value="on" selected data-paid-feature="derby_sound">入れる</option>
+                <option value="off">入れない</option>
+              </select>
+              <div id="sfxVolumeWrap">
+                <label class="sub-label" for="sfxVolume">歓声・蹄の音の音量</label>
+                <div class="range-row">
+                  <input type="range" id="sfxVolume" min="0" max="150" step="5" value="100">
+                  <div class="timeline-time" id="sfxVolumeValue">100%</div>
+                </div>
+              </div>
+            </div>
+            <!-- レース中のBGM。ゲートが開いてから1着の入線まで流す。曲は競馬風(2D)とリアル(3D)で別。
+                 data-paid-feature="bgm" の付いた曲は有料、付いていない曲は無料 -->
+            <div class="field">
+              <label>レース中のBGM<span class="info-tip" tabindex="0" role="button" aria-label="レース中のBGMについて">i<span class="info-bubble">ゲートが開いてから1着がゴールするまで流れます。<p>👑の付いた曲は有料プランで使えます（試聴とプレビューは無料）。</p></span></span></label>
+              <div class="sound-row">
+                <select id="bgm2d" class="mode-classic">
+                  <option value="none" selected>なし</option>
+                  <option value="2d-pop-1">明るいポップロック 1</option>
+                  <option value="2d-pop-2">明るいポップロック 2</option>
+                  <option value="2d-gallop-1" data-paid-feature="bgm">疾走ギャロップ 1</option>
+                  <option value="2d-gallop-2" data-paid-feature="bgm">疾走ギャロップ 2</option>
+                  <option value="2d-comical-1" data-paid-feature="bgm">コミカル 1</option>
+                  <option value="2d-comical-2" data-paid-feature="bgm">コミカル 2</option>
+                </select>
+                <select id="bgm3d" class="mode-real">
+                  <option value="none" selected>なし</option>
+                  <option value="3d-epic-1">壮大 1</option>
+                  <option value="3d-epic-2" data-paid-feature="bgm">壮大 2</option>
+                  <option value="3d-orchestral-1" data-paid-feature="bgm">中継風オーケストラ 1</option>
+                  <option value="3d-orchestral-2" data-paid-feature="bgm">中継風オーケストラ 2</option>
+                  <option value="3d-hybrid-1" data-paid-feature="bgm">スポーツハイライト風 1</option>
+                  <option value="3d-hybrid-2" data-paid-feature="bgm">スポーツハイライト風 2</option>
+                </select>
+                <button type="button" class="btn-listen" id="bgmListen" data-track="sound_preview" title="BGMを試聴">▶ 試聴</button>
+              </div>
+              <div id="bgmVolumeWrap" hidden>
+                <label class="sub-label" for="bgmVolume">BGMの音量</label>
+                <div class="range-row">
+                  <input type="range" id="bgmVolume" min="0" max="150" step="5" value="100">
+                  <div class="timeline-time" id="bgmVolumeValue">100%</div>
+                </div>
+              </div>
+            </div>
+            <p class="hint" id="soundHint">音はプレビューでも流れ、保存する動画にも入ります。</p>
+          </details>
+
+          <details class="panel" open>
+            <summary>結果発表</summary>
+            <div class="field">
+              <label>掲示板タイトル</label>
+              <input type="text" id="boardTitle" value="結果発表" maxlength="16" data-i18n-value>
+            </div>
+            <div class="field">
+              <label>馬体色</label>
+              <select id="boardColor">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <!-- アイコン画像は3Dの馬に貼れないので、この項目だけ競馬風専用 -->
+            <div class="field mode-classic">
+              <label>アイコン画像</label>
+              <select id="boardImage">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>着差<span class="info-tip" tabindex="0" role="button" aria-label="着差について">i<span class="info-bubble">1つ上の馬との差を、ハナ・クビ・1馬身のような競馬の表記で掲示板に出します。</span></span></label>
+              <select id="boardMargin">
+                <option value="on" selected>表示する</option>
+                <option value="off">表示しない</option>
+              </select>
+            </div>
+            <p class="hint mode-real">リアル競馬風ではアイコン画像は使われません。設定は競馬風に戻すと残っています。</p>
+          </details>
+
+        </div>
+
+        <div class="umarace-preview">
+          <div class="stage-wrap">
+          <div class="stage">
+            <canvas id="cv" width="1280" height="720"></canvas>
+            <!-- リアル競馬風の描画先。real3d.js が読み込まれるまでは空のまま。
+                 表示の切り替えは #stage3d 自身のCSSで行う -->
+            <div id="stage3d"></div>
+            <div class="play-overlay" id="playOverlay" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="loading3d" id="loading3d" aria-live="polite">
+              <div class="spinner" aria-hidden="true"></div>
+              <div id="loading3dText">3Dの馬を読み込んでいます…</div>
+              <small>初回のみ約4MBを読み込みます。<br>2回目以降はキャッシュから開きます。</small>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- ステータスは列の高さに影響させたくないので、グリッドの2行目に置く。
+             こうすると設定パネルとプレビュー枠の高さがぴったり揃う -->
+        <div class="status" id="status">出走馬を設定して「レース開始」を押してください。</div>
+      </div>
+    </section>

@@ -31,11 +31,12 @@ feature/derby-split（作業用・ローカルのみ。worktree）
 3. イベントモード: 実装チェックリスト1〜14（lottery.js を共通部分に置き、2D・3D から同じ窓口で使う）
 4. 課金: 15〜18（並行ブランチでもよい）→ 19（確認・公開）
 
-**分割の前に決めること（未決）**
-- 分割後の URL: 今の `/horse-race-ranking-maker/` は SEO と購入導線（7日パス10件はすべて競馬ツール経由）が集まっている。どちらに残すか、もう一方を何と呼ぶか（例: `/horse-race-ranking-maker/`＝2D、`/horse-race-3d-ranking-maker/`＝3D、あるいは逆）。旧 URL のリダイレクトと、既存の保存データ（`umarace-state-v2`）の引き継ぎも決める
-- 2D・3D で保存キーを分けるか。設定（出走馬・テーマなど）をどこまで共有するか
-- 英語版（`/en/horse-race-ranking-maker/`）を2ページにどう対応させるか
-
+**分割の決定事項と進み具合（2026-12-11）**
+- 決定: **3D が現 URL**（`/horse-race-ranking-maker/`。SEO・購入導線を引き継ぐ）、**2D は新 URL**（`/horse-race-2d-ranking-maker/`）。英語版も同じ2ページ構成（`/en/…`）
+- 保存: **出走馬は2D・3Dで共有**（`umarace-state-v2` の `entries`。別タブの変更は `storage` イベントで反映）。設定は3Dが `umarace-state-v2`、2Dが `umarace-2d-state-v1`（初回だけ v2 の設定を写し取る。以後は独立）。「初期状態に戻す」は両方消す
+- 旧 URL の `?mode=classic` / `?mode=real` は、違うほうのページなら移動する
+- **分割（1段階目）は実装済み・localhost で確認済み（未コミット）**: ツールの正は `src/derby-tool/`、2D/3D × 日英の4ページに埋め込み。`routes.mjs`・`ui.mjs`・`shared/analytics.js`・`analytics/fetch-reports.mjs`（tool_name は両方 `horse_race`、違いは `tool_mode`）・`legacy-tool.mjs` を更新
+- 未対応・次に決めること: 分割の公開時の更新履歴（日英）／トップ・料金・ブログの「格付けダービー」リンク先（いまは3Dページ）／旧ブログ記事の「ツール上部のボタンで切り替え」の文言／2D の常連が3Dのページに来たときの案内
 ---
 
 ## 背景

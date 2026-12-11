@@ -1,0 +1,804 @@
+    /* 共有デザイントークン（tokens.cssが読み込めない環境向けのフォールバックを含む定義） */
+    :root {
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+      --app-bg: #FFFFFF;
+      --panel-bg: #FFFFFF;
+      --panel-surface: #F7F8FA;
+      --panel-surface-2: #F2F3F5;
+      --panel-border: #ECEDEF;
+      --panel-border-soft: #F1F2F4;
+      --text-strong: #1A1B1E;
+      --text-main: #3C4149;
+      --text-muted: #8A8F98;
+      --input-bg: #FFFFFF;
+      --accent: #6E62F0;
+      --accent-strong: #5B4FE0;
+      --accent-soft: rgba(110,98,240,0.10);
+      --btn-bg: #E7E9ED;
+      --btn-bg-hover: #DCDFE4;
+      --btn-border: #D7DAE0;
+      --success: #3FB37F;
+      --danger: #E5484D;
+      --shadow-deep: 0 1px 2px rgba(16,18,22,0.05);
+      --shadow-soft: 0 1px 2px rgba(16,18,22,0.05);
+      --shadow-pop: 0 8px 28px rgba(16,18,22,0.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: var(--app-bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* ヘッダ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--panel-border);
+      box-shadow: 0 2px 8px rgba(16, 18, 22, 0.02);
+      transition: background 0.3s ease;
+    }
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-strong);
+      letter-spacing: 0.2px;
+      text-decoration: none;
+    }
+    .brand img {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+    .brand .dot { color: var(--accent); }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: color .2s ease, background-color .2s ease;
+    }
+    .nav-link:hover {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .nav-link.is-active {
+      color: var(--accent-strong);
+      background-color: var(--accent-soft);
+    }
+
+    @media (max-width: 768px) {
+      .site-header-inner {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 16px;
+      }
+      .site-nav {
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+        justify-content: flex-start;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .site-nav::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-link {
+        padding: 6px 12px;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Hero */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    .hero-badges .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hero { padding: 64px 0 48px; text-align: center; }
+    .hero h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.25; margin: 0 0 18px; color: var(--text-strong); font-weight: 800; letter-spacing: -0.5px; }
+    .hero p.lead { font-size: clamp(15px, 2vw, 18px); color: var(--text-muted); max-width: 640px; margin: 0 auto 30px; }
+    .btn-primary { display: inline-block; padding: 15px 30px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--shadow-pop); transition: background .15s ease, transform .15s ease; }
+    .btn-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
+    .hero .sub-note { display: block; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+
+    /* セクション共通 */
+    section { padding: 56px 0; }
+    .section-title { text-align: center; font-size: clamp(22px, 3vw, 30px); color: var(--text-strong); font-weight: 800; margin: 0 0 8px; }
+    .section-sub { text-align: center; color: var(--text-muted); margin: 0 0 40px; }
+
+    /* 特長グリッド */
+    /* カードは6枚。3列×2行に固定して、割り切れない端数が出ないようにする */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+    .feature-card { background: var(--panel-surface); border: 1px solid var(--panel-border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow-soft); }
+    .feature-card .ico { font-size: 26px; margin-bottom: 12px; }
+    .feature-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--text-strong); font-weight: 700; }
+    .feature-card p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    /* 使い方ステップ */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .step { position: relative; background: var(--app-bg); border: 1px solid var(--panel-border); border-radius: 14px; padding: 28px 24px 24px; }
+    .step .num { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-weight: 800; font-size: 15px; margin-bottom: 14px; }
+    .step h3 { margin: 0 0 8px; font-size: 16px; color: var(--text-strong); font-weight: 700; }
+    .step p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    /* 解説記事への導線 */
+    .guide-link { display: block; max-width: 640px; margin: 28px auto 0; padding: 18px 22px; background: var(--panel-surface); border: 1px solid var(--panel-border); border-left: 5px solid var(--accent); border-radius: 12px; text-decoration: none; box-shadow: var(--shadow-soft); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .guide-link:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-1px); }
+    .guide-link .label { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--accent-strong); background: var(--accent-soft); border-radius: 6px; padding: 3px 8px; margin-bottom: 10px; }
+    .guide-link .ttl { display: block; font-size: 15px; font-weight: 700; color: var(--text-strong); line-height: 1.6; }
+    .guide-link .more { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--accent); }
+    .guide-link .desc { display: block; font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; }
+
+    /* 末尾CTA */
+    .cta-band { background: var(--panel-surface); border-top: 1px solid var(--panel-border); border-bottom: 1px solid var(--panel-border); text-align: center; }
+    .cta-band h2 { font-size: clamp(22px, 3vw, 28px); color: var(--text-strong); margin: 0 0 22px; font-weight: 800; }
+
+    /* ユースケース */
+    .use-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .use-case-card {
+      background: var(--panel-surface); border: 1px solid var(--panel-border);
+      border-radius: 14px; padding: 24px; text-align: left;
+    }
+    .use-case-card .tag {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent-strong);
+      font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    .use-case-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--text-strong); font-weight: 700; }
+    .use-case-card p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    /* 更新履歴セクション */
+    .update-history {
+      background: var(--app-bg);
+      border-top: 1px solid var(--panel-border);
+      padding: 56px 0;
+    }
+    .update-history .section-title {
+      margin-bottom: 32px;
+    }
+    .update-list-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .update-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+    }
+    .update-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--panel-border-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .update-item:first-child {
+      border-top: 1px solid var(--panel-border-soft);
+    }
+    .update-item.is-hidden {
+      display: none;
+    }
+    .badge-new {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .update-date {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+      width: 90px;
+    }
+    .update-content {
+      color: var(--text-main);
+      flex-grow: 1;
+    }
+    @media (max-width: 600px) {
+      .update-item {
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 0;
+      }
+      .update-date {
+        width: auto;
+      }
+      .badge-new {
+        margin-top: 0;
+      }
+      .update-history {
+        padding: 40px 0;
+      }
+    }
+
+    /* フッタ */
+    footer.site-footer { padding: 32px 0; color: var(--text-muted); font-size: 13px; }
+    .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; }
+    .site-footer nav a { color: var(--text-muted); text-decoration: none; margin-left: 18px; }
+    .site-footer nav a:hover { color: var(--text-main); }
+
+    @media (max-width: 600px) {
+      .hero { padding: 44px 0 34px; }
+      section { padding: 40px 0; }
+    }
+
+    /* FAQセクション */
+    .faq {
+      background: var(--panel-surface);
+      padding: 80px 0;
+      border-top: 1px solid var(--panel-border);
+    }
+    .faq .section-title {
+      margin-bottom: 48px;
+    }
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .faq-item {
+      background: var(--app-bg);
+      border: 1px solid var(--panel-border-soft);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .faq-item[open] {
+      border-color: var(--accent-light, #c7c2fa);
+    }
+    .faq-q {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 24px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      position: relative;
+    }
+    .faq-q::-webkit-details-marker {
+      display: none;
+    }
+    .faq-q::before {
+      content: "Q";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .faq-q::after {
+      content: "";
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%) rotate(0deg);
+      width: 10px;
+      height: 6px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238A94A6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
+      background-size: contain;
+      transition: transform 0.2s ease;
+    }
+    .faq-item[open] .faq-q::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+    .faq-a {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-main);
+      padding: 0 24px 24px 60px;
+      border-top: 1px solid var(--panel-border-soft);
+      padding-top: 16px;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .faq-a a {
+      color: var(--accent-strong);
+      text-decoration: underline;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .faq {
+        padding: 40px 0;
+      }
+      .faq .section-title {
+        margin-bottom: 32px;
+      }
+      .faq-item {
+        border-radius: 8px;
+      }
+      .faq-q {
+        font-size: 15px;
+        padding: 16px;
+        padding-right: 40px;
+      }
+      .faq-q::after {
+        right: 16px;
+      }
+      .faq-a {
+        padding: 0 16px 16px;
+        padding-top: 12px;
+      }
+    }
+
+    /* ================= 格付けダービー ツール本体 ================= */
+    /* 競馬中継の雰囲気を出すためツールセクションだけ専用のダーク配色を使う */
+    .umarace{
+      --turf:#2e7d46;
+      --turf-dark:#1f5c31;
+      --dirt:#8a6a45;
+      --night:#14241b;
+      --panel:#f6f3ec;
+      --ink:#22271f;
+      --gold:#c9a227;
+      --red:#b3402e;
+      --line:#d9d2c2;
+      font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+      background:var(--night);
+      color:var(--ink);
+      line-height:1.5;
+      padding:0;
+    }
+    .umarace-head{
+      background:linear-gradient(180deg,#0f1d14,#14241b);
+      color:#f2ecd9;
+      padding:18px 24px 14px;
+      border-bottom:3px solid var(--gold);
+      display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    }
+    .umarace-head h2{
+      font-size:22px;letter-spacing:.14em;font-weight:800;margin:0;
+    }
+    .umarace-head h2 span{color:var(--gold)}
+    .umarace-head p{font-size:12px;opacity:.75;letter-spacing:.05em;margin:0}
+    /* ツール切替。2つのエンジンは見た目も重さも別物なので、
+       見出しの中の一番目に付く場所に置いて今どちらなのかを常に示す */
+    .tool-switch{
+      display:flex;gap:4px;padding:4px;
+      background:rgba(0,0,0,.35);border:1px solid #2c4033;border-radius:999px;
+    }
+    .tool-switch a{
+      display:flex;align-items:center;gap:6px;
+      border:none;background:none;cursor:pointer;text-decoration:none;
+      color:#9db3a6;font:inherit;font-size:12.5px;font-weight:700;
+      letter-spacing:.06em;padding:7px 15px;border-radius:999px;
+      transition:background .18s ease,color .18s ease;
+    }
+    .tool-switch a:hover{color:#f2ecd9}
+    .tool-switch a[aria-current="page"]{background:var(--gold);color:#1a1408}
+    .tool-switch a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .tool-switch .tag3d{
+      font-size:9.5px;letter-spacing:.1em;padding:1px 5px;border-radius:4px;
+      background:rgba(255,255,255,.16);color:inherit;
+    }
+    .tool-switch a[aria-current="page"] .tag3d{background:rgba(0,0,0,.22)}
+    /* 初回案内の位置の基準。案内がツール本体の上に乗るよう重ね順も上げる */
+    .tool-switch-wrap{margin-left:auto;position:relative;z-index:70}
+    @media(max-width:600px){
+      .tool-switch-wrap{margin-left:0;width:100%}
+      .tool-switch{width:100%}
+      .tool-switch a{flex:1;justify-content:center;padding:9px 8px}
+    }
+    /* モード別の出し分け。DOMは常に両方あり、表示だけ切り替える */
+    .umarace[data-tool-mode="classic"] .mode-real{display:none}
+    .umarace[data-tool-mode="real"] .mode-classic{display:none}
+    /* テーマ選び(競馬風)。サムネイルは本番と同じ描画関数で高解像度に描く */
+    .theme-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .theme-card{display:flex;flex-direction:column;gap:5px;padding:5px;border:1.5px solid rgba(0,0,0,.12);border-radius:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+    .theme-card:hover{border-color:rgba(0,0,0,.3)}
+    .theme-card[aria-checked="true"]{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}
+    .theme-card:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
+    .theme-thumb{display:block;width:100%;aspect-ratio:3/2;border-radius:5px}
+    .theme-name{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.3}
+    .theme-badge{flex:none;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#c0262b;color:#fff}
+    /* ツールの高さを固定し、設定列だけをスクロールさせる。
+       ページ全体が出走馬の頭数ぶん伸びてしまうのを防ぎ、
+       プレビューを常に同じ位置・同じ大きさで見せるための構成 */
+    .umarace{--tool-h:clamp(540px, calc(100vh - 150px), 760px)}
+    .umarace-grid{
+      max-width:1200px;margin:0 auto;padding:20px 24px 40px;
+      display:grid;grid-template-columns:360px 1fr;gap:12px 18px;
+      /* 1行目=設定パネルとプレビュー(同じ高さ) / 2行目=ステータス */
+      grid-template-rows:var(--tool-h) auto;
+    }
+    .umarace-grid .status{grid-column:1/-1}
+    /* 子要素の固有幅でグリッド列が広がるのを防ぐ(スマホの横はみ出し対策) */
+    .umarace-grid>div{min-width:0}
+    /* 設定列。入り切らない分はここだけがスクロールする */
+    .umarace-side{
+      overflow-y:auto;overscroll-behavior:contain;min-height:0;
+      padding-right:6px;
+      scrollbar-width:thin;scrollbar-color:#6b6450 transparent;
+    }
+    .umarace-side::-webkit-scrollbar{width:8px}
+    .umarace-side::-webkit-scrollbar-thumb{background:#6b6450;border-radius:4px}
+    .umarace-side::-webkit-scrollbar-track{background:transparent}
+    /* プレビュー列。枠は列の高さいっぱい = 設定パネルと同じ高さ */
+    .umarace-preview{min-width:0;min-height:0;height:100%}
+    .umarace .stage-wrap{height:100%;min-height:0}
+    @media(max-width:900px){
+      /* 縦積み。高さの固定もスクロールもやめて、ページ本来の流れに戻す */
+      .umarace{--tool-h:auto}
+      .umarace-grid{grid-template-columns:1fr;grid-template-rows:none;padding-bottom:40px}
+      .umarace-side{overflow:visible;padding-right:0}
+      /* スマホではプレビュー→ステータス→設定の順に見せる */
+      .umarace-preview{order:-2;height:auto}
+      .umarace-grid .status{order:-1}
+      .umarace .stage-wrap{height:auto}
+    }
+    @media(max-width:600px){
+      .umarace-grid{padding:14px 10px 40px;gap:14px}
+      .umarace .panel{padding:12px}
+      .umarace-head{padding:14px 14px 10px;gap:8px}
+      .umarace-head h2{font-size:18px}
+      .umarace .entry{gap:4px}
+    }
+    .umarace .panel{
+      background:var(--panel);
+      border-radius:10px;
+      padding:16px;
+      box-shadow:0 4px 18px rgba(0,0,0,.35);
+    }
+    /* パネル同士の間隔。.mode-real などで隠れたパネルは数えない */
+    .umarace .umarace-side>.panel+.panel{margin-top:8px}
+    /* 再生・保存パネル: ボタンの下のタイムラインを少し離す */
+    .umarace .panel>.btn+.field{margin-top:14px}
+    .umarace .panel h3{
+      font-size:13px;letter-spacing:.18em;color:#5c5540;font-weight:700;
+      border-bottom:2px solid var(--line);padding-bottom:8px;margin:0 0 12px;
+    }
+    .umarace details.panel summary{
+      font-size:13px;letter-spacing:.18em;color:#5c5540;font-weight:700;
+      padding:0;margin:0;cursor:pointer;list-style:none;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .umarace details.panel summary::-webkit-details-marker{display:none}
+    .umarace details.panel summary::after{
+      content:"▸";font-size:12px;color:#8a8060;transition:transform .2s;
+    }
+    /* 閉じているときは余白も線もなし(文字がパネルの上下中央に来る)。開いたときだけ付ける */
+    .umarace details.panel[open] summary{
+      padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:12px;
+    }
+    .umarace details.panel[open] summary::after{transform:rotate(90deg)}
+    .umarace #timeline{width:100%;accent-color:var(--gold);cursor:pointer}
+    .umarace #timeline:disabled{cursor:default;opacity:.5}
+    .umarace .timeline-time{font-size:11px;color:#8a8060;text-align:right;margin-top:2px}
+    /* 設定のスライダー: 値(%)をスライダーの右に並べて、縦に場所を取らないようにする */
+    .umarace .range-row{display:flex;align-items:center;gap:10px}
+    .umarace .range-row input[type=range]{flex:1;min-width:0;margin:0}
+    .umarace .range-row .timeline-time{flex:none;min-width:3.2em;margin-top:0}
+    /* 並べ替えの判定は行の offsetTop 基準なので、基準点(offsetParent)をこの箱に固定する。
+       positionを外すと offsetTop がページ全体からの距離になり、入れ替え先の計算が壊れる */
+    .umarace #entries{position:relative}
+    /* 16頭ぶんが縦に伸びすぎないよう、1行1頭で高さを詰めている。
+       名前欄は狭くなるが、入力中は name-editing で他の操作要素を隠して広がる */
+    .umarace .entry{
+      display:flex;align-items:center;gap:5px;
+      background:#fff;border:1px solid var(--line);border-radius:7px;
+      padding:4px 6px;margin-bottom:5px;
+      transition:transform .15s ease;
+    }
+    .umarace .entry .rank{
+      width:24px;height:24px;border-radius:5px;flex:none;
+      background:var(--ink);color:#ffe9a8;font-weight:800;font-size:12px;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .umarace .entry input[type=text]{
+      flex:1;min-width:0;border:none;border-bottom:1px solid var(--line);
+      /* 16px未満にするとiOSでフォーカス時にズームするので下げない */
+      font-size:16px;padding:2px 2px;background:transparent;
+    }
+    .umarace .entry input[type=text]:focus{outline:none;border-bottom-color:var(--gold)}
+    /* 名前入力中は他の操作要素を隠して入力欄を行幅いっぱいに広げる */
+    .umarace .entry.name-editing .avatar,
+    .umarace .entry.name-editing input[type=color],
+    .umarace .entry.name-editing select.gate,
+    .umarace .entry.name-editing button.del{display:none}
+    .umarace .entry input[type=color]{
+      width:26px;height:26px;border:none;background:none;cursor:pointer;flex:none;padding:0;
+    }
+    .umarace .entry .avatar{
+      width:28px;height:28px;border-radius:50%;flex:none;cursor:pointer;
+      background:#e8e2d2 center/cover no-repeat;
+      border:1px solid var(--line);
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;color:#a09878;
+      overflow:hidden;
+    }
+    .umarace .entry .grip{
+      cursor:grab;color:#b8b09a;font-size:15px;flex:none;user-select:none;
+      padding:9px 3px;margin:-7px -2px -7px -4px;
+      touch-action:none;
+    }
+    .umarace .entry.dragging{
+      border-color:var(--gold);
+      box-shadow:0 6px 18px rgba(0,0,0,.18);
+      transform:scale(1.02);
+      position:relative;z-index:5;
+      transition:none;
+      cursor:grabbing;
+    }
+    .umarace .entry.dragging .grip{cursor:grabbing}
+    body.umarace-grabbing,body.umarace-grabbing *{cursor:grabbing!important}
+    .umarace .entry select.gate{
+      flex:none;width:42px;border:1px solid var(--line);border-radius:5px;
+      font-size:11px;padding:5px 1px;background:#faf8f2;color:#5c5540;
+      text-align:center;
+    }
+    .umarace .entry button.del{
+      border:none;background:none;color:#b0a890;font-size:14px;cursor:pointer;flex:none;
+      padding:9px 3px;margin:-7px -2px;
+    }
+    .umarace .entry button.del:hover,.umarace .entry button.del:active{color:var(--red)}
+    .umarace .entry button.del:disabled{color:#dcd6c6;cursor:default}
+    /* 出走馬リストは2つのツールで共通。片方でしか使わない項目もDOMは常に作っておき、
+       表示だけ data-tool-mode で切り替える。こうすると値がモードをまたいでも残る */
+    .umarace .entry select.style{display:none}
+    /* リアル競馬風だけ行に脚質が増える。2段にすると16頭でリストが倍の高さに
+       なってしまうので、1行のまま各要素を詰めて収める */
+    .umarace[data-tool-mode="real"] .entry select.style{
+      /* 「大逃げ」の3文字と▼が窮屈にならない幅 */
+      display:block;flex:none;width:60px;border:1px solid var(--line);border-radius:5px;
+      font-size:11px;padding:5px 1px;background:#faf8f2;color:#5c5540;
+    }
+    .umarace[data-tool-mode="real"] .entry.name-editing select.style{display:none}
+    /* アイコン画像は3Dの馬には貼れないので、リアルでは隠す(値は消さない) */
+    .umarace[data-tool-mode="real"] .entry .avatar{display:none}
+    /* 毛色4択。リアル競馬風で毛色パターンが「リアル」のときだけ、
+       自由な色ピッカーの代わりに出す。実在の毛色テクスチャは4種しかなく、
+       自由色を出すと「選べない色」を選ばせることになるため。
+       文字は透明にしてネイティブのメニュー側で読ませ、枠自体を色見本に使う */
+    .umarace .entry select.coat{display:none}
+    .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry select.coat{
+      display:block;width:26px;height:26px;flex:none;padding:0;
+      border:1px solid var(--line);border-radius:6px;cursor:pointer;
+      color:transparent;text-shadow:none;
+      -webkit-appearance:none;appearance:none;
+      /* 押せば選べることを示す▼。灰色は芦毛(白)にも青毛(黒)にも乗る */
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z' fill='%23909090'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 3px bottom 3px;
+    }
+    .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry input[type=color]{display:none}
+    .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry.name-editing select.coat{display:none}
+    /* タッチ端末だけ行を少し戻す。マウスより狙いが粗いので、
+       掴む(⠿)・消す(✕)が押せる高さを確保する。デスクトップは詰めたまま */
+    @media (pointer: coarse){
+      .umarace .entry{padding:7px 6px;gap:6px}
+      .umarace .entry .grip{font-size:18px;padding:11px 5px;margin:-9px -3px -9px -5px}
+      .umarace .entry .rank{width:28px;height:28px;font-size:13px}
+      .umarace .entry .avatar{width:32px;height:32px;font-size:13px}
+      .umarace .entry input[type=color],
+      .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry select.coat{width:30px;height:30px}
+      .umarace .entry select.gate,
+      .umarace[data-tool-mode="real"] .entry select.style{padding:8px 1px}
+      .umarace .entry button.del{font-size:16px;padding:11px 5px;margin:-9px -3px}
+    }
+    .umarace .hint{font-size:11px;color:#8a836c;line-height:1.6;margin:6px 0 0}
+    /* 見出し横のiマーク: ホバー/フォーカスで説明を表示 */
+    .umarace .info-tip{
+      position:relative;display:inline-flex;align-items:center;justify-content:center;
+      width:15px;height:15px;margin-left:6px;vertical-align:middle;
+      border:1px solid #8a836c;border-radius:50%;
+      font-size:10px;font-weight:700;font-style:italic;font-family:Georgia,serif;
+      letter-spacing:0;color:#8a836c;cursor:help;
+    }
+    .umarace .info-tip:hover,.umarace .info-tip:focus{color:var(--gold);border-color:var(--gold);outline:none}
+    /* 設定列は overflow-y:auto なので横方向も切り取られる(overflow-x が visible のままに
+       できないため)。吹き出しは position:fixed にして枠の外へ出し、
+       位置は placeInfoBubble() が「i」に合わせて毎回計算する */
+    .umarace .info-tip .info-bubble{
+      display:none;position:fixed;top:0;left:0;z-index:60;
+      width:min(280px,calc(100vw - 24px));padding:10px 12px;
+      background:#2e2a20;color:#f0ead2;border:1px solid var(--gold);border-radius:8px;
+      font-size:11px;font-weight:400;font-style:normal;letter-spacing:.02em;line-height:1.7;
+      font-family:inherit;text-align:left;
+      /* 親のラベルが white-space:nowrap のことがあるので必ず打ち消す。
+         継承したままだと文章が一行のまま吹き出しからはみ出す */
+      white-space:normal;overflow-wrap:anywhere;
+      box-shadow:0 6px 18px rgba(0,0,0,.35);
+      cursor:auto;
+    }
+    /* 三角は「i」の真下に来るよう、JSが --arrow-x を入れる */
+    .umarace .info-tip .info-bubble::before{
+      content:"";position:absolute;top:-5px;left:var(--arrow-x,13px);margin-left:-4px;
+      width:8px;height:8px;background:#2e2a20;
+      border-left:1px solid var(--gold);border-top:1px solid var(--gold);
+      transform:rotate(45deg);
+    }
+    /* 上に出す場合は三角も下向きにする */
+    .umarace .info-tip .info-bubble.above::before{
+      top:auto;bottom:-5px;
+      border:none;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);
+    }
+    .umarace .info-tip:hover .info-bubble,
+    .umarace .info-tip:focus .info-bubble{display:block}
+    /* 説明はパッと見で拾えるよう「見出し語+説明」の段組みにする。
+       bを行頭のラベルとして立てると、選択肢ごとの違いが一目で追える */
+    .umarace .info-bubble b{display:block;margin-top:8px;color:var(--gold);font-weight:700}
+    .umarace .info-bubble>b:first-child{margin-top:0}
+    .umarace .info-bubble p{margin:8px 0 0}
+    .umarace .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      border:none;border-radius:8px;cursor:pointer;
+      font-weight:700;letter-spacing:.06em;
+      transition:transform .08s,opacity .15s;
+    }
+    .umarace .btn:active{transform:translateY(1px)}
+    .umarace .btn-add{
+      width:100%;padding:9px;font-size:13px;
+      background:#fff;border:2px dashed #c4bca4;color:#7a7258;
+    }
+    .umarace .btn-start{
+      width:100%;padding:13px;font-size:16px;margin-top:14px;
+      background:linear-gradient(180deg,#d8b842,var(--gold));color:#241d05;
+    }
+    .umarace .btn-secondary{
+      width:100%;padding:11px;font-size:14px;margin-top:8px;
+      background:var(--ink);color:#f2ecd9;
+    }
+    .umarace .btn:disabled{opacity:.45;cursor:not-allowed}
+    /* サウンド: ファンファーレの選択と試聴ボタンを1行に */
+    .umarace .sub-label{display:block;margin:10px 0 4px;font-size:11.5px;opacity:.78}
+    .umarace .sound-row{display:flex;gap:6px;align-items:stretch}
+    .umarace .sound-row select{flex:1;min-width:0}
+    .umarace .btn-listen{
+      flex:none;padding:0 12px;border:1px solid var(--line);border-radius:6px;
+      background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+    }
+    .umarace .btn-listen.playing{background:var(--ink);color:#f2ecd9;border-color:var(--ink)}
+    .umarace .field{margin-bottom:12px}
+    /* 出走馬リストの直前に置く設定。縦を食わないようラベルと入力を1行に並べる */
+    .umarace .field-inline{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .umarace .field-inline label{margin-bottom:0;flex:none;white-space:nowrap}
+    .umarace .field-inline select{flex:1;min-width:0;padding:6px 8px;font-size:14px}
+    .umarace .field label{font-size:12px;color:#5c5540;display:block;margin-bottom:4px;letter-spacing:.05em}
+    .umarace .field select,.umarace .field input[type=text]{
+      width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;
+      font-size:16px;background:#fff;color:var(--ink);
+    }
+    /* 既定(縦積み時)は幅基準。枠そのものが比率を持つ。
+       --cap は縦長を横に伸ばしすぎないための幅の上限 */
+    .umarace .stage{
+      position:relative;border-radius:10px;overflow:hidden;
+      box-shadow:0 6px 24px rgba(0,0,0,.5);
+      background:#000;
+      --cap:9999px;
+      aspect-ratio:16/9;
+      width:100%;max-width:var(--cap);
+      margin:0 auto;
+    }
+    .umarace .stage[data-aspect="3:4"]{aspect-ratio:3/4; --cap:420px}
+    .umarace .stage[data-aspect="9:16"]{aspect-ratio:9/16;--cap:330px}
+    .umarace .stage[data-aspect="1:1"]{aspect-ratio:1/1;  --cap:520px}
+    .umarace canvas{display:block;width:100%;height:100%}
+    /* 2カラム(高さ固定)では、プレビュー枠を設定パネルと同じ高さの箱に固定し、
+       比率の違いは中の映像を収めて余りを黒で埋めることで吸収する。
+       枠自体に比率を持たせると、比率ごとに枠の高さが変わってしまうため */
+    @media(min-width:901px){
+      .umarace .stage{
+        width:100%;height:100%;
+        aspect-ratio:auto;max-width:none;
+        display:flex;align-items:center;justify-content:center;
+      }
+      /* キャンバスは内部解像度どおりの比率を保ったまま、枠に収まるまで縮む */
+      .umarace canvas{width:auto;height:auto;max-width:100%;max-height:100%}
+    }
+    /* リアル競馬風の描画先。ステージ側で既に比率が決まっているので、
+       real3d.js のレターボックスは実質そのまま填まる。
+       id セレクタは .mode-real の一括非表示より強いので、
+       表示・非表示はこの2行で明示的に決める(競馬風のときは2Dキャンバスを覆わせない) */
+    .umarace #stage3d{position:absolute;inset:0;display:none;
+      align-items:center;justify-content:center;background:#000}
+    .umarace[data-tool-mode="real"] #stage3d{display:flex}
+    .umarace #stage3d .r3d-stage{position:relative}
+    .umarace #stage3d .r3d-stage canvas{display:block;width:100%;height:100%}
+    /* 3D読み込み中の表示。4MBのモデルを落とすので必ず進捗を出す */
+    .umarace .stage .loading3d{
+      position:absolute;inset:0;display:none;
+      flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      background:rgba(6,12,9,.88);color:#dfe9e2;font-size:13px;letter-spacing:.06em;
+      text-align:center;padding:20px;
+    }
+    .umarace .stage .loading3d.visible{display:flex}
+    .umarace .stage .loading3d .spinner{
+      width:34px;height:34px;border-radius:50%;
+      border:3px solid rgba(227,179,76,.25);border-top-color:var(--gold);
+      animation:spin3d .9s linear infinite;
+    }
+    @keyframes spin3d{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.umarace .stage .loading3d .spinner{animation-duration:2.4s}}
+    .umarace .stage .loading3d small{font-size:11px;opacity:.7;line-height:1.7}
+    .umarace .stage .overlay-note{
+      position:absolute;inset:auto 10px 10px auto;
+      font-size:11px;color:rgba(255,255,255,.65);
+      background:rgba(0,0,0,.35);padding:4px 8px;border-radius:4px;
+      pointer-events:none;
+    }
+    .umarace .stage .play-overlay{
+      position:absolute;inset:0;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.35);
+      opacity:0;visibility:hidden;
+      transition:opacity .2s ease,visibility .2s ease;
+      pointer-events:none;
+    }
+    .umarace .stage .play-overlay.visible{opacity:1;visibility:visible}
+    .umarace .stage .play-overlay svg{
+      width:72px;height:72px;
+      fill:rgba(255,255,255,.75);
+      filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));
+    }
+    .umarace .status{
+      margin-top:10px;font-size:12px;color:#c9c2ad;letter-spacing:.05em;min-height:18px;
+    }

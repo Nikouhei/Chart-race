@@ -53,7 +53,7 @@
     [/^\/pie-chart-race(\/|$)/, "pie_chart_race"],
     [/^\/stock-race\/app-bar(\/|$)/, "stock_race_bar"],
     [/^\/stock-race(\/|$)/, "stock_race_line"],
-    [/^\/horse-race-ranking-maker(\/|$)/, "horse_race"],
+    [/^\/horse-race(-2d)?-ranking-maker(\/|$)/, "horse_race"],   // 2D・3D は別ページだが同じツール（違いは tool_mode）
     [/^\/ranking-video-maker(\/|$)/, "ranking_video"],
     [/^\/tournament-bracket-animator(\/|$)/, "tournament_bracket"],
     [/^\/amidakuji-maker(\/|$)/, "amidakuji"]

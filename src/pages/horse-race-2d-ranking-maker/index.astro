@@ -1,0 +1,313 @@
+---
+// 競馬風（2D）の格付けダービー（日本語）— /horse-race-2d-ranking-maker/
+// 2026-12 に、1ページ内のタブだった 2D と 3D を別ページに分けた。
+//   ・3D … /horse-race-ranking-maker/（元の URL。SEO・購入導線を引き継ぐ）
+//   ・2D … /horse-race-2d-ranking-maker/
+// ★ツール部分（見た目・設定パネル・スクリプト）は2ページと英語版で共通。正は src/derby-tool/（tool.css・tool.html・tool.js）で、
+//   build/legacy-tool.mjs の horseRaceParts() が各ページへ埋め込む。ツールを直すときはそこだけ直せばよい。
+//   新しい日本語の文言は shared/i18n/en/horse-race.js にも足す。
+// このファイルに書くのは LP（ヒーロー・特長・使い方・FAQ・更新履歴）だけ。
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { iconSvg } from '../../i18n/icons.mjs';
+import { horseRaceParts } from '../../../build/legacy-tool.mjs';
+const locale = 'ja';
+/* 音まわり(ファンファーレ・歓声・蹄の音)を使えるようにするか。有料プランの公開に合わせて有効にした(2026-11)。
+   書き出しでは有料機能(shared/export-plan.js の derby_fanfare / derby_sound / bgm)として判定する。
+   false にすると、選択肢だけ出して選べなくする(「（準備中）」の表示)。
+   ★ツール部分には Astro の式を書けない(スクリプトが head のメタタグで読む)ので、メタタグで渡す */
+const soundReady = true;
+const { css, toolHtml, script } = horseRaceParts(locale, 'classic');
+---
+<BaseLayout
+  pageId="horse-race-2d"
+  title={"競馬風ランキング動画メーカー無料｜格付けダービー2D（軽快な競馬風）"}
+  description={"順位を決めて走らせるだけで、競馬中継風のランキング発表動画を無料で作成。ページを開いてすぐ使える軽快な2Dの「競馬風」。最大16頭・展開は毎回ランダム、でも結果は指定どおり。テーマ切り替え、MP4／WebMで動画保存、インストール不要。"}
+  ogTitle={"競馬風ランキング動画メーカー無料｜格付けダービー2D（軽快な競馬風）"}
+  ogDescription={"順位を決めて走らせるだけで、競馬中継風のランキング発表動画を無料作成。すぐ使える軽快な2Dの競馬風。インストール不要、ブラウザだけで完結。"}
+  twitterTitle={"競馬風ランキング動画メーカー無料｜格付けダービー2D（軽快な競馬風）"}
+  twitterDescription={"順位を決めて走らせるだけで、競馬中継風のランキング発表動画を無料作成。すぐ使える軽快な2Dの競馬風。インストール不要、ブラウザだけで完結。"}
+  ogType={"website"}
+  ogImage={"https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.jpg"}
+>
+  <Fragment slot="head">
+    <script is:inline src="/shared/export-plan.js?v=2026120801" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
+    <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
+    <script is:inline src="/shared/i18n.js?v=2026121102" data-i18n-bundles="common,horse-race"></script>
+    <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
+    <style is:inline set:html={css}></style>
+  <script type="application/ld+json" is:inline>
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "格付けダービー2D（競馬風ランキング動画メーカー）",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "url": "https://graphrace-studio.com/horse-race-2d-ranking-maker/",
+        "image": [
+          "https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-1x1.webp",
+          "https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-4x3.webp",
+          "https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.webp"
+        ],
+        "description": "順位を決めて走らせるだけで、競馬中継風のランキング発表動画をブラウザだけで無料作成できるツール。ページを開いてすぐ使える軽快な2Dの「競馬風」。",
+        "featureList": [
+          "最大16頭・ドラッグで最終順位を指定",
+          "テーマで見た目を変えられる軽快な2D競馬風",
+          "MP4／WebM形式での動画書き出し",
+          "16:9 / 9:16 / 3:4 のアスペクト比に対応"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "競馬風ランキング動画の作り方",
+        "description": "3ステップで競馬風ランキング動画を作成します。",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "出走馬を入力する",
+            "text": "出走馬の名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。馬体色やアイコン画像も設定できます。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "レースを設定する",
+            "text": "レース時間、展開、テーマ、画面に表示するレース名を選びます。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "レース開始・動画を保存する",
+            "text": "「レース開始」でプレビューし、気に入ったら「動画を保存」でMP4またはWebMの動画ファイルに書き出します。"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  </Fragment>
+
+  <SiteHeader pageId="horse-race-2d" locale={locale} activeId="horse-race-2d" />
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-badges">
+          <span class="badge">インストール不要</span>
+          <span class="badge">基本無料</span>
+          <span class="badge">商用利用OK</span>
+          <span class="badge">外部送信なし</span>
+          <span class="badge">すぐ開ける軽さ</span>
+        </div>
+        <h1>競馬風ランキング動画を<br>無料でカンタン作成</h1>
+        <p class="lead">順位を決めて、走らせるだけ。展開は毎回ランダムなのに、ゴールは必ず設定どおり。ページを開いてすぐ使える<strong>軽快な「競馬風」</strong>を、ブラウザだけでMP4／WebMの動画に保存できます。3DCGの馬がコースを駆ける<a href="/horse-race-ranking-maker/"><strong>「リアル競馬風（3D）」</strong></a>もあります。</p>
+      </div>
+    </section>
+
+    <!-- ================= ツール本体（src/derby-tool/ から作る） ================= -->
+    <Fragment set:html={toolHtml} />
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-title">特長</h2>
+        <p class="section-sub">必要なものはブラウザだけ。名前と順位を決めればすぐ走り出します。</p>
+        <div class="features">
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('horse')} />
+            <h3>順位を決めて走らせるだけ</h3>
+            <p>最大16頭の出走馬をドラッグで並べ替えるだけで最終順位を指定。名前・馬体色・アイコン画像も自由に設定できます。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
+            <h3>すぐ開けて軽い2D競馬風</h3>
+            <p>ページを開いてすぐ使えるイラスト表現。テーマで見た目も変えられます。3DCGの馬を走らせたいときは<a href="/horse-race-ranking-maker/">「リアル競馬風（3D）」</a>へ。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
+            <h3>展開は自由に調整できる</h3>
+            <p>道中の荒れ具合をおだやか〜大波乱の4段階で指定でき、ゴールは必ず設定した順位のまま、気に入る展開になるまで何度でも走らせられます。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('megaphone')} />
+            <h3>実況テロップと結果掲示板つき</h3>
+            <p>道中は実況テロップでレースを盛り上げ、ゴール後はレース名入りの結果掲示板を自動表示。ハナ・クビ・1馬身といった着差まで競馬の表記で出せます。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('video')} />
+            <h3>そのまま動画保存</h3>
+            <p>「動画を保存」ボタンから、スタートから結果掲示板までをMP4／WebMの動画ファイルに書き出し。1コマずつ動画にするので、端末が重くてもカクつきません。編集ソフトなしで投稿用素材が完成します。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('browser')} />
+            <h3>インストール不要</h3>
+            <p>アプリのダウンロードや会員登録なしで、ページを開けばすぐにレース動画を作り始められます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-title">格付けダービーの活用シーン例</h2>
+        <p class="section-sub">ランキング発表を「レース中継」に変えると、最後まで目が離せなくなります。</p>
+        <div class="use-cases">
+          <div class="use-case-card">
+            <span class="tag">YouTube・TikTok</span>
+            <h3>ランキング紹介動画</h3>
+            <p>「好きな◯◯ランキング」「人気投票の結果発表」などを競馬中継風に演出。結果発表までのワクワク感で視聴維持率を高められます。</p>
+          </div>
+          <div class="use-case-card">
+            <span class="tag">パーティー・レクリエーション</span>
+            <h3>催し物のミニゲーム</h3>
+            <p>問題に対し、クイズ形式で1位を発表する際の演出として最適。途中の順位変動も、盛り上がります。</p>
+          </div>
+          <div class="use-case-card">
+            <span class="tag">配信・イベント企画</span>
+            <h3>結果発表の演出</h3>
+            <p>ライブ配信の企画結果や社内イベント・オフ会の表彰などを、実況テロップ付きのレースで盛り上げながら発表できます。</p>
+          </div>
+          <div class="use-case-card">
+            <span class="tag">エンタメ・SNS投稿</span>
+            <h3>推し対決・ネタ動画</h3>
+            <p>推しキャラ対決や身内ネタの「勝手にグランプリ」など、エンタメコンテンツの素材づくりに。短時間で何本でも作れます。</p>
+          </div>
+          <div class="use-case-card">
+            <span class="tag">シミュレーション</span>
+            <h3>擬似競馬レースの作成</h3>
+            <p>架空の競走馬やIFのレースをシミュレート。自分好みの展開や対決を設定して、オリジナルの競馬レースを作成・再現できます。</p>
+          </div>
+          <div class="use-case-card">
+            <span class="tag">趣味・コミュニティ</span>
+            <h3>競馬が好きというアピールに</h3>
+            <p>SNSや競馬ファンのコミュニティで、自作のレース動画を投稿。ユニークな馬名や実況テキストを使って、競馬愛を楽しく表現できます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-title">使い方は3ステップ</h2>
+        <p class="section-sub">はじめてでも数分で競馬風ランキング動画が完成します。</p>
+        <div class="steps">
+          <div class="step">
+            <span class="num">1</span>
+            <h3>出走馬を入力</h3>
+            <p>出走馬の名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。</p>
+          </div>
+          <div class="step">
+            <span class="num">2</span>
+            <h3>表現とレースを設定</h3>
+            <p>レース時間、展開、テーマ、レース名を設定します。</p>
+          </div>
+          <div class="step">
+            <span class="num">3</span>
+            <h3>レース開始・動画を保存</h3>
+            <p>「レース開始」でプレビューし、気に入ったら「動画を保存」でMP4またはWebMの動画ファイルに書き出します。</p>
+          </div>
+        </div>
+        <a class="guide-link" href="/blog/how-to-make-horse-race-ranking-video/">
+          <span class="label">くわしい使い方ガイド</span>
+          <span class="ttl">競馬風の順位発表動画「格付けダービー」の作り方｜2D・3D両ツールの詳しい使い方</span>
+          <span class="desc">全設定項目の意味、2Dと3Dの使い分け、動画をきれいに仕上げるコツまで、実際の画面写真つきで解説しています。</span>
+          <span class="more">記事を読む →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap">
+        <h2>さっそく走らせてみましょう</h2>
+        <a class="btn-primary" href="#tool">今すぐ無料で作る</a>
+      </div>
+    </section>
+
+    <section class="faq">
+      <div class="wrap">
+        <h2 class="section-title">よくある質問</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-q">利用は無料ですか？商用利用やYouTubeでの配信に使っても問題ありませんか？</summary>
+            <div class="faq-a">はい、無料でご利用いただけます。商用利用をはじめ、YouTubeやTikTokへの動画投稿、SNSへのシェアなども自由に行っていただいて問題ありません。事前のご連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・一部のBGMは有料プランで使えます（有料プランではクレジット表記は不要です）。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">作成したレース動画を保存するにはどうすればいいですか？</summary>
+            <div class="faq-a">「動画を保存」ボタン（レースが終わったときに出る「この動画を保存」からも可）を押し、形式を選んで書き出すと、スタートから結果掲示板までの動画ファイルがダウンロードされます。iPhoneやAndroidでそのまま再生できるMP4にも対応しており、特別な録画ソフトは不要です。書き出される形式や、SNSへ投稿するときの注意点は<a href="/blog/how-to-make-horse-race-ranking-video/#step3">解説記事のSTEP3</a>で説明しています。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">「競馬風（2D）」と「リアル競馬風（3D）」は何が違いますか？設定は引き継がれますか？</summary>
+            <div class="faq-a">「競馬風」は2Dのイラスト表現で、ページを開いてすぐに使える軽量なツールです。「リアル競馬風」は3DCGの馬が実際の競馬場のようなコースを走り、カメラワークも自動で切り替わります。<strong>2つは別のページ</strong>で（<a href="/horse-race-2d-ranking-maker/">2Dの競馬風</a>・<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>）、出走馬や設定はページごとに保存されます。2Dのページを初めて開いたときだけ、それまでに保存していた出走馬と設定が引き継がれます。出走馬のアイコン画像は3Dの馬には貼れないため、リアル競馬風では使われません。読み込みの速さやカメラワークまで含めた違いは、<a href="/blog/how-to-make-horse-race-ranking-video/#s5">2Dと3Dの比較早見表</a>にまとめています。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">スマートフォンでも利用できますか？</summary>
+            <div class="faq-a">はい、スマートフォンやタブレットのブラウザからでもご利用いただけます。アプリのインストールや会員登録は一切不要です。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">スマホで動画を保存できない場合は？</summary>
+            <div class="faq-a">LINE・Instagram・X（旧Twitter）などのアプリの中でページを開いていると、アプリ内のブラウザがダウンロードを止めるため、動画を保存できないことがあります。SafariやChromeで開き直してから作成・書き出しをしてください（LINEの場合は、ツール上部に出る「Safari・Chromeで開き直す」ボタンから開けます）。iPhoneでは形式にMP4を選ぶと、保存した動画を写真アプリに入れて再生できます。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">うまく作成・プレビューできない場合は？</summary>
+            <div class="faq-a">ブラウザのキャッシュクリアや再起動をお試しください。それでも解決しない場合は、フッターにある「<a href="/about.html">このツールについて</a>」ページに記載のメールアドレスより、不具合の内容やご利用の環境（ブラウザ、OSなど）をご報告いただけますと幸いです。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="update-history">
+      <div class="wrap">
+        <h2 class="section-title">更新履歴</h2>
+        <div class="update-list-container">
+          <ul class="update-list">
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.12.06</span>
+              <span class="update-content">競馬風（2D）に「テーマ」を追加しました。クリスマステーマでは馬がトナカイになり、雪の降る夜のコースを走ります。トナカイのマフラーは馬ごとの色なので、どれがどの馬かすぐ分かります。テーマは絵付きのカードから選べ、見た目だけが変わるので展開や着順はそのままです。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.11.28</span>
+              <span class="update-content">レース中のBGMを追加しました。2D（競馬風）とリアル競馬風（3D）でそれぞれ6曲から選べ、ゲートが開いてから1着のゴールまで流れます。試聴もできます。あわせて、歓声・蹄の音の音量も調整できるようにしました。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.11.27</span>
+              <span class="update-content">設定パネルを「再生・保存」「出走馬」「レース設定」「画面・表示」「演出・サウンド」「結果発表」に整理し、見やすくしました。どのパネルも閉じられます。あわせて、馬上アイコンの大きさがスライダーを動かした時点で反映されるようにしました。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.11.21</span>
+              <span class="update-content">有料プラン（7日パス・月額・年額）を開始しました。透かしなし・1080pの書き出しとサウンドが使えます。あわせて書き出しの画質選択、ファンファーレの音量調整、出馬表の冠飾りを追加し、3Dで出走前のタイトルが描かれない不具合などを直しました。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.10.17</span>
+              <span class="update-content">格付けダービー：動画の保存をMP4にも対応しました。録画ではなく1コマずつ動画にするため、端末が重くてもカクつきません。スマホでもそのまま再生できます。レースが終わると保存を案内し、LINEなどアプリ内のブラウザで開いたときは保存できないことを先にお知らせします。</span>
+            </li>
+            <li class="update-item">
+              <span class="update-date">2026.08.02</span>
+              <span class="update-content">格付けダービー：3DCGの馬が実際の競馬場のようなコースを走る「リアル競馬風」を追加しました。従来の「競馬風」とはツール上部のボタンで切り替えられ、出走馬やレース設定はそのまま引き継がれます。</span>
+            </li>
+            <li class="update-item">
+              <span class="update-date">2026.07.18</span>
+              <span class="update-content">格付けダービー：競馬中継風のランキング発表動画を作成できる「競馬風ランキング動画メーカー」をリリースしました。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter locale={locale} crumbs={null} tagline="競馬風ランキング動画メーカー" />
+
+  <script is:inline set:html={script}></script>
+</BaseLayout>

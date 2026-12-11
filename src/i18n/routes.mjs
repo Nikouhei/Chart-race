@@ -21,7 +21,9 @@ export const PAGES = [
   { id: 'pie-chart-race', paths: { ja: '/pie-chart-race/', en: '/en/pie-chart-race/' } },
   { id: 'tournament', paths: { ja: '/tournament-bracket-animator/', en: '/en/tournament-bracket-animator/' } },
   { id: 'ranking-video', paths: { ja: '/ranking-video-maker/', en: '/en/ranking-video-maker/' } },
+  // 格付けダービーは 2D と 3D で別ページ（2026-12 に分割）。id 'horse-race' は 3D（元の URL を引き継ぐ）、'horse-race-2d' は 2D
   { id: 'horse-race', paths: { ja: '/horse-race-ranking-maker/', en: '/en/horse-race-ranking-maker/' } },
+  { id: 'horse-race-2d', paths: { ja: '/horse-race-2d-ranking-maker/', en: '/en/horse-race-2d-ranking-maker/' } },
   { id: 'amidakuji', paths: { ja: '/amidakuji-maker/' } },
 
   // ブログ・サイト情報
@@ -59,6 +61,7 @@ export const NAV_TOOLS = [
   { id: 'pie-chart-race', cat: 'graph', icon: 'pie', key: 'nav.pieChartRace', desc: 'nav.desc.pieChartRace' },
   { id: 'tournament', cat: 'ranking', icon: 'trophy', key: 'nav.tournament', desc: 'nav.desc.tournament' },
   { id: 'ranking-video', cat: 'ranking', icon: 'podium', key: 'nav.rankingVideo', desc: 'nav.desc.rankingVideo' },
+  { id: 'horse-race-2d', cat: 'ranking', icon: 'horse', key: 'nav.horseRace2d', desc: 'nav.desc.horseRace2d' },
   { id: 'horse-race', cat: 'ranking', icon: 'horse', key: 'nav.horseRace', desc: 'nav.desc.horseRace' },
   { id: 'amidakuji', cat: 'other', icon: 'ladder', key: 'nav.amidakuji', desc: 'nav.desc.amidakuji' },
 ];

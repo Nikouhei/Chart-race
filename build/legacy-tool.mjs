@@ -1,18 +1,21 @@
 /*
- * 1ページに LP とツールが同居している既存ページ（格付けダービー）から、
- * ツール部分を取り出して他言語版のページに埋め込むための部品。
+ * 格付けダービー（競馬風ランキング動画メーカー）のツール部分を、4ページ（日本語/英語 × 2D/3D）に埋め込むための部品。
  *
- * ツールの HTML・CSS・JS は日本語版（src/pages/horse-race-ranking-maker/index.astro）が正。
- * 英語版はビルドのたびにそこから作るので、ツールを直すときは日本語版だけ直せばよい。
- *   ・ツールの見た目（<style>）
- *   ・ツール本体（<section id="tool"> … </section>）… 文言はビルド時に英語へ置き換える
- *   ・ツールのスクリプト … 実行時に shared/i18n.js が文言を置き換える
- * 相対パス（assets/・vendor/・real3d.js・../shared/）は日本語版の場所を指す絶対パスに直す。
+ * ツールの HTML・CSS・JS の正（マスター）は src/derby-tool/ の3ファイル。
+ *   tool.css  … ページ全体の見た目（LP とツール）
+ *   tool.html … <section id="tool"> … </section>。{{MODE}} などの置き換え箇所がある
+ *   tool.js   … ツールのスクリプト（<script is:inline> の中身）
+ * 2D と 3D は別ページ（2D: /horse-race-2d-ranking-maker/、3D: /horse-race-ranking-maker/）。
+ * ページが違っても同じ3ファイルを使い、モードは <section id="tool" data-tool-mode> で固定する。
+ *   ・日本語ページ … そのまま
+ *   ・英語ページ  … ツール本体（HTML）の文言をビルド時に英語へ置き換える（スクリプトの文言は実行時に shared/i18n.js が置き換える）
+ * 相対パス（assets/・vendor/・real3d.js・../shared/）は /horse-race-ranking-maker/（素材の置き場）を指す絶対パスに直す。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './legacy-files.mjs';
 import { createTranslator, translateHtml } from './i18n-node.mjs';
+import { PAGES } from '../src/i18n/routes.mjs';
 
 function between(src, startRe, endStr, from = 0) {
   const m = startRe.exec(src.slice(from));
@@ -38,39 +41,51 @@ function rewriteHtmlPaths(html, base) {
     .replace(/(src|href|srcset|poster)="(?!https?:|\/|#|data:|mailto:|blob:|\$\{)([^"]+)"/g, `$1="${base}$2"`);
 }
 
-export function horseRaceParts(locale) {
+/**
+ * @param {string} locale 'ja' | 'en'
+ * @param {'classic'|'real'} mode classic=2D（競馬風）/ real=3D（リアル競馬風）
+ */
+export function horseRaceParts(locale, mode) {
+  if (mode !== 'classic' && mode !== 'real') throw new Error(`horseRaceParts: mode が不正です: ${mode}`);
   const dir = 'horse-race-ranking-maker';
-  const base = `/${dir}/`;
-  // 日本語版は Astro のページ（src/pages/horse-race-ranking-maker/index.astro）。ツール部分の HTML・CSS・JS はそのまま書かれている
-  const srcFile = path.join('src', 'pages', dir, 'index.astro');
-  const src = fs.readFileSync(path.join(ROOT, srcFile), 'utf-8');
+  const base = `/${dir}/`;   // 素材（assets/・vendor/・real3d.js）の置き場。2D のページからも同じ場所を使う
+  const toolDir = path.join(ROOT, 'src', 'derby-tool');
+  const read = (f) => fs.readFileSync(path.join(toolDir, f), 'utf-8');
 
-  const style = between(src, /<style is:inline>/, '</style>');
-  const section = between(src, /<section class="umarace" id="tool"/, '</section>');
-  const scriptTag = '<script is:inline>';
-  const scriptStart = src.indexOf(scriptTag, section ? section.end : 0);
-  const scriptEnd = src.indexOf('</script>', scriptStart);
-  if (!style || !section || scriptStart < 0 || scriptEnd < 0) {
-    throw new Error(`${srcFile} からツール部分を取り出せませんでした（構造が変わった？）`);
-  }
-  let script = src.slice(scriptStart + scriptTag.length, scriptEnd);
-  script = rewriteJsPaths(script, base);
-  // 相対パスが残っていたら、英語版では読み込めないのでビルドを止める
+  const urlOf = (id) => {
+    const p = PAGES.find((x) => x.id === id);
+    const u = p && (p.paths[locale] || p.paths.ja);
+    if (!u) throw new Error(`routes.mjs に ${id} がありません`);
+    return u;
+  };
+
+  let script = rewriteJsPaths(read('tool.js'), base);
+  // 相対パスが残っていたら、ページの場所によっては読み込めないのでビルドを止める
   const leftover = script.match(/["'`](\.\/)?(assets|vendor)\/[^"'`]*/);
   if (leftover) throw new Error(`${dir} のスクリプトに相対パスが残っています: ${leftover[0]}`);
 
-  const translate = createTranslator(locale, ['common', 'horse-race']);
-  const tool = translateHtml(rewriteHtmlPaths(section.text, base), translate);
-  if (tool.missing.length) {
-    console.warn(`[i18n] ${dir} のツール部分に訳がない文言 ${tool.missing.length} 件:`, tool.missing);
+  // ツール本体。モード・別ページへのリンクを差し込んでから、英語なら文言を置き換える
+  let html = read('tool.html')
+    .replace(/\{\{MODE\}\}/g, mode)
+    .replace(/\{\{URL_2D\}\}/g, urlOf('horse-race-2d'))
+    .replace(/\{\{URL_3D\}\}/g, urlOf('horse-race'))
+    .replace(/\{\{CUR_2D\}\}/g, mode === 'classic' ? ' aria-current="page"' : '')
+    .replace(/\{\{CUR_3D\}\}/g, mode === 'real' ? ' aria-current="page"' : '');
+  html = rewriteHtmlPaths(html, base);
+  if (locale !== 'ja') {
+    const translate = createTranslator(locale, ['common', 'horse-race']);
+    const tool = translateHtml(html, translate);
+    if (tool.missing.length) {
+      console.warn(`[i18n] ${dir} (${mode}) のツール部分に訳がない文言 ${tool.missing.length} 件:`, tool.missing);
+    }
+    html = tool.html;
   }
 
   // <style> の中の url(相対パス) も直す
-  const css = style.text
-    .replace(/^<style[^>]*>/, '').replace(/<\/style>$/, '')
+  const css = read('tool.css')
     .replace(/url\((["']?)(?!https?:|\/|data:)([^"')]+)\1\)/g, `url($1${base}$2$1)`);
 
-  return { css, toolHtml: tool.html, script };
+  return { css, toolHtml: html, script };
 }
 
 // 日本語版ページの最初の <style> を取り出す（英語版で同じ見た目を使うため）。url(相対) はそのページの場所を基準に直す

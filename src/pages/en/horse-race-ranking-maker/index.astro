@@ -1,9 +1,10 @@
 ---
 /*
- * 格付けダービー（英語版）— /en/horse-race-ranking-maker/
+ * 格付けダービー（英語版・3D）— /en/horse-race-ranking-maker/
+ *   ・2D と 3D は別ページ（2026-12 に分割）。日本語版と同じ構成で、URL は /en/ 付き
  *   ・LP の文章は英語圏向けにこのファイルに直接書く（日本語版の直訳ではない）
- *   ・ツール部分（見た目・設定パネル・スクリプト）は日本語版 horse-race-ranking-maker/index.html から
- *     ビルドのたびに取り出して使う（build/legacy-tool.mjs）。ツールを直すときは日本語版だけ直せばよい
+ *   ・ツール部分（見た目・設定パネル・スクリプト）は src/derby-tool/ の共通ファイルから
+ *     ビルドのたびに作る（build/legacy-tool.mjs）。ツールを直すときはそこだけ直せばよい
  *   ・設定パネルの文言はビルド時に、動きの中で出る文言は実行時に shared/i18n/en/horse-race.js で英語になる
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -16,17 +17,17 @@ import { horseRaceParts } from '../../../../build/legacy-tool.mjs';
 const locale = 'en';
 // 音まわりを出すかどうか。日本語版と同じ値にする（ツールのスクリプトがこのメタを読む）
 const soundReady = true;
-const { css, toolHtml, script } = horseRaceParts(locale);
+const { css, toolHtml, script } = horseRaceParts(locale, 'real');
 
-const title = 'Horse Race Ranking Video Maker | Ranking Derby (2D & 3D)';
-const description = 'Turn any ranking into a horse race video. Set the finishing order and watch horses race to your result in 2D or realistic 3D. Export MP4 or WebM.';
+const title = 'Horse Race Ranking Video Maker | Ranking Derby 3D';
+const description = 'Turn any ranking into a realistic 3D horse race video. Set the finishing order and watch CG horses race around a lifelike track to your result. Export MP4 or WebM.';
 
 const ldJson = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'SoftwareApplication',
-      name: 'Ranking Derby — Horse Race Ranking Video Maker',
+      name: 'Ranking Derby 3D — Horse Race Ranking Video Maker',
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'Web',
       url: 'https://graphrace-studio.com/en/horse-race-ranking-maker/',
@@ -36,13 +37,13 @@ const ldJson = {
         'https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.webp',
       ],
       inLanguage: 'en',
-      description: 'A browser tool that turns a ranking into a horse-race-style video. Choose between a lightweight 2D race and a realistic 3D race with CG horses.',
+      description: 'A browser tool that turns a ranking into a horse-race-style video with CG horses racing on a realistic 3D track.',
       featureList: [
         'Up to 16 horses, finishing order set by drag and drop',
-        'Switch between a 2D race and a realistic 3D race',
-        'Horses and race settings are shared between both modes',
+        'Realistic 3D race with CG horses, tracks and running styles',
+        'Automatic camera work',
         'Export as MP4 or WebM',
-        '16:9, 9:16, 3:4 and 1:1 aspect ratios',
+        '16:9, 9:16 and 1:1 aspect ratios',
       ],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
@@ -52,7 +53,7 @@ const ldJson = {
       description: 'Make a horse race ranking video in three steps.',
       step: [
         { '@type': 'HowToStep', position: 1, name: 'Add your horses', text: 'Enter up to 16 names and drag them into the finishing order you want, from 1st at the top.' },
-        { '@type': 'HowToStep', position: 2, name: 'Set up the race', text: 'Choose 2D Race or 3D Real Race, then pick the race length or track, how dramatic the race should be, and the race name.' },
+        { '@type': 'HowToStep', position: 2, name: 'Set up the race', text: 'Pick the track, how dramatic the race should be, each horse’s running style and the race name.' },
         { '@type': 'HowToStep', position: 3, name: 'Run it and save the video', text: 'Press “Start race” to preview. When you like it, press “Save video” to export an MP4 or WebM file.' },
       ],
     },
@@ -66,7 +67,7 @@ const ldJson = {
     <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
     <!-- 表示言語（URL の /en/ から英語と判定） -->
-    <script is:inline src="/shared/i18n.js?v=2026120903" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026121102" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
     <style is:inline set:html={css}></style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ldJson)}></script>
@@ -82,10 +83,10 @@ const ldJson = {
           <span class="badge">No sign-up</span>
           <span class="badge">Commercial use OK</span>
           <span class="badge">Runs in your browser</span>
-          <span class="badge">2D &amp; 3D</span>
+          <span class="badge">Realistic 3D</span>
         </div>
         <h1>Horse Race Ranking<br>Video Maker</h1>
-        <p class="lead">Turn any ranking into a horse race. Set the finishing order, press start, and every race plays out differently — yet always ends exactly the way you chose. Pick a <strong>lightweight 2D race</strong> or a <strong>realistic 3D race</strong> with CG horses on a real-looking track, then save it as an MP4 or WebM video.</p>
+        <p class="lead">Turn any ranking into a horse race. Set the finishing order, press start, and every race plays out differently — yet always ends exactly the way you chose. Watch <strong>CG horses race on a real-looking 3D track</strong> with automatic camera work, then save it as an MP4 or WebM video. Prefer something light that opens instantly? Try the <a href="/en/horse-race-2d-ranking-maker/"><strong>2D race</strong></a>.</p>
       </div>
     </section>
 
@@ -104,8 +105,8 @@ const ldJson = {
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
-            <h3>2D or realistic 3D</h3>
-            <p>Use the fast, light 2D race, or switch to 3D Real Race with CG horses and automatic camera work. Your horses and settings carry over, so you can compare both looks instantly.</p>
+            <h3>Realistic 3D racing</h3>
+            <p>CG horses run on a lifelike track with automatic camera work, and you can choose the track and each horse’s running style. For a lighter option that opens instantly, there’s also the <a href="/en/horse-race-2d-ranking-maker/">2D race</a>.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
@@ -183,7 +184,7 @@ const ldJson = {
           <div class="step">
             <span class="num">2</span>
             <h3>Set up the race</h3>
-            <p>Choose 2D Race or 3D Real Race, then pick the race length or track, how dramatic it should be, and the race name.</p>
+            <p>Pick the track, how dramatic it should be, each horse’s running style and the race name.</p>
           </div>
           <div class="step">
             <span class="num">3</span>
@@ -214,12 +215,12 @@ const ldJson = {
             <div class="faq-a">Press “Save video” (or “Save this video” when the race ends), choose a format and export. The video covers everything from the start to the results board. MP4 plays on iPhone and Android, and no screen recorder is needed.</div>
           </details>
           <details class="faq-item">
-            <summary class="faq-q">What’s the difference between 2D Race and 3D Real Race?</summary>
-            <div class="faq-a">2D Race is a lightweight illustrated race that opens instantly. 3D Real Race has CG horses on a realistic track with automatic camera work. Your horses (names, order, post positions, colors, running styles) and the race name, countdown and results settings are shared, so you can switch any time. Icon images can’t be placed on 3D horses, so they’re only used in 2D Race. See our <a href="/en/blog/horse-race-simulator/">3D Virtual Horse Race Simulator guide</a> for a closer look at tracks, running styles, and race seeds.</div>
+            <summary class="faq-q">What’s the difference between 2D and 3D, and are my settings shared?</summary>
+            <div class="faq-a">The 2D race is a lightweight illustrated race that opens instantly. The 3D race has CG horses on a realistic track with automatic camera work. They are <strong>two separate pages</strong> (<a href="/en/horse-race-2d-ranking-maker/">2D</a> and <a href="/en/horse-race-ranking-maker/">3D</a>), and each page saves its own horses and settings. The first time you open the 2D page, it picks up the horses and settings you had saved before. Icon images can’t be placed on 3D horses, so they’re only used in 2D. See our <a href="/en/blog/horse-race-simulator/">3D Virtual Horse Race Simulator guide</a> for a closer look at tracks, running styles, and race seeds.</div>
           </details>
           <details class="faq-item">
-            <summary class="faq-q">3D Real Race takes a while to load.</summary>
-            <div class="faq-a">3D mode loads about 4 MB of horse models the first time, which can take a few seconds. After that it opens from your browser’s cache. The 3D data only loads when you choose 3D Real Race, so 2D Race stays fast.</div>
+            <summary class="faq-q">The 3D race takes a while to load.</summary>
+            <div class="faq-a">This page loads about 4 MB of horse models the first time, which can take a few seconds. After that it opens from your browser’s cache. If you want something that opens instantly, the <a href="/en/horse-race-2d-ranking-maker/">2D race</a> doesn’t need that data.</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">Does it work on phones?</summary>

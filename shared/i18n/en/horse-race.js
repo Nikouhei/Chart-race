@@ -75,6 +75,7 @@ I18N.registerText('en', {
   '設定は自動保存されます。': 'Settings are saved automatically.',
   '初期状態に戻す': 'Reset',
   '保存された設定を消して初期状態に戻します。よろしいですか？': 'This clears your saved settings and resets everything. Continue?',
+  '保存された設定を消して初期状態に戻します。出走馬は2D・3Dで共通のため、どちらも初期状態に戻ります。よろしいですか？': 'This clears your saved settings and resets everything. Horses are shared between 2D and 3D, so both are reset. Continue?',
   'ドラッグで最終順位を入れ替え': 'Drag to change the finishing order',
   'アイコン画像を設定': 'Set icon image',
   '馬体色': 'Horse color',
@@ -255,7 +256,7 @@ I18N.registerText('en', {
   '2回目以降はキャッシュから開きます。': 'After that it opens from cache.',
   '3Dモデルを読み込めませんでした。簡易表示で続けます。': 'Couldn’t load the 3D models. Continuing in simple mode.',
   '3Dツールを読み込めませんでした。通信環境をご確認ください。': 'Couldn’t load the 3D tool. Please check your connection.',
-  'この端末・ブラウザでは3D表示(WebGL)が使えないため、リアル競馬風を開けません。ブラウザの設定で「ハードウェアアクセラレーション」を有効にするか、別のブラウザでお試しください。': 'This device or browser can’t show 3D (WebGL), so Realistic mode can’t open. Turn on “hardware acceleration” in your browser settings, or try another browser.',
+  'この端末・ブラウザでは3D表示(WebGL)が使えないため、リアル競馬風を開けません。ブラウザの設定で「ハードウェアアクセラレーション」を有効にするか、別のブラウザでお試しください。3Dを使わない「競馬風」は、上の「競馬風」から開けます。': 'This device or browser can’t show 3D (WebGL), so the 3D race can’t open. Turn on “hardware acceleration” in your browser settings, or try another browser. The 2D race doesn’t need 3D — open it from “2D Race” above.',
   '3Dの読み込みが終わってから書き出してください。': 'Please wait for 3D to finish loading before exporting.',
 
   // ── 状況表示 ──
