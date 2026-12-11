@@ -1,5 +1,43 @@
 # 格付けダービー ランダム着順 計画（2026-12-10 改訂・最小版）
 
+## 開発の進め方（2026-12-11 決定）【新しいチャットはここから読む】
+イベントパスの発行に向けて、次の3つを一緒に進める。大きな変更なので、`preview` とは別の環境で作る。
+
+1. **左パネルを2段階展開にする**（バーチャートレースの編集画面と同じレイアウト。`shared/editor-layout.js` の仕組みを使う）
+2. **2D と 3D のツールを分ける。ページも分ける**（今は1ページ内のタブ切替: `#tabClassic`／`#tabReal`、`switchMode()`）
+3. **イベントモード**（下の「決定事項」以降＝ランダム着順など）を2D・3D の両方に入れる。変更したら両方に効くよう、抽選・パネル・`gate()` は共通部分に置く
+
+**作業の場所（worktree）**
+- フォルダ: `/Users/nikou/Desktop/Chart-Tool-derby-split`（ブランチ `feature/derby-split`。`node_modules` 導入済み・`npm run build` が通ることを確認済み）
+- 元のフォルダ（`/Users/nikou/Desktop/Chart-Tool`、main）は触らない。`stock-race/`・`Stripe/`・`build/build.js` の変更などの未コミット分があり、ダービーとは無関係
+- npm がキャッシュの権限エラーになるときは `npm ci --cache <scratchpad>/npm-cache` を使う
+
+**ブランチと確認の流れ**
+```
+feature/derby-split（作業用・ローカルのみ。worktree）
+   → 専用プレビュー（npx wrangler preview --name derby-split。URL は https://derby-split-chartrace.kohei-coffee-cake.workers.dev/ の形）で確認
+   → 決済のテストだけは feature を preview に上書きして行う（STRIPE_WEBHOOK_SECRET が preview 固有のため）
+   → OK なら main にマージして公開
+   → 専用プレビュー・ブランチ・worktree を削除（削除は ユーザーの OK を取ってから）
+```
+- 毎日の確認は localhost（worktree で `npm run dev`。元のフォルダと同時に動かすならポートを変える）
+- 専用プレビューへの最初のデプロイは、ユーザーに確認してから。デプロイ後、noindex ヘッダーが付くかを headers で確認する
+- コミットは feature ブランチの中だけ。main へのコミット・push、preview への push は指示があってから（AGENTS.md）
+- 2つ目のブランチ `feature/event-pass-billing`（実装チェックリストの15〜18。Stripe 商品、`worker/plans.js`、`gate()`、料金ページ、7日パスの USD）は、本線と触るファイルが重ならないので並行できる。必要になったら作る
+
+**本線の順番（1つずつ、各段階の終わりに localhost で確認）**
+1. 分割: `/horse-race-ranking-maker/`（2D）と3D のページに分ける。共通部分は shared/ に出す。直すところ: `src/i18n/routes.mjs`（PAGES・NAV_TOOLS・hreflang）、`shared/registry.js`、`shared/analytics.js` の TOOLS、`analytics/fetch-reports.mjs`、sitemap、`build/legacy-tool.mjs` の `horseRaceParts()`（英語版の自動生成。2ページ分に作り直す）、`build/legacy-files.mjs`、`ui.mjs` の日英のツール名・説明、LP、`shared/i18n/en/horse-race.js`
+2. パネル: 左パネルを2段階展開にする（分割後の2ページに載せる）
+3. イベントモード: 実装チェックリスト1〜14（lottery.js を共通部分に置き、2D・3D から同じ窓口で使う）
+4. 課金: 15〜18（並行ブランチでもよい）→ 19（確認・公開）
+
+**分割の前に決めること（未決）**
+- 分割後の URL: 今の `/horse-race-ranking-maker/` は SEO と購入導線（7日パス10件はすべて競馬ツール経由）が集まっている。どちらに残すか、もう一方を何と呼ぶか（例: `/horse-race-ranking-maker/`＝2D、`/horse-race-3d-ranking-maker/`＝3D、あるいは逆）。旧 URL のリダイレクトと、既存の保存データ（`umarace-state-v2`）の引き継ぎも決める
+- 2D・3D で保存キーを分けるか。設定（出走馬・テーマなど）をどこまで共有するか
+- 英語版（`/en/horse-race-ranking-maker/`）を2ページにどう対応させるか
+
+---
+
 ## 背景
 - 格付けダービー（競馬風ランキング動画メーカー）は売れ筋のツール。順位を手入力し、競馬風に結果を発表する
 - 「結果をランダムにして景品抽選に使いたい」という要望がある（会社の新年会の幹事から）
