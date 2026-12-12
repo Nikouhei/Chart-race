@@ -49,11 +49,11 @@ export const EN_BLOG_POSTS = [
   {
     id: 'blog-how-to-make-bar-chart-race',
     slug: 'how-to-make-bar-chart-race',
-    title: 'How to Make a Bar Chart Race Video (Free & No Coding)',
-    excerpt: 'Step-by-step guide to creating animated bar chart race videos from CSV or Excel in your browser — including AI data prep, MP4 export for Shorts & TikTok, and design tips.',
+    title: 'How to Make a Bar Chart Race: Step-by-Step Guide & CSV Template',
+    excerpt: 'Step-by-step tutorial on making animated bar chart race videos from CSV or Excel — including a copy-paste template, Python vs. Flourish comparison, AI data prep, and MP4 export tips.',
     category: 'Video Guide',
     publishedAt: '2026-12-01',
-    updatedAt: '2026-12-01',
+    updatedAt: '2026-12-12',
     eyecatch: {
       webp: '/en/blog/how-to-make-bar-chart-race/eyecatch.webp',
       jpg: '/en/blog/how-to-make-bar-chart-race/eyecatch.jpg',
