@@ -1,0 +1,133 @@
+    /* ▼ 株価データ取得パネル（stock-race 専用） */
+    .stock-panel { border: 1px solid #3a3a3a; border-radius: 6px; padding: 12px; }
+    .stock-hint { font-size: 11px; color: #aaa; margin: 0 0 10px; line-height: 1.6; }
+    .stock-hint-mode { margin: 8px 0 10px; color: var(--text-muted, #8a8f98); }
+    .stock-hint-sub { margin: 6px 0 0; font-size: 10px; }
+    .stock-field { margin-bottom: 12px; }
+    .stock-field:last-of-type { margin-bottom: 8px; }
+    .stock-field-label { display: block; font-size: 11px; color: #bbb; margin-bottom: 4px; }
+    .stock-field-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stock-search-row { display: flex; gap: 6px; align-items: stretch; }
+    /* アプリ側の button { width:100% } に負けて入力欄が潰れるので、幅を明示する */
+    .stock-search-row input { flex: 1 1 auto; min-width: 0; width: 100%; margin: 0; }
+    .stock-search-row button { flex: 0 0 auto; width: auto; min-width: 0; padding: 6px 14px; margin: 0; }
+    .stock-results { margin-top: 6px; max-height: 210px; overflow-y: auto; }
+    .stock-results:empty { display: none; }
+    .stock-result {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;
+      border: 1px solid transparent;
+    }
+    .stock-result:hover { background: #333; border-color: #4a4a4a; }
+    .stock-result.is-added { opacity: .45; cursor: default; }
+    .stock-result-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stock-result-symbol { flex: 0 0 auto; color: #8ab4f8; font-size: 11px; }
+    .stock-selected { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+    .stock-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #343434; border: 1px solid #4a4a4a; border-radius: 999px;
+      padding: 3px 6px 3px 10px; font-size: 11px; max-width: 100%;
+    }
+    .stock-chip-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+    .stock-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stock-chip button {
+      background: none; border: none; color: #bbb; cursor: pointer;
+      font-size: 14px; line-height: 1; padding: 0 2px; width: auto; min-width: 0;
+    }
+    .stock-chip button:hover { color: #fff; }
+    .stock-empty { font-size: 11px; color: #777; }
+    .stock-count { color: #888; }
+    .stock-range-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .stock-range-row input { flex: 1; min-width: 0; }
+    .stock-range-sep { color: #888; font-size: 12px; }
+    .stock-fetch-btn { width: 100%; padding: 10px; font-weight: 700; }
+    .stock-status { font-size: 11px; color: #ccc; margin-top: 8px; line-height: 1.6; min-height: 1em; }
+    .stock-status.is-error { color: #ff8a8a; }
+    body.light-mode .stock-panel { border-color: var(--panel-border, #ddd); }
+    body.light-mode .stock-hint,
+    body.light-mode .stock-field-label { color: #666; }
+    body.light-mode .stock-result:hover { background: #eee; border-color: #ddd; }
+    body.light-mode .stock-chip { background: #eee; border-color: #ddd; }
+    /* --- 段階の見出し（1. 銘柄 / 2. 期間 / 3. 見せ方） --- */
+    .stock-section { padding: 12px 0 4px; border-top: 1px solid var(--panel-border, #ececef); }
+    .stock-section:first-of-type { border-top: none; padding-top: 4px; }
+    .stock-section-title {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      font-size: 13px; font-weight: 700; color: var(--text-strong, #1a1b1e);
+    }
+    .stock-step {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent, #6e62f0); color: #fff; font-size: 11px; font-weight: 700;
+    }
+    /* --- 見せ方カード --- */
+    .stock-mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stock-panel label.stock-mode-card {
+      position: relative; display: flex; flex-direction: column; gap: 2px; margin: 0;
+      padding: 9px 10px; border: 1px solid var(--panel-border, #ececef); border-radius: 8px;
+      background: var(--input-bg, #fff); cursor: pointer;
+      text-transform: none; letter-spacing: 0; color: var(--text-main, #3c4149);
+    }
+    .stock-mode-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .stock-mode-name { font-size: 13px; font-weight: 700; color: var(--text-strong, #1a1b1e); }
+    .stock-mode-sub { font-size: 11px; font-weight: 500; color: var(--text-muted, #8a8f98); }
+    .stock-panel label.stock-mode-card:hover { border-color: var(--btn-border, #d7dae0); }
+    .stock-panel label.stock-mode-card:has(input:checked) {
+      border-color: var(--accent, #6e62f0); background: var(--accent-soft, rgba(110,98,240,0.10));
+      box-shadow: inset 0 0 0 1px var(--accent, #6e62f0);
+    }
+    .stock-panel label.stock-mode-card:has(input:focus-visible) { outline: 2px solid var(--accent, #6e62f0); outline-offset: 2px; }
+    /* --- もし買っていたら：追加項目 --- */
+    .stock-invest {
+      margin: 4px 0 8px; padding: 10px 12px; border-radius: 8px;
+      background: var(--panel-surface, #f7f8fa); border: 1px solid var(--panel-border, #ececef);
+    }
+    .stock-invest[hidden] { display: none; }
+    .stock-amount-row { display: flex; align-items: center; gap: 8px; }
+    .stock-amount-row input { flex: 1 1 auto; min-width: 0; margin: 0; }
+    .stock-unit { flex: none; font-size: 13px; font-weight: 600; color: var(--text-main, #3c4149); }
+    .stock-amount-presets { display: flex; gap: 6px; margin-top: 6px; }
+    .stock-amount-presets button {
+      width: auto; min-width: 0; margin: 0; padding: 5px 10px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--btn-border, #d7dae0); background: var(--input-bg, #fff);
+    }
+    .stock-radio-list { display: flex; flex-direction: column; gap: 4px; }
+    .stock-panel label.stock-radio {
+      display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;
+      font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--text-main, #3c4149);
+    }
+    .stock-panel label.stock-radio input { margin: 0; accent-color: var(--accent, #6e62f0); }
+    /* ▲ 株価データ取得パネル */
+
+    /* グラフの種類（線グラフ／バーチャート）切替 */
+    .stock-view-toggle { display: flex; gap: 4px; padding: 4px; margin: 4px 0 12px; background: #f1f3f5; border-radius: 10px; }
+    .stock-view-toggle button { flex: 1; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #555; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .stock-view-toggle button.is-active { background: #fff; color: #222; box-shadow: 0 1px 3px rgba(0,0,0,.12); cursor: default; }
+    .stock-view-toggle button:not(.is-active):hover { color: #222; }
+
+    /* おすすめの組み合わせ（チップ） */
+    #stockPresets { display: none; }
+    .stock-preset-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .stock-preset-label { font-size: 12px; color: #6B6A75; }
+    .stock-preset-chips button { width: auto; min-width: 0; height: 30px; margin: 0; padding: 0 12px; border: 1px solid #E0E0E8; border-radius: 15px; background: #FAFAFC; font-size: 12px; font-weight: 500; color: #3A3944; cursor: pointer; }
+    .stock-preset-chips button:hover { border-color: var(--accent, #6e62f0); color: var(--accent, #6e62f0); }
+    /* 期間のボタン */
+    .stock-seg { display: grid; gap: 3px; padding: 3px; background: #F1F1F5; border-radius: 9px; }
+    .stock-range-seg { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 10px; }
+    .stock-seg button { width: auto; min-width: 0; margin: 0; height: 32px; line-height: 32px; padding: 0; border: 0; border-radius: 7px; background: transparent; font-size: 12px; font-weight: 500; color: #5C5B66; cursor: pointer; white-space: nowrap; }
+    .stock-seg button.is-active { background: #fff; color: #1C1B22; font-weight: 700; box-shadow: 0 1px 3px rgba(20,20,40,.12); }
+    .stock-period-selects { grid-template-columns: 1fr; }
+    .stock-period-selects > div:first-child { display: none; }
+    .stock-period-selects > div { display: flex; align-items: center; gap: 8px; }
+    .stock-period-selects .stock-field-label { margin: 0; flex: none; }
+    .stock-period-selects select { flex: 1; }
+    /* もし買っていたら：為替・配当は畳む */
+    .stock-invest-more { margin-top: 4px; }
+    .stock-invest-more summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; font-size: 12px; color: #5C5B66; }
+    .stock-invest-more summary::-webkit-details-marker { display: none; }
+    .stock-invest-more summary em { font-style: normal; color: var(--accent, #6e62f0); }
+    .stock-invest-more[open] summary em { display: none; }
+    /* 取得ボタンは主役の色に */
+    .stock-panel .stock-fetch-btn { height: 50px; border: 0; border-radius: 12px; background: var(--accent, #6e62f0); color: #fff; font-size: 15px; cursor: pointer; margin-top: 8px; }
+    .stock-panel .stock-fetch-btn:hover:not(:disabled) { background: var(--accent-strong, #5b4fe0); }
+    .stock-panel .stock-fetch-btn:disabled { opacity: .6; cursor: progress; }

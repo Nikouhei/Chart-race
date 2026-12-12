@@ -1,0 +1,142 @@
+      <!-- ▼ 株価データ取得パネル（stock-race 専用） -->
+      <div class="input-group stock-panel" data-no-accordion="true">
+        <label>株価から作成</label>
+        <!-- グラフの種類（株価レースの線グラフ／バーチャートを行き来する。データと選択中の銘柄は引き継ぐ） -->
+        <div class="stock-view-toggle" role="group" aria-label="グラフの種類">
+          <button type="button" data-stock-view="line">線グラフ</button>
+          <button type="button" data-stock-view="bar">バーチャート</button>
+        </div>
+        <p class="stock-hint">銘柄・期間・見せ方を選ぶと、株価の推移を下の表に取り込みます。</p>
+
+        <!-- 1. 銘柄 -->
+        <section class="stock-section">
+          <div class="stock-section-title"><span class="stock-step">1</span>銘柄</div>
+
+          <div class="stock-field">
+            <div class="stock-search-row">
+              <input type="text" id="stockQuery" placeholder="トヨタ / NVDA / 台積電 など" autocomplete="off">
+              <button type="button" id="stockSearchBtn">検索</button>
+            </div>
+            <p class="stock-hint stock-hint-sub">社名で出ないときは証券コードやティッカーで検索してください（例: 7974、2330.TW、AAPL）。</p>
+            <div id="stockResults" class="stock-results"></div>
+          </div>
+
+          <div class="stock-field">
+            <div class="stock-preset-chips" id="stockPresetChips" aria-label="おすすめの組み合わせ"></div>
+            <select id="stockPresets" aria-label="まとめて追加">
+              <option value="">プリセットからまとめて追加…</option>
+              <option value="AAPL,MSFT,NVDA,GOOGL,AMZN,META,TSLA">米国ハイテク7社</option>
+              <option value="NVDA,AMD,INTC,TSM,2330.TW,6857.T">半導体（日米台）</option>
+              <option value="7203.T,6758.T,9984.T,8306.T,6861.T">日本の主要株</option>
+              <option value="2330.TW,2317.TW,2454.TW,2308.TW,2412.TW">台湾の主要株</option>
+              <option value="^GSPC,^IXIC,^N225,^TWII,^HSI">主要株価指数</option>
+              <option value="BTC-USD,ETH-USD,SOL-USD,XRP-USD">主要暗号資産</option>
+            </select>
+          </div>
+
+          <div class="stock-field">
+            <span class="stock-field-label">選択中 <span id="stockSelectedCount" class="stock-count">0 / 12</span></span>
+            <div id="stockSelected" class="stock-selected">
+              <span class="stock-empty">まだ選ばれていません。</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 期間 -->
+        <section class="stock-section">
+          <div class="stock-section-title"><span class="stock-step">2</span>期間</div>
+          <div class="stock-seg stock-range-seg" id="stockRangeSeg" role="group" aria-label="期間"></div>
+          <div class="stock-field stock-field-2col stock-period-selects">
+            <div>
+              <span class="stock-field-label">期間</span>
+              <select id="stockRangePreset">
+                <option value="1y">直近1年</option>
+                <option value="3y">直近3年</option>
+                <option value="5y" selected>直近5年</option>
+                <option value="10y">直近10年</option>
+                <option value="max">取得できる全期間</option>
+                <option value="custom">日付を指定する</option>
+              </select>
+            </div>
+            <div>
+              <span class="stock-field-label">間隔</span>
+              <select id="stockInterval">
+                <option value="auto" selected>自動</option>
+                <option value="1d">日足</option>
+                <option value="1wk">週足</option>
+                <option value="1mo">月足</option>
+              </select>
+            </div>
+          </div>
+          <div id="stockCustomRange" class="stock-range-row" style="display:none;">
+            <input type="date" id="stockFrom">
+            <span class="stock-range-sep">〜</span>
+            <input type="date" id="stockTo">
+          </div>
+        </section>
+
+        <!-- 3. 見せ方 -->
+        <section class="stock-section">
+          <div class="stock-section-title"><span class="stock-step">3</span>見せ方</div>
+          <div class="stock-mode-cards" role="radiogroup" aria-label="見せ方">
+            <label class="stock-mode-card" style="order:-1">
+              <input type="radio" name="stockMode" value="invest">
+              <span class="stock-mode-name">もし買っていたら</span>
+              <span class="stock-mode-sub">評価額（円）で比べる</span>
+            </label>
+            <label class="stock-mode-card">
+              <input type="radio" name="stockMode" value="index" checked>
+              <span class="stock-mode-name">何倍になった？</span>
+              <span class="stock-mode-sub">開始＝100の指数</span>
+            </label>
+            <label class="stock-mode-card">
+              <input type="radio" name="stockMode" value="pct">
+              <span class="stock-mode-name">騰落率</span>
+              <span class="stock-mode-sub">開始からの％</span>
+            </label>
+            <label class="stock-mode-card">
+              <input type="radio" name="stockMode" value="price">
+              <span class="stock-mode-name">株価そのまま</span>
+              <span class="stock-mode-sub">終値（現地通貨）</span>
+            </label>
+          </div>
+          <p class="stock-hint stock-hint-mode" id="stockModeHint"></p>
+
+          <!-- 「もし買っていたら」を選んだときだけ表示 -->
+          <div id="stockInvestOptions" class="stock-invest" hidden>
+            <div class="stock-field">
+              <span class="stock-field-label">投資額</span>
+              <div class="stock-amount-row">
+                <input type="number" id="stockInvestAmount" value="100" min="0.1" step="any" inputmode="decimal">
+                <span class="stock-unit">万円</span>
+              </div>
+              <div class="stock-amount-presets">
+                <button type="button" data-amount="10">10万</button>
+                <button type="button" data-amount="100">100万</button>
+                <button type="button" data-amount="1000">1000万</button>
+              </div>
+            </div>
+            <details class="stock-invest-more">
+              <summary><span id="stockInvestSummary">円換算・配当込み</span><em>変更</em></summary>
+            <div class="stock-field">
+              <span class="stock-field-label">為替</span>
+              <div class="stock-radio-list">
+                <label class="stock-radio"><input type="radio" name="stockFx" value="jpy" checked><span>円で買った場合（為替込み）</span></label>
+                <label class="stock-radio"><input type="radio" name="stockFx" value="local"><span>現地通貨のまま（為替なし）</span></label>
+              </div>
+            </div>
+            <div class="stock-field">
+              <span class="stock-field-label">配当</span>
+              <div class="stock-radio-list">
+                <label class="stock-radio"><input type="radio" name="stockDividend" value="with" checked><span>含める（配当を再投資した場合）</span></label>
+                <label class="stock-radio"><input type="radio" name="stockDividend" value="without"><span>含めない（株価の値上がりのみ）</span></label>
+              </div>
+            </div>
+            </details>
+          </div>
+        </section>
+
+        <button type="button" id="stockFetchBtn" class="stock-fetch-btn">株価を取得してグラフにする</button>
+        <div id="stockStatus" class="stock-status"></div>
+      </div>
+      <!-- ▲ 株価データ取得パネル -->

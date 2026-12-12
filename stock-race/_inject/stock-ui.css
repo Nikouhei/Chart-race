@@ -1,0 +1,109 @@
+
+    /* ===== 株価レース専用UI（stock-race/_inject/stock-ui.css） ===== */
+    body.stock-ui .panel-header { display: none; }
+    @media (min-width: 901px) {
+      body.stock-ui .panel-tabs { display: none; }
+    }
+    @media (max-width: 900px) {
+      /* スマホ: 上にプレビュー、下に作成手順のシート（タブで切り替えない） */
+      body.stock-ui .panel-tabs { display: none !important; }
+      body.stock-ui .preview-area {
+        display: flex !important; order: -1; flex: 0 0 46dvh !important;
+        min-height: 300px; border-bottom: 1px solid #E4E4EA;
+      }
+      body.stock-ui .control-panel {
+        order: 0; flex: 1 1 auto !important; min-height: 0; overflow-y: auto;
+        position: relative; z-index: 30; margin-top: -14px; border-radius: 18px 18px 0 0;
+        box-shadow: 0 -4px 16px rgba(20,20,40,.08) !important; padding: 0 16px 24px !important;
+      }
+      body.stock-ui .control-panel::before {
+        content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #D9D9E1;
+        margin: 8px auto 0;
+      }
+      body.stock-ui .sui-top { padding-top: 8px; }
+      body.stock-ui .sui-brand { display: none; }
+      body.stock-ui .sui-preview-bar { height: 44px; padding: 0 10px; gap: 8px; }
+      body.stock-ui .sui-ratio .sui-seg button { padding: 0 7px; font-size: 11px; }
+      body.stock-ui .sui-save { height: 32px; padding: 0 10px; font-size: 12px; }
+      body.stock-ui #chartAreaWrapper { height: calc(100% - 44px - 72px); margin-top: 44px; padding: 6px; }
+      body.stock-ui #status { top: 50px; right: 10px; max-width: 60%; font-size: 11px; padding: 6px 10px; }
+      body.stock-ui .playback-speed { display: none; }
+    }
+    body.stock-ui .control-panel { padding-top: 0; }
+    body.stock-ui #startBtn,
+    body.stock-ui .sui-hidden-section { display: none !important; }
+    body.stock-ui .stock-panel > label,
+    body.stock-ui .stock-panel > .stock-hint:first-of-type { display: none; }
+    body.stock-ui .stock-panel { border: 0; padding: 0; margin: 0; background: transparent; }
+
+    .sui-shell { display: flex; flex-direction: column; gap: 14px; color: #1C1B22; font-family: var(--font-sans, sans-serif); }
+    .sui-top { position: sticky; top: 0; z-index: 5; background: var(--panel-bg, #fff); padding: 16px 0 12px; border-bottom: 1px solid #EDEDF2; display: flex; flex-direction: column; gap: 12px; }
+    .sui-brand { display: flex; align-items: center; gap: 10px; }
+    .sui-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent, #6E62F0); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .sui-logo svg { width: 16px; height: 16px; }
+    .sui-brand-name { display: flex; flex-direction: column; font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .sui-brand-name small { font-size: 11px; font-weight: 400; color: #6B6A75; }
+    .sui-top .stock-view-toggle { margin: 0; }
+
+    .sui-view[hidden] { display: none !important; }
+    .sui-subhead { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 700; }
+    .sui-subhead em { margin-left: auto; font-style: normal; font-size: 11px; color: #5C5B66; background: #F1F1F5; padding: 4px 8px; border-radius: 6px; }
+    .sui-back { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: #F3F3F7; cursor: pointer; position: relative; }
+    .sui-back::before { content: ""; position: absolute; left: 17px; top: 15px; width: 9px; height: 9px; border-left: 2.2px solid #1C1B22; border-bottom: 2.2px solid #1C1B22; transform: rotate(45deg); }
+    .sui-back:hover { background: #EAEAF0; }
+    .sui-data-head { margin-bottom: 12px; }
+
+    .sui-steps-nav { display: flex; flex-direction: column; border-top: 1px solid #EDEDF2; margin-top: 16px; padding-top: 6px; }
+    .sui-nav { width: 100%; min-height: 48px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; font: 700 13px var(--font-sans, sans-serif); color: #1C1B22; cursor: pointer; text-align: left; }
+    .sui-nav span { font-size: 12px; font-weight: 500; color: #6B6A75; }
+    .sui-nav span::after { content: " ›"; }
+    .sui-nav:hover span { color: var(--accent, #6E62F0); }
+    .sui-view[data-view="look"] > .sui-nav { border-top: 1px solid #EDEDF2; margin-top: 8px; }
+
+    .sui-look { display: flex; flex-direction: column; }
+    .sui-section { display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-top: 1px solid #EDEDF2; }
+    .sui-section:first-child { border-top: 0; padding-top: 6px; }
+    .sui-section[hidden], .sui-section [hidden] { display: none !important; }
+    .sui-section h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .sui-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .sui-label { font-size: 11px; color: #5C5B66; }
+    .sui-seg { display: grid; gap: 3px; padding: 3px; background: #F1F1F5; border-radius: 8px; }
+    .sui-seg button { height: 30px; padding: 0 4px; line-height: 30px; border: 0; border-radius: 6px; background: transparent; font: 500 12px var(--font-sans, sans-serif); color: #5C5B66; cursor: pointer; white-space: nowrap; }
+    .sui-seg button.is-active { background: #fff; color: #1C1B22; font-weight: 700; box-shadow: 0 1px 3px rgba(20,20,40,.12); }
+    .sui-seg button:not(.is-active):hover { color: #1C1B22; }
+    .sui-range { display: flex; align-items: center; gap: 10px; }
+    .sui-range input { flex: 1; accent-color: var(--accent, #6E62F0); }
+    .sui-range-value { width: 44px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .sui-check { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12px; cursor: pointer; }
+    .sui-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent, #6E62F0); }
+    .sui-text { display: flex; flex-direction: column; gap: 4px; }
+    .sui-text input { height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #D9D9E1; border-radius: 9px; font: 400 13px var(--font-sans, sans-serif); }
+    .sui-palettes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .sui-palettes button { min-width: 0; overflow: hidden; padding: 8px 10px; border: 1px solid #E0E0E8; border-radius: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: left; font: 500 12px var(--font-sans, sans-serif); color: #1C1B22; cursor: pointer; }
+    .sui-palettes button.is-active { border: 2px solid var(--accent, #6E62F0); padding: 7px 9px; }
+    /* 色見本はボタンの幅に合わせて伸び縮みさせる（パネルが狭いとはみ出していたため） */
+    .sui-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; width: 100%; }
+    .sui-swatches i { display: block; height: 10px; border-radius: 3px; }
+
+    .sui-detail { display: flex; flex-direction: column; }
+    .sui-data-card { margin-top: 16px; padding: 14px; border-radius: 12px; background: #F7F7FA; display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.7; color: #3A3944; }
+    .sui-data-card strong { font-size: 13px; color: #1C1B22; }
+    .sui-data-card button { height: 40px; border: 1px solid #D9D9E1; border-radius: 9px; background: #fff; font: 700 13px var(--font-sans, sans-serif); color: #1C1B22; cursor: pointer; }
+
+    .sui-preview-bar { position: absolute; top: 0; left: 0; right: 0; height: 60px; box-sizing: border-box; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; }
+    body.stock-ui #chartAreaWrapper { height: calc(100% - 152px); margin-top: 60px; }
+    body.stock-ui #status { top: 70px; }
+    .sui-ratio { display: flex; align-items: center; gap: 10px; }
+    .sui-ratio .sui-seg { background: #E9E9EF; }
+    .sui-ratio .sui-seg button { padding: 0 12px; }
+    .sui-ratio-hint { font-size: 12px; color: #6B6A75; }
+    .sui-save { height: 38px; padding: 0 16px; border: 1px solid #D9D9E1; border-radius: 10px; background: #fff; font: 500 13px var(--font-sans, sans-serif); color: #3A3944; cursor: pointer; }
+    .sui-save:disabled { opacity: .45; cursor: default; }
+    @media (max-width: 900px) { .sui-ratio-hint { display: none; } }
+    /* 汎用ツールの button { width:100% } を打ち消す */
+    .sui-top button, .sui-subhead button, .sui-look button, .sui-steps-nav button, .sui-data-card button,
+    .sui-preview-bar button, .sui-shell .stock-panel button { width: auto; min-width: 0; margin: 0; }
+    .sui-shell .sui-nav, .sui-data-card button { width: 100%; }
+    .sui-ratio .sui-seg { display: inline-grid; }
+    .sui-ratio .sui-seg { grid-template-columns: repeat(5, auto) !important; }
+    .sui-shell .stock-panel .stock-fetch-btn { width: 100%; }

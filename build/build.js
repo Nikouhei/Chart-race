@@ -24,7 +24,7 @@ const acorn = require("acorn");
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "dist");
 
-const IGNORE_DIRS = new Set([".git", ".agents", ".claude", "First Coding", "node_modules", "dist", "build", "analytics"]);
+const IGNORE_DIRS = new Set([".git", ".github", ".agents", ".claude", "First Coding", "node_modules", "dist", "build", "analytics"]);
 const IGNORE_FILE_PATTERNS = [
   /^\.DS_Store$/,
   /\.bak$/,
@@ -243,7 +243,17 @@ async function walk(dir) {
   }
 }
 
+// 株価レース（stock-race）は汎用ツールから生成するページなので、ビルドの前に必ず作り直す。
+// 汎用ツールだけ直して生成し忘れ、古い株価ページが dist に入るのを防ぐ。
+function regenerateStockRace() {
+  const script = path.join(ROOT, "stock-race", "_inject", "patch.mjs");
+  if (!fs.existsSync(script)) return;
+  console.log("=== 株価レースを生成 ===");
+  require("child_process").execFileSync(process.execPath, [script], { stdio: "inherit" });
+}
+
 (async () => {
+  regenerateStockRace();
   if (fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   ({ isServableLegacy } = await import("./legacy-files.mjs"));
