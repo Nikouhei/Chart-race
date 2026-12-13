@@ -44,8 +44,8 @@
     checkoutEndpoint: "/api/checkout",
     pass7: {
       lookup: "grs_pass7",
-      price: { ja: "¥980", en: "$5.99" },
-      salePrice: { bf: { ja: "¥686", en: "$4.19" }, cw: { ja: "¥784", en: "$4.79" } }
+      price: { ja: "¥980", en: "$7.99" },
+      salePrice: { bf: { ja: "¥686", en: "$5.59" }, cw: { ja: "¥784", en: "$6.39" } }
     },
     // イベントパス（30日・1回払い・自動更新なし。イベントモードが使える。セール対象外）
     event30: {
