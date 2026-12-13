@@ -81,7 +81,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
             "@type": "HowToStep",
             "position": 1,
             "name": "出走馬を入力する",
-            "text": "出走馬の名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。馬体色やアイコン画像も設定できます。"
+            "text": "出走馬の名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。"
           },
           {
             "@type": "HowToStep",
@@ -111,11 +111,10 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           <span class="badge">インストール不要</span>
           <span class="badge">基本無料</span>
           <span class="badge">商用利用OK</span>
-          <span class="badge">外部送信なし</span>
           <span class="badge">3DCGのリアル競馬</span>
         </div>
-        <h1>リアルな3D競馬風ランキング動画を<br>無料でカンタン作成</h1>
-        <p class="lead">順位を決めて、走らせるだけ。展開は毎回ランダムなのに、ゴールは必ず設定どおり。3DCGの馬が実際の競馬場のようなコースを駆ける<strong>「リアル競馬風」</strong>を、ブラウザだけでMP4／WebMの動画に保存できます。コース・脚質・毛色まで選べて、カメラは中継のように自動で切り替わります。ページを開いてすぐ使える軽快な<a href="/horse-race-2d-ranking-maker/"><strong>2Dの「競馬風」</strong></a>（お子さま向けのお楽しみ会にも）もあります。</p>
+        <h1>リアルな3D競馬風ランキング動画を無料で作成</h1>
+        <p class="lead">順位を決めて走らせるだけ。展開は毎回ランダム、ゴールは必ず設定どおり。MP4／WebMに保存できます。軽く使いたいときは<a href="/horse-race-2d-ranking-maker/">2Dの競馬風</a>も。</p>
       </div>
     </section>
 
@@ -125,42 +124,37 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
     <section>
       <div class="wrap">
         <h2 class="section-title">特長</h2>
-        <p class="section-sub">必要なものはブラウザだけ。名前と順位を決めればすぐ走り出します。</p>
+        
         <div class="features">
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('horse')} />
             <h3>順位を決めて走らせるだけ</h3>
-            <p>最大16頭の出走馬をドラッグで並べ替えるだけで最終順位を指定。名前・馬体色・アイコン画像も自由に設定できます。</p>
+            <p>最大16頭の名前を入れて、ドラッグで並べ替えるだけ。ゴールは必ず、並べた順位どおりになります。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
             <h3>3DCGの馬が実際のコースを走る</h3>
-            <p>3DCGの馬が、実際の競馬場のようなコースを走ります。コースは469m・1000m・2400mの3種類（右回り・左回り）で、距離がそのまま動画の長さになります。カメラワークは中継のように自動で切り替わります。もっと軽く使いたいときは、すぐ開ける<a href="/horse-race-2d-ranking-maker/">2Dの「競馬風」</a>もあります。</p>
+            <p>コースは469m・1000m・2400mの3種類（右回り・左回り）。距離がそのまま動画の長さになり、カメラは中継のように自動で切り替わります。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
             <h3>展開は自由に調整できる</h3>
-            <p>展開は「波乱」（見せ場重視）と「リアル」（脚質どおり）から選べ、大逃げ・逃げ・先行・差し・追込と各馬の脚質まで設定可能。ゴールは必ず設定した順位のまま。気に入った展開は「展開シード」の数字で何度でも再現できます。毛色（鹿毛・芦毛・青鹿毛・青毛）も選べます。</p>
+            <p>「波乱」（見せ場重視）と「リアル」（脚質どおり）から選べ、馬ごとの脚質や毛色も設定できます。気に入った展開は「展開シード」の数字で再現できます。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('megaphone')} />
-            <h3>コースマップ・隊列パネルと結果掲示板つき</h3>
-            <p>コース全体を俯瞰する「コースマップ」と、隊列の位置関係が分かる「隊列パネル」を画面に重ねられ、そのまま動画にも記録されます。ゴール後はレース名入りの結果掲示板を自動表示。ハナ・クビ・1馬身といった着差まで競馬の表記で出せます。</p>
+            <h3>コースマップ・隊列パネルと結果掲示板</h3>
+            <p>コースマップと隊列パネルを画面に重ねられ、動画にも記録されます。ゴール後は、ハナ・クビ・1馬身といった着差つきの結果掲示板が出ます。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('video')} />
             <h3>そのまま動画保存</h3>
-            <p>「動画を保存」ボタンから、スタートから結果掲示板までをMP4／WebMの動画ファイルに書き出し。1コマずつ動画にするので、端末が重くてもカクつきません。編集ソフトなしで投稿用素材が完成します。</p>
+            <p>「動画を保存」で、スタートから結果掲示板までをMP4／WebMに書き出せます。1コマずつ動画にするので、端末が重くてもカクつきません。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('gift')} />
             <h3>景品の抽選・発表会に</h3>
-            <p>忘年会や結婚式の二次会向けに、全画面で進める「イベントモード」を用意。名簿を入れて組分け、景品の連続抽選、表彰台などの結果発表まで、1つの画面で進められます（イベントパス）。サンプルの名前でのリハーサルは、無料で試せます。</p>
-          </div>
-          <div class="feature-card">
-            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('browser')} />
-            <h3>インストール不要</h3>
-            <p>アプリのダウンロードや会員登録なしで、ページを開けばすぐにレース動画を作り始められます。</p>
+            <p>忘年会や二次会向けに、全画面の「イベントモード」があります。組分け・景品の連続抽選・結果発表まで1つの画面で進められます（イベントパス）。サンプルの名前でのリハーサルは無料です。</p>
           </div>
         </div>
       </div>
@@ -174,32 +168,32 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           <div class="use-case-card">
             <span class="tag">YouTube・TikTok</span>
             <h3>ランキング紹介動画</h3>
-            <p>「好きな◯◯ランキング」「人気投票の結果発表」などを競馬中継風に演出。結果発表までのワクワク感で視聴維持率を高められます。</p>
+            <p>「好きな◯◯ランキング」や人気投票の結果発表を、競馬中継風に。発表までのワクワク感で、最後まで見てもらいやすくなります。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">パーティー・レクリエーション</span>
             <h3>催し物のミニゲーム</h3>
-            <p>問題に対し、クイズ形式で1位を発表する際の演出として最適。途中の順位変動も、盛り上がります。</p>
+            <p>クイズの1位発表などに。途中の順位変動も盛り上がります。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">配信・イベント企画</span>
             <h3>結果発表の演出</h3>
-            <p>ライブ配信の企画結果や社内イベント・忘年会・オフ会の表彰などを、中継風のレースで盛り上げながら発表できます。全画面のイベントモードなら、景品の抽選から表彰台まで1つの画面で進められます。</p>
+            <p>配信企画や社内イベント・忘年会の表彰を、レース中継のように発表できます。景品の抽選は、全画面のイベントモードで。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">エンタメ・SNS投稿</span>
             <h3>推し対決・ネタ動画</h3>
-            <p>推しキャラ対決や身内ネタの「勝手にグランプリ」など、エンタメコンテンツの素材づくりに。短時間で何本でも作れます。</p>
+            <p>推しキャラ対決や身内ネタの「勝手にグランプリ」に。短時間で何本でも作れます。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">シミュレーション</span>
             <h3>擬似競馬レースの作成</h3>
-            <p>架空の競走馬やIFのレースをシミュレート。自分好みの展開や対決を設定して、オリジナルの競馬レースを作成・再現できます。</p>
+            <p>架空の馬やIFのレースを、好みの展開で作成・再現できます。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">趣味・コミュニティ</span>
             <h3>競馬が好きというアピールに</h3>
-            <p>SNSや競馬ファンのコミュニティで、自作のレース動画を投稿。ユニークな馬名や実況テキストを使って、競馬愛を楽しく表現できます。</p>
+            <p>ユニークな馬名や実況テロップで、自作のレース動画を競馬ファンのコミュニティやSNSに投稿できます。</p>
           </div>
         </div>
       </div>
@@ -213,7 +207,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           <div class="step">
             <span class="num">1</span>
             <h3>出走馬を入力</h3>
-            <p>出走馬の名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。</p>
+            <p>名前を入力し（最大16頭）、上から最終順位になるようドラッグで並べ替えます。</p>
           </div>
           <div class="step">
             <span class="num">2</span>
@@ -229,13 +223,13 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
         {guideOn && <Fragment set:html={`        <a class="guide-link" href="/horse-race-ranking-maker/guide/">
           <span class="label">使い方ガイド</span>
           <span class="ttl">格付けダービー（3D）の使い方ガイド｜目的別の手順と設定項目の説明</span>
-          <span class="desc">目的別の手順（動画の作り方・コース・展開・脚質・イベントモード）と、設定項目ごとの説明をまとめています。AI に聞きながら使うこともできます。</span>
+          <span class="desc">目的別の手順と、設定項目ごとの説明。AI に聞きながら使うこともできます。</span>
           <span class="more">ガイドを読む →</span>
         </a>`} />}
         <a class="guide-link" href="/blog/how-to-make-horse-race-ranking-video/">
           <span class="label">くわしい使い方ガイド</span>
           <span class="ttl">競馬風の順位発表動画「格付けダービー」の作り方｜2D・3D両ツールの詳しい使い方</span>
-          <span class="desc">全設定項目の意味、2Dと3Dの使い分け、動画をきれいに仕上げるコツまで、実際の画面写真つきで解説しています。</span>
+          <span class="desc">2Dと3Dの使い分けや、動画をきれいに仕上げるコツを、画面写真つきで解説しています。</span>
           <span class="more">記事を読む →</span>
         </a>
       </div>
@@ -254,7 +248,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
         <div class="faq-list">
           <details class="faq-item">
             <summary class="faq-q">忘年会などの抽選・景品の発表に使えますか？</summary>
-            <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、全画面で本番を進められます。名簿（最大160人）を貼り付けて組分け、景品を連続で抽選、当選者を表彰台やドラムロールで発表、結果をコピー・画像・CSVで保存、といったことができます。サンプルの名前でのリハーサルは無料で試せます。自分の名前での利用・着順のランダム・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます。 {guideOn && <Fragment set:html={`イベントモードの進め方は、<a href="/horse-race-ranking-maker/guide/#event-party">使い方ガイド</a>で手順を説明しています。`} />}</div>
+            <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、名簿（最大160人）の組分け、景品の連続抽選、表彰台での発表、結果のコピー・画像・CSV保存までを全画面で進められます。サンプルの名前でのリハーサルは無料です。自分の名前での利用や、着順のランダムを回数の制限なく使うこと・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます（無料・標準プランの着順のランダムは、1日3回までプレビューできます）。 {guideOn && <Fragment set:html={`進め方は<a href="/horse-race-ranking-maker/guide/#event-party">使い方ガイド</a>で説明しています。`} />}</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">利用は無料ですか？商用利用やYouTubeでの配信に使っても問題ありませんか？</summary>
@@ -266,7 +260,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           </details>
           <details class="faq-item">
             <summary class="faq-q">「競馬風（2D）」と「リアル競馬風（3D）」は何が違いますか？設定は引き継がれますか？</summary>
-            <div class="faq-a">「競馬風」は2Dのイラスト表現で、ページを開いてすぐに使える軽量なツールです。馬の背にアイコン画像を乗せたり、テーマで見た目を変えたりでき、お子さま向けのお楽しみ会にも向いています。「リアル競馬風」は3DCGの馬が実際の競馬場のようなコースを走り、カメラワークも自動で切り替わります。コース・脚質・毛色・展開シードを選べるのは3Dだけです。<strong>2つは別のページ</strong>で（<a href="/horse-race-2d-ranking-maker/">2Dの競馬風</a>・<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>）、出走馬や設定はページごとに保存されます。2Dのページを初めて開いたときだけ、それまでに保存していた出走馬と設定が引き継がれます。出走馬のアイコン画像は3Dの馬には貼れないため、リアル競馬風では使われません。読み込みの速さやカメラワークまで含めた違いは、<a href="/blog/how-to-make-horse-race-ranking-video/#s5">2Dと3Dの比較早見表</a>にまとめています。 {guideOn && <Fragment set:html={`違いを表にした<a href="/horse-race-ranking-maker/guide/#2d-or-3d">使い方ガイド</a>もあります。`} />}</div>
+            <div class="faq-a">「競馬風」は2Dのイラスト表現で、ページを開いてすぐ使える軽量なツールです。馬の背にアイコン画像を乗せられ、お子さま向けのお楽しみ会にも向いています。「リアル競馬風」は3DCGの馬が実際のコースを走り、カメラも自動で切り替わります。コース・脚質・毛色・展開シードを選べるのは3Dだけです。<strong>2つは別のページ</strong>（<a href="/horse-race-2d-ranking-maker/">2D</a>・<a href="/horse-race-ranking-maker/">3D</a>）で、出走馬や設定はページごとに保存されます。くわしい違いは<a href="/blog/how-to-make-horse-race-ranking-video/#s5">2Dと3Dの比較早見表</a>にあります。 {guideOn && <Fragment set:html={`<a href="/horse-race-ranking-maker/guide/#2d-or-3d">使い方ガイド</a>にも表があります。`} />}</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">気に入った展開をもう一度再現できますか？</summary>

@@ -548,9 +548,10 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
       // 言語を切り替えても消えないよう sessionStorage に持つ。個人情報は入らない（ページの種類だけ）
       var SOURCE_RE = /^[a-z0-9-]{1,40}$/;
       function readSource() {
-        var s = '';
-        try { s = sessionStorage.getItem('grs_buy_from') || ''; } catch (e) {}
-        if (!s && document.referrer) {
+        // 直前のページ（ツールなど）が分かればそれを優先する。分からないとき（言語切替・再読み込み）だけ、前に保存した値を使う
+        var s = '', stored = '';
+        try { stored = sessionStorage.getItem('grs_buy_from') || ''; } catch (e) {}
+        if (document.referrer) {
           try {
             var r = new URL(document.referrer);
             if (r.origin === location.origin) {
@@ -561,6 +562,7 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
           } catch (e) {}
         }
         if (!SOURCE_RE.test(s)) s = '';
+        if (!s && SOURCE_RE.test(stored)) s = stored;
         try { if (s) sessionStorage.setItem('grs_buy_from', s); } catch (e) {}
         return s;
       }

@@ -32,6 +32,7 @@ Site languages: Japanese (https://graphrace-studio.com/) and English (https://gr
 - Every tool can be opened, edited and previewed for free. Free exports from the bar, line and pie chart races and the ranking derby carry a "GraphRace Studio" watermark. / どのツールも開いて編集・プレビューするのは無料です。バー・線・円グラフレースと格付けダービーの無料の書き出しには「GraphRace Studio」の透かしが入ります。
 - Ranking Video Maker, Tournament Bracket Animator and Amidakuji are fully free with no watermark. / ランキング動画・トーナメント表・あみだくじは、透かしなしですべて無料です。
 - Paid plans (7-day pass, monthly, yearly; all with the same features) unlock exports without the watermark, higher resolution, transparent-background export, background music and similar options. Which features are paid can change, so check the pricing page for the current list and prices. / 有料プラン（7日パス・月額・年額。使える機能はどれも同じ）では、透かしなし、高画質、透過書き出し、BGM などが使えます。有料の機能や価格は変わることがあるので、最新は料金ページで確認してください。
+- The Event Pass (30 days, one-time payment, no auto-renewal; Ranking Derby only) adds the event features: unlimited random finishing order with export, Event Mode, roster and prizes. It includes everything in the standard plans; the standard plans do not include the event features. / イベントパス（30日・1回払い・自動更新なし。格付けダービー専用）では、着順のランダム（回数制限なし・書き出し）、イベントモード、名簿・景品が使えます。標準プランの機能もすべて含みます。標準プランにイベント向けの機能は含まれません。
 - Plans are bought on a Stripe checkout page, with no account to create. A license key is shown after payment and entered in the export dialog. / 購入は Stripe の画面で行い、アカウント登録は不要です。支払い後にライセンスキーが表示され、書き出し画面で入力します。
 
 ## Output formats / 書き出し形式
