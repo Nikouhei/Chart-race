@@ -1003,6 +1003,19 @@
     .umarace .live-guide li b{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:rgba(255,255,255,.25);margin-right:6px;font-size:12px}
     .umarace .live-guide li.done{opacity:.55;text-decoration:line-through}
     .umarace .live-guide li.done b{background:#22c55e}
+    /* スマホ縦: 左上の札と案内が重ならないよう、案内は画面の下半分（スタートボタンの下）に出す。キー操作の案内は出さない */
+    @media(max-width:700px){
+      .umarace .live-badge{max-width:calc(100% - 24px);font-size:13px;line-height:1.4;border-radius:18px}
+      .umarace .live-guide{
+        left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(50% + 84px);
+        max-width:none;padding:8px 12px;font-size:12px;line-height:1.55;
+      }
+      .umarace .live-guide .live-guide-sub{display:none}
+      /* スタートしたあとは消す（下の操作ボタンや発表と重なるため。ボタンは見れば分かる） */
+      .umarace .live-start[hidden]~.live-guide{display:none}
+    }
+    /* 「横向きにすると…」は、スタート前（スタートボタンが出ている間）だけ */
+    .umarace .live-start[hidden]~.live-rotate{display:none!important}
     .umarace .live-confirm{
       position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
       background:rgba(0,0,0,.6);pointer-events:auto;
