@@ -34,6 +34,8 @@ const F_JA = {
   background_image: { icon: 'image', name: '背景画像', desc: 'お手持ちの画像をグラフの背景にして書き出せます。' },
   premium_font: { icon: 'font', name: 'デザインフォント', desc: 'タイトルなどの文字を、個性的なデザインフォントにして書き出せます。' },
   sound: { icon: 'sound', name: 'サウンド（歓声・蹄の音）', desc: 'レース中の歓声や蹄の音を、書き出す動画に入れられます。' },
+  random_event: { icon: 'sparkle', name: '着順のランダム（抽選）', desc: '着順をその場で抽選し、抽選番号つきで固定・書き出しできます。景品の抽選や席順決めに。', eventOnly: true },
+  event_mode: { icon: 'gift', name: 'イベントモード', desc: '全画面で進める本番・リハーサル・名簿と組分け・景品の連続抽選・結果発表の演出（表彰台など）・結果の記録（コピー・画像・CSV）。', eventOnly: true },
 };
 const F_EN = {
   no_watermark: { icon: 'noWatermark', name: 'No watermark', desc: 'Export without the “GraphRace Studio” watermark.' },
@@ -49,12 +51,14 @@ const F_EN = {
   background_image: { icon: 'image', name: 'Background image', desc: 'Use your own image as the chart background.' },
   premium_font: { icon: 'font', name: 'Design fonts', desc: 'Set titles and other text in expressive design fonts.' },
   sound: { icon: 'sound', name: 'Sound (crowd and hoofbeats)', desc: 'Add crowd cheers and hoofbeats to your exported video.' },
+  random_event: { icon: 'sparkle', name: 'Random finishing order (draw)', desc: 'Draw the finishing order on the spot, lock it with a draw number, and export it. Great for prize draws and seating.', eventOnly: true },
+  event_mode: { icon: 'gift', name: 'Event Mode', desc: 'Full-screen live mode, rehearsal, roster and heats, prize draws in sequence, result announcements (podium and more), and a result log (copy, image, CSV).', eventOnly: true },
 };
 const TOOL_DEFS = [
   { id: 'bar-chart-race', icon: 'bars', ja: 'バーチャートレース', en: 'Bar Chart Race', f: ['no_watermark', 'hd_max', 'transparent', 'bgm_chart', 'custom_logo', 'background_image', 'premium_font', 'rounded_bar', 'image_right'] },
   { id: 'line-chart-race', icon: 'line', ja: '線グラフレース', en: 'Line Chart Race', f: ['no_watermark', 'hd_max', 'transparent', 'bgm_chart', 'custom_logo', 'background_image', 'premium_font'] },
   { id: 'pie-chart-race', icon: 'pie', ja: '円グラフレース', en: 'Pie Chart Race', f: ['no_watermark', 'hd_max', 'transparent', 'bgm_chart', 'custom_logo', 'background_image', 'premium_font'] },
-  { id: 'horse-race', icon: 'horse', ja: '格付けダービー', en: 'Ranking Derby', f: ['no_watermark', 'hd_1080', 'fanfare', 'sound'] },
+  { id: 'horse-race', icon: 'horse', ja: '格付けダービー', en: 'Ranking Derby', f: ['no_watermark', 'hd_1080', 'fanfare', 'sound', 'random_event', 'event_mode'] },
 ];
 const toolsFor = (lang, F) => TOOL_DEFS.map((t) => ({
   id: t.id, icon: t.icon, name: t[lang], href: pathFor(t.id, lang), features: t.f.map((k) => F[k]),
@@ -72,12 +76,12 @@ const TEXT = {
       bf: { banner: 'ブラックフライデーセール：全プラン30%OFF（11/30 23:59まで）', off: '30%OFF' },
       cw: { banner: 'サイバーウィークセール：全プラン20%OFF（日本時間 12/8 16:59まで）', off: '20%OFF' },
     },
-    lead: 'ツールは無料で試せます。透かしなしの書き出しや高画質・透過書き出しなどを使いたいときだけ、プランをお選びください。どのプランも使える機能は同じです。',
+    lead: 'ツールは無料で試せます。7日パス・月額・年額は、使える機能が同じです。抽選や景品の発表をするイベント向けの機能は、別の「イベントパス」で使えます。',
     crumbs: [{ name: 'ホーム', href: '/' }, { name: '料金プラン' }],
     tagline: 'データビジュアライゼーションツール',
     featuresEyebrow: 'FEATURES',
     featuresTitle: '有料プランでできること',
-    featuresSub: 'どのプランでも、使える機能は同じです。ツールを選ぶと、そのツールで使える有料機能が表示されます。',
+    featuresSub: 'ツールを選ぶと、そのツールで使える有料機能が表示されます。「イベントパス限定」の印の機能は、イベントパスで使えます。',
     openTool: 'ツールを開く',
     freeTitle: 'すべての機能が無料のツール',
     freeNote: '次のツールは、有料プランがなくても透かしなし・すべての機能を使えます。',
@@ -88,14 +92,48 @@ const TEXT = {
       { key: 'monthly', lookup: 'grs_monthly', name: '月額プラン', fit: '数か月だけ集中して作りたい方に', price: '¥1,580', sale: { bf: '¥1,106', cw: '¥1,264' }, saleNote: '初月のみ。2か月目から¥1,580', unit: '／月', note: '毎月自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '月額プランを購入する' },
       { key: 'yearly', lookup: 'grs_yearly', name: '年額プラン', fit: '動画を作り続ける方に', price: '¥3,480', sale: { bf: '¥2,436', cw: '¥2,784' }, saleNote: '初年のみ。2年目から¥3,480', unit: '／年', note: '月あたり約290円。毎年自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '年額プランを購入する', badge: 'おすすめ' },
     ],
-    taxNote: '表示は税込です。',
-    trustNote: 'アカウント登録は不要です。お支払いは、世界中で使われている決済サービス Stripe の画面で行います。カード情報が当サイトに保存されることはありません。',
+    event: {
+      name: 'イベントパス', badge: '格付けダービー専用', fit: '格付けダービーで、忘年会・結婚式・社内イベントの抽選や景品の発表をしたい方に',
+      price: '¥1,980', unit: '（1回のお支払い）', note: '購入から30日間使えます。自動更新はありません。7日パス・月額・年額の機能もすべて使えます。',
+      points: ['着順のランダム（抽選番号つきで固定・書き出し）', 'イベントモード（全画面・リハーサル・名簿と組分け）', '景品の連続抽選・順位ごとの景品・結果発表の演出', '結果の記録、ゴールのリプレイ'],
+      cta: '購入する', ctaLabel: 'イベントパスを購入する', onlyLabel: 'イベントパス限定', hotNote: '格付けダービーからお越しの方へ',
+    },
+    compare: {
+      eyebrow: 'COMPARE', title: '無料と有料の比較', sub: '使いたいツールを選んでください。○＝使える　△＝制限つき　×＝使えない',
+      tables: [
+        { tab: 'グラフレース系ツール', note: 'イベントパスでも、標準プランの機能はすべて使えます（イベントパスは格付けダービー向けの商品です）。', cols: ['無料', '標準プラン'], colSub: ['', '7日パス・月額・年額'], groups: [
+          { name: '', rows: [
+            ['MP4・WebM で書き出す', '○', '○'],
+            ['透かしなしで書き出す', '×', '○'],
+            ['最高画質（標準の2倍の解像度）', '×', '○'],
+            ['透過書き出し', '×', '○'],
+          ] },
+        ] },
+        { tab: '格付けダービー', note: 'イベントパスには、標準プランの機能もすべて含まれます。標準プランには、イベント向けの機能は含まれません。', cols: ['無料', '標準プラン', 'イベントパス'], colSub: ['', '7日パス・月額・年額', '30日・1回払い'], groups: [
+          { name: '動画の書き出し', rows: [
+            ['MP4・WebM で書き出す', '○', '○', '○'],
+            ['透かしなしで書き出す', '×', '○', '○'],
+            ['高画質（1080p）', '×', '○', '○'],
+            ['ファンファーレ・歓声などのサウンド', '×', '○', '○'],
+          ] },
+          { name: '抽選・イベント機能', rows: [
+            ['着順のランダム（プレビュー）', '△ 回数・ロゴの制限', '△ 無料と同じ', '○ 制限なし'],
+            ['ランダムの結果を書き出す・抽選番号で固定する', '×', '×', '○'],
+            ['イベントモード（全画面・リハーサル・名簿と組分け・景品の連続抽選・結果発表）', '△ サンプルの名前でリハーサルのみ', '△ 無料と同じ', '○'],
+            ['結果の記録（コピー・画像・CSV）', '×', '×', '○'],
+          ] },
+        ] },
+      ],
+    },
+    taxNote: '* 表示は税込です。',
+    trustNote: '* アカウント登録は不要です。お支払いは、世界中で使われている決済サービス Stripe の画面で行います。カード情報が当サイトに保存されることはありません。',
     faqEyebrow: 'FAQ',
     faqTitle: 'よくある質問',
     faqSub: '購入・ライセンスキー・解約について',
     faq: [
       { q: 'ライセンスキーはどう届きますか？', a: 'お支払いが済むと購入完了ページにキーが表示され、同じ内容をメールでもお送りします。ツールで書き出すときに表示される案内の「ライセンスキーをお持ちの方」を開き、キーを貼り付けてください。' },
       { q: '7日パスは自動で更新されますか？', a: 'いいえ。7日パスは1回のお支払いで、7日たつと自動的に終了します。続けて使う場合は、もう一度購入するか月額・年額プランをお選びください。' },
+      { q: 'イベントパスと7日パスは何が違いますか？', a: '7日パス・月額・年額（標準プラン）は、透かしなし・高画質などの書き出し機能です。イベントパスはそれに加えて、格付けダービーの着順のランダム・イベントモード（全画面の本番・リハーサル・名簿と組分け・景品の連続抽選・結果発表）が使えます。30日間・1回のお支払いで、自動更新はありません。標準プランにはイベント向けの機能は含まれません。' },
       { q: '月額・年額プランの更新日と解約はどうなりますか？', a: '購入日と同じ日に、毎月（年額は毎年）自動で更新されます。解約・お支払い方法の変更は Link（link.com）から行えます。解約しても、お支払い済みの期間の終わりまでは使えます。' },
       { q: 'カードの明細にはどう表示されますか？', a: '「LINK.COM*」と表示されます。領収書は Link から届きます。' },
       { q: '領収書はもらえますか？', a: 'お支払いが済むと、Link から領収書（レシート）がメールで届きます。経費精算などにお使いください。届かない場合や再発行が必要な場合は、お問い合わせください。' },
@@ -111,7 +149,7 @@ const TEXT = {
     title: 'Pricing | GraphRace Studio',
     description: 'GraphRace Studio pricing. Choose a 7-day pass, monthly or yearly plan to export without a watermark, in high quality, or with a transparent background.',
     heading: 'Pricing',
-    lead: 'You can try every tool for free. Pick a plan only when you want to export without a watermark, in higher quality, or with a transparent background. All plans include the same features.',
+    lead: 'You can try every tool for free. The 7-day pass, monthly and yearly plans include the same features. Features for events with prize draws and announcements are in the separate Event Pass.',
     sales: {
       bf: { banner: 'Black Friday sale: 30% off every plan (ends Nov 30, 23:59 JST)', off: '30% OFF' },
       cw: { banner: 'Cyber Week sale: 20% off every plan (ends Dec 7, 11:59 PM PT)', off: '20% OFF' },
@@ -120,25 +158,59 @@ const TEXT = {
     tagline: 'Data visualization tools',
     featuresEyebrow: 'FEATURES',
     featuresTitle: 'What paid plans unlock',
-    featuresSub: 'Every plan includes the same features. Pick a tool to see what you unlock in it.',
+    featuresSub: 'Pick a tool to see what you unlock in it. Features marked “Event Pass only” need the Event Pass.',
     openTool: 'Open the tool',
     freeTitle: 'Tools that are completely free',
     freeNote: 'These tools have no watermark and every feature is free — no plan needed.',
     tools: TOOLS_EN,
     freeTools: ['Tournament Bracket', 'Ranking Video'],
     plans: [
-      { key: 'pass7', lookup: 'grs_pass7', name: '7-Day Pass', fit: 'For a one-off event, class or presentation', price: '$5.99', sale: { bf: '$4.19', cw: '$4.79' }, saleNote: '', unit: '(one-time payment)', note: 'Works for 7 days from purchase. It does not renew automatically.', cta: 'Buy now', ctaLabel: 'Buy the 7-Day Pass' },
+      { key: 'pass7', lookup: 'grs_pass7', name: '7-Day Pass', fit: 'For a one-off event, class or presentation', price: '$7.99', sale: { bf: '$5.59', cw: '$6.39' }, saleNote: '', unit: '(one-time payment)', note: 'Works for 7 days from purchase. It does not renew automatically.', cta: 'Buy now', ctaLabel: 'Buy the 7-Day Pass' },
       { key: 'monthly', lookup: 'grs_monthly', name: 'Monthly plan', fit: 'For a project that runs a few months', price: '$12.99', sale: { bf: '$9.09', cw: '$10.39' }, saleNote: 'First month only, then $12.99/month', unit: '/ month', note: 'Renews automatically every month. Cancel anytime.', cta: 'Buy now', ctaLabel: 'Buy the monthly plan' },
       { key: 'yearly', lookup: 'grs_yearly', name: 'Yearly plan', fit: 'For creators who publish regularly', price: '$29.99', sale: { bf: '$20.99', cw: '$23.99' }, saleNote: 'First year only, then $29.99/year', unit: '/ year', note: 'About $2.50 a month. Renews automatically every year. Cancel anytime.', cta: 'Buy now', ctaLabel: 'Buy the yearly plan', badge: 'Best value' },
     ],
-    taxNote: 'Prices are shown in USD.',
-    trustNote: 'No account needed. You pay on the secure checkout page of Stripe, a payment service trusted worldwide. Your card details are never stored on this site.',
+    event: {
+      name: 'Event Pass', badge: 'For Ranking Derby', fit: 'For prize draws and announcements at parties, weddings and company events, in Ranking Derby',
+      price: '$16.99', unit: '(one-time payment)', note: 'Works for 30 days from purchase. It does not renew automatically. Includes everything in the 7-Day Pass, monthly and yearly plans.',
+      points: ['Random finishing order (locked with a draw number, exportable)', 'Event Mode (full-screen live, rehearsal, roster and heats)', 'Prize draws in sequence, prizes by rank, and result announcements', 'Result log and goal replay'],
+      cta: 'Buy now', ctaLabel: 'Buy the Event Pass', onlyLabel: 'Event Pass only', hotNote: 'For visitors from Ranking Derby',
+    },
+    compare: {
+      eyebrow: 'COMPARE', title: 'Free vs. paid', sub: 'Pick the tool you want to use. ○ = included   △ = limited   × = not included',
+      tables: [
+        { tab: 'Chart race tools', note: 'The Event Pass also includes everything in the standard plans (the Event Pass is made for Ranking Derby).', cols: ['Free', 'Standard plans'], colSub: ['', '7-day, monthly, yearly'], groups: [
+          { name: '', rows: [
+            ['Export as MP4 / WebM', '○', '○'],
+            ['Export without the watermark', '×', '○'],
+            ['Maximum quality (twice the standard resolution)', '×', '○'],
+            ['Transparent export', '×', '○'],
+          ] },
+        ] },
+        { tab: 'Ranking Derby', note: 'The Event Pass includes everything in the standard plans. Standard plans do not include the event features.', cols: ['Free', 'Standard plans', 'Event Pass'], colSub: ['', '7-day, monthly, yearly', '30 days, one-time'], groups: [
+          { name: 'Video export', rows: [
+            ['Export as MP4 / WebM', '○', '○', '○'],
+            ['Export without the watermark', '×', '○', '○'],
+            ['High quality (1080p)', '×', '○', '○'],
+            ['Sound such as fanfare and crowd cheers', '×', '○', '○'],
+          ] },
+          { name: 'Draws and event features', rows: [
+            ['Random finishing order (preview)', '△ limited draws and logo', '△ same as Free', '○ no limits'],
+            ['Export a random result and lock it with a draw number', '×', '×', '○'],
+            ['Event Mode (full screen, rehearsal, roster and heats, prize draws in sequence, announcements)', '△ rehearsal with sample names only', '△ same as Free', '○'],
+            ['Result log (copy, image, CSV)', '×', '×', '○'],
+          ] },
+        ] },
+      ],
+    },
+    taxNote: '* Prices are shown in USD.',
+    trustNote: '* No account needed. You pay on the secure checkout page of Stripe, a payment service trusted worldwide. Your card details are never stored on this site.',
     faqEyebrow: 'FAQ',
     faqTitle: 'Frequently asked questions',
     faqSub: 'Buying, license keys and cancelling',
     faq: [
       { q: 'How do I get my license key?', a: 'After you pay, the key appears on the confirmation page and we also email it to you. When you export in a tool, open “I have a license key” in the dialog and paste the key.' },
       { q: 'Does the 7-Day Pass renew automatically?', a: 'No. It is a one-time payment and ends after 7 days. To keep going, buy another pass or choose the monthly or yearly plan.' },
+      { q: 'What is the difference between the Event Pass and the 7-Day Pass?', a: 'The 7-Day Pass, monthly and yearly plans (standard plans) unlock export features such as no watermark and high quality. The Event Pass adds, for Ranking Derby, the random finishing order and Event Mode (full-screen live, rehearsal, roster and heats, prize draws in sequence, result announcements). It lasts 30 days, is a one-time payment, and does not renew. Standard plans do not include the event features.' },
       { q: 'How do renewals and cancellation work for monthly and yearly plans?', a: 'Plans renew automatically on the same day each month (or year) as your purchase. You can cancel or update your payment method through Link (link.com). After you cancel, you can keep using the plan until the end of the period you have paid for.' },
       { q: 'What will appear on my card statement?', a: 'It will show “LINK.COM*”. Receipts are sent by Link.' },
       { q: 'Can I get a receipt?', a: 'Yes. Link emails you a receipt after each payment. If you did not receive it or need another copy, please contact us.' },
@@ -197,6 +269,39 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
       .plan-buy { font: inherit; font-weight: 700; cursor: pointer; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; }
       .plan-buy:hover { filter: brightness(1.08); }
       .plan-buy:disabled { opacity: 0.6; cursor: progress; }
+      .event-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 28px; align-items: center; margin: 22px 0 12px; padding: 24px 22px 20px; border: 2px solid #b45309; border-radius: 14px; background: #fffaf0; }
+      .event-card.is-hot { box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.18); }
+      .event-badge { position: absolute; top: -12px; left: 16px; padding: 2px 12px; border-radius: 999px; background: #b45309; color: #fff; font-size: 12px; font-weight: 700; }
+      .event-points { margin: 0; padding-left: 1.2em; font-size: 0.92rem; color: var(--text-strong); line-height: 1.7; }
+      .event-card .plan-note { margin: 4px 0 0; flex: none; }
+      .event-side { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+      .event-card .plan-buy { background: #b45309; white-space: nowrap; }
+      .only-chip { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #b45309; color: #fff; font-size: 0.7rem; font-weight: 700; vertical-align: 2px; }
+      @media (max-width: 820px) { .event-card { grid-template-columns: minmax(0, 1fr); } }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .cmp-block { margin: 0 0 24px; }
+      .cmp-block[hidden] { display: none; }
+      .cmp-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 0 16px; }
+      .cmp-tab { font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--panel-border); background: #fff; color: var(--text-main); transition: background 0.15s, color 0.15s, border-color 0.15s; }
+      .cmp-tab:hover { border-color: var(--accent); color: var(--accent); }
+      .cmp-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .cmp-title { margin: 8px 0 4px; font-size: 1.05rem; font-weight: 700; color: var(--text-strong); }
+      .cmp-lead { margin: 0 0 10px; font-size: 0.9rem; color: var(--text-muted); }
+      .cmp-table.cols-2 { min-width: 480px; }
+      .cmp-wrap { overflow-x: auto; border: 1px solid var(--panel-border); border-radius: 12px; background: #fff; }
+      .cmp-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.92rem; }
+      .cmp-table th, .cmp-table td { padding: 10px 12px; border-bottom: 1px solid var(--panel-border); text-align: center; vertical-align: middle; }
+      .cmp-table thead th { font-weight: 700; color: var(--text-strong); background: #f7f7fb; }
+      .cmp-table thead th small { display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
+      .cmp-table tbody th[scope="row"] { text-align: left; font-weight: 500; color: var(--text-strong); width: 40%; }
+      .cmp-table .cmp-group th { text-align: left; padding: 8px 12px; background: #f0f0f7; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+      .cmp-table td b { font-size: 1.1rem; }
+      .cmp-table td span { display: block; margin-top: 2px; font-size: 0.74rem; color: var(--text-muted); }
+      .cmp-yes b { color: #15803d; } .cmp-no b { color: #9aa0ae; } .cmp-part b { color: #b45309; }
+      .cmp-table .cmp-event { background: #fffaf0; }
+      .cmp-table thead .cmp-event { background: #fdecc8; color: #92400e; }
+      .cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
+      .cmp-note { margin: 10px 0 0; font-size: 0.85rem; color: var(--text-muted); }
       .pricing-status { min-height: 1.6em; margin: 8px 0 0; color: #b42318; font-weight: 600; }
       .pricing-features { margin: 0 0 8px; padding-left: 1.4em; }
       .faq-item { margin: 0 0 18px; }
@@ -285,11 +390,63 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
             </div>
           ))}
         </div>
+        <div class="event-card" id="event-pass">
+          <span class="event-badge">{TEXT.event.badge}</span>
+          <div class="event-main">
+            <h2 class="plan-name">{TEXT.event.name}</h2>
+            <p class="plan-fit">{TEXT.event.fit}</p>
+            <p class="plan-price">{TEXT.event.price}<span class="plan-unit">{TEXT.event.unit}</span></p>
+            <p class="plan-note">{TEXT.event.note}</p>
+          </div>
+          <div class="event-side">
+            <ul class="event-points">{TEXT.event.points.map((x) => (<li>{x}</li>))}</ul>
+            <button type="button" class="plan-buy" aria-label={TEXT.event.ctaLabel} data-lookup="grs_event30" data-track="checkout_start" data-track-plan="event30">{TEXT.event.cta}</button>
+          </div>
+        </div>
         <p class="pricing-status" id="pricing-status" role="status" aria-live="polite"></p>
         <div class="pricing-notes">
           <p>{TEXT.trustNote}</p>
           <p>{TEXT.taxNote}</p>
         </div>
+      </section>
+
+      <section class="pricing-section" id="compare">
+        <div class="sec-head">
+          <span class="sec-eyebrow">{TEXT.compare.eyebrow}</span>
+          <h2 class="sec-title">{TEXT.compare.title}</h2>
+          <p class="sec-sub">{TEXT.compare.sub}</p>
+        </div>
+        <div class="cmp-tabs" role="tablist" aria-label={TEXT.compare.title}>
+          {TEXT.compare.tables.map((tb, ti) => (
+            <button type="button" class="cmp-tab" role="tab" id={`cmp-tab-${ti}`} aria-controls={`cmp-panel-${ti}`} aria-selected={ti === 0 ? 'true' : 'false'} tabindex={ti === 0 ? 0 : -1} data-track="pricing_compare_select" data-track-target-tool={ti === 0 ? 'chart' : 'horse-race'}>{tb.tab}</button>
+          ))}
+        </div>
+        {TEXT.compare.tables.map((tb, ti) => (
+          <div class="cmp-block" role="tabpanel" id={`cmp-panel-${ti}`} aria-labelledby={`cmp-tab-${ti}`} hidden={ti !== 0}>
+            <div class="cmp-wrap">
+              <table class={`cmp-table cols-${tb.cols.length}`}>
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="sr-only">{tb.tab}</span></th>
+                    {tb.cols.map((c, i) => (<th scope="col" class={tb.cols.length === 3 && i === 2 ? 'cmp-event' : ''}>{c}{tb.colSub[i] && <small>{tb.colSub[i]}</small>}</th>))}
+                  </tr>
+                </thead>
+                {tb.groups.map((g) => (
+                  <tbody>
+                    {g.name && <tr class="cmp-group"><th scope="colgroup" colspan={tb.cols.length + 1}>{g.name}</th></tr>}
+                    {g.rows.map((r) => (
+                      <tr>
+                        <th scope="row">{r[0]}</th>
+                        {r.slice(1).map((v, i) => (<td class={`${tb.cols.length === 3 && i === 2 ? 'cmp-event ' : ''}${v.startsWith('○') ? 'cmp-yes' : v.startsWith('×') ? 'cmp-no' : 'cmp-part'}`}><b>{v.slice(0, 1)}</b>{v.length > 1 && <span>{v.slice(1).trim()}</span>}</td>))}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+            </div>
+            <p class="cmp-note">{tb.note}</p>
+          </div>
+        ))}
       </section>
 
       <section class="pricing-section">
@@ -321,7 +478,7 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
               {t.features.map((f) => (
                 <li class="feature-card">
                   <span class="feature-icon" aria-hidden="true" set:html={iconSvg(f.icon)} />
-                  <h3 class="feature-name">{f.name}</h3>
+                  <h3 class="feature-name">{f.name}{f.eventOnly && <span class="only-chip">{TEXT.event.onlyLabel}</span>}</h3>
                   <p class="feature-desc">{f.desc}</p>
                 </li>
               ))}
@@ -408,6 +565,11 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
         return s;
       }
       var source = readSource();
+      // 格付けダービー(2D・3D)から来た人には、イベントパスを一番上に出す
+      if (/^horse-race/.test(source)) {
+        var evCard = document.getElementById('event-pass'), grid = root.querySelector('.pricing-grid');
+        if (evCard && grid) { grid.parentNode.insertBefore(evCard, grid); evCard.classList.add('is-hot'); evCard.style.marginTop = '8px'; evCard.style.marginBottom = '32px'; }
+      }
 
       function setBusy(busy) {
         buttons.forEach(function (b) { b.disabled = busy; });
@@ -435,6 +597,28 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
             });
         });
       });
+
+      // 比較表のタブ（格付けダービーから来た人は、はじめから格付けダービーの表）
+      var cmpTabs = Array.prototype.slice.call(root.querySelectorAll('.cmp-tab'));
+      function selectCmp(tab, focus) {
+        cmpTabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        if (focus) tab.focus();
+      }
+      cmpTabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { selectCmp(tab); });
+        tab.addEventListener('keydown', function (e) {
+          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          selectCmp(cmpTabs[(i + d + cmpTabs.length) % cmpTabs.length], true);
+        });
+      });
+      if (/^horse-race/.test(source) && cmpTabs[1]) selectCmp(cmpTabs[1]);
 
       // ツールのタブ切り替え（左右キーでも移動できる）
       var tabs = Array.prototype.slice.call(root.querySelectorAll('.tool-tab'));

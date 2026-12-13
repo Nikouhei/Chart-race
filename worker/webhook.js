@@ -3,7 +3,7 @@
 //
 // 冪等化の方針: 各処理自体を何度流しても同じ結果になるように書き（session_id の UNIQUE、UPDATE は条件付き）、
 // 処理が最後まで成功したときだけ stripe_events に記録する。途中で失敗したら 500 を返して Stripe に再送させる。
-import { PLAN_IDS, PASS7_SECONDS, GRACE_SECONDS } from './plans.js';
+import { PLAN_IDS, PLAN_SECONDS, GRACE_SECONDS } from './plans.js';
 import { stripeRequest, verifyWebhook } from './stripe.js';
 import { issueLicense, nowSec } from './license.js';
 import { sendLicenseEmail } from './mail.js';
@@ -40,8 +40,8 @@ async function onCheckoutPaid(event, env) {
   if (!email) throw new Error('missing_email');
 
   let expiresAt;
-  if (plan === 'pass7') {
-    expiresAt = event.created + PASS7_SECONDS; // 支払い完了時に「7日後」
+  if (PLAN_SECONDS[plan]) {
+    expiresAt = event.created + PLAN_SECONDS[plan]; // 1回払い（7日パス・イベントパス）は支払い完了時から期間ぶん
   } else {
     if (!s.subscription) throw new Error('missing_subscription');
     expiresAt = subscriptionPeriodEnd(await stripeRequest(env, 'GET', `/subscriptions/${s.subscription}`));

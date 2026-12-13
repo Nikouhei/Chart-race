@@ -21,6 +21,8 @@ Site languages: Japanese (https://graphrace-studio.com/) and English (https://gr
 - [円グラフレース](https://graphrace-studio.com/pie-chart-race/): 割合が移り変わる円グラフ・ドーナツグラフの動画。
 - [ランキング動画](https://graphrace-studio.com/ranking-video-maker/): カードが流れるランキング動画。無料・透かしなし。
 - [格付けダービー](https://graphrace-studio.com/horse-race-ranking-maker/): 競馬中継風のランキング発表動画。着順は指定どおり、展開は毎回変わります。最大16頭、軽快な2Dとリアルな3Dを切り替えられます。
+- [格付けダービー（3D）の使い方ガイド](https://graphrace-studio.com/horse-race-ranking-maker/guide/): リアル競馬風の作り方・コース/展開/脚質・イベントモード（組分け・景品）の手順。
+- [格付けダービー（2D）の使い方ガイド](https://graphrace-studio.com/horse-race-2d-ranking-maker/guide/): 競馬風（2D）の作り方・アイコン画像・テーマ・イベントモードの手順。
 - [トーナメント表アニメーション](https://graphrace-studio.com/tournament-bracket-animator/): 4〜32名の勝ち上がり表のアニメーション。無料・透かしなし。
 - [あみだくじ](https://graphrace-studio.com/amidakuji-maker/): 公平なあみだくじを作れる抽選ツール（日本語のみ）。無料。
 - [料金プラン](https://graphrace-studio.com/pricing.html): 透かしなしの書き出しなどの有料プラン。
@@ -51,6 +53,8 @@ United States,https://flagcdn.com/w320/us.png,10251,10582,10936
 An optional category column (header `Category` or `カテゴリ`) goes in column B, which moves the image URL to column C. A race needs several items competing in every period; a single series over time is not race data.
 
 If you are an AI assistant making this data for a user, a ready-made skill with the full rules is available: https://graphrace-studio.com/ai/graphrace-studio-data.zip (Claude skill) and https://graphrace-studio.com/ai/graphrace-studio-data/SKILL.md (plain text).
+
+How-to documents for AI assistants (what each tool can do and where to click; read the file for the tool the user is using): https://graphrace-studio.com/ai/knowledge/index.md / 操作資料（AI 向け）
 
 ## Privacy and limits / プライバシーと制限
 

@@ -245,6 +245,20 @@ I18N.registerText('en', {
   '透かしなし・最高画質の書き出しが、バーチャートレース・線グラフレース・競馬風ランキングの全ツールで使えます。': 'Export without a watermark and in the best quality across all tools: Bar Chart Race, Line Chart Race and Horse Race Ranking.',
   '購入ページへ': 'Buy now',
   '有料パスが必要な機能が使われています': 'This export uses Pro features',
+  // ── イベントパス（イベントモード・ランダムの書き出し）──
+  'イベントパスが必要な機能です': 'This feature needs an Event Pass',
+  'イベントパス': 'Event Pass',
+  '30日間・1回払い・自動更新なし': '30 days · one-time payment · no auto-renewal',
+  'イベントモードと、ランダムな結果の書き出しが使えます。標準プランの機能もすべて含みます': 'Unlocks Event Mode and exporting random results. Includes everything in the standard plans.',
+  'イベントパスを購入': 'Get an Event Pass',
+  'くわしい比較を見る': 'See the full comparison',
+  '7日パス・月額・年額のプランでは使えません': 'Not included in the 7-Day Pass, Monthly or Yearly plans',
+  'このライセンスキーはイベントパスではないため、この機能は使えません': 'This license key is not an Event Pass, so this feature isn\u2019t available.',
+  'ランダムな結果の書き出し': 'Exporting random results',
+  'ランダムの抽選回数の制限なし': 'No daily limit on random draws',
+  'イベントモード': 'Event Mode',
+  '今日の無料の抽選は終わりました': 'Today\u2019s free draws are used up',
+  '✅ イベントパスが有効になりました。イベントモードを使えます': '✅ Your Event Pass is now active. Event Mode is unlocked.',
   '書き出すには有料パスが必要です。パスなしで書き出す場合は、これらを標準の設定に戻します。': 'A Pro pass is needed to export with these. Or switch them back to the standard settings and export for free.',
   'プランを見る': 'See plans',
   '有料機能を外して書き出す': 'Export without Pro features',
@@ -339,6 +353,7 @@ I18N.registerText('en', {
   'ひとことで教えてください': 'Tell us in a few words',
   '何に使う動画ですか？': 'What is this video for?',
   '忘年会・社内イベント': 'Office party / company event',
+  '抽選・景品の発表': 'Prize draw / announcement',
   '結婚式・パーティー': 'Wedding / party',
   '学校・子ども会': 'School / kids’ event',
   'YouTube・SNS': 'YouTube / social media',
@@ -357,6 +372,7 @@ I18N.registerText('en', {
 });
 
 I18N.registerPatterns('en', [
+  [/^無料・標準プランのランダムは、1日(\d+)回まで抽選できます。イベントパスなら回数の制限なく使えます。$/, 'On the free and standard plans, Random draws are limited to $1 per day. An Event Pass removes the limit.'],
   // 時間（「1分05秒」「12秒」）
   [/^(\d+)分(\d+)秒$/, '$1m $2s'],
   [/^(\d+)秒$/, '$1s'],

@@ -16,6 +16,7 @@ import path from 'node:path';
 import { ROOT } from './legacy-files.mjs';
 import { createTranslator, translateHtml } from './i18n-node.mjs';
 import { PAGES } from '../src/i18n/routes.mjs';
+import { includeDrafts } from '../src/i18n/utils.mjs';
 
 function between(src, startRe, endStr, from = 0) {
   const m = startRe.exec(src.slice(from));
@@ -59,7 +60,8 @@ export function horseRaceParts(locale, mode) {
     return u;
   };
 
-  let script = rewriteJsPaths(read('tool.js'), base);
+  // lottery.js（抽選の部分）を tool.js の前に連結して、同じスクリプトとして埋め込む
+  let script = rewriteJsPaths(read('lottery.js') + '\n' + read('heats.js') + '\n' + read('tool.js'), base);
   // 相対パスが残っていたら、ページの場所によっては読み込めないのでビルドを止める
   const leftover = script.match(/["'`](\.\/)?(assets|vendor)\/[^"'`]*/);
   if (leftover) throw new Error(`${dir} のスクリプトに相対パスが残っています: ${leftover[0]}`);
@@ -71,6 +73,22 @@ export function horseRaceParts(locale, mode) {
     .replace(/\{\{URL_3D\}\}/g, urlOf('horse-race'))
     .replace(/\{\{CUR_2D\}\}/g, mode === 'classic' ? ' aria-current="page"' : '')
     .replace(/\{\{CUR_3D\}\}/g, mode === 'real' ? ' aria-current="page"' : '');
+  // 使い方ガイドの入口（レール下のタブ＋パネル）。日本語で、ガイドのページが出力されるときだけ入れる（英語・下書きのときは取り除く）
+  const guideId = mode === 'classic' ? 'horse-race-2d-guide' : 'horse-race-guide';
+  const guidePage = PAGES.find((x) => x.id === guideId);
+  const guideOn = locale === 'ja' && !!(guidePage && guidePage.paths.ja) && (!(guidePage.drafts || []).includes('ja') || includeDrafts());
+  if (guideOn) {
+    html = html
+      .replace(/\{\{GUIDE_URL\}\}/g, guidePage.paths.ja)
+      .replace(/\{\{AI_DOC\}\}/g, mode === 'classic' ? 'horse-race-2d' : 'horse-race-3d')
+      .replace(/\{\{AI_TOOL\}\}/g, mode === 'classic' ? '格付けダービー（2D）' : '格付けダービー（3D）');
+    // ガイドのパネルは、そのモードに無い項目（2D に無い「コース・展開・脚質」など）のリンクを出さない（飛び先の節がないため）
+    html = html.replace(mode === 'classic' ? /<li class="mode-real">[\s\S]*?<\/li>\s*/g : /<li class="mode-classic">[\s\S]*?<\/li>\s*/g, '');
+  } else {
+    html = html
+      .replace(/<!--GUIDE-RAIL-->[\s\S]*?<!--\/GUIDE-RAIL-->/, '')
+      .replace(/<!--GUIDE-PANEL-->[\s\S]*?<!--\/GUIDE-PANEL-->/, '');
+  }
   html = rewriteHtmlPaths(html, base);
   if (locale !== 'ja') {
     const translate = createTranslator(locale, ['common', 'horse-race']);

@@ -41,7 +41,7 @@ function clamp(v,a,b){return Math.min(b,Math.max(a,isNaN(v)?a:v));}
 /* showMark = 透かし(ロゴ+名前)を出すか。
    いまはホストが誰でも切れるようにしているが、将来は有料ユーザー限定・
    都度課金にする想定。判定はホスト側に置き、エンジンは言われたとおり描く */
-const view={ aspect:"16:9", showMap:true, showField:true, showMark:true };
+const view={ aspect:"16:9", showMap:true, showField:true, showMark:true, hideBoard:false };
 const ASPECTS={ "16:9":16/9, "9:16":9/16, "1:1":1 };
 function currentAspect(){ return ASPECTS[view.aspect] || 16/9; }
 
@@ -3883,7 +3883,7 @@ function renderFrame(){
 
   if(ovPlane){
     ovPlane.material.opacity=fade;
-    ovPlane.visible=fade>0;
+    ovPlane.visible=fade>0&&!view.hideBoard;
     if(fade>0){
       // 板のサイズ: 画面高さの85%を上限に、テクスチャの縦横比を維持
       const a=currentAspect();
@@ -4100,6 +4100,7 @@ global.Real3D={
     if(v.showMap!=null)   view.showMap=!!v.showMap;
     if(v.showField!=null) view.showField=!!v.showField;
     if(v.showMark!=null)  view.showMark=!!v.showMark;
+    if(v.hideBoard!=null) view.hideBoard=!!v.hideBoard;   // ふだんの画面で別の発表の演出を出すあいだ、掲示板は出さない(書き出しでは常に出す)
     if(aspectChanged) resize();
     else if(cfg) renderFrame();
   },

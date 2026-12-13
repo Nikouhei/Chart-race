@@ -24,6 +24,9 @@ export const PAGES = [
   // 格付けダービーは 2D と 3D で別ページ（2026-12 に分割）。id 'horse-race' は 3D（元の URL を引き継ぐ）、'horse-race-2d' は 2D
   { id: 'horse-race', paths: { ja: '/horse-race-ranking-maker/', en: '/en/horse-race-ranking-maker/' } },
   { id: 'horse-race-2d', paths: { ja: '/horse-race-2d-ranking-maker/', en: '/en/horse-race-2d-ranking-maker/' } },
+  // 使い方ガイド（人向け）。ツールの下に1ページ。2D/3D の分割と一緒に公開（2026-12）。設計: docs/ai-guide-design.md
+  { id: 'horse-race-guide', paths: { ja: '/horse-race-ranking-maker/guide/' } },
+  { id: 'horse-race-2d-guide', paths: { ja: '/horse-race-2d-ranking-maker/guide/' } },
   { id: 'amidakuji', paths: { ja: '/amidakuji-maker/' } },
 
   // ブログ・サイト情報

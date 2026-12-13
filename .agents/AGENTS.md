@@ -42,6 +42,12 @@
 - GA4: 全イベントと page_view に `site_language`（表示言語）が付く。言語切替ボタンは `language_switch`（パラメータなし。2言語なので行き先はページの言語から分かる）。
 - `shared/` 以下のファイルを変えたら、読み込んでいる全ページの `?v=` を更新する（1年キャッシュのため）。
 
+## 使い方ガイド・AI 向け操作資料（2026-12 から）
+- AI に読ませる操作資料の**元は `ai-knowledge/ja/*.md`**（配信しない）。`build/ai-knowledge.mjs` がツールごとに結合して `dist/ai/knowledge/<bundle>.md` に出す（検索には出さない: `_headers` で noindex）。書き方は `ai-knowledge/README.md`、設計は `docs/ai-guide-design.md`。
+- **機能・画面の文言・課金の線引きを変えたら、`ai-knowledge/` の該当資料（と、あれば `src/pages/guide/` の目的別ガイド）を同じ作業で直し、資料の `version` を今日の日付にする。** 画面の文言は資料に `[[…]]` で書いてあり、ソースに無くなるとビルドが止まる。完了報告には直した資料名を書く。
+- 未公開の機能の資料は `draft: true`（本番ビルドには出ない）。公開するときに外す。
+- 確認用プレビューで AI 向け資料の URL をそのプレビューのものにするには、ビルド時に `SITE_ORIGIN=https://<名前>-chartrace.kohei-coffee-cake.workers.dev` を付ける。
+
 ## SEO・パフォーマンスの最優先ルール
 **※対象：SEOページ（トップページやaboutページなど）のみ。ツールページ（bar-chart-race, regular-chart等）には本ルールは適用不要です。**
 

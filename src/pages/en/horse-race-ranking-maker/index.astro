@@ -63,11 +63,11 @@ const ldJson = {
 <BaseLayout pageId="horse-race" title={title} description={description} ogImage="https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.jpg">
   <Fragment slot="head">
     <!-- 動画書き出し・アンケート・保存への導線（日本語版と同じ部品） -->
-    <script is:inline src="/shared/export-plan.js?v=2026120801" defer></script>
-    <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
+    <script is:inline src="/shared/export-plan.js?v=2026121212" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026121301" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
     <!-- 表示言語（URL の /en/ から英語と判定） -->
-    <script is:inline src="/shared/i18n.js?v=2026121103" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026121300" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
     <style is:inline set:html={css}></style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ldJson)}></script>
@@ -101,27 +101,32 @@ const ldJson = {
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('horse')} />
             <h3>You decide the winner</h3>
-            <p>Drag up to 16 horses into the finishing order. Give each one a name, a color and an icon image.</p>
+            <p>Drag up to 16 horses into the finishing order. Give each one a name and a color, and choose a coat in 3D.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
             <h3>Realistic 3D racing</h3>
-            <p>CG horses run on a lifelike track with automatic camera work, and you can choose the track and each horse’s running style. For a lighter option that opens instantly, there’s also the <a href="/en/horse-race-2d-ranking-maker/">2D race</a>.</p>
+            <p>CG horses run on a lifelike track with broadcast-style automatic camera work. Choose from three courses (469 m, 1,000 m and 2,400 m), run them clockwise or counter-clockwise, and the distance sets the length of your video. For a lighter option that opens instantly, there’s also the <a href="/en/horse-race-2d-ranking-maker/">2D race</a>.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
             <h3>Control the drama</h3>
-            <p>Choose from calm to chaotic, and in 3D set each horse’s running style — from runaway leader to deep closer. The result never changes, so rerun it until the race looks just right.</p>
+            <p>Pick a “Dramatic” race (built for a thrilling finish) or a “Real” one where each horse runs to its style, and set each horse’s running style from runaway leader to deep closer. The result never changes, and the race seed number lets you replay a race you liked exactly. Coat colors are selectable too.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('megaphone')} />
-            <h3>Commentary and a results board</h3>
-            <p>Live-style captions build the excitement, and a results board with your race name appears at the finish — complete with winning margins like nose, neck and lengths.</p>
+            <h3>Course map, field panel and a results board</h3>
+            <p>Overlay a course map and a field panel showing how the pack is spread out; both are recorded in the video. A results board with your race name appears at the finish — complete with winning margins like nose, neck and lengths.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('video')} />
             <h3>Save it as a video</h3>
             <p>Export the whole race, from the gate to the results board, as an MP4 or WebM file. Frames are rendered one by one, so the video stays smooth even on slower devices.</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('gift')} />
+            <h3>Prize draws and event hosting</h3>
+            <p>Event Mode runs your party or wedding after-party full screen: load a roster, split it into heats, draw prizes in sequence, and reveal winners on a podium (Event Pass). A free rehearsal with sample names lets you try it first.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('bolt')} />
@@ -206,6 +211,10 @@ const ldJson = {
       <div class="wrap">
         <h2 class="section-title">FAQ</h2>
         <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-q">Can I use it for prize draws at a party?</summary>
+            <div class="faq-a">Yes. Press “Full screen” to open Event Mode and run the event full screen. Paste a roster (up to 160 people) and split it into heats, draw prizes in sequence, reveal winners on a podium or with a drum roll, and save the results as text, an image or CSV. A rehearsal with sample names is free. Using your own names, the random finishing order and exports need the <a href="/en/pricing.html">Event Pass</a> (30 days, one-time payment).</div>
+          </details>
           <details class="faq-item">
             <summary class="faq-q">Can I use the videos on YouTube or for commercial projects?</summary>
             <div class="faq-a">Yes. You can post your videos on YouTube, TikTok and other social media, and use them commercially. You don’t need to ask. Videos exported with the free version include a GraphRace Studio watermark, which serves as the credit. Watermark-free export, 1080p, the fanfare, sound (crowd and hoofbeats) and most race music tracks are available with a paid plan (no credit needed).</div>

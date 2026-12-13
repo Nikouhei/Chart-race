@@ -35,7 +35,7 @@ export async function handleCheckout(request, env) {
   const isTestHost = h === 'localhost' || h === '127.0.0.1' || h.startsWith('preview-');
   // 指定があればそれを優先（期間中の別セールより先に見る）
   const forced = isTestHost && input.force_sale ? saleById(input.force_sale) : null;
-  const sale = forced || activeSale();
+  const sale = plan === 'event30' ? null : (forced || activeSale()); // イベントパスはセール対象外
   const metadata = source ? { plan, lang, source } : { plan, lang };
   if (sale) metadata.promo = sale.promo;
   const prefix = lang === 'en' ? '/en' : '';

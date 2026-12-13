@@ -47,6 +47,11 @@
       price: { ja: "¥980", en: "$5.99" },
       salePrice: { bf: { ja: "¥686", en: "$4.19" }, cw: { ja: "¥784", en: "$4.79" } }
     },
+    // イベントパス（30日・1回払い・自動更新なし。イベントモードが使える。セール対象外）
+    event30: {
+      lookup: "grs_event30",
+      price: { ja: "¥1,980", en: "$16.99" }
+    },
     // 年額（価格は src/components/PricingPage.astro と同じ。変えるときはそろえる）
     yearly: {
       lookup: "grs_yearly",
@@ -82,6 +87,16 @@
     bgm: "BGM（有料の曲）"
   };
 
+  // イベントパス限定の機能（標準プラン＝7日・月額・年額 では使えない）。canUse は hasEvent() で判定する
+  // 無料・標準プランの人が使えるのは、制限つきのランダム（プレビューのみ）まで
+  var EVENT_FEATURES = {
+    random_export: "ランダムな結果の書き出し",
+    random_unlimited: "ランダムの抽選回数の制限なし",
+    event_mode: "イベントモード"
+  };
+  Object.keys(EVENT_FEATURES).forEach(function (k) { FEATURES[k] = EVENT_FEATURES[k]; });
+  function isEventFeature(f) { return !!EVENT_FEATURES[f]; }
+
   var LS_LICENSE = "grs_license_v1";
   var LS_EXPORTS = "grs_export_count";
 
@@ -96,15 +111,33 @@
   }
 
   // ── ライセンス ─────────────────────────────────────────
+  // 1回払い（自動更新なし）のプランは期限が延びないので、保存済みの期限をクライアントでも見る。
+  // 会場が圏外でも、期限内ならキャッシュしたライセンスで動き、期限が過ぎたら（再確認を待たずに）使えなくなる。
+  // 定期課金は更新で期限が延びるので、ここでは見ない（サーバーへの再確認に任せる）
+  var ONE_SHOT = { pass7: true, event30: true };
   function getLicense() {
     var lic = lsGet(LS_LICENSE);
-    return lic && lic.key && lic.valid ? lic : null;
+    if (!(lic && lic.key && lic.valid)) return null;
+    if (ONE_SHOT[lic.plan] && lic.expiresAt && lic.expiresAt * 1000 <= Date.now()) return null;
+    return lic;
   }
   function isPro() { return !!getLicense(); }
+  // イベントパスか（plan が無い古いライセンスは標準プラン扱い）
+  function hasEvent() {
+    if (!CONFIG.paywallEnabled) return true;
+    var lic = getLicense();
+    return !!lic && lic.plan === "event30";
+  }
+  // free=ライセンスなし / standard=7日・月額・年額 / event=イベントパス
+  function tier() {
+    var lic = getLicense();
+    return !lic ? "free" : (lic.plan === "event30" ? "event" : "standard");
+  }
 
   function canUse(feature) {
     if (!FEATURES[feature]) return true;
     if (!CONFIG.paywallEnabled) return true;
+    if (isEventFeature(feature)) return hasEvent();
     return isPro();
   }
 
@@ -112,6 +145,7 @@
   function badgeText(feature) {
     if (!FEATURES[feature]) return "";
     if (!CONFIG.paywallEnabled) return "";
+    if (isEventFeature(feature)) return hasEvent() ? "" : "イベントパス";
     return isPro() ? "" : "有料";
   }
 
@@ -215,19 +249,19 @@
   // 判定（canUse）は毎回 localStorage を読むので次の書き出しは通るが、開いたままの購入案内や冠は古いまま。
   // storage イベント（別タブの変更）と、タブに戻ったとき（visibilitychange）に確認して画面を更新する。
   // 書き出しは自動で再開しない（ユーザーがもう一度ボタンを押す）
-  var wasPro = isPro();
+  var wasTier = tier();
   function notifyChange() {
-    try { window.dispatchEvent(new CustomEvent("grs-license-change", { detail: { pro: isPro() } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("grs-license-change", { detail: { pro: isPro(), event: hasEvent(), tier: tier() } })); } catch (e) {}
   }
   function syncLicense() {
-    var now = isPro();
-    if (now === wasPro) return;
-    wasPro = now;
-    if (now) {
+    var now = tier();
+    if (now === wasTier) return;
+    wasTier = now;
+    if (now !== "free") {
       var open = document.querySelectorAll(".grsp-backdrop");
       for (var i = 0; i < open.length; i++) if (open[i]._grspClose) open[i]._grspClose("cancel");
       clearPaid();
-      toast("✅ 有料プランが有効になりました。そのまま書き出せます");
+      toast(now === "event" ? "✅ イベントパスが有効になりました。イベントモードを使えます" : "✅ 有料プランが有効になりました。そのまま書き出せます");
       track("license_activate", { license_result: "other_tab" });
     }
     notifyChange();
@@ -297,7 +331,7 @@
     var lang = uiLang();
     p = p || CONFIG.pass7;
     var sale = activeSale();
-    if (sale) {
+    if (sale && p.salePrice) {
       return '<s class="grsp-was">' + esc(p.price[lang]) + '</s>' + esc(p.salePrice[sale.id][lang]);
     }
     return esc(p.price[lang]);
@@ -305,7 +339,7 @@
   // 7日パスの決済画面を別タブで開く。元のタブは動かさない（作業中のデータが消えないように）。
   // 購入が済むと /thanks がキーを保存し、このタブには storage イベントで伝わる（syncLicense）
   function startCheckout(btn, msgEl, featureKeys, from, plan) {
-    plan = plan === "yearly" ? "yearly" : "pass7";
+    plan = plan === "yearly" ? "yearly" : plan === "event30" ? "event30" : "pass7";
     var tab = null;
     // fetch のあとに開くとポップアップとして止められるので、先に空のタブを開く
     try { tab = window.open("", "_blank"); if (tab) tab.opener = null; } catch (e) { tab = null; }
@@ -341,7 +375,9 @@
     var list = (Array.isArray(features) ? features : [features]).filter(function (f) { return FEATURES[f]; });
     var featureKeys = list.join(",");
     var sale = activeSale();
-    var withYearly = CONFIG.yearlyTools.indexOf(pageSource()) !== -1;
+    // イベントパス限定の機能が含まれるときは、イベントパスだけを案内する（7日・月額・年額では使えないため）
+    var needEvent = list.some(isEventFeature);
+    var withYearly = !needEvent && CONFIG.yearlyTools.indexOf(pageSource()) !== -1;
     ensureStyles();
     var back = document.createElement("div");
     back.className = "grsp-backdrop";
@@ -369,9 +405,22 @@
         '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
         '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="export_gate">月額プラン・くわしい比較を見る</a></p>'
       : null;
+    if (needEvent) {
+      plansHtml =
+        '<div class="grsp-plan">' +
+          '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">イベントパス</span></span><span class="grsp-plan-price">' + planPriceHtml(CONFIG.event30) + '</span></div>' +
+          '<p class="grsp-plan-note">30日間・1回払い・自動更新なし</p>' +
+          '<p class="grsp-plan-note">イベントモードと、ランダムな結果の書き出しが使えます。標準プランの機能もすべて含みます</p>' +
+          '<button type="button" class="grsp-btn grsp-primary grsp-buy" data-plan="event30">イベントパスを購入</button>' +
+          '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
+          '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '#event-pass" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="' + esc(opts.from || "event_gate") + '">くわしい比較を見る</a></p>' +
+        '</div>' +
+        '<p class="grsp-plan-note">7日パス・月額・年額のプランでは使えません</p>';
+    }
     back.innerHTML =
       '<div class="grsp-modal' + (withYearly ? ' grsp-wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="grspUpTitle">' +
-        '<h3 id="grspUpTitle">有料パスが必要な機能が使われています</h3>' +
+        '<h3 id="grspUpTitle">' + esc(opts.title || (needEvent ? "イベントパスが必要な機能です" : "有料パスが必要な機能が使われています")) + '</h3>' +
+        (opts.lead ? '<p class="grsp-lead">' + esc(opts.lead) + '</p>' : "") +
         '<ul class="grsp-list">' + list.map(function (f) { return "<li>" + esc(FEATURES[f]) + "</li>"; }).join("") + "</ul>" +
         (plansHtml ||
         '<div class="grsp-plan">' +
@@ -382,7 +431,7 @@
           '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
           '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="export_gate">月額・年額プランを見る</a></p>' +
         '</div>') +
-        (opts.allowStrip ? '<button type="button" class="grsp-btn grsp-ghost grsp-block grsp-strip">有料機能を外して書き出す</button>' : "") +
+        (opts.allowStrip && !needEvent ? '<button type="button" class="grsp-btn grsp-ghost grsp-block grsp-strip">有料機能を外して書き出す</button>' : "") +
         '<p class="grsp-trust">登録不要・決済はStripe（Link）で安全に処理されます</p>' +
         '<details class="grsp-license"><summary>ライセンスキーをお持ちの方</summary>' +
           '<div class="grsp-row"><input type="text" class="grsp-input" placeholder="GRS-XXXX-XXXX-XXXX" autocomplete="off">' +
@@ -411,7 +460,8 @@
       var msg = back.querySelector(".grsp-msg");
       msg.textContent = "確認中…";
       var r = await activateLicense(back.querySelector(".grsp-input").value);
-      if (r.ok) { msg.textContent = "有効になりました"; setTimeout(function () { close("bought"); }, 600); }
+      if (r.ok && needEvent && !hasEvent()) { msg.textContent = "このライセンスキーはイベントパスではないため、この機能は使えません"; }
+      else if (r.ok) { msg.textContent = "有効になりました"; setTimeout(function () { close("bought"); }, 600); }
       else msg.textContent = r.message;
     });
   }
@@ -429,8 +479,12 @@
     return new Promise(function (resolve) {
       openUpgrade(locked, {
         from: opts.from || "export_gate",
-        allowStrip: opts.allowStrip !== false,
-        onClose: function (r) { resolve(r === "bought" ? "ok" : r); }
+        // イベント機能（ランダムの書き出しなど）は標準に戻して書き出す、という逃げ道を出さない
+        allowStrip: opts.allowStrip !== false && !locked.some(isEventFeature),
+        title: opts.title,
+        lead: opts.lead,
+        // 買った・有効にしたあとも、まだ足りない機能（標準プランのキーでイベント機能など）があれば進めない
+        onClose: function (r) { resolve(r === "bought" ? (lockedOf(features).length ? "cancel" : "ok") : r); }
       });
     });
   }
@@ -476,7 +530,7 @@
       questions: [
         { key: "use_case", label: "何に使う動画ですか？", options: [
           ["event_work", "忘年会・社内イベント"], ["party", "結婚式・パーティー"], ["school", "学校・子ども会"],
-          ["sns", "YouTube・SNS"], ["personal", "個人で楽しむ"], ["other", "その他"]
+          ["lottery", "抽選・景品の発表"], ["sns", "YouTube・SNS"], ["personal", "個人で楽しむ"], ["other", "その他"]
         ] },
         { key: "wanted_features", label: "次にほしい機能は？（いくつでも）", multi: true, options: [
           ["bgm", "BGM"], ["commentary", "実況の音声"], ["photo", "3Dの馬に画像追加"], ["results", "結果発表の演出を増やす"],
@@ -615,6 +669,7 @@
       ".grsp-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}" +
       ".grsp-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}" +
       ".grsp-license{margin-top:12px}.grsp-license summary{cursor:pointer;color:#555}" +
+      ".grsp-lead{margin:8px 0 0!important;font-size:13px;color:#444!important}" +
       ".grsp-plan{border:1px solid #cfd4dc;border-radius:8px;padding:12px 14px;margin-top:12px}" +
       ".grsp-plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}" +
       ".grsp-plan-left{display:flex;align-items:baseline;gap:6px}" +
@@ -665,6 +720,9 @@
     config: CONFIG,
     features: FEATURES,
     isPro: isPro,
+    hasEvent: hasEvent,
+    tier: tier,
+    isEventFeature: isEventFeature,
     canUse: canUse,
     badgeText: badgeText,
     crownHtml: crownHtml,

@@ -2,8 +2,8 @@
 // 問い合わせ先。本文に書き、返信先（Reply-To）にも使う（送信元は noreply なので、返信がここへ届くようにする）
 const SUPPORT_EMAIL = 'support@graphrace-studio.com';
 const PLAN_NAMES = {
-  ja: { pass7: '7日パス', monthly: '月額プラン', yearly: '年額プラン' },
-  en: { pass7: '7-Day Pass', monthly: 'Monthly plan', yearly: 'Yearly plan' },
+  ja: { pass7: '7日パス', event30: 'イベントパス（30日）', monthly: '月額プラン', yearly: '年額プラン' },
+  en: { pass7: '7-Day Pass', event30: 'Event Pass (30 days)', monthly: 'Monthly plan', yearly: 'Yearly plan' },
 };
 
 function formatDate(sec, lang) {
@@ -16,7 +16,7 @@ export function buildLicenseEmail({ key, plan, expiresAt, lang }) {
   const l = lang === 'en' ? 'en' : 'ja';
   const planName = PLAN_NAMES[l][plan] || plan;
   const date = formatDate(expiresAt, l);
-  const isPass = plan === 'pass7';
+  const isPass = plan === 'pass7' || plan === 'event30'; // 1回払い（自動更新なし）
   if (l === 'en') {
     const lines = [
       'Thank you for your purchase of GraphRace Studio.',

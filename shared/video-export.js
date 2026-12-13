@@ -1460,6 +1460,7 @@
       ".grsx-select{padding:7px 10px;border:1px solid #d0d5de;border-radius:6px;background:#fff;font-size:13px;width:auto;max-width:100%}" +
       ".grsx-note{font-size:12px;color:#5b6472;margin:6px 0 0}" +
       ".grsx-webm-note{margin:-4px 0 10px;color:#9a3412}" +
+      ".grsx-notice{margin:0 0 10px;padding:8px 10px;border:1px solid #fdba74;border-radius:8px;background:#fff7ed;color:#9a3412;font-weight:600}" +
       ".grsx-summary{font-size:12.5px;color:#333;background:#fff;border:1px solid #e3e6ec;border-radius:6px;padding:8px 10px;margin:12px 0 0}" +
       ".grsx-warn{font-size:12.5px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:8px 10px;margin:10px 0 0}" +
       ".grsx-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}" +
@@ -1576,7 +1577,10 @@
     var inAppNote = (window.GRSExportCTA && window.GRSExportCTA.inAppDialogHtml) ? window.GRSExportCTA.inAppDialogHtml() : "";
     // 有料プランが有効なら「有料プラン有効（〜まで）」を一番上に出す
     var planStatus = (!cfg.free && P && P.statusHtml) ? P.statusHtml() : "";
-    body.innerHTML = planStatus + inAppNote +
+    // ツールごとの注意書き(例: 格付けダービーで、選んだ発表の演出は動画に入らないこと)。cfg.notice は文字列を返す関数
+    var toolNote = "";
+    try { var nt = cfg.notice && cfg.notice(); if (nt) toolNote = '<p class="grsx-note grsx-notice">' + esc(nt) + "</p>"; } catch (_) {}
+    body.innerHTML = planStatus + inAppNote + toolNote +
       '<div class="grsx-thumb"><canvas id="grsxThumb"></canvas></div>' +
       '<div class="grsx-field"><span>形式</span><div class="grsx-seg" data-name="format">' +
         (alpha

@@ -47,3 +47,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /Logo/*
   Cache-Control: public, max-age=31536000, immutable
+# AI 向け操作資料。検索結果には出さない（検索に出すのは人向けのガイドページ）。AI が読みに行くことは妨げない
+/ai/knowledge/*
+  X-Robots-Tag: noindex
+  # ブラウザでダウンロードにならず表示され、日本語の文字コード（UTF-8）が確実に伝わるよう text/plain にする
+  Content-Type: text/plain; charset=utf-8

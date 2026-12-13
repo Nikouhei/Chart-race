@@ -78,6 +78,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | tool_open | ツール画面（/app/・単体ツールページ）を開いた |
 | tool_engaged | ツール画面で最初に操作した（1表示につき1回） |
 | tool_link_click | LP・ブログ・トップからツールへのリンクを押した |
+| ai_guide_copy | 使い方ガイドの「AIに聞く」でコピーした（`file_kind`=AI資料のID、`via`=`text`／`url`。`page_type` は `guide`） |
 | preview_start | 再生プレビュー／レース開始 |
 | export_start | 書き出し・録画ボタン |
 | export_complete | 動画・画像ファイルが実際に保存された |

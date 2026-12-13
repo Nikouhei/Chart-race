@@ -1,0 +1,115 @@
+---
+/*
+ * 使い方ガイド（人向け）の共通レイアウト。設計: docs/ai-guide-design.md 第5章・第13章
+ *   BaseLayout（canonical / hreflang / og:locale / GA4）＋ ヘッダー・フッター（パンくず）
+ *   H1・リード文・プラン・最終確認日 → 目的から探す（目次）→ 「AIに聞く」→ 本文（スロット）→ ツールを開く導線
+ *   構造化データは TechArticle のみ（HowTo / FAQPage は付けない。13-6）。パンくずは SiteFooter が BreadcrumbList で出す。
+ */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import AiAsk from '../components/AiAsk.astro';
+import { SITE_URL } from '../i18n/config.mjs';
+import { pathFor, includeDrafts } from '../i18n/utils.mjs';
+
+interface Toc { id: string; label: string }
+interface Props {
+  pageId: string;          // このガイドの routes.mjs の id
+  toolId: string;          // ガイドの対象ツールの routes.mjs の id（LP・ツール本体）
+  toolName: string;        // 例: 格付けダービー（3D）
+  aiDoc: string;           // AI 向け資料の bundle id（例: horse-race-3d）
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  plan: string;            // 例: 無料で使えます（高画質・透かしなしなどは標準プラン）
+  updated: string;         // 最終確認日 YYYY-MM-DD（資料を本当に確認した日）
+  toc: Toc[];              // 目的から探す
+}
+const { pageId, toolId, toolName, aiDoc, title, description, h1, lead, plan, updated, toc } = Astro.props;
+const locale = 'ja';
+const drafts = includeDrafts();
+const toolHref = pathFor(toolId, locale, { drafts }) || '/';
+const selfHref = pathFor(pageId, locale, { drafts }) || '';
+const jd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: h1,
+  description,
+  inLanguage: 'ja',
+  dateModified: updated,
+  mainEntityOfPage: SITE_URL + selfHref,
+  author: { '@type': 'Organization', name: 'GraphRace Studio' },
+  publisher: { '@type': 'Organization', name: 'GraphRace Studio' },
+};
+const [y, m, d] = updated.split('-');
+const updatedLabel = `${y}年${Number(m)}月${Number(d)}日`;
+---
+<BaseLayout pageId={pageId} title={title} description={description} ogType="article">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jd)}></script>
+    <style is:inline>
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font-family: var(--font-sans); color: var(--text-main); background: var(--app-bg); line-height: 1.8; -webkit-font-smoothing: antialiased; }
+      .guide { max-width: 820px; margin: 0 auto; padding: 28px 20px 56px; }
+      .guide h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.4; color: var(--text-strong); }
+      .guide h2 { margin: 44px 0 14px; padding-top: 6px; font-size: 22px; line-height: 1.4; color: var(--text-strong); border-top: 1px solid var(--panel-border); scroll-margin-top: 84px; }
+      .guide h3 { margin: 26px 0 8px; font-size: 17px; color: var(--text-strong); scroll-margin-top: 84px; }
+      .guide p { margin: 0 0 12px; }
+      .guide ul, .guide ol { margin: 0 0 14px; padding-left: 1.5em; }
+      .guide li { margin: 4px 0; }
+      .guide a { color: var(--accent-strong); }
+      .guide-lead { font-size: 16px; }
+      .guide-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 20px; font-size: 13px; color: var(--text-muted); }
+      .guide-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+      .guide-toc { margin: 22px 0; padding: 16px 20px; border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel-surface); }
+      .guide-toc h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 16px; }
+      .guide-toc ul { margin: 0; padding-left: 1.2em; }
+      .guide-open { display: inline-block; margin: 6px 0 0; padding: 12px 22px; border-radius: 10px; background: var(--accent); color: #fff !important; font-weight: 700; text-decoration: none; }
+      .guide-open:hover { background: var(--accent-strong); }
+      .guide-steps { counter-reset: s; list-style: none; padding-left: 0; }
+      .guide-steps > li { counter-increment: s; position: relative; margin: 10px 0; padding: 10px 14px 10px 46px; border: 1px solid var(--panel-border); border-radius: 10px; background: var(--panel-bg); }
+      .guide-steps > li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .guide-note { margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--panel-surface); border-radius: 0 8px 8px 0; font-size: 14px; }
+      .guide table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+      .guide th, .guide td { border: 1px solid var(--panel-border); padding: 8px 10px; text-align: left; vertical-align: top; }
+      .guide th { background: var(--panel-surface); color: var(--text-strong); }
+      .guide-faq details { border: 1px solid var(--panel-border); border-radius: 10px; margin: 8px 0; background: var(--panel-bg); }
+      .guide-faq summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: var(--text-strong); }
+      .guide-faq details > div { padding: 0 14px 12px; }
+      .guide-end { margin-top: 40px; padding: 22px; border-radius: 14px; background: var(--panel-surface); text-align: center; }
+      @media (max-width: 640px) { .guide h1 { font-size: 23px; } .guide h2 { font-size: 19px; } .guide table { font-size: 13px; } }
+    </style>
+  </Fragment>
+
+  <SiteHeader pageId={pageId} locale={locale} activeId={toolId} />
+
+  <main class="guide">
+    <h1>{h1}</h1>
+    <p class="guide-lead">{lead}</p>
+    <p class="guide-meta">
+      <span class="guide-badge">{plan}</span>
+      <span>最終確認日: {updatedLabel}</span>
+      <a href={toolHref}>{toolName}を開く</a>
+    </p>
+
+    <nav class="guide-toc" aria-label="目的から探す">
+      <h2>目的から探す</h2>
+      <ul>
+        {toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <AiAsk doc={aiDoc} toolName={toolName} />
+
+    <slot />
+
+    <div class="guide-end">
+      <p><strong>{toolName}を使ってみましょう</strong></p>
+      <a class="guide-open" href={toolHref}>{toolName}を開く</a>
+    </div>
+  </main>
+
+  <SiteFooter locale={locale} crumbs={[{ name: 'ホーム', href: '/' }, { name: toolName, href: toolHref }, { name: '使い方ガイド' }]} />
+</BaseLayout>

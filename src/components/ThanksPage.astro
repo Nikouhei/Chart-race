@@ -43,7 +43,7 @@ const I18N = {
     error: '通信に失敗しました。しばらくしてからこのページを開き直してください。',
     copy: 'コピー', copied: 'コピーしました',
     plan: 'プラン', expires: '有効期限', renews: '現在の期間の終わり',
-    plans: { pass7: '7日パス', monthly: '月額プラン', yearly: '年額プラン' },
+    plans: { pass7: '7日パス', event30: 'イベントパス（30日）', monthly: '月額プラン', yearly: '年額プラン' },
   },
   en: {
     loading: 'Issuing your license key…',
@@ -56,7 +56,7 @@ const I18N = {
     error: 'Could not connect. Please reopen this page in a few minutes.',
     copy: 'Copy', copied: 'Copied',
     plan: 'Plan', expires: 'Valid until', renews: 'Current period ends',
-    plans: { pass7: '7-Day Pass', monthly: 'Monthly plan', yearly: 'Yearly plan' },
+    plans: { pass7: '7-Day Pass', event30: 'Event Pass (30 days)', monthly: 'Monthly plan', yearly: 'Yearly plan' },
   },
 }[locale];
 
@@ -131,7 +131,7 @@ const ABOUT_LABEL = locale === 'en' ? 'Contact' : 'お問い合わせ';
         say(T.ready);
         document.getElementById('thanks-key').textContent = d.key;
         document.getElementById('thanks-plan').textContent = T.plan + ': ' + (T.plans[d.plan] || d.plan);
-        document.getElementById('thanks-expires').textContent = (d.plan === 'pass7' ? T.expires : T.renews) + ': ' + fmtDate(d.expires_at);
+        document.getElementById('thanks-expires').textContent = ((d.plan === 'pass7' || d.plan === 'event30') ? T.expires : T.renews) + ': ' + fmtDate(d.expires_at);
         resultEl.hidden = false;
         // このブラウザで自動的に有効にする（ツールと同じ保存先。開いたままのツールのタブにも storage イベントで伝わる）
         try {

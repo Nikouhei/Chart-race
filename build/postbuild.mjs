@@ -9,6 +9,7 @@
  *   3c. ブログ記事末尾（<p class="meta">）の「仕様は YYYY年M月時点」注釈を各記事の dateModified と同期する
  *   4. sitemap.xml を作る（言語の対応関係 xhtml:link 入り）
  *   4b. AI 向けスキル（ai-skill/）を dist/ai/ に zip と SKILL.md で書き出す（build/skill-zip.mjs）
+ *   4c. AI 向け操作資料（ai-knowledge/）を dist/ai/knowledge/ に書き出す（build/ai-knowledge.mjs）
  *   5. 株価レースが出力に紛れ込んでいないか確認（あればビルド失敗）
  */
 import fs from 'node:fs';
@@ -16,6 +17,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { ROOT, listLegacyFiles } from './legacy-files.mjs';
 import { buildSkillZips } from './skill-zip.mjs';
+import { buildAiKnowledge, PROD_ORIGIN as KNOWLEDGE_PROD_ORIGIN } from './ai-knowledge.mjs';
 import { SITE_URL, LOCALES } from '../src/i18n/config.mjs';
 import { PAGES } from '../src/i18n/routes.mjs';
 import { includeDrafts, hreflangLinks, pageIdForPath, pathFor } from '../src/i18n/utils.mjs';
@@ -223,6 +225,7 @@ function priorityFor(urlPath) {
   if (urlPath === '/' || /^\/[a-z]{2}\/$/.test(urlPath)) return '1.0';
   if (/\/(privacy|terms)\.html$/.test(urlPath)) return '0.3';
   if (/\/about\.html$/.test(urlPath)) return '0.5';
+  if (/\/guide\/$/.test(urlPath)) return '0.7'; // 使い方ガイド（LP より低く）
   if (urlPath.endsWith('/')) return '0.8';
   return '0.6';
 }
@@ -260,7 +263,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml);
 log(`sitemap.xml: ${entries.length} URL`);
 
 // 5. 公開してはいけないものの最終確認 -------------------------------------------
-const forbidden = ['stock-race', 'src', 'node_modules', 'analytics', 'build', 'First Coding', '.git', '.github', '.agents', '.claude', '.wrangler', 'worker', 'migrations', 'Stripe'];
+const forbidden = ['stock-race', 'src', 'node_modules', 'analytics', 'build', 'First Coding', '.git', '.github', '.agents', '.claude', '.wrangler', 'worker', 'migrations', 'Stripe', 'ai-knowledge', 'ai-skill'];
 const leaked = forbidden.filter((d) => fs.existsSync(path.join(DIST, d)));
 // dist 全体を見て、ドット始まりのファイル・フォルダや秘密情報らしいファイル名が無いか確認する
 {
@@ -268,6 +271,14 @@ const leaked = forbidden.filter((d) => fs.existsSync(path.join(DIST, d)));
   const skillOrigin = withDrafts ? 'https://preview-chartrace.kohei-coffee-cake.workers.dev' : undefined;
   const skills = buildSkillZips(ROOT, DIST, skillOrigin ? { siteOrigin: skillOrigin } : {});
   if (skills.length) log('AI 向けスキル: ' + skills.map((n) => `ai/${n}.zip`).join(', ') + (skillOrigin ? `（URL は ${skillOrigin}）` : ''));
+}
+
+// AI 向け操作資料。確認用プレビューは SITE_ORIGIN にそのプレビューの URL を渡す（資料内の URL が置き換わる）
+{
+  // 指定が無いとき: main（本番）は本番の URL、それ以外（preview ブランチ・build:preview）は共通の確認用 URL（スキルと同じ）。本番ビルドに確認用の URL が混ざらないようにする
+  const knowledgeOrigin = (process.env.SITE_ORIGIN || (withDrafts ? 'https://preview-chartrace.kohei-coffee-cake.workers.dev' : KNOWLEDGE_PROD_ORIGIN)).replace(/\/+$/, '');
+  const made = buildAiKnowledge(ROOT, DIST, { withDrafts, origin: knowledgeOrigin, log, warn: (m) => console.warn('[postbuild]', m) });
+  if (made.length) log('AI 向け操作資料: ' + made.map((m) => `ai/knowledge/${m.id}.md（${m.chars}字）`).join(', ') + (knowledgeOrigin !== KNOWLEDGE_PROD_ORIGIN ? `（URL は ${knowledgeOrigin}）` : ''));
 }
 
 // （.gitkeep は public/ の空フォルダ用、.well-known は将来の正規の公開用なので許可）

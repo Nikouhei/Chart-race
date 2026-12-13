@@ -125,9 +125,15 @@ function unusedDefault(list,used,fallback){
   const taken=new Set(used);
   return list.find(v=>!taken.has(v)) || fallback;
 }
+/* 出走馬の識別子。抽選の結果(着順)は並び順ではなく id で持つので、
+   名前や色を直しても同じ馬として扱え、足す・消すと顔ぶれが変わったと分かる */
+function newEntryId(){
+  return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
 function addEntry(name){
   if(entries.length>=MAX_ENTRIES)return;
   const e={
+    id:newEntryId(),
     name:name||unusedDefault(DEFAULT_NAMES,entries.map(x=>x.name),nameFor(entries.length)),
     color:unusedDefault(DEFAULT_COLORS,entries.map(x=>x.color),DEFAULT_COLORS[entries.length%DEFAULT_COLORS.length]),
     img:null,gate:entries.length+1,style:"auto",coat:null};
@@ -150,8 +156,10 @@ function render(){
     // 枠番は数字だけ。「◯枠」だと16頭ぶんの行が横に入りきらない(意味は見出しのiで補足)
     const gateOpts=entries.map((_,g)=>`<option value="${g+1}" ${e.gate===g+1?"selected":""}>${g+1}</option>`).join("");
     const styleOpts=STYLES.map(([v,label])=>`<option value="${v}" ${e.style===v?"selected":""}>${label}</option>`).join("");
-    row.innerHTML=`<div class="grip" title="ドラッグで最終順位を入れ替え">⠿</div>
-      <div class="rank">${i+1}</div>
+    // ランダムのときは順位が抽選で決まる。結果が見えないよう「?」にして、並べ替えもできなくする
+    const rnd=isRandomOrder();
+    row.innerHTML=`<div class="grip${rnd?" locked":""}" title="${rnd?"順位はランダムで決まるので、並べ替えはできません":"ドラッグで最終順位を入れ替え"}">⠿</div>
+      <div class="rank">${rnd?"?":i+1}</div>
       <div class="avatar" title="アイコン画像を設定">${e.img?"":"<svg viewBox=\"0 0 24 24\" width=\"1.3em\" height=\"1.3em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"2\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/><path d=\"M20.5 15.5l-4.5-4.5-7.5 8\"/></svg>"}</div>
       <input type="text" value="${escAttrHR(e.name)}" maxlength="10">
       <input type="color" value="${escAttrHR(e.color)}" title="馬体色">
@@ -195,6 +203,7 @@ function render(){
     };
     // ── グリップのドラッグで最終順位を入れ替え(Pointer Eventsでマウス/タッチ両対応) ──
     row.querySelector(".grip").addEventListener("pointerdown",ev=>{
+      if(rnd)return;   // ランダムの間は順位を動かさない
       ev.preventDefault();
       const pid=ev.pointerId;
       dragIdx=[...entriesEl.children].indexOf(row);
@@ -292,9 +301,218 @@ function render(){
   // 上限はボタンの文言で説明せず、押せなくなることで伝える(頭数の範囲は見出しのiに記載)
   addEntryBtn.disabled=entries.length>=MAX_ENTRIES;
   addEntryBtn.title=addEntryBtn.disabled?`出走馬は${MAX_ENTRIES}頭までです`:"";
+  syncOrderUI();
   saveState();
 }
 addEntryBtn.onclick=()=>addEntry();
+
+/* ================= 順位の決め方(入力どおり／ランダム) =================
+   ランダムのときの着順は、出走馬の並び(entries)ではなく抽選の結果が持つ。
+   entries には触らないので、「入力どおり」に戻せば元の順位に戻る。
+   抽選の中身は lottery.js(Lottery)。ここは tool.js 側の窓口。
+   ・イベントパス: 結果を保存して固定する(extras.draw)。決まるのは最初にスタート(プレビュー・書き出し)したとき(commitDraw)。
+     変わるのは「もう一度抽選」を押したときと、出走馬の顔ぶれが変わってやり直すときだけ
+   ・無料・標準プラン: スタートのたびに新しく抽選する(メモリだけ・保存しない)。プレビューのみで、1日 FREE_DRAWS_PER_DAY 回まで。
+     画面には大きなロゴが出る。書き出し・「もう一度抽選」・結果の固定は使えない(イベントパスの機能) */
+const FREE_DRAWS_PER_DAY=3;
+const DRAWS_KEY="grs_derby_draws_v1";   // 無料・標準プランの「今日の抽選回数」(端末ごと)
+let shuffledMark=false;   // 「シャッフル」を押したあと、順位が決まっている間だけ「シャッフルしました」を出す
+let drawNote="";   // やり直したときの一言(抽選番号の横に出す)
+let liveDraw=null; // 無料・標準プランの抽選結果(保存しない)
+function isRandomOrder(){
+  const el=document.getElementById("orderMode");
+  return !!el&&el.value==="random";
+}
+/* イベントパスか。購入や期限切れは shared/export-plan.js(GRSPlan)が見る。読み込み前は false */
+function isEventTier(){
+  return !!(window.GRSPlan&&typeof GRSPlan.hasEvent==="function"&&GRSPlan.hasEvent());
+}
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function drawsUsed(){
+  try{const o=JSON.parse(localStorage.getItem(DRAWS_KEY));return o&&o.day===todayKey()?(+o.n||0):0;}catch(_){return 0;}
+}
+function drawsLeft(){return Math.max(0,FREE_DRAWS_PER_DAY-drawsUsed());}
+function countDraw(){
+  try{localStorage.setItem(DRAWS_KEY,JSON.stringify({day:todayKey(),n:drawsUsed()+1}));}catch(_){}
+}
+let demoActive=false;   // 体験版(サンプルの名前)の最中。出走馬は一時データで、何も保存しない
+let rehearsal=false;    // リハーサル(自分の名前で通しの練習)の最中。抽選結果は一時データで、何も保存しない
+let heatRun=false;      // 組分けつきの本番の最中。出走馬は組ごとの一時データで、何も保存しない
+let demoRankPrizes=null; // 体験版「順位ごとの景品」の景品名(1位・2位…)
+function isTemp(){return demoActive||rehearsal||heatRun;}
+let demoDraw=null;      // 体験版の抽選結果(メモリのみ。イベントパスと同じく固定する)
+let liveMode=false;     // 本番(全画面)の最中
+/* 結果を固定する側か(イベントパス・体験版)。無料・標準プランはスタートのたびにやり直す */
+function fixedDraw(){return isTemp()||isEventTier();}
+function savedDraw(){return isTemp()?demoDraw:(isEventTier()?extras.draw:liveDraw);}
+/* いまの出走馬に合っている抽選の結果。無い・合わない場合は null */
+function validDraw(){
+  const d=Lottery.restore(savedDraw());
+  return d&&Lottery.isValid(d,entries.map(e=>e.id))?d:null;
+}
+/* 着順(先頭が1着)に並べた出走馬。ランダムで未抽選のときは入力順を仮に返す
+   (スタート前の画面を組むだけで、結果は決めない) */
+/* 順位は走った結果そのまま。欠席の人は、レースの前に「欠席者を除外」で外す(レース後の辞退・繰り上げはしない) */
+function effOrder(){return currentOrder();}
+function currentOrder(){
+  if(!isRandomOrder())return entries;
+  const d=validDraw();
+  return d?Lottery.orderEntries(entries,d):entries;
+}
+/* 3Dの展開シード。ランダムのときは抽選番号を使う(同じ抽選なら同じレース) */
+function currentSeed(){
+  const d=isRandomOrder()?validDraw():null;
+  return d?d.number:(+document.getElementById("seed").value|0);
+}
+/* ランダムで、結果がまだ無い(または出走馬が変わって合わない)なら抽選する。
+   kind="redraw" は結果があってもやり直す。新しく引いたら true */
+function commitDraw(kind){
+  if(!isRandomOrder()||entries.length<MIN_ENTRIES)return false;
+  const ev=isEventTier()&&!isTemp(),redraw=kind==="redraw";   // ev … 結果を保存する(体験版は保存しない)
+  if(!redraw&&validDraw())return false;
+  const prev=savedDraw();
+  const d=Lottery.draw(entries.map(e=>e.id));
+  if(isTemp())demoDraw=d;else if(ev)extras.draw=d;else liveDraw=d;
+  drawNote=(!redraw&&(ev||isTemp())&&prev)?"出走馬が変わったので、順位を決め直しました":"";   // 結果はあったが、出走馬が変わって合わなくなっていた
+  realDirty=true;classicDirty=true;   // 次のスタートでこの着順のレースを組み直す
+  if(ev)saveState(true);
+  if(!redraw&&typeof window.grsTrack==="function")window.grsTrack("lottery_draw",{});
+  syncOrderUI();
+  return true;
+}
+/* 新しいレースを最初から走らせるとき(スタート・ゴール後の再スタート)に呼ぶ。進めてよければ true。
+   無料・標準プランは今日の回数が尽きていたら止めて、購入案内を出す */
+function beginRace(){
+  if(!isRandomOrder())return true;
+  if(fixedDraw()){commitDraw();return true;}
+  if(drawsLeft()<=0){showDrawLimit();return false;}
+  countDraw();
+  commitDraw("redraw");   // スタートのたびに新しく引く
+  if(typeof window.grsTrack==="function")window.grsTrack("lottery_draw",{});
+  return true;
+}
+function showDrawLimit(){
+  syncOrderUI();
+  if(typeof statusEl!=="undefined")statusEl.textContent="今日の無料のランダムは使い切りました。";
+  if(typeof window.grsTrack==="function")window.grsTrack("random_limit_reached",{});
+  if(window.GRSPlan&&typeof GRSPlan.openUpgrade==="function"){
+    GRSPlan.openUpgrade(["random_unlimited"],{
+      from:"random_limit",
+      title:"今日の無料のランダムは終わりました",
+      lead:"無料・標準プランのランダムは、1日"+FREE_DRAWS_PER_DAY+"回まで使えます。イベントパスなら回数の制限なく使えます。",
+      allowStrip:false,
+      onClose:()=>syncOrderUI()
+    });
+  }
+}
+/* 順位の決め方に応じて、見出し・抽選の行・「?」表示・制限の案内を合わせる */
+/* ボタン式の選択。もとの select は隠して値を持たせ、ボタンはそれを映す(プログラムからの value 変更にも追従) */
+const segSyncs=[];
+function makeSeg(id){
+  const sel=document.getElementById(id);
+  if(!sel||sel.dataset.seg)return;
+  sel.dataset.seg="1";sel.classList.add("seg-src");
+  const wrap=document.createElement("div");wrap.className="seg";wrap.setAttribute("role","radiogroup");
+  const lab=document.querySelector('label[for="'+id+'"]');
+  if(lab)wrap.setAttribute("aria-label",lab.firstChild?String(lab.firstChild.textContent).trim():"");
+  const btns=[...sel.options].map(o=>{
+    const b=document.createElement("button");b.type="button";b.className="seg-btn";b.setAttribute("role","radio");
+    b.addEventListener("click",()=>{if(sel.value===o.value)return;sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}));});
+    wrap.appendChild(b);return b;
+  });
+  sel.insertAdjacentElement("afterend",wrap);
+  const sync=()=>[...sel.options].forEach((o,i)=>{
+    btns[i].textContent=o.textContent.replace(/\s*👑/g,"").trim();
+    const on=sel.value===o.value;btns[i].setAttribute("aria-checked",String(on));btns[i].classList.toggle("on",on);btns[i].disabled=o.disabled;
+  });
+  const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value");
+  Object.defineProperty(sel,"value",{get(){return d.get.call(this);},set(v){d.set.call(this,v);sync();},configurable:true});
+  sel.addEventListener("change",sync);
+  segSyncs.push(sync);sync();
+}
+makeSeg("orderMode");makeSeg("palette");
+[300,1200,3000].forEach(t=>setTimeout(()=>segSyncs.forEach(f=>f()),t));   // 英語表示では、あとから翻訳された文字に合わせる
+function syncOrderUI(){
+  segSyncs.forEach(f=>f());
+  const rnd=isRandomOrder(),ev=fixedDraw();
+  syncEventPanel();
+  const title=document.getElementById("entriesTitle");
+  if(title)title.textContent=rnd?"出走馬(順位はランダムで決まります)":"出走馬(上から最終順位)";
+  const row=document.getElementById("drawRow"),no=document.getElementById("drawNo");
+  if(!row||!no)return;
+  row.hidden=!rnd;
+  const redrawBtn=document.getElementById("redrawBtn");
+  if(redrawBtn)redrawBtn.hidden=!ev;   // 「もう一度抽選」・結果の固定はイベントパスだけ
+  // 無料・標準プランのランダム中だけ、制限の案内と大きなロゴを出す
+  const limited=rnd&&!ev;
+  const limitNote=document.getElementById("drawLimit"),mark=document.getElementById("randomMark");
+  if(limitNote)limitNote.hidden=!limited;
+  if(mark)mark.hidden=!limited;
+  // 3D の展開シードは、ランダムの間は結果番号が使われる(入力欄ごと隠して、迷わせない)
+  const seedField=document.getElementById("seedField");
+  if(seedField)seedField.hidden=rnd;
+  const entPanel=document.querySelector('details[data-step="entries"]');
+  if(entPanel)entPanel.classList.toggle("order-random",rnd);
+  if(!rnd)return;
+  if(limited){
+    no.textContent="今日のランダム あと"+drawsLeft()+"回（1日"+FREE_DRAWS_PER_DAY+"回まで）";
+    return;
+  }
+  const d=validDraw();
+  let text;
+  if(d)text=drawNote||(shuffledMark?"✓ シャッフルしました":"");
+  else if(extras.draw){shuffledMark=false;text="出走馬が変わったので、スタートで順位を決め直します";}
+  else{shuffledMark=false;text="まだ順位が決まっていません（スタートで決まります）";}
+  no.textContent=text;
+}
+/* レース中に表示する一言。ランダムなら「抽選で決まった順位」 */
+function goalStatusText(){
+  return isRandomOrder()?"レース中…ランダムで決まった順位でゴールします。":"レース中…設定した順位でゴールします。";
+}
+document.getElementById("orderMode").addEventListener("change",()=>{
+  drawNote="";
+  render();   // 「?」表示・並べ替えの可否を切り替える
+  if(typeof updateStartBtn==="function"&&typeof statusEl!=="undefined"){
+    statusEl.textContent=isRandomOrder()?"順位は「レース開始」を押したときにランダムで決まります。":"順位を設定して「レース開始」を押してください。";
+  }
+});
+/* 新しく抽選して、最初から走らせる状態に戻す(「もう一度抽選」・本番の「次の抽選」) */
+function redrawNow(){
+  // 走っているレースは止めて、新しい結果で最初から走らせる準備をする
+  if(toolMode==="real"){
+    if(real3dReady&&Real3D.state().playing)Real3D.pause();
+  }else{
+    race=null;paused=false;
+    timeline.value=0;
+  }
+  if(window.GRSExportCTA)GRSExportCTA.hideEnd();
+  commitDraw("redraw");
+  if(toolMode==="real"){
+    if(real3dReady)applyRealRace();
+    updateStartBtnReal();
+  }else{
+    updateStartBtn();
+  }
+}
+document.getElementById("redrawBtn").addEventListener("click",()=>{
+  if(!isRandomOrder()||!fixedDraw())return;
+  shuffledMark=true;
+  redrawNow();
+  statusEl.textContent="シャッフルしました。「レース開始」で走ります。";
+});
+// 制限の案内から、イベントパスの案内を開く
+document.getElementById("drawLimitMore").addEventListener("click",ev=>{
+  ev.preventDefault();
+  if(window.GRSPlan&&typeof GRSPlan.openUpgrade==="function")
+    GRSPlan.openUpgrade(["random_unlimited","random_export"],{from:"random_info",allowStrip:false});
+});
+// プランの読み込み(deferred)・購入・期限切れで表示を合わせ直す
+document.addEventListener("DOMContentLoaded",syncOrderUI);
+window.addEventListener("grs-license-change",syncOrderUI);
+window.addEventListener("grs-license-change",()=>{try{if(toolMode==="real"&&real3dReady&&!exportActive)Real3D.setView(realViewConfig());}catch(_){}});
 
 /* ================= 毛色(リアル競馬風の「リアル」パターン専用) =================
    選択肢の実体(色と名前)を持っているのは real3d.js の COATS だけ。
@@ -368,7 +586,21 @@ function syncCoatMode(){
 /* 動画の書き出し中の状態(書き出しの本体はファイル末尾の setupVideoExport)。
    saveState() から触るので、状態の復元(loadState)より前に宣言しておく */
 let exportActive=false;   // 書き出し中は通常の描画ループとシークを止める
-let exportNoMark=false;   // 競馬風の透かし(流れる文字)を書き出しで消すか
+/* 発表の演出は、掲示板か、ほかの5つのうち1つだけ(2つを重ねて出さない)。
+   掲示板以外を選んでいるあいだは、ゴール後の画面に掲示板を出さず、最後のフレームの上に発表を重ねる(✕ で閉じたあとは掲示板を見せる)。
+   書き出す動画は、発表の演出が映らないので、いままでどおり最後に掲示板を映す */
+let annBoardOK=false;   // ✕ で発表を閉じたあと true(閉じたら掲示板を見せる)。次の発表を出すとき・走り直すとき false
+let boardHideSent=false;
+/* 結果の発表の種類。「景品つきカード」は廃止した。前に選んでいた人の保存データが残っていても、当選カードに読み替える */
+function annTplNow(){const s=document.getElementById("announceTpl");if(s&&!s.value)s.value="card";return s?s.value:"board";}
+function boardHidden(){return !exportActive&&annTplNow()!=="board"&&!annBoardOK;}
+function syncBoardHide(){
+  const h=boardHidden();
+  if(h===boardHideSent)return;
+  /* 3D の読み込みが終わる前に送ると、あとから送り直されず、掲示板が出たままになる。送れたときだけ「送った」と覚える */
+  try{if(typeof real3dReady!=="undefined"&&real3dReady&&window.Real3D){Real3D.setView({hideBoard:h});boardHideSent=h;}}catch(_){}
+}
+let exportNoMark=null;   // 書き出し中だけ true/false(透かしを消すか)。null は、ふだんのプレビューの決まり(有料なら出さない)
 let exportClockMs=0;      // 書き出し中の仮想時計。掲示板のフェードを実時間ではなくこれで進める
 let classicDirty=true;    // 競馬風: 最後にレースを組んだあと設定が変わったか
 const clockNow=()=>exportActive?exportClockMs:performance.now();
@@ -396,7 +628,7 @@ const STATE_KEY=PAGE_MODE==="real"?"umarace-state-v2":"umarace-2d-state-v1";
 const SEED_STATE_KEY="umarace-state-v2";   // 2D が初回に写し取る元（分割前の共通データ）
 const LEGACY_KEY="umarace-state-v1";   // 競馬風だけだった頃の保存データ
 const SETTING_GROUPS={
-  common :["raceName","countdown","aspect","boardTitle","boardColor","boardImage","boardMargin","fanfare","fanfareVolume","sfx","sfxVolume","volume","bgmVolume"],
+  common :["orderMode","raceName","countdown","aspect","boardTitle","boardColor","boardImage","boardMargin","announceTpl","announceCount","fanfare","fanfareVolume","sfx","sfxVolume","volume","bgmVolume","annSfx","annSfxVolume"],
   classic:["duration","drama","captions","iconSize","bgm2d","theme"],
   real   :["coursePreset","handed","algo","seed","palette","showMap","showField","bgm3d"],
 };
@@ -404,7 +636,12 @@ let toolMode=PAGE_MODE;   // "classic"=競馬風(2Dページ) / "real"=リアル
 /* 計測：どのモードで起きたイベントか分かるよう、全イベントに tool_mode（2d=競馬風 / 3d=リアル競馬風）を付ける。
    shared/analytics.js が送信のたびに呼ぶ。GA4 のカスタムディメンション tool_mode は登録済みなので枠は増えない */
 /* theme は競馬風(2D)の見た目のテーマ(テーマ表 THEMES の id)。3Dにはテーマが無いので付けない */
-window.grsDefaultParams=()=>toolMode==="real"?{tool_mode:"3d"}:{tool_mode:"2d",theme:themeNow()};
+/* order_mode … 順位の決め方(manual=入力どおり / random=ランダム) */
+window.grsDefaultParams=()=>{
+  const p=toolMode==="real"?{tool_mode:"3d"}:{tool_mode:"2d",theme:themeNow()};
+  p.order_mode=isRandomOrder()?"random":"manual";
+  return p;
+};
 function themeNow(){ const el=document.getElementById("theme"); return el&&THEME_BY_ID[el.value]?el.value:"standard"; }
 function currentTheme(){ return THEME_BY_ID[themeNow()]; }
 let stateLoaded=false;    // 復元完了前の保存を抑止
@@ -440,7 +677,7 @@ function syncSfxField(){
 /* keepRace=true は音量など、レースの中身に関係しない設定。組み直すと競馬風では
    展開が変わってしまう(プレビューと違うレースが書き出される)ので、印を付けない */
 function saveState(keepRace){
-  if(!stateLoaded)return;
+  if(!stateLoaded||isTemp())return;   // 体験版・リハーサルの間は何も保存しない(普段の出走馬を壊さない)
   if(keepRace!==true){
     // 設定が動いた = リアル競馬風は次の開始でレースを組み直す
     realDirty=true;
@@ -501,7 +738,7 @@ function entriesToSave(mine){
 }
 /* 別のタブで出走馬が直されたら、この画面にも反映する */
 addEventListener("storage",ev=>{
-  if(ev.key!==SEED_STATE_KEY||!stateLoaded||!ev.newValue)return;
+  if(ev.key!==SEED_STATE_KEY||!stateLoaded||isTemp()||!ev.newValue)return;
   let s=null;
   try{s=JSON.parse(ev.newValue);}catch(_){return;}
   if(!s||!Array.isArray(s.entries)||!s.entries.length)return;
@@ -512,7 +749,7 @@ addEventListener("storage",ev=>{
   render();
 });
 function entriesSnapshot(){
-  return entries.map(e=>({name:e.name,color:e.color,img:e.img,gate:e.gate,style:e.style,coat:e.coat}));
+  return entries.map(e=>({id:e.id,name:e.name,color:e.color,img:e.img,gate:e.gate,style:e.style,coat:e.coat}));
 }
 /* 競馬風だけだった頃の保存データ。設定が settings に平置きされていたので振り分ける */
 function migrateLegacyState(){
@@ -527,6 +764,7 @@ function migrateLegacyState(){
 /* 保存データの出走馬を、画面で使う形に整える(不正値は既定に戻す。下限の頭数まで補う) */
 function normalizeEntries(raw){
   const list=raw.slice(0,MAX_ENTRIES).map((e,i)=>({
+    id:typeof e.id==="string"&&e.id?e.id:newEntryId(),
     name:String(e.name||nameFor(i)).slice(0,10),
     color:/^#[0-9a-fA-F]{6}$/.test(e.color)?e.color:DEFAULT_COLORS[i],
     img:typeof e.img==="string"?e.img:null,
@@ -538,6 +776,7 @@ function normalizeEntries(raw){
   // 保存データが1頭以下でも、必ず下限まで補ってレースが組める状態にする
   while(list.length<MIN_ENTRIES)
     list.push({
+      id:newEntryId(),
       name:unusedDefault(DEFAULT_NAMES,list.map(x=>x.name),nameFor(list.length)),
       color:unusedDefault(DEFAULT_COLORS,list.map(x=>x.color),DEFAULT_COLORS[list.length]),
       img:null,gate:list.length+1,style:"auto",coat:null});
@@ -730,7 +969,7 @@ lockSoundUI();
     // 音量・歓声の有無は展開に関係しない。ファンファーレはスタート前の長さだけが変わるので、
     // 競馬風は今のレースのまま前置きだけ付け替える(下の Sound の設定を参照)
     // 馬上アイコンの大きさも見た目だけなので、レースは組み直さず下で今のレースに直接反映する
-    const keep=(id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="iconSize"||id==="theme");
+    const keep=(id==="annSfx"||id==="annSfxVolume"||id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="iconSize"||id==="theme");
     el.addEventListener(isText?"input":"change",()=>saveState(keep));
   });
   /* アイコンサイズはドラッグ中もリアルタイムに反映する。
@@ -1138,7 +1377,8 @@ function buildRace(){
   const dur=cfg.duration;
   const drama=cfg.drama;
   COURSE=Math.round(BASE_SPEED*dur); // どの長さでも走行速度は同一
-  const n=entries.length;
+  const ranked=currentOrder();   // 着順に並べた出走馬(ランダムなら抽選の結果)
+  const n=ranked.length;
   /* 各馬のゴール時刻: 1位→最下位をこの秒数に広げる。指数>1で上位は接戦・下位ほど差が開く。
      秒 × BASE_SPEED(733px/s) がそのままゴール時の隊列の開き[px]になり、
      着差の表記もこの間隔から決まる。
@@ -1151,7 +1391,7 @@ function buildRace(){
      9:16 は横幅が720pxしかなく同じ幅を置けないため、W で頭打ちにする
      (比率を変えるとレース自体が作り直されるので、着差も変わってよい) */
   const FINISH_SPREAD=0.78*Math.min(1,W/900);
-  const horses=entries.map((e,i)=>{
+  const horses=ranked.map((e,i)=>{
     const frac=n>1?i/(n-1):0;
     const finish=dur+FINISH_SPREAD*Math.pow(frac,1.6);
     const imgCache={ok:false,el:null};
@@ -1168,7 +1408,7 @@ function buildRace(){
     }
     // 潜伏度: 上位馬ほど「ゴール直前まで後方に隠れて最後に差す」傾向を強くランダム付与
     // → 90%地点の見た目の先頭と最終結果が一致しにくくなり、意外性が生まれる
-    const rankFactor=1-(i/Math.max(1,entries.length-1)); // 1位=1 → 最下位=0
+    const rankFactor=1-(i/Math.max(1,n-1)); // 1位=1 → 最下位=0
     const lag=(0.35+Math.random()*0.65)*rankFactor + Math.random()*0.15;
     return{
       ...e,rank:i+1,finishT:finish,
@@ -1339,7 +1579,7 @@ function stepRace(dt){
     R.done=true;R.doneAt=clockNow();
     if(!R.seeking&&!exportActive){
       updateStartBtn();
-      if(window.GRSExportCTA)GRSExportCTA.showEnd();
+      if(window.GRSExportCTA&&!liveMode)GRSExportCTA.showEnd();   // 本番中は書き出しの案内を出さない
       statusEl.textContent="ゴール！もう一度走らせると展開が変わります。";
     }
   }
@@ -1427,7 +1667,7 @@ function draw(dt){
   ctx.fillStyle="#f2ecd9";ctx.textAlign="left";
   ctx.fillText(R?R.name:_t("格付けダービー"),20,35,W-40);
   // 透かし(右下から左へ流れ続ける。動画にも焼き込まれる。書き出し画面で「なし」なら描かない)
-  if(!exportNoMark){
+  if(!(exportNoMark===null?previewNoMark():exportNoMark)){
   ctx.save();
   // 画面録画で持ち出されても消しにくいよう、3D版と同じく大きめ・はっきりめにする
   ctx.font="bold 52px 'Hiragino Kaku Gothic ProN',sans-serif";
@@ -1477,7 +1717,7 @@ function draw(dt){
     ctx.fillText(c>0?c:"GO!",W/2,H/2+40);
   }
   // 結果掲示板
-  if(R&&R.done)drawResults(R);
+  if(R&&R.done&&!boardHidden())drawResults(R);
 }
 /* ===== テーマ選びのカード =====
    サムネイルは本番と同じコース・キャラの描画関数で描く(絵の素材を別に用意しない)。
@@ -2458,6 +2698,7 @@ function measureClassic(R){
 /* ================= 開始・録画 ================= */
 function startRace(){
   if(entries.length<2){statusEl.textContent="出走馬は2頭以上必要です。";return null;}
+  if(!beginRace())return null;   // ランダム: 抽選して着順を決める(無料は今日の回数が尽きていたら止める)
   race=buildRace();
   measureClassic(race);   // 音の時刻表を先に作っておく
   classicDirty=false;
@@ -2465,7 +2706,7 @@ function startRace(){
   timeline.disabled=false;
   if(window.GRSExportCTA)GRSExportCTA.hideEnd();
   updateStartBtn();
-  statusEl.textContent="レース中…設定した順位でゴールします。";
+  statusEl.textContent=goalStatusText();
   return race;
 }
 const startBtn=document.getElementById("startBtn");
@@ -2484,21 +2725,21 @@ function togglePlay(){
   if(toolMode==="real"){togglePlayReal();return;}
   if(race&&!race.done){
     paused=!paused;
-    statusEl.textContent=paused?"一時停止中。クリックで再開します。":"レース中…設定した順位でゴールします。";
+    statusEl.textContent=paused?"一時停止中。クリックで再開します。":goalStatusText();
     updateStartBtn();
   }else{
     startRace();
   }
 }
 startBtn.onclick=togglePlay;
-cv.addEventListener("click",togglePlay);
+cv.addEventListener("click",()=>{if(liveMode)liveTap();else togglePlay();});   // 本番中は誤クリックで止めない
 cv.style.cursor="pointer";
 // 3D側もプレビューのクリックで再生/一時停止できるようにする
-document.getElementById("stage3d").addEventListener("click",togglePlay);
+document.getElementById("stage3d").addEventListener("click",()=>{if(liveMode)liveTap();else togglePlay();});
 document.getElementById("stage3d").style.cursor="pointer";
 // スペースキーでも再生/一時停止（入力欄・ボタン操作中は除外）
 document.addEventListener("keydown",e=>{
-  if(e.code!=="Space"||e.repeat)return;
+  if(liveMode||e.code!=="Space"||e.repeat)return;   // 本番中のキーは下の「イベントモード」が受ける
   const t=e.target;
   if(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))return;
   e.preventDefault();
@@ -2660,13 +2901,14 @@ function ensureReal3D(){
 function buildRealInput(){
   const colors=coatColors();   // パターンに応じて毛色4択 or 共通の馬体色
   return {
-    horses:entries.map((e,i)=>({name:e.name,color:colors[i],gate:e.gate,style:e.style})),
+    // 3D は horses の並びがそのまま着順(先頭が1着)。色は entries の並びで作ってあるので id で引く
+    horses:currentOrder().map(e=>({name:e.name,color:colors[entries.indexOf(e)],gate:e.gate,style:e.style})),
     coursePreset:document.getElementById("coursePreset").value,
     handed:document.getElementById("handed").value,
     // 展開はリアル競馬風だけの設定。競馬風の「展開の派手さ」とは仕組みが
     // 別物なので変換はせず、専用のセレクトの値をそのまま渡す
     algo:document.getElementById("algo").value,
-    seed:+document.getElementById("seed").value|0,
+    seed:currentSeed(),
     coatMode:document.getElementById("palette").value,
     countdown:document.getElementById("countdown").value==="on",
     // 出走前シーン(ファンファーレ＋出馬表)。板の描き方は競馬風と共通
@@ -2686,11 +2928,16 @@ function buildRealInput(){
    透かしの有無は書き出し画面だけで選ぶので、プレビューでは常に出す
    (競馬風の流れる透かしと同じ扱い)。将来「有料ユーザーのみ・都度課金」に
    するときも、ここ一箇所を見ればよい */
+/* 有料(標準プラン・イベントパス)の人は、プレビューの透かしを出さない(ふだんの画面も本番・リハーサルも)。
+   無料の人は常に出す。書き出しの透かしの有無は、これまでどおり書き出し画面で選ぶ */
+function previewNoMark(){
+  return isEventTier()||!!(window.GRSPlan&&typeof GRSPlan.isPro==="function"&&GRSPlan.isPro());
+}
 function realViewConfig(){
   return {
     showMap  : isOn("showMap"),
     showField: isOn("showField"),
-    showMark : true,
+    showMark : !previewNoMark(),
   };
 }
 function applyRealRace(){
@@ -2712,8 +2959,8 @@ function bindReal3DEvents(){
   Real3D.on("ended",()=>{
     if(toolMode!=="real")return;
     updateStartBtnReal();
-    if(window.GRSExportCTA)GRSExportCTA.showEnd();
-    statusEl.textContent="ゴール！シードを変えると展開が変わります。";
+    if(window.GRSExportCTA&&!liveMode)GRSExportCTA.showEnd();   // 本番中は書き出しの案内を出さない
+    statusEl.textContent=isRandomOrder()?"ゴール！「シャッフル」で順位が変わります。":"ゴール！シードを変えると展開が変わります。";
   });
 }
 function syncRealSound(){
@@ -2743,11 +2990,14 @@ function togglePlayReal(){
   /* 頭から流すときは、いま画面にある設定でレースを組み直してから再生する
      (競馬風で「レース開始」を押すたびに buildRace() し直すのと同じ考え方)。
      途中で止めていた場合はそのまま続きから流す */
+  // 最初から走らせるとき(頭出し・ゴール後)は新しいレースの抽選。途中の再開は同じ結果のまま
+  if(!s.ready||s.frame===0||s.frame>=s.totalFrames){if(!beginRace())return;}
+  else commitDraw();
   if(!s.ready||realDirty||s.frame>=s.totalFrames)applyRealRace();
   timeline.disabled=false;
   if(window.GRSExportCTA)GRSExportCTA.hideEnd();
   Real3D.play();
-  statusEl.textContent="レース中…設定した順位でゴールします。";
+  statusEl.textContent=goalStatusText();
 }
 function seekRealFromTimeline(){
   if(!real3dReady)return;
@@ -2846,6 +3096,2083 @@ async function switchMode(next){
   show("entries");
 }
 
+/* ================= イベントモード(準備・本番・体験版) =================
+   景品の抽選や発表会を、会場の大きな画面でそのまま進めるモード。
+   ・本番: ステージを全画面にして、設定パネルを隠す(ブラウザの全画面＋画面を覆う表示。iPhone など全画面APIが使えない端末は後者だけ)。
+     操作は下の操作バー(タップ・マウス移動で出て、数秒で隠れる)と、スペース/Enter/→/PageDown(スタート)・R(次の抽選)・Esc(終了)。
+     走っている間は一時停止しない。ゴール後のキーは無視する(リモコンの押しすぎでやり直さない)。
+     結果はイベントパスと同じく固定。「次の抽選」は走り出したあとなら確認を出す
+   ・体験版(無料・標準プラン): サンプルの名前(一時データ)で本番まで体験できる。出走馬・保存データには触れず、書き出しはできない
+   ・イベントパス: いまの出走馬で本番を始める(順位の決め方は本番の間だけランダムにして、終わったら戻す)
+   画面スリープは wakeLock で防ぐ。リハーサル・名簿・組分けはこの上に足していく */
+const stageWrap=document.getElementById("stageWrap");
+const liveEl={
+  ui:document.getElementById("liveUi"),start:document.getElementById("liveStart"),bar:document.getElementById("liveBar"),
+  restartConfirm:document.getElementById("liveRestartConfirm"),restartYes:document.getElementById("liveRestartYes"),restartNo:document.getElementById("liveRestartNo"),
+  again:document.getElementById("liveAgain"),pause:document.getElementById("livePause"),skip:document.getElementById("liveSkip"),restart:document.getElementById("liveRestart"),redraw:document.getElementById("liveRedraw"),exit:document.getElementById("liveExit"),
+  info:document.getElementById("liveInfo"),badge:document.getElementById("liveBadge"),
+  next:document.getElementById("liveNext"),replay:document.getElementById("liveReplay"),guide:document.getElementById("liveGuide"),confirm:document.getElementById("liveConfirm"),yes:document.getElementById("liveConfirmYes"),no:document.getElementById("liveConfirmNo"),
+};
+let guideDone={};   // リハーサルの操作案内で、できたこと
+let liveBackup=null,liveTimer=null,liveLastTouch=0,liveFsEntered=false,liveWake=null,liveFresh=true;   // liveFresh … 本番に入ってからまだ走らせていない
+/* ---- 結果の発表(重ね表示): 当選カード・ドラムロール・景品つきカード ----
+   ゴール後(全画面のとき)に、キャンバスの上へ DOM で重ねる。2D・3D・全画面で共通。
+   掲示板(標準)のときは何もしない(いままでの掲示板のまま)。
+   発表するのは currentOrder() の上位◯名(1〜5)。 */
+const annEl={root:document.getElementById("announce"),body:document.getElementById("annBody"),cf:document.getElementById("annConfetti")};
+const ann={shown:false,pending:0,timers:[],raf:0,srcs:[],ac:null};
+/* 結果発表のタイトル。既定の「結果発表」のままなら空(各演出の決まった言葉を使う)、変えていればその言葉を見出しに使う */
+function annTitle(){
+  const t=document.getElementById("boardTitle").value.trim();
+  return (!t||t==="結果発表"||t==="Results")?"":t;
+}
+function annCfg(){
+  const q=id=>document.getElementById(id);
+  const c={tpl:annTplNow(),n:Math.max(1,Math.min(5,+q("announceCount").value||1)),prize:""};
+  const rp=rankPrizesHere();
+  if(rp){   // 順位ごとの景品: 上位◯人に、それぞれの景品名をつけて出す(6人以上はドラムロール)
+    const all=effOrder().length,part=partPrizeHere();
+    c.ranks=rp;c.part=part&&all>rp.length?part:"";
+    c.n=Math.min(5,rp.length);   // 選んだ演出で発表するのは上位5位まで。6位以下の景品と参加賞は、そのあと下に小さく出す
+    if(!rp.slice(0,5).some(Boolean))c.tpl="drum";   // 上位5位に景品が1つもないときだけは、下の一覧だけを出す
+    else if(c.tpl==="board"||c.tpl==="prize")c.tpl=c.n>=2?"podium":"card";
+  }else if(hs&&hs.mode==="prize"){   // 景品ごとにレース: 景品ごとの名前と当選人数で、景品つきのカードを自動で出す(選ぶ演出ではない)
+    const pz=hs.prizes[hs.idx];
+    c.n=pz.w;c.prize=pz.name;
+    if(c.tpl==="board"||c.tpl==="card")c.tpl="prize";
+  }
+  return c;
+}
+function syncAnnounceUI(){
+  const q=id=>document.getElementById(id);
+  if(!q("announceTpl"))return;
+  const t=annTplNow();
+  q("announceCountField").hidden=t==="board";
+  if(q("annCountFieldL"))q("annCountFieldL").hidden=t==="board";   // 左のパネルの同じ設定
+}
+document.getElementById("announceTpl").addEventListener("change",()=>{syncAnnounceUI();if(typeof renderEventSummary==="function")renderEventSummary();});
+document.getElementById("announceCount").addEventListener("change",()=>{if(typeof renderEventSummary==="function")renderEventSummary();});
+/* 発表の設定は、イベントの準備(ポップアップ③)と、左のパネル(結果発表・演出・サウンド)の両方から変えられる。
+   値は元の部品(announceTpl など)が持ち、左のパネルの部品は、変えると元の部品へ写して、元が変わると写し直す */
+function mirrorControl(srcId,dstId){
+  const s=document.getElementById(srcId),d=document.getElementById(dstId);
+  if(!s||!d)return;
+  const toD=()=>{d.value=s.value;};
+  ["input","change"].forEach(t=>{
+    d.addEventListener(t,ev=>{s.value=d.value;s.dispatchEvent(new Event(ev.type,{bubbles:true}));});
+    s.addEventListener(t,toD);
+  });
+  toD();
+}
+["announceTpl:annTplL","announceCount:annCountL","annSfx:annSfxL","annSfxVolume:annSfxVolumeL"].forEach(p=>{const a=p.split(":");mirrorControl(a[0],a[1]);});
+syncAnnounceUI();
+/* 発表の音: 効果音の入り切り・音量・試聴(ポップアップ③。左の「演出・サウンド」と同じ値) */
+{
+  const q=id=>document.getElementById(id);
+  const sv=q("annSfxVolume"),sl=q("annSfxVolumeValue"),se=q("annSfx"),wrap=q("annSfxWrap");
+  const slL=q("annSfxVolumeValueL"),wrapL=q("annSfxWrapL");
+  const syncA=()=>{sl.textContent=slL.textContent=sv.value+"%";wrap.hidden=wrapL.hidden=se.value==="off";q("annListen").disabled=q("annListenL").disabled=se.value==="off";};
+  sv.addEventListener("input",syncA);
+  se.addEventListener("change",()=>{syncA();if(se.value!=="off")annPreload();if(typeof renderEventSummary==="function")renderEventSummary();});
+  window.syncAnnSound=syncA;
+  const listen=msgEl=>{
+    stopAnnounce();
+    if(annSfxVol()<=0){msgEl.textContent=L("いまは音が出ない設定です（効果音を「入れる」にして、音量を上げてください）","Sound is off right now (turn the effect on and raise the volume)");return;}
+    annRoll(1.2);annT(()=>annTop(),1300);
+  };
+  q("annListen").addEventListener("click",()=>listen(q("setupMsg")));
+  q("annListenL").addEventListener("click",()=>listen(statusEl));
+  syncA();
+}
+function annT(fn,ms){ann.timers.push(setTimeout(fn,ms));}
+function annEl_(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function annCrown(){   // 1位のカードの名前の上に置く、細い線の王冠
+  const cr=annEl_("div","ann-crown");
+  cr.innerHTML='<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3.5 19.5 5.5 7l6.5 6.5L16 4l4 9.5L26.5 7l2 12.5Z"/><path d="M4.5 23h23"/></svg>';
+  return cr;
+}
+function annCard(e,i,n,big,pz){
+  const c=annEl_("div","ann-card"+(big?" big":""));
+  c.style.setProperty("--c",e.color||"#6c5ce7");
+  if(n>1)c.appendChild(annEl_("div","ann-rank",IS_I18N?"#"+(i+1):(i+1)+"位"));
+  if(e.img){   // 画像を設定した馬だけ丸いアイコンを出す(画像がなければ名前だけ。馬の色はカード下の線で示す)
+    const av=annEl_("div","ann-av");
+    av.style.backgroundImage=`url("${String(e.img).replace(/["\\]/g,"")}")`;
+    c.appendChild(av);
+  }
+  c.appendChild(annEl_("div","ann-name",e.name));
+  if(pz)c.appendChild(annEl_("div","ann-pz",pz));
+  return c;
+}
+/* 発表の効果音の大きさ: 全体の音量 × 発表の効果音の音量(「入れない」なら 0) */
+function annSfxVol(){
+  const q=id=>document.getElementById(id);
+  if(!q("annSfx")||q("annSfx").value==="off")return 0;
+  return soundVolume()*Math.max(0,Math.min(1.5,(+q("annSfxVolume").value||0)/100));
+}
+/* 効果音: ボタンを押した操作の中で作った AudioContext を使う(スマホは操作なしでは鳴らせない) */
+function annCtx(){
+  if(!ann.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ann.ac=new C();}
+  if(ann.ac.state==="suspended")ann.ac.resume().catch(()=>{});
+  return ann.ac;
+}
+function annNoise(ac,sec){
+  const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*sec),ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return b;
+}
+/* 発表の効果音は、ElevenLabs で作った音源(assets/audio/announce-*.mp3)。読み込めたらそれを鳴らし、
+   読み込み前・失敗したときは、従来の合成音で鳴らす(無音にはしない)。各音源の最後の1秒は使わない。 */
+const ANN_SFX={roll:{file:"announce-drumroll",gain:.9},hit:{file:"announce-timpani",gain:1},fan:{file:"announce-cymbal",gain:.85}};
+const ANN_CUT=1;
+function annPreload(){
+  Object.keys(ANN_SFX).forEach(k=>{
+    const d=ANN_SFX[k];
+    if(d.p)return;
+    d.p=fetch(SOUND_BASE+d.file+".mp3")
+      .then(r=>{if(!r.ok)throw new Error(d.file+": "+r.status);return r.arrayBuffer();})
+      .then(ab=>new OfflineAudioContext(2,1,48000).decodeAudioData(ab))
+      .then(buf=>{
+        const sr=buf.sampleRate,len=Math.max(.2,buf.duration-ANN_CUT),n=Math.floor(len*sr);
+        let peak=0,last=0;
+        for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<n;i++){const v=Math.abs(a[i]);if(v>peak)peak=v;}}
+        for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=n-1;i>last;i--){if(Math.abs(a[i])>peak*.06){last=i;break;}}}
+        d.len=len;d.peak=peak||1;d.end=Math.min(len,last/sr+.06);d.buf=buf;   // end: 音が実際に鳴っている最後(ロールの最後の打ちを、一打に合わせるため)
+      })
+      .catch(()=>{d.p=null;});   // 失敗したら合成音のまま。次の機会にもう一度読む
+  });
+}
+function annOut(ac){   // 音源が重なって割れないよう、リミッターを通す
+  if(!ann.out||ann.out.ctx!==ac){
+    const c=ac.createDynamicsCompressor();
+    c.threshold.value=-4;c.knee.value=3;c.ratio.value=14;c.attack.value=.002;c.release.value=.2;
+    c.connect(ac.destination);c.ctx=ac;ann.out=c;
+  }
+  return ann.out;
+}
+/* 音源を鳴らす。鳴らした(または音量0で鳴らさない)なら true、音源がまだなければ false(合成音で代わりに鳴らす) */
+function annPlay(k,when,off,dur,fade){
+  const d=ANN_SFX[k];
+  if(!d||!d.buf)return false;
+  const ac=annCtx(),vol=annSfxVol();
+  if(!ac||vol<=0)return true;
+  const t=ac.currentTime+(when||0),o=off||0,L=Math.max(.05,Math.min(d.len-o,dur||d.len-o)),f=Math.min(fade==null?.12:fade,L/2);
+  const src=ac.createBufferSource(),g=ac.createGain(),v=d.gain*vol/d.peak;
+  src.buffer=d.buf;
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+L-f);g.gain.linearRampToValueAtTime(0,t+L);
+  src.connect(g);g.connect(annOut(ac));src.start(t,o,L);
+  ann.srcs.push(src);
+  return true;
+}
+setTimeout(()=>{const e=document.getElementById("annSfx");if(e&&e.value!=="off")annPreload();},1500);   // ふだんは使わない人の読み込みは増やさない(効果音が「入れない」なら読まない)
+function annRoll(sec){
+  const d=ANN_SFX.roll;
+  if(d.buf){   // ロールの最後の打ちが、ちょうど次の一打に重なるようにそろえる
+    if(sec<=d.end)annPlay("roll",0,d.end-sec,sec,.05);else annPlay("roll",sec-d.end,0,d.end,.05);
+    return;
+  }
+  const ac=annCtx(),vol=annSfxVol();
+  if(!ac||vol<=0)return;
+  const t=ac.currentTime,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=annNoise(ac,sec);bp.type="bandpass";bp.frequency.value=1000;bp.Q.value=.9;
+  g.gain.setValueAtTime(.03,t);g.gain.linearRampToValueAtTime(.22*vol,t+sec);
+  const lfo=ac.createOscillator(),lg=ac.createGain();   // 音量を細かく揺らして「ロール」に聞かせる
+  lfo.frequency.value=24;lg.gain.value=.12*vol;lfo.connect(lg);lg.connect(g.gain);
+  src.connect(bp);bp.connect(g);g.connect(ac.destination);
+  src.start(t);src.stop(t+sec);lfo.start(t);lfo.stop(t+sec);
+  ann.srcs.push(src,lfo);
+}
+function annHit(){   // 低くやわらかい一打(ティンパニ)。音源がなければ合成音
+  if(annPlay("hit"))return;
+  const ac=annCtx(),vol=annSfxVol();
+  if(!ac||vol<=0)return;
+  const t=ac.currentTime,o=ac.createOscillator(),og=ac.createGain(),src=ac.createBufferSource(),lp=ac.createBiquadFilter(),ng=ac.createGain();
+  o.type="sine";o.frequency.setValueAtTime(116,t);o.frequency.exponentialRampToValueAtTime(74,t+.5);
+  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.5*vol,t+.012);og.gain.exponentialRampToValueAtTime(.001,t+1.5);
+  o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+1.55);
+  src.buffer=annNoise(ac,.3);lp.type="lowpass";lp.frequency.value=420;
+  ng.gain.setValueAtTime(.16*vol,t);ng.gain.exponentialRampToValueAtTime(.001,t+.28);
+  src.connect(lp);lp.connect(ng);ng.connect(ac.destination);src.start(t);src.stop(t+.3);
+  ann.srcs.push(src,o);
+}
+/* 1位の発表の音。大太鼓＋シンバルの音源が1つで一打を兼ねるので、ティンパニは重ねない。
+   音源がなければ、ティンパニ＋ゆっくり立ち上がる和音の合成音 */
+function annTop(){
+  if(ANN_SFX.fan.buf){annPlay("fan");return;}
+  annHit();annFan();
+}
+function annFan(){   // 1位の発表の和音(合成音。音源がないときの代わり)
+  if(annPlay("fan"))return;
+  const ac=annCtx(),vol=annSfxVol();
+  if(!ac||vol<=0)return;
+  const t=ac.currentTime,lp=ac.createBiquadFilter();
+  lp.type="lowpass";lp.frequency.value=2600;lp.connect(ac.destination);
+  [[196,.13],[261.63,.12],[392,.1],[523.25,.1],[659.25,.07],[1046.5,.025]].forEach(([f,a],i)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),st=t+i*.07;
+    o.type=f<600?"triangle":"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(a*vol,st+.12);g.gain.exponentialRampToValueAtTime(.001,st+3.2);
+    o.connect(g);g.connect(lp);o.start(st);o.stop(st+3.3);
+    ann.srcs.push(o);
+  });
+}
+function annFinale(){annEl.root.classList.add("lit");annConfetti();}
+function annConfetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=annEl.cf,r=annEl.root.getBoundingClientRect();
+  cv.width=Math.max(1,Math.round(r.width));cv.height=Math.max(1,Math.round(r.height));
+  const W=cv.width,H=cv.height,cx=cv.getContext("2d"),cols=["#d8c48f","#efe2b8","#a38d55","#f6f1e4"];
+  const k=Math.max(.6,Math.min(1.6,H/700));
+  const ps=Array.from({length:56},()=>({x:Math.random()*W,y:-20-Math.random()*H*.7,vy:(.9+Math.random()*1.5)*k,
+    sw:Math.random()*6.28,sv:.015+Math.random()*.02,sa:(.4+Math.random()*.9)*k,
+    w:(4+Math.random()*5)*k,h:(7+Math.random()*7)*k,rot:Math.random()*6,vr:(Math.random()-.5)*.05,fl:Math.random()*6.28,c:cols[Math.floor(Math.random()*cols.length)]}));
+  cancelAnimationFrame(ann.raf);
+  const t0=performance.now(),DUR=9000;
+  const loop=now=>{
+    const el=now-t0,fade=el>DUR-1800?Math.max(0,(DUR-el)/1800):1;
+    cx.clearRect(0,0,W,H);
+    let alive=0;
+    for(const p of ps){
+      p.y+=p.vy;p.sw+=p.sv;p.x+=Math.sin(p.sw)*p.sa;p.rot+=p.vr;p.fl+=.07;
+      if(p.y<H+20)alive++;
+      cx.save();cx.globalAlpha=fade*(.55+.45*Math.abs(Math.cos(p.fl)));
+      cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1,Math.max(.15,Math.abs(Math.cos(p.fl))));
+      cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    }
+    if(alive&&el<DUR)ann.raf=requestAnimationFrame(loop);else cx.clearRect(0,0,W,H);
+  };
+  ann.raf=requestAnimationFrame(loop);
+}
+function startAnnounce(){
+  const cfg=annCfg();
+  if(cfg.tpl==="board"||ann.shown)return;
+  if(annSfxVol()>0)annPreload();
+  const top=effOrder().slice(0,cfg.n),n=top.length,rk=cfg.ranks||null;
+  if(!n)return;
+  if(cfg.tpl==="podium"&&n===1)cfg.tpl="card";   // 1名のときは台が1つで寂しいので、当選カードで出す
+  ann.shown=true;annBoardOK=false;syncBoardHide();
+  stageWrap.classList.toggle("ann-normal",!liveMode);   // 全画面でないときは、操作画面を出さず発表だけを重ねる
+  document.getElementById("annClose").hidden=liveMode;
+  if(!liveMode&&window.GRSExportCTA)GRSExportCTA.hideEnd();   // 書き出しの案内は、発表を閉じたあとに出す
+  if(typeof window.grsTrack==="function")window.grsTrack("announce_show",{announce_template:cfg.tpl});
+  annEl.body.textContent="";
+  annEl.root.classList.remove("lit");
+  annEl.root.hidden=false;
+  annEl.root.dataset.n=String(n);
+  annEl.root.dataset.tpl=cfg.tpl;
+  /* 6位以下の景品と参加賞は、上位の発表が終わったあと、下に小さく出す(場所は最初から空けておき、あとで薄く出す) */
+  const rankLab=k=>IS_I18N?"#"+(k+1):(k+1)+"位";
+  let restBox=null;
+  {
+    const allE=effOrder(),rows=[];
+    if(rk){
+      for(let k=5;k<rk.length;k++)if(rk[k]&&allE[k])rows.push([rankLab(k),allE[k].name,rk[k]]);
+      if(cfg.part&&allE.length>rk.length)rows.push([IS_I18N?"#"+(rk.length+1)+"–":(rk.length+1)+"位〜",allE.slice(rk.length).map(e=>e.name).join(IS_I18N?", ":"、"),cfg.part]);
+    }
+    if(rows.length){
+      restBox=annEl_("div","ann-rest");
+      restBox.appendChild(annEl_("div","ann-rest-h",L("ほかの景品","More prizes")));
+      rows.forEach(a=>{
+        const r=annEl_("div","ann-rest-row");
+        r.append(annEl_("span","ann-rest-r",a[0]),annEl_("span","ann-rest-n",a[1]),annEl_("span","ann-rest-g",a[2]));
+        restBox.appendChild(r);
+      });
+    }
+  }
+  const showRest=()=>{if(restBox)restBox.classList.add("show");};
+  annEl.body.classList.toggle("has-rest",!!restBox);
+  clearInterval(ann.fit);ann.fit=setInterval(annFit,300);setTimeout(annFit,30);   // 下の一覧の場所を空けるため、ほかの部分を少し小さく詰める
+  if(cfg.tpl==="drum"){
+    const cap=annEl_("div","ann-cap"),stack=annEl_("div","ann-stack"),main=annEl_("div","ann-main");
+    if(annTitle())annEl.body.append(annEl_("div","ann-title ann-title-s",annTitle()));   // タイトルを変えていれば、ドラムロールの上に出す
+    annEl.body.append(cap,stack,main);
+    if(restBox)annEl.body.append(restBox);
+    // 順位ごとの景品があるときは、上位5位(景品のある順位だけ)を1人ずつ。6位以下は、最後に下へ小さく出す
+    const ks=rk?Array.from({length:Math.min(5,rk.length)},(_,k)=>k).filter(k=>rk[k]&&top[k]):top.map((_,k)=>k);
+    const order=ks.slice().reverse();
+    const step=i=>{
+      const k=order[i],last=i===order.length-1,dur=last?2.2:1.5;
+      cap.textContent=_t(last?"当選者":"第"+(k+1)+"位");
+      main.textContent="";main.appendChild(annEl_("div","ann-dots","●●●"));
+      annRoll(dur);
+      annT(()=>{
+        if(last)annTop();else annHit();
+        cap.textContent="";
+        main.textContent="";
+        const card=annCard(top[k],k,n,true,rk&&rk[k]);
+        if(k===0)card.insertBefore(annCrown(),card.firstChild);
+        main.appendChild(card);
+        main.firstChild.classList.add("show");
+        if(last){annT(()=>{annFinale();showRest();},300);return;}
+        annT(()=>{
+          const chip=annEl_("div","ann-chip");
+          chip.style.setProperty("--c",top[k].color||"#6c5ce7");
+          chip.textContent=(IS_I18N?"#"+(k+1):(k+1)+"位")+"  "+top[k].name+(rk&&rk[k]?"  ／  "+rk[k]:"");
+          stack.appendChild(chip);
+          main.textContent="";
+          step(i+1);
+        },1500);
+      },dur*1000);
+    };
+    if(!order.length){annT(()=>{annTop();annFinale();showRest();},400);return;}
+    let t0=400;
+    if(order.length)annT(()=>step(0),t0);
+    return;
+  }
+  if(cfg.tpl==="podium"){
+    // 表彰台: 1位を中央に、左右へ2位・3位…と並べる。下の順位の台から順にせり上がり、最後に1位(ロール→紙吹雪)
+    const layouts={1:[0],2:[1,0],3:[1,0,2],4:[3,1,0,2],5:[3,1,0,2,4]},hs=[1,.78,.62,.5,.4];
+    const title=document.getElementById("boardTitle").value.trim()||_t("結果発表");
+    const pod=annEl_("div","ann-podium"),cols=[];
+    layouts[n].forEach(i=>{
+      const col=annEl_("div","ann-pcol r"+(i+1));
+      col.style.setProperty("--k",String(hs[i]));
+      const card=annCard(top[i],i,1,false,rk&&rk[i]);
+      if(i===0){   // 1位のカードだけ、名前の上に細い線の王冠を置く
+        card.insertBefore(annCrown(),card.firstChild);
+      }
+      col.appendChild(card);
+      col.appendChild(annEl_("div","ann-pblock",String(i+1)));
+      pod.appendChild(col);cols[i]=col;
+    });
+    annEl.body.append(annEl_("div","ann-title ann-title-s",title),pod);
+    if(restBox)annEl.body.append(restBox);
+    let t=300;
+    for(let i=n-1;i>=1;i--){const c=cols[i];annT(()=>{c.classList.add("show");annHit();},t);t+=1400;}
+    annT(()=>annRoll(2),t);t+=2100;
+    annT(()=>{cols[0].classList.add("show");annTop();annFinale();showRest();},t);
+    return;
+  }
+  // 当選カード・景品つきカード: 下の順位から順に出し、最後(1位)で紙吹雪
+  const head=annEl_("div","ann-head");
+  if(cfg.tpl==="prize"){
+    head.appendChild(annEl_("div","ann-sub",annTitle()||_t("景品")));
+    head.appendChild(annEl_("div","ann-prize",cfg.prize||_t("景品")));
+  }else{
+    head.appendChild(annEl_("div","ann-title",annTitle()||_t("当選")));
+  }
+  const cards=annEl_("div","ann-cards");
+  const els=top.map((e,i)=>{const c=annCard(e,i,n,n===1,rk&&rk[i]);cards.appendChild(c);return c;});
+  annEl.body.append(head,cards);
+  if(restBox)annEl.body.append(restBox);
+  els.slice().reverse().forEach((c,j)=>{
+    annT(()=>{
+      c.classList.add("show");
+      if(c===els[0]){annTop();annFinale();showRest();}else annHit();
+    },300+j*1300);
+  });
+}
+/* 発表の画面が小さい(スマホ・横向きなど)と、中身が入りきらず上下が切れる。はみ出すときだけ、全体を縮めて収める。
+   大きな画面では何もしない(縮尺は 1 のまま)。 */
+function annFitReset(){const b=annEl.body;b.style.transform=b.style.width=b.style.height=b.style.left=b.style.top=b.style.right=b.style.bottom="";}
+function annFit(){
+  if(annEl.root.hidden)return;
+  const b=annEl.body;annFitReset();
+  const R=annEl.root.getBoundingClientRect(),cs=getComputedStyle(b);
+  const kids=[...b.children].filter(e=>e.getBoundingClientRect().height>0);
+  if(!kids.length||!R.height)return;
+  let top=1e9,bot=-1e9;
+  kids.forEach(e=>{const r=e.getBoundingClientRect();top=Math.min(top,r.top);bot=Math.max(bot,r.bottom);});
+  const need=bot-top,avail=R.height-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
+  if(need<=avail+1||avail<40)return;
+  const k=Math.max(0.4,avail/need);
+  b.style.right="auto";b.style.bottom="auto";b.style.left="50%";b.style.top="50%";
+  b.style.width=(100/k)+"%";b.style.height=(100/k)+"%";
+  b.style.transform="translate(-50%,-50%) scale("+k+")";
+}
+function stopAnnounce(){
+  clearInterval(ann.fit);ann.fit=0;annFitReset();
+  clearTimeout(ann.pending);ann.pending=0;
+  ann.timers.forEach(clearTimeout);ann.timers=[];
+  cancelAnimationFrame(ann.raf);
+  ann.srcs.forEach(x=>{try{x.stop();}catch(_){}});ann.srcs=[];
+  ann.shown=false;
+  annEl.root.hidden=true;annEl.root.classList.remove("lit");
+  stageWrap.classList.remove("ann-normal");
+  annEl.body.textContent="";
+  const cx=annEl.cf.getContext("2d");cx.clearRect(0,0,annEl.cf.width,annEl.cf.height);
+}
+/* 掲示板が出る瞬間(全馬ゴール)に、選んだ発表の演出をすぐ出す(掲示板 → 演出の2段階にしない)。
+   2D は race.done、3D は全馬ゴール+入線の余韻(0.6秒)で掲示板に入る。走り直し・やり直し・終了で消す */
+function annBoardReached(){
+  if(toolMode==="real"){
+    if(!real3dReady)return false;
+    const s=Real3D.state(),m=Real3D.audioMarks&&Real3D.audioMarks();
+    return !!(s.ready&&m&&m.allGoal!=null&&s.frame/Real3D.FPS>=m.allGoal+0.5);
+  }
+  return !!race&&race.done;
+}
+/* ふだんの画面(全画面でない)でも、ゴールの瞬間に発表を出す。✕ で閉じると掲示板が見える。
+   走り直す・時間を戻すと消える。書き出しの間は出さない(動画には入らない) */
+let annNormalReached=false;
+document.getElementById("annClose").addEventListener("click",()=>{stopAnnounce();annBoardOK=true;syncBoardHide();if(window.GRSExportCTA&&!liveMode&&annNormalReached)GRSExportCTA.showEnd();});
+setInterval(()=>{
+  syncBoardHide();
+  if(liveMode||exportActive)return;
+  const reached=annBoardReached();
+  if(reached&&!annNormalReached){
+    annNormalReached=true;
+    if(annCfg().tpl!=="board"&&!ann.shown&&!ann.pending)startAnnounce();
+  }else if(!reached&&annNormalReached){
+    annNormalReached=false;annBoardOK=false;syncBoardHide();
+    if(ann.shown||ann.pending)stopAnnounce();
+  }
+},200);
+function annTick(st){
+  const reached=st==="ended"||(st==="running"&&annBoardReached());
+  if(reached){
+    if(!ann.shown&&!ann.pending&&annCfg().tpl!=="board")startAnnounce();
+  }else if(ann.shown||ann.pending)stopAnnounce();
+}
+/* ---- 名簿と組分け(イベントパス) ----
+   名簿は 2D と 3D で共有する(別のキー grs_derby_roster_v1)。名簿があるときの本番は、組ごとに順番に走らせ、
+   各組の上位を決勝へ進める。名簿が無いときは、いままでどおり出走馬で1レース。 */
+function L(ja,en){return IS_I18N?en:ja;}
+const ROSTER_KEY="grs_derby_roster_v1";
+var prizeUI={mode:"rank",rows:[{name:"",w:1},{name:"",w:1},{name:"",w:1}]};
+var prizeStage="final";   // 景品を編集しているレース("final"=決勝・1レース / "0","1"…=予選の組)
+/* 組ごとの景品は「組の番号 → 景品名のリスト」だけ通す(壊れたファイルや保存データで、画面が止まらないように) */
+function cleanHeatPrizes(h){
+  const out={};
+  if(!h||typeof h!=="object"||Array.isArray(h))return out;
+  Object.keys(h).slice(0,40).forEach(k=>{
+    if(!Array.isArray(h[k]))return;
+    out[k]=h[k].slice(0,16).map(x=>typeof x==="string"?x.slice(0,24):"");
+  });
+  return out;
+}
+let rosterData={roster:[],heats:null,prizesText:"",looks:{},heatPrizes:{},partPrize:""};
+try{
+  const r=JSON.parse(localStorage.getItem(ROSTER_KEY)||"null");
+  if(r&&Array.isArray(r.roster))rosterData={roster:r.roster.filter(x=>x&&x.id&&typeof x.name==="string").slice(0,Heats.MAX_ROSTER),heats:r.heats||null,prizesText:typeof r.prizesText==="string"?r.prizesText:"",looks:r.looks&&typeof r.looks==="object"?r.looks:{},heatPrizes:cleanHeatPrizes(r.heatPrizes),partPrize:typeof r.partPrize==="string"?r.partPrize.slice(0,24):""};
+}catch(_){}
+function saveRoster(){try{localStorage.setItem(ROSTER_KEY,JSON.stringify(rosterData));}catch(_){}}
+function rosterList(){return rosterData.roster;}
+function rosterActive(){return isEventTier()&&rosterList().length>=MIN_ENTRIES;}
+/* 保存された組分けを、いまの名簿に合わせて整えて返す(足りなければ初期値) */
+function planNow(){
+  const r=rosterList();
+  let p=rosterData.heats;
+  if(!p||typeof p!=="object"){
+    const d=Heats.defaultPlan(r.length);
+    p={n:d.n,k:d.k,assign:Heats.autoAssign(r.map(x=>x.id),d.n)};
+  }
+  return{n:Math.max(1,Math.min(Heats.MAX_N,+p.n||1)),k:Math.max(0,Math.min(Heats.MAX_K,+p.k||0)),assign:p.assign&&typeof p.assign==="object"?p.assign:{}};
+}
+function savePlan(p){rosterData.heats=p;saveRoster();try{renderEntFromRoster();}catch(_){}}
+function planText(){
+  const p=planNow();
+  if(p.n===1)return L("1レース","1 race");
+  return L(p.n+"組"+(p.k>0?"（各組の上位"+p.k+"人が決勝）":"（決勝なし）"),p.n+" heats"+(p.k>0?" (top "+p.k+" of each go to the final)":" (no final)"));
+}
+function issueText(it){
+  const nm=Heats.name(it.i||0);
+  if(it.t==="un")return L("未割り当てが"+it.n+"人います","There are "+it.n+" unassigned people");
+  if(it.t==="big")return L(nm+"組が"+it.n+"人です(最大"+Heats.MAX_HEAT+"人)。組を増やすか、移してください","Group "+nm+" has "+it.n+" (max "+Heats.MAX_HEAT+"). Add heats or move people");
+  if(it.t==="small")return L(nm+"組が"+it.n+"人です(2人以上必要)",nm+" has "+it.n+" (needs at least 2)");
+  return L("決勝が"+it.n+"人になります(2〜"+Heats.MAX_HEAT+"人にしてください)","The final would have "+it.n+" people (must be 2–"+Heats.MAX_HEAT+")");
+}
+function renderRoster(){
+  if(!isEventTier())return;   // 無料・標準プランでは鍵つきの表示だけ(中身は syncEventPanel が出す)
+  const q=id=>document.getElementById(id);
+  if(!q("rosterBox"))return;
+  const r=rosterList(),ta=q("rosterText");
+  if(document.activeElement!==ta)ta.value=r.map(x=>x.name).join("\n");
+  q("heatOpen").disabled=r.length<MIN_ENTRIES;q("rosterClear").disabled=!r.length;
+  q("heatOpen").hidden=r.length<MIN_ENTRIES;
+  q("heatOpen").classList.toggle("btn-attn",r.length>=MIN_ENTRIES&&!Heats.check(r,planNow()).ok);
+  let t;
+  if(r.length<MIN_ENTRIES)t=L("名簿がないときは、出走馬（"+entries.length+"頭）で走ります。","With no roster, the race uses your horses ("+entries.length+").");
+  else{
+    const ck=Heats.check(r,planNow());
+    t=L("名簿 "+r.length+"人 → ","Roster: "+r.length+" people → ")+planText()+(ck.ok?"":L("　⚠ 組分けを確認してください","  ⚠ Check the heat split"));
+  }
+  q("rosterSummary").textContent=t;
+  rosterLive();renderEventSummary();
+  try{renderEntFromRoster();}catch(_){}
+}
+function loadRoster(auto){
+  const q=id=>document.getElementById(id);
+  const res=Heats.parseRoster(q("rosterText").value);
+  if(res.list.length<MIN_ENTRIES){
+    if(!auto)q("rosterSummary").textContent=L("名簿は2人以上必要です。1行に1人ずつ入れてください。","A roster needs at least 2 people, one per line.");
+    return;
+  }
+  // 同じ名前の人は前の id を引き継ぐ(名簿を直しても、組分けが消えないように)
+  const old=rosterList().slice(),used=[];
+  const list=res.list.map(x=>{
+    const k=old.findIndex(o=>o.name===x.name&&used.indexOf(o.id)<0);
+    if(k>=0){used.push(old[k].id);return{id:old[k].id,name:x.name};}
+    return x;
+  });
+  const unchanged=list.length===old.length&&used.length===list.length;
+  if(!old.length&&typeof window.grsTrack==="function")window.grsTrack("roster_loaded",{});
+  rosterData.roster=list;
+  if(!unchanged||!rosterData.heats){
+    const d=Heats.defaultPlan(list.length),prev=rosterData.heats;
+    if(prev&&prev.n>=d.n){   // 組の数を保ち、前からいる人はそのまま・新しい人は人数の少ない組へ
+      const keep={},cnt=Array.from({length:prev.n},()=>0);
+      list.forEach(x=>{const a=prev.assign&&prev.assign[x.id];if(Number.isInteger(a)&&a>=0&&a<prev.n){keep[x.id]=a;cnt[a]++;}});
+      list.forEach(x=>{if(keep[x.id]==null){let m=0;cnt.forEach((c,i)=>{if(c<cnt[m])m=i;});keep[x.id]=m;cnt[m]++;}});
+      rosterData.heats={n:prev.n,k:prev.n===1?0:prev.k,assign:keep};
+    }else rosterData.heats={n:d.n,k:d.k,assign:Heats.autoAssign(list.map(x=>x.id),d.n)};
+  }
+  saveRoster();
+  renderRoster();
+  const notes=[];
+  if(res.dup.length)notes.push(L("同じ名前があります: "+res.dup.join("、"),"Duplicate names: "+res.dup.join(", ")));
+  if(res.truncated)notes.push(L(res.truncated+"人の名前を"+Heats.NAME_LEN+"文字に切りました",res.truncated+" name(s) cut to "+Heats.NAME_LEN+" characters"));
+  if(res.over)notes.push(L(res.over+"人は上限("+Heats.MAX_ROSTER+"人)を超えたので読み込みません",res.over+" over the limit ("+Heats.MAX_ROSTER+") were skipped"));
+  if(notes.length)q("rosterSummary").textContent+="　"+notes.join(" / ");
+  renderCheck();renderEventSummary();rosterLive();
+  try{renderPrize();}catch(_){}
+}
+/* 入力しているあいだの人数と重複を、その場で見せる */
+function rosterLive(){
+  const q=id=>document.getElementById(id);
+  const el=q("rosterLive"),ta=q("rosterText");
+  if(!el)return;
+  const res=Heats.parseRoster(ta.value),cur=rosterList().map(x=>x.name).join("\n"),now=res.list.map(x=>x.name).join("\n");
+  if(!ta.value.trim()){el.textContent="";el.className="roster-live";return;}
+  let t=L("いま "+res.list.length+"人","Now "+res.list.length+(res.list.length===1?" person":" people"));
+  if(res.dup.length)t+=L("　⚠ 同じ名前: "+res.dup.join("、"),"  ⚠ Duplicate names: "+res.dup.join(", "));
+  if(res.list.length<MIN_ENTRIES)t+=L("　（2人以上必要です）"," (needs at least 2)");
+  else t+=(now===cur)?L("　✓ 名簿に登録済み（自動で保存されます）","  ✓ Saved as the roster (automatic)"):L("　入力が終わると、自動で名簿に登録します…","  Saving automatically when you stop typing…");
+  el.textContent=t;
+  el.className="roster-live"+(res.dup.length?" warn":"");
+}
+let rosterTimer=0;
+// ---- 組分けの盤面 ----
+let heatSel=null;   // 選んでいる名前(タップ → 移したい組のボタン)
+function openHeatDlg(){
+  if(rosterList().length<MIN_ENTRIES)return;
+  const q=id=>document.getElementById(id);
+  const nS=q("heatN"),kS=q("heatK");
+  if(!nS.options.length){
+    for(let i=1;i<=Heats.MAX_N;i++)nS.add(new Option(L(i+"組",i+(i===1?" heat":" heats")),String(i)));
+    kS.add(new Option(L("なし","none"),"0"));
+    for(let i=1;i<=Heats.MAX_K;i++)kS.add(new Option(L(i+"人",String(i)),String(i)));
+  }
+  heatSel=null;q("heatDlg").hidden=false;renderHeat();
+}
+function closeHeatDlg(){document.getElementById("heatDlg").hidden=true;renderRoster();renderCheck();}
+function heatMove(id,idx){
+  const p=planNow();
+  if(idx<0)delete p.assign[id];else p.assign[id]=idx;
+  savePlan(p);heatSel=null;renderHeat();
+}
+function renderHeat(){
+  const q=id=>document.getElementById(id);
+  const r=rosterList(),p=planNow(),{g,un}=Heats.groups(r,p),ck=Heats.check(r,p);
+  q("heatN").value=String(p.n);q("heatK").value=String(p.n>=2?p.k:0);q("heatK").disabled=p.n<2;
+  const msg=q("heatMsg");
+  msg.className="hint heat-msg "+(ck.ok?"ok":"warn");
+  msg.textContent=ck.ok?L("✅ 組分けは完了です"+(ck.finalists?"（決勝 "+ck.finalists+"人）":""),"✅ Heat split is ready"+(ck.finalists?" (final: "+ck.finalists+")":""))
+                       :"⚠ "+ck.issues.map(issueText).join(" / ");
+  const board=q("heatBoard");board.textContent="";
+  const cols=[{idx:-1,title:L("未割り当て","Unassigned"),list:un}].concat(g.map((l,i)=>({idx:i,title:L(Heats.name(i)+"組","Group "+Heats.name(i)),list:l})));
+  cols.forEach(c=>{
+    const col=document.createElement("div");col.className="heat-col"+(c.idx<0?" tray":"");
+    const hd=document.createElement("div");hd.className="heat-h";
+    const over=c.idx>=0&&c.list.length>Heats.MAX_HEAT;
+    hd.innerHTML="<b></b><span></span>";
+    hd.firstChild.textContent=c.title;
+    hd.lastChild.textContent=L(c.list.length+"人",String(c.list.length));
+    if(over)hd.lastChild.className="over";
+    col.appendChild(hd);
+    if(heatSel){
+      const cur=p.assign[heatSel];const here=(Number.isInteger(cur)&&cur>=0&&cur<p.n?cur:-1)===c.idx;
+      if(!here){
+        const b=document.createElement("button");b.type="button";b.className="btn heat-here";
+        b.textContent=c.idx<0?L("未割り当てに戻す","Unassign"):L("ここへ入れる","Move here");
+        b.addEventListener("click",()=>heatMove(heatSel,c.idx));
+        col.appendChild(b);
+      }
+    }
+    const chips=document.createElement("div");chips.className="heat-chips";
+    c.list.forEach(m=>{
+      const chip=document.createElement("button");chip.type="button";chip.className="heat-chip"+(heatSel===m.id?" sel":"");
+      chip.textContent=m.name;chip.draggable=true;
+      chip.addEventListener("click",()=>{heatSel=heatSel===m.id?null:m.id;renderHeat();});
+      chip.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",m.id);ev.dataTransfer.effectAllowed="move";});
+      chips.appendChild(chip);
+    });
+    col.appendChild(chips);
+    col.addEventListener("dragover",ev=>{ev.preventDefault();col.classList.add("drop");});
+    col.addEventListener("dragleave",()=>col.classList.remove("drop"));
+    col.addEventListener("drop",ev=>{ev.preventDefault();col.classList.remove("drop");const id=ev.dataTransfer.getData("text/plain");if(id&&r.some(x=>x.id===id))heatMove(id,c.idx);});
+    board.appendChild(col);
+  });
+}
+document.getElementById("rosterText").addEventListener("input",()=>{rosterLive();clearTimeout(rosterTimer);rosterTimer=setTimeout(()=>{loadRoster(true);rosterLive();},700);});
+document.getElementById("rosterText").addEventListener("change",()=>loadRoster(true));   // 入力欄を離れたら、そのまま反映する(押し忘れ防止)
+document.getElementById("rosterFromEntries").addEventListener("click",()=>{
+  document.getElementById("rosterText").value=entries.map(e=>e.name).join("\n");loadRoster(true);rosterLive();
+});
+document.getElementById("rosterSample").addEventListener("click",()=>{
+  const names=IS_I18N?["Alex","Sam","Jordan","Taylor","Morgan","Casey","Riley","Jamie","Avery","Quinn","Drew","Blake"]:["田中","鈴木","佐藤","高橋","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田"];
+  document.getElementById("rosterText").value=names.join("\n");loadRoster(true);rosterLive();
+});
+document.getElementById("heatOpen").addEventListener("click",openHeatDlg);
+document.getElementById("heatClose").addEventListener("click",closeHeatDlg);
+document.getElementById("rosterClear").addEventListener("click",()=>{
+  if(!confirm("名簿と組分けを消します。よろしいですか？"))return;
+  rosterData.roster=[];rosterData.heats=null;saveRoster();document.getElementById("rosterText").value="";renderRoster();renderCheck();renderEventSummary();rosterLive();
+});
+document.getElementById("heatN").addEventListener("change",ev=>{
+  const p=planNow(),n=+ev.target.value;
+  Object.keys(p.assign).forEach(id=>{if(p.assign[id]>=n)delete p.assign[id];});   // なくなる組の人は未割り当てへ
+  p.n=n;if(n===1)p.k=0;else if(!p.k)p.k=Math.min(2,Math.floor(Heats.MAX_HEAT/n));
+  savePlan(p);renderHeat();
+});
+document.getElementById("heatK").addEventListener("change",ev=>{const p=planNow();p.k=+ev.target.value;savePlan(p);renderHeat();});
+document.getElementById("heatRandom").addEventListener("click",()=>{const p=planNow();p.assign=Heats.autoAssign(rosterList().map(x=>x.id),p.n);savePlan(p);heatSel=null;renderHeat();});
+document.getElementById("heatClear").addEventListener("click",()=>{const p=planNow();p.assign={};savePlan(p);heatSel=null;renderHeat();});
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&!document.getElementById("heatDlg").hidden){ev.preventDefault();closeHeatDlg();}
+});
+/* ---- 組分けつきの本番: 組ごとに走らせ、各組の上位を決勝へ ---- */
+let hs=null,liveEndedAt=0;
+function makeHeatRun(roster,plan){
+  const{g}=Heats.groups(roster,plan);
+  return{roster,plan:{n:plan.n,k:plan.n>=2?plan.k:0},races:g.map(m=>({kind:"heat",members:m})),idx:0,rec:[],finalMade:false};
+}
+function stageTitle(i){
+  if(!hs)return "";
+  if(hs.mode==="prize"){const pz=hs.prizes[i],t=(i+1)+"/"+hs.prizes.length+": "+pz.name;return L("景品 "+t,"Prize "+t);}
+  const r=hs.races[i];
+  if(r.kind==="final")return L("決勝","Final");
+  if(hs.plan.n===1)return "";
+  const nm=Heats.name(i),pos=" ("+(i+1)+"/"+hs.plan.n+")";
+  return hs.plan.k>0?L("予選 "+nm+"組"+pos,"Heat "+nm+pos):L(nm+"組"+pos,"Group "+nm+pos);
+}
+function nextLabel(){
+  if(!hs)return "";
+  if(hs.mode==="prize"){   // 当選者を除いて2人以上残るときだけ次の景品へ
+    return hs.idx<hs.prizes.length-1&&prizeNextMembers().length>=2?stageTitle(hs.idx+1):"";
+  }
+  if(hs.idx<hs.races.length-1)return stageTitle(hs.idx+1);
+  if(!hs.finalMade&&hs.plan.k>0&&hs.plan.n>=2&&hs.idx===hs.plan.n-1)return L("決勝","Final");
+  return "";
+}
+function resetStage(){
+  realDirty=true;classicDirty=true;
+  render();
+  if(toolMode==="real"){if(real3dReady){Real3D.pause();applyRealRace();}}
+  else{race=null;paused=false;}
+  if(window.GRSExportCTA)GRSExportCTA.hideEnd();
+}
+/* 名前が同じ人は、出走馬タブで決めた見た目(色・画像・脚質・毛色)を使う。いまの出走馬 → 名簿から読み込んだときに覚えた見た目 → 自動 の順 */
+function lookOf(name){
+  if(demoActive)return null;
+  const cur=((liveBackup&&liveBackup.entries)||entries).find(e=>e.name===name);
+  if(cur)return cur;
+  return (rosterData.looks&&rosterData.looks[name])||null;
+}
+function stageEntries(i){
+  return hs.races[i].members.map((r,j)=>{
+    const lk=lookOf(r.name)||{};
+    return{id:r.id,name:r.name,color:lk.color||DEFAULT_COLORS[j%DEFAULT_COLORS.length],img:typeof lk.img==="string"?lk.img:null,gate:j+1,style:lk.style||"auto",coat:lk.coat||null};
+  });
+}
+/* いまの出走馬の見た目を、名前をキーにして覚える(別の組を読み込んでも消えない) */
+function rememberLooks(list){
+  if(!rosterData.looks||typeof rosterData.looks!=="object")rosterData.looks={};
+  list.forEach(e=>{
+    if(!e.name)return;
+    rosterData.looks[e.name]={color:e.color,style:e.style,coat:e.coat,img:(typeof e.img==="string"&&e.img.length<40000)?e.img:null};
+  });
+  const keys=Object.keys(rosterData.looks);
+  if(keys.length>Heats.MAX_ROSTER)keys.slice(0,keys.length-Heats.MAX_ROSTER).forEach(k=>delete rosterData.looks[k]);
+  if(JSON.stringify(rosterData.looks).length>300000)Object.keys(rosterData.looks).forEach(k=>{rosterData.looks[k].img=null;});
+}
+function loadGroupToEntries(members,label){
+  if(!members.length||members.length>MAX_ENTRIES)return;
+  if(!confirm(L("いまの出走馬を、"+label+"の"+members.length+"人に置き換えます。よろしいですか？\n（いまの出走馬の見た目は、名前ごとに覚えておきます）","Replace the current horses with "+label+" ("+members.length+" people)?\n(The current horses' looks are remembered by name.)")))return;
+  rememberLooks(entries);saveRoster();
+  entries=members.map((m,j)=>{
+    const lk=(rosterData.looks&&rosterData.looks[m.name])||{};
+    return{id:newEntryId(),name:m.name,color:lk.color||DEFAULT_COLORS[j%DEFAULT_COLORS.length],img:typeof lk.img==="string"?lk.img:null,gate:j+1,style:lk.style||"auto",coat:lk.coat||null};
+  });
+  render();
+  if(typeof window.grsTrack==="function")window.grsTrack("roster_to_entries",{});
+  const st=document.getElementById("status");if(st)st.textContent=L(label+"の"+members.length+"人を出走馬に読み込みました。色や画像を決めると、本番で同じ名前の人に使われます。",label+": loaded "+members.length+" people as horses. Looks you set are used for the same names in the live event.");
+}
+/* 出走馬タブの「名簿から出走馬を作る」 */
+function renderEntFromRoster(){
+  const box=document.getElementById("entFromRoster");
+  if(!box)return;
+  const q=id=>document.getElementById(id);
+  const ev=isEventTier();
+  box.hidden=!ev;   // イベントパス以外には出さない(案内はイベントパネル側にある)
+  if(!ev)return;
+  box.classList.remove("is-locked");
+  box.querySelector(".lock-chip").hidden=true;
+  const hint=q("entFromRosterHint"),btns=q("entFromRosterBtns");
+  btns.textContent="";
+  setTimeout(()=>{hint.hidden=!hint.textContent;},0);
+  const add=(text,fn,dis)=>{const b=document.createElement("button");b.type="button";b.className="btn btn-sm";b.textContent=text;b.disabled=!!dis||!ev;b.addEventListener("click",fn);btns.appendChild(b);};
+  if(!ev){hint.textContent=L("イベントモードの参加者を、このリストに入れられます。","Put your Event Mode people into this list.");return;}
+  if(!rosterActive()){
+    hint.textContent=L("イベントモードで参加者を入れると、ここから入れられます。","Add people in Event Mode, then put them into this list from here.");
+    add(L("参加者を入れる","Add people"),()=>setupOpen(1));
+    return;
+  }
+  const r=rosterList(),p=planNow(),gr=Heats.groups(r,p);
+  hint.textContent="";
+  if(p.n>=2){
+    gr.g.forEach((m,i)=>{
+      const nm=Heats.name(i),lab=L(nm+"組","Group "+nm);
+      add(L("＋ "+lab+"（"+m.length+"人）","+ "+lab+" ("+m.length+")"),()=>loadGroupToEntries(m,lab),!m.length||m.length>MAX_ENTRIES);
+    });
+  }
+  if(r.length<=MAX_ENTRIES)add(L("＋ 全員（"+r.length+"人）","+ Everyone ("+r.length+")"),()=>loadGroupToEntries(r,L("全員","everyone")));
+  else if(p.n<2){
+    hint.textContent+=L("　"+(MAX_ENTRIES+1)+"人以上は、組に分けると入れられます。"," Over "+MAX_ENTRIES+": split into heats first.");
+    add(L("組分けする","Make heats"),()=>openHeatDlg());
+  }
+}
+function loadStage(i){
+  hs.idx=i;hs.rec[i]=null;
+  entries=stageEntries(i);
+  demoDraw=null;drawNote="";liveFresh=true;
+  stopAnnounce();
+  resetStage();
+  syncLiveBadge();liveTick();
+}
+/* 景品ごとにレース: 次の景品のレースに出る人。当選者は出ない(欠席者は、そのレースの前に外してあるので、ここには入らない) */
+function prizeNextMembers(){
+  const rec=hs.rec[hs.idx],mem=hs.races[hs.idx].members;
+  if(!rec)return mem.slice(hs.prizes[hs.idx].w);
+  const win=rec.slice(0,hs.prizes[hs.idx].w);
+  return mem.filter(m=>!win.includes(m.id));
+}
+function liveNextAction(){
+  if(!hs||liveState()!=="ended"||!nextLabel())return;
+  if(hs.mode==="prize"){   // 当選者を除いた参加者で、次の景品のレース
+    hs.races[hs.idx+1]={kind:"prize",members:prizeNextMembers()};
+  }else if(hs.idx===hs.races.length-1){   // 最後の予選が終わった → 決勝を作る
+    const adv=Heats.advancers(hs.roster,hs.plan,hs.rec);
+    hs.races.push({kind:"final",members:adv});hs.finalMade=true;
+  }
+  loadStage(hs.idx+1);
+}
+function syncLiveBadge(){
+  const reh=rehearsal,demo=demoActive;
+  const stage=stageTitle(hs?hs.idx:0);
+  const note=reh?_t(demo?"サンプルの名前・結果は保存されません":"結果は本番とは別に保存されます"):(demo?_t("体験版（サンプルの名前）"):"");
+  const rest=[note,stage].filter(Boolean).join(" ・ ");
+  liveEl.badge.textContent="";
+  liveEl.badge.classList.toggle("is-reh",!!reh);
+  if(reh){const tg=document.createElement("span");tg.className="reh-tag";tg.textContent="🎬 "+_t("リハーサル");liveEl.badge.appendChild(tg);}
+  if(rest)liveEl.badge.appendChild(document.createTextNode(rest));
+  liveEl.badge.hidden=!liveEl.badge.childNodes.length;
+  document.getElementById("annStage").textContent=stage;
+}
+function makeDemoRoster(n){
+  return Array.from({length:n},(_,i)=>({id:"d"+(i+1),name:IS_I18N?"Sample "+(i+1):"サンプル"+(i+1)}));
+}
+/* ---- 景品リスト(連続抽選)・結果記録・ゴールのリプレイ ---- */
+function prizeList(){return Heats.parsePrizes(rosterData.prizesText||"");}
+function prizePool(){
+  return rosterActive()?rosterList().map(r=>({id:r.id,name:r.name})):entries.map(e=>({id:e.id,name:e.name}));
+}
+function heatsActive(){return rosterActive()&&planNow().n>=2;}
+/* 景品リストの読み取り。mode: none / series(景品ごとにレース) / rank(1レースの順位で配る)。
+   rank の ranks は 1位・2位…の景品名。「景品名 × 人数」でも、組分け(17人以上など)があるときは決勝の順位で上から順に配る(rank 扱い)。
+   issue は、いまの参加者・組分けと合わないときの文章 */
+let prizeFixHeat=-1;   // 予選の組の景品が、組の人数を超えているとき、その組の番号(-1=なし)
+let prizeFixK=0;   // 景品が決勝の人数を超えているとき、「各組の上位◯人」の直し案(0=なし)
+function prizeSpec(){
+  prizeFixK=0;prizeFixHeat=-1;
+  const text=rosterData.prizesText||"";
+  const rk=Heats.parseRankPrizes(text);
+  const hv=heatsActive(),pool=prizePool().length;
+  const fin=hv?Heats.check(rosterList(),planNow()).finalists:0;
+  const rankIssue=(ranks,fromSeries)=>{
+    const n=ranks.length;
+    if(n>Heats.MAX_RANK_PRIZES)return L("景品は最大"+Heats.MAX_RANK_PRIZES+"位までです","Prizes go up to rank "+Heats.MAX_RANK_PRIZES+" at most");
+    if(hv&&planNow().k<1){   // 決勝がないとき、決勝の景品は使わない(予選の組ごとの景品だけ)
+      return fromSeries?L("組分けがあるときの「景品ごとにレース」は、決勝で行います。決勝に進む人数（各組の上位◯人）を決めるか、「順位ごとに配る」にしてください","With heats, \"one race per prize\" is run in the final. Set how many from each heat go to the final, or switch to \"by place\"."):"";
+    }
+    const cap=hv?fin:pool;
+    if(hv&&n>cap){   // 各組の上位の人数を増やせば足りるか調べて、直し方を出す
+      let fixK=0;
+      for(let k=planNow().k+1;k<=Heats.MAX_K;k++){const f=Heats.check(rosterList(),{...planNow(),k}).finalists;if(f>=n&&f<=Heats.MAX_HEAT){fixK=k;break;}}
+      const base=L("景品の人数（"+n+"人）が決勝の人数（"+cap+"人）を超えています","The number of winners ("+n+") exceeds the final's size ("+cap+")");
+      if(fixK){prizeFixK=fixK;return base+L("。各組の上位を"+fixK+"人にすれば足ります",". Sending the top "+fixK+" from each heat would be enough");}
+      return base+L("。組の数を変えるか、景品を減らしてください（決勝は16人までです）",". Change the number of heats or reduce the prizes (the final holds up to 16)");
+    }
+    if(n>cap)return L("景品の人数（"+n+"人）が"+(hv?"決勝":"参加者")+"の人数（"+cap+"人）を超えています","The number of winners ("+n+") exceeds the "+(hv?"final":"people")+" count ("+cap+")");
+    return "";
+  };
+  const hpIssue=()=>{
+    if(!hv)return "";
+    const g=Heats.groups(rosterList(),planNow()).g;
+    for(let i=0;i<g.length;i++){const n=((rosterData.heatPrizes&&rosterData.heatPrizes[i])||[]).length;if(n>g[i].length){prizeFixHeat=i;const nf=noFinal();return L((nf?"":"予選")+Heats.name(i)+"組の景品（"+n+"人ぶん）が、組の人数（"+g[i].length+"人）を超えています",(nf?"Group ":"Heat ")+Heats.name(i)+" has "+n+" prizes for "+g[i].length+" people");}}
+    return "";
+  };
+  if(rk.count&&hv&&planNow().k<1)return{mode:"none",issue:hpIssue()};   // 決勝がないときは、決勝の景品は使わない
+  if(rk.count){
+    if(rk.bad)return{mode:"rank",ranks:rk.names,issue:L("順位つきの景品は「1位: 景品名」の形で、同じ順位を2回書かないでください（他の書き方とは混ぜられません。順位は1〜"+Heats.MAX_RANK_PRIZES+"位）","Write rank prizes as \"1st: Prize\" and do not repeat a rank (do not mix with other formats; ranks 1 to "+Heats.MAX_RANK_PRIZES+")")};
+    return{mode:"rank",ranks:rk.names,issue:rankIssue(rk.names)||hpIssue()};
+  }
+  const ser=Heats.parsePrizes(text);
+  if(!ser.length)return{mode:"none",issue:hpIssue()};
+  if(hv){   // 決勝の順位に沿って、景品を上から順に配る
+    const ranks=[];
+    ser.forEach(p=>{for(let i=0;i<p.w;i++)ranks.push(p.name);});
+    return{mode:"rank",ranks,fromSeries:true,issue:rankIssue(ranks,true)};
+  }
+  let issue="";
+  const win=ser.reduce((a,p)=>a+p.w,0);
+  if(pool>Heats.MAX_HEAT)issue=L("連続抽選の参加者は16人以下です（いま"+pool+"人）","A prize series needs 16 or fewer people (now "+pool+")");
+  else if(win>pool-1)issue=L("当選人数の合計（"+win+"人）が参加者（"+pool+"人）に対して多すぎます。参加者より1人以上少なくしてください","Total winners ("+win+") is too many for "+pool+" people; keep it at least 1 below the number of people");
+  return{mode:"series",items:ser,issue};
+}
+function prizeIssue(){return prizeSpec().issue||"";}
+/* 17人以上は組分けになるので、「景品ごとにレース」(全員で1レースずつ)は選べない */
+function seriesBlocked(){return rosterActive()&&rosterList().length>Heats.MAX_HEAT;}
+/* 配り方を切り替えるときの、景品欄の引き継ぎ。
+   景品ごと→順位ごと: 当選人数の数だけ、同じ景品を上から並べる(16位まで。超えた分は lost)
+   順位ごと→景品ごと: 景品のある順位を、1つずつ(1名)にする */
+function convertPrizeRows(rows,from,to){
+  if(from===to)return{rows,lost:0};
+  const named=rows.filter(r=>r.name.trim());
+  if(to==="rank"){
+    const all=[];
+    named.forEach(r=>{for(let i=0;i<Math.max(1,r.w||1);i++)all.push({name:r.name,w:1});});
+    const out=all.slice(0,Heats.MAX_RANK_PRIZES);
+    return{rows:out.length?out:[{name:"",w:1},{name:"",w:1},{name:"",w:1}],lost:all.length-out.length};
+  }
+  const out=named.slice(0,Heats.MAX_PRIZES).map(r=>({name:r.name,w:1}));
+  return{rows:out.length?out:[{name:"",w:1},{name:"",w:1},{name:"",w:1}],lost:0};
+}
+function prizeCount(ranks){return (ranks||[]).filter(Boolean).length;}   // 景品のある順位の数(空欄の順位は数えない)
+/* 「それ以外の全員」の景品(参加賞)。順位ごとに配る決勝(または1レース)だけで使う */
+function partPrizeHere(){
+  if(hs&&(hs.mode==="prize"||(hs.plan.n>=2&&hs.races[hs.idx].kind!=="final")))return "";
+  if(demoActive||!isEventTier())return "";
+  const sp=prizeSpec();
+  if(sp.mode!=="rank"||sp.issue)return "";
+  return String(rosterData.partPrize||"").trim().slice(0,24);
+}
+/* いまのステージの順位ごとの景品(1位・2位…の配列)。順位で配るのは、1レースのときと、組分けの決勝だけ */
+function rankPrizesHere(){
+  if(hs&&hs.mode==="prize")return null;
+  if(hs&&hs.plan.n>=2&&hs.races[hs.idx].kind!=="final"){   // 予選: 組ごとに決めた景品があれば、その組の順位に配る
+    if(demoActive||!isEventTier())return null;
+    const sp=prizeSpec();
+    if(sp.mode==="series"||sp.issue)return null;
+    const names=(rosterData.heatPrizes&&rosterData.heatPrizes[hs.idx])||[];
+    return names.length?names:null;
+  }
+  if(demoActive)return demoRankPrizes;
+  if(!isEventTier())return null;
+  const sp=prizeSpec();
+  return sp.mode==="rank"&&!sp.issue?sp.ranks:null;
+}
+function makePrizeRun(pool,prizes){
+  return{mode:"prize",roster:pool,prizes,plan:{n:1,k:0},races:[{kind:"prize",members:pool.slice()}],idx:0,rec:[],finalMade:false};
+}
+/* 景品の入力欄(1行1景品)。中身は rosterData.prizesText の文字(「1位: 旅行券」「商品券 × 2」)に直して保存する */
+function prizeTextFromUI(){
+  if(prizeUI.mode==="rank")   // 空欄の順位は「景品なし」。行の位置が順位なので、詰めない
+    return prizeUI.rows.slice(0,Heats.MAX_RANK_PRIZES).map((r,i)=>r.name.trim()?(i+1)+"位: "+r.name.trim():"").filter(Boolean).join("\n");
+  return prizeUI.rows.filter(r=>r.name.trim()).slice(0,Heats.MAX_PRIZES).map(r=>r.name.trim()+" × "+r.w).join("\n");
+}
+/* 順位の景品の配列(空欄の順位は "")から、後ろの空欄を取り除く */
+function trimRanks(a){a=a.slice(0,Heats.MAX_RANK_PRIZES);while(a.length&&!a[a.length-1])a.pop();return a;}
+function prizeUIFromText(){
+  if(prizeStage!=="final")return;   // 予選の組を編集している間は、入力欄をそのままにする
+  const t=rosterData.prizesText||"";
+  if(t===prizeTextFromUI())return;   // いまの入力欄と同じ(自分で入力した直後など)
+  const rk=Heats.parseRankPrizes(t);
+  if(rk.count&&!rk.bad){prizeUI.mode="rank";prizeUI.rows=rk.names.map(n=>({name:n,w:1}));}
+  else{
+    const ser=Heats.parsePrizes(t);
+    if(ser.length){prizeUI.mode="series";prizeUI.rows=ser.map(x=>({name:x.name,w:x.w}));}
+    else if(!t.trim()){prizeUI.rows=[{name:"",w:1},{name:"",w:1},{name:"",w:1}];}
+  }
+}
+function prizeSave(){
+  if(prizeUI.mode==="rank"&&prizeStage!=="final"){
+    if(!rosterData.heatPrizes)rosterData.heatPrizes={};
+    rosterData.heatPrizes[prizeStage]=trimRanks(prizeUI.rows.map(r=>r.name.trim()));
+  }else rosterData.prizesText=prizeTextFromUI();
+  saveRoster();
+  renderPrizeStages();renderPrizeSummary();renderCheck();renderEventSummary();
+}
+function noFinal(){return heatsActive()&&planNow().k<1;}
+function stageLabel(st){return st==="final"?(heatsActive()?L("決勝","Final"):L("景品","Prizes")):noFinal()?L(Heats.name(+st)+"組","Group "+Heats.name(+st)):L("予選 "+Heats.name(+st)+"組","Heat "+Heats.name(+st));}
+function stagePrizeNames(st){
+  if(st==="final"){const rk=Heats.parseRankPrizes(rosterData.prizesText||"");return rk.count&&!rk.bad?rk.names:[];}
+  return (rosterData.heatPrizes&&rosterData.heatPrizes[st])||[];
+}
+function setPrizeStage(st){
+  prizeStage=st;
+  const names=stagePrizeNames(st);
+  prizeUI.rows=names.length?names.map(n=>({name:n,w:1})):[{name:"",w:1},{name:"",w:1},{name:"",w:1}];
+  buildPrizeRows();renderPrizeStages();renderPrizeSummary();
+}
+function renderPrizeStages(){
+  const wrap=document.getElementById("prizeStagesWrap"),tabs=document.getElementById("prizeStageTabs");
+  if(!wrap)return;
+  const on=prizeUI.mode==="rank"&&heatsActive();
+  wrap.hidden=!on;
+  if(!on)return;
+  tabs.textContent="";
+  const p=planNow(),ids=[];
+  for(let i=0;i<p.n;i++)ids.push(String(i));
+  if(!noFinal())ids.push("final");   // 決勝がないときは、決勝のタブも出さない
+  ids.forEach(st=>{
+    const b=document.createElement("button");b.type="button";b.className="prize-stage-tab";b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",String(st===prizeStage));
+    b.textContent=stageLabel(st);
+    const n=st===prizeStage?prizeUI.rows.filter(r=>r.name.trim()).length:prizeCount(stagePrizeNames(st));
+    if(n){const sm=document.createElement("small");sm.textContent=n+L("件","");b.appendChild(sm);}
+    b.disabled=!isEventTier();
+    b.addEventListener("click",()=>{if(st!==prizeStage)setPrizeStage(st);});
+    tabs.appendChild(b);
+  });
+}
+function buildPrizeRows(){
+  const box=document.getElementById("prizeRows");
+  box.textContent="";
+  const rank=prizeUI.mode==="rank";
+  prizeUI.rows.forEach((r,i)=>{
+    const row=document.createElement("div");row.className="prize-row";
+    const no=document.createElement("span");no.className="prize-no";no.textContent=rank?(IS_I18N?"#"+(i+1):(i+1)+"位"):String(i+1);
+    const inp=document.createElement("input");inp.type="text";inp.maxLength=24;inp.value=r.name;
+    inp.placeholder=rank?L("例: 旅行券","e.g. Travel voucher"):L("例: 商品券","e.g. Gift card");
+    inp.setAttribute("aria-label",L((i+1)+"つ目の景品名","Prize name "+(i+1)));
+    inp.disabled=!isEventTier();
+    inp.addEventListener("input",()=>{r.name=inp.value;prizeSave();});
+    row.append(no,inp);
+    if(!rank){
+      const sel=document.createElement("select");
+      for(let k=1;k<=Heats.MAX_WIN;k++)sel.add(new Option(L(k+"名",k+(k===1?" winner":" winners")),String(k)));
+      sel.value=String(r.w);
+      sel.setAttribute("aria-label",L("当選人数","Number of winners"));
+      sel.disabled=!isEventTier();
+      sel.addEventListener("change",()=>{r.w=+sel.value;prizeSave();});
+      row.append(sel);
+    }
+    const del=document.createElement("button");del.type="button";del.className="btn btn-text prize-del";del.textContent="✕";
+    del.setAttribute("aria-label",L("この景品を消す","Remove this prize"));
+    del.disabled=!isEventTier();
+    del.addEventListener("click",()=>{prizeUI.rows.splice(i,1);if(!prizeUI.rows.length)prizeUI.rows.push({name:"",w:1});buildPrizeRows();prizeSave();});
+    row.append(del);
+    box.appendChild(row);
+  });
+  const max=rank?Heats.MAX_RANK_PRIZES:Heats.MAX_PRIZES;
+  const add=document.getElementById("prizeAdd");add.hidden=false;add.disabled=prizeUI.rows.length>=max||!isEventTier();
+}
+function syncPartPrize(){
+  const box=document.getElementById("partPrizeBox"),inp=document.getElementById("partPrize");
+  if(!box||!inp)return;
+  box.hidden=!(prizeUI.mode==="rank"&&prizeStage==="final"&&!noFinal());
+  inp.disabled=!isEventTier();
+  if(document.activeElement!==inp)inp.value=rosterData.partPrize||"";
+}
+document.getElementById("prizeFixHeat").addEventListener("click",()=>{
+  const i=prizeFixHeat;if(i<0)return;
+  const sz=Heats.groups(rosterList(),planNow()).g[i].length;
+  rosterData.heatPrizes[i]=trimRanks((rosterData.heatPrizes[i]||[]).slice(0,sz));
+  saveRoster();setPrizeStage(prizeStage);renderCheck();renderEventSummary();
+});
+document.getElementById("prizeFixK").addEventListener("click",()=>{
+  if(!prizeFixK)return;
+  const p=planNow();p.k=prizeFixK;savePlan(p);renderHeat();
+  renderPrize();renderCheck();renderEventSummary();
+});
+document.getElementById("partPrize").addEventListener("input",e=>{
+  rosterData.partPrize=e.target.value.slice(0,24);saveRoster();
+  renderPrizeSummary();renderCheck();renderEventSummary();
+});
+function renderPrizeSummary(){
+  const q=id=>document.getElementById(id);
+  syncPartPrize();
+  const sp=prizeSpec(),iss=sp.issue;
+  let t;
+  if(sp.mode==="none")t=L("景品を入れなくても、イベントモードは使えます（景品なしで、1レースまたは組分けで走ります）。","You can run Event Mode without prizes (one race, or heats).");
+  else if(sp.mode==="rank")t=L("順位ごとの景品 "+prizeCount(sp.ranks)+"件（1位〜"+sp.ranks.length+"位）"+(rosterData.partPrize&&rosterData.partPrize.trim()?"と、それ以外の全員に参加賞":"")+(heatsActive()?"。決勝の順位で配ります":"。1レースで配ります"),"Rank prizes: "+prizeCount(sp.ranks)+(rosterData.partPrize&&rosterData.partPrize.trim()?" + a participation prize for everyone else":"")+(heatsActive()?" (awarded by the final's order)":" (one race)"));
+  else t=L("景品 "+sp.items.length+"件・当選 "+sp.items.reduce((a,p)=>a+p.w,0)+"人 / 参加者 "+prizePool().length+"人","Prizes: "+sp.items.length+" · winners: "+sp.items.reduce((a,p)=>a+p.w,0)+" / people: "+prizePool().length);
+  if(noFinal()&&prizeUI.mode==="rank")t=L("決勝がないので、組ごとに順位の景品を配ります。","No final: place prizes are awarded within each heat.");
+  if(heatsActive()&&prizeUI.mode==="rank"){   // 予選の組ごとの景品の件数
+    const parts=[];
+    for(let i=0;i<planNow().n;i++){const n=prizeCount(rosterData.heatPrizes&&rosterData.heatPrizes[i]);if(n)parts.push(Heats.name(i)+L("組 "+n+"件"," "+n));}
+    if(parts.length)t+=noFinal()?L("　各組の景品: "+parts.join("・"),"  Prizes by group: "+parts.join(", ")):L("　予選の景品: "+parts.join("・"),"  Heat prizes: "+parts.join(", "));
+  }
+  q("prizeSummary").textContent=t+(iss?"　⚠ "+iss:"");
+  const fix=q("prizeFixK");
+  fix.hidden=!(iss&&prizeFixK);
+  if(!fix.hidden)fix.textContent=L("各組の上位を"+prizeFixK+"人にする","Send the top "+prizeFixK+" from each heat");
+  const fixH=q("prizeFixHeat");
+  fixH.hidden=!(iss&&prizeFixHeat>=0);
+  if(!fixH.hidden){const sz=Heats.groups(rosterList(),planNow()).g[prizeFixHeat].length;fixH.textContent=noFinal()?L(Heats.name(prizeFixHeat)+"組の景品を、"+sz+"位までに減らす","Trim Group "+Heats.name(prizeFixHeat)+" prizes to "+sz):L("予選"+Heats.name(prizeFixHeat)+"組の景品を、"+sz+"位までに減らす","Trim Heat "+Heats.name(prizeFixHeat)+" prizes to "+sz);}
+  q("prizeNote").textContent=prizeUI.mode==="rank"&&noFinal()
+    ?L("決勝がないので、上のタブで、組ごとに順位の景品を決めます。空の組には景品を配りません。","No final: use the tabs above to set place prizes for each heat. A heat left empty gets none.")
+    :prizeUI.mode==="rank"
+    ?L("1レースで、上位の人に順番に景品を配ります（最大"+Heats.MAX_RANK_PRIZES+"位）。空欄の順位は、景品なしです。","One race; prizes go down the finishing order (up to "+Heats.MAX_RANK_PRIZES+"). A blank rank gets no prize.")+(heatsActive()?L("　組分けがあるときは、上のタブで、予選の組ごと・決勝ごとに景品を決められます。予選の景品をもらった人も、決勝で勝てば決勝の景品ももらえます。","  With heats, use the tabs above to set prizes for each heat and the final. Someone who wins a heat prize can also win a final prize."):"")
+    :L("景品を1つずつ、全員でレースします（16人まで）。上位の人がその景品を取って抜け、残りの人で次の景品のレース。例: 景品A（2名）・景品B（1名）なら、全員で走って上位2名がA。その2人を除いて走り直し、1位がB。","One race per prize, with everyone (up to 16). The top finishers take the prize and leave; the rest race for the next one. Example: prize A (2 winners), prize B (1 winner): everyone races and the top 2 win A; those 2 leave and the rest race again, and 1st wins B.")+(heatsActive()?L("　組分けがあるときは、決勝の順位で上から順に配ります（A・A・B）。組ごとに景品を配りたいときは「順位ごとに配る」を選び、組のタブで決めます。","  With heats, prizes are given down the final's order (A, A, B). To give prizes in each heat, choose \"by place\" and use the heat tabs."):"");
+}
+function renderPrize(){
+  if(!isEventTier())return;   // 無料・標準プランでは鍵つきの表示だけ(中身は syncEventPanel が出す)
+  const q=id=>document.getElementById(id);
+  if(!q("prizeBox"))return;
+  const stageOk=prizeUI.mode==="rank"&&heatsActive()&&(prizeStage==="final"||+prizeStage<planNow().n);
+  if(!stageOk&&prizeStage!=="final"){prizeStage="final";prizeUI.rows=[{name:"",w:1},{name:"",w:1},{name:"",w:1}];}
+  if(prizeUI.mode==="rank"&&noFinal()&&prizeStage==="final"){   // 決勝がないなら、最初の組から
+    prizeStage="0";const nm=stagePrizeNames("0");
+    prizeUI.rows=nm.length?nm.map(n=>({name:n,w:1})):[{name:"",w:1},{name:"",w:1},{name:"",w:1}];
+    buildPrizeRows();
+  }
+  prizeUIFromText();
+  const blocked=seriesBlocked();
+  q("prizeModeSeries").disabled=blocked;
+  const note=q("seriesBlockNote");
+  note.hidden=!blocked;
+  note.previousElementSibling.hidden=blocked;
+  if(blocked){
+    note.textContent=L("16人までです（17人以上は、順位ごとに配ります）","Up to 16 people (with 17+, prizes go by rank)");
+    if(prizeUI.mode==="series"){   // 人数が増えて、景品ごとのままになっていたら、順位ごとに直す
+      const cv=convertPrizeRows(prizeUI.rows,"series","rank");
+      prizeUI.rows=cv.rows;prizeUI.mode="rank";prizeSave();
+    }
+  }
+  q(prizeUI.mode==="rank"?"prizeModeRank":"prizeModeSeries").checked=true;
+  if(!q("prizeRows").contains(document.activeElement))buildPrizeRows();
+  renderPrizeStages();
+  renderPrizeSummary();
+}
+document.querySelectorAll('input[name="prizeMode"]').forEach(el=>el.addEventListener("change",()=>{
+  if(!el.checked)return;
+  const to=el.value,from=prizeUI.mode;
+  if(to==="series"&&seriesBlocked()){document.getElementById("prizeModeRank").checked=true;return;}
+  if(from!==to&&prizeStage==="final"){
+    const cv=convertPrizeRows(prizeUI.rows,from,to);
+    if(cv.lost>0&&!confirm(L("景品が"+(cv.lost+Heats.MAX_RANK_PRIZES)+"件あります。順位ごとの景品は"+Heats.MAX_RANK_PRIZES+"位までなので、"+(Heats.MAX_RANK_PRIZES+1)+"件目からは消えます。よろしいですか？","You have "+(cv.lost+Heats.MAX_RANK_PRIZES)+" prizes. Rank prizes go up to "+Heats.MAX_RANK_PRIZES+", so the rest will be removed. Continue?"))){
+      document.getElementById("prizeModeSeries").checked=true;return;
+    }
+    prizeUI.rows=cv.rows;
+  }
+  prizeUI.mode=to;
+  if(prizeStage!=="final"){prizeStage="final";const nm=stagePrizeNames("final");prizeUI.rows=nm.length?nm.map(n=>({name:n,w:1})):[{name:"",w:1},{name:"",w:1},{name:"",w:1}];}
+  buildPrizeRows();prizeSave();renderPrizeStages();
+}));
+document.getElementById("prizeCopyAll").addEventListener("click",()=>{
+  const names=trimRanks(prizeUI.rows.map(r=>r.name.trim()));
+  if(!names.length||!confirm(L("いまの景品（"+prizeCount(names)+"件）を、すべてのレースにコピーします。他のレースの景品は上書きされます。よろしいですか？","Copy these "+prizeCount(names)+" prizes to every race? Prizes already set for the other races will be overwritten.")))return;
+  rosterData.heatPrizes={};
+  for(let i=0;i<planNow().n;i++)rosterData.heatPrizes[i]=names.slice();
+  rosterData.prizesText=names.map((n,i)=>n?(i+1)+"位: "+n:"").filter(Boolean).join("\n");
+  saveRoster();setPrizeStage(prizeStage);renderCheck();renderEventSummary();
+});
+document.getElementById("prizeAdd").addEventListener("click",()=>{
+  const max=prizeUI.mode==="rank"?Heats.MAX_RANK_PRIZES:Heats.MAX_PRIZES;
+  if(prizeUI.rows.length>=max)return;
+  prizeUI.rows.push({name:"",w:1});buildPrizeRows();prizeSave();
+  const ins=document.querySelectorAll("#prizeRows .prize-row input[type=text]");if(ins.length)ins[ins.length-1].focus();
+});
+// ---- 結果記録(本番と、自分の名前でのリハーサルを、別々に残す。体験版(サンプルの名前)は残さない) ----
+const LOG_KEY="grs_derby_log_v1",REH_LOG_KEY="grs_derby_log_reh_v1";
+let liveLog=[],rehLog=[],logSess=0,logKey="",logTab="live";
+try{const l=JSON.parse(localStorage.getItem(LOG_KEY)||"[]");if(Array.isArray(l))liveLog=l.slice(-300);}catch(_){}
+try{const l=JSON.parse(localStorage.getItem(REH_LOG_KEY)||"[]");if(Array.isArray(l))rehLog=l.slice(-100);}catch(_){}
+function saveLog(){try{localStorage.setItem(LOG_KEY,JSON.stringify(liveLog));localStorage.setItem(REH_LOG_KEY,JSON.stringify(rehLog));}catch(_){}}
+function curLog(){return logTab==="reh"?rehLog:liveLog;}
+/* 結果記録に残す、順位ごとの景品(参加賞は、景品のある順位より下の全員に付ける) */
+function logRanks(){
+  const rk=rankPrizesHere();
+  if(!rk)return rk;
+  const out=rk.slice(),part=partPrizeHere(),n=effOrder().length;
+  if(part)for(let i=out.length;i<n;i++)out[i]=part;
+  return out;
+}
+function logResult(){
+  const d=validDraw();if(!d)return;
+  const reh=rehearsal,arr=reh?rehLog:liveLog;
+  const idx=hs?hs.idx:0,key=(reh?"r":"")+logSess+":"+idx+":"+d.number;
+  if(logKey===key||arr.some(r=>r.sess===logSess&&r.stage===idx&&r.number===d.number))return;   // 同じ結果を見直しているだけ(もう一度走らせる・リプレイ)なら、増やさない
+  logKey=key;
+  arr.forEach(r=>{if(r.sess===logSess&&r.stage===idx)r.disc=true;});   // やり直す前の結果には印を付ける
+  const pz=hs&&hs.mode==="prize"?hs.prizes[idx]:null;
+  arr.push({sess:logSess,stage:idx,at:Date.now(),label:hs?stageTitle(idx):"",prize:pz?pz.name:"",w:pz?pz.w:0,number:d.number,names:effOrder().map(e=>e.name),rk:logRanks(),abs:absentNames(idx),disc:false});
+  if(reh){if(rehLog.length>100)rehLog=rehLog.slice(-100);}
+  else if(liveLog.length>300)liveLog=liveLog.slice(-300);
+  saveLog();renderLog();
+}
+/* そのレースの前に「欠席者を除外」で外した人の名前 */
+function absentNames(i){
+  const r=hs&&hs.races[i];
+  if(!r||!r.abs||!r.abs.length)return [];
+  return (r.all||[]).filter(m=>r.abs.includes(m.id)).map(m=>m.name);
+}
+function fmtTime(t){const d=new Date(t),p=n=>String(n).padStart(2,"0");return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
+function rankStr(i){return IS_I18N?"#"+i:i+"位";}
+function logTitle(r){return r.label||L("結果","Result");}
+function logText(){
+  const reh=logTab==="reh";
+  const lines=[(reh?L("【結果記録・リハーサル（練習）】本番の結果ではありません","[Results · REHEARSAL (practice)] Not the live results ")
+                  :L("【結果記録・本番】","[Results · Live] "))+" "+fmtTime(Date.now())];
+  curLog().forEach(r=>{
+    lines.push("");
+    lines.push("■ "+logTitle(r)+"（"+fmtTime(r.at)+"）"+(r.disc?" "+L("【やり直し前】","[before redraw]"):""));
+    r.names.forEach((n,i)=>lines.push(rankStr(i+1)+" "+n+(r.w&&i<r.w?" ★":"")+(r.rk&&r.rk[i]?"  🎁 "+r.rk[i]:"")));
+    if(r.abs&&r.abs.length)lines.push(L("除外: ","Excluded: ")+r.abs.join(L("、",", ")));
+  });
+  return lines.join("\n");
+}
+function csvCell(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function logCsv(){
+  const reh=logTab==="reh";
+  const kind=reh?L("リハーサル","rehearsal"):L("本番","live");
+  const rows=[[L("区分","type"),L("日時","time"),L("ステージ","stage"),L("景品","prize"),L("結果番号","result no."),L("順位","rank"),L("名前","name"),L("当選","winner"),L("状態","status")]];
+  curLog().forEach(r=>(r.abs||[]).forEach(n=>rows.push([kind,fmtTime(r.at),logTitle(r),"",r.number,"",n,"",L("除外","excluded")])));
+  curLog().forEach(r=>r.names.forEach((n,i)=>rows.push([kind,fmtTime(r.at),logTitle(r),(r.rk&&r.rk[i])||r.prize,r.number,i+1,n,(r.w&&i<r.w)||(r.rk&&r.rk[i])?"★":"",r.disc?L("やり直し前","before redraw"):""])));
+  return "﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function logImage(){
+  const recs=curLog().filter(r=>!r.disc),reh=logTab==="reh";
+  const W=1080,pad=44,rowH=44,font='"Hiragino Sans","Noto Sans JP",system-ui,sans-serif',top=reh?90:0;
+  let H=pad*2+90+top;
+  recs.forEach(r=>{H+=70+Math.ceil(r.names.length/2)*rowH+30;});
+  const cv=document.createElement("canvas");cv.width=W;cv.height=Math.max(H,300);
+  const cx=cv.getContext("2d");
+  cx.fillStyle="#fff";cx.fillRect(0,0,W,cv.height);
+  cx.textBaseline="top";
+  if(reh){   // リハーサルの画像は、本番の結果と間違えないよう、大きな印を付ける
+    cx.fillStyle="#f59e0b";cx.fillRect(0,0,W,70);
+    cx.fillStyle="#fff";cx.font="900 38px "+font;
+    cx.fillText(L("🎬 リハーサル（練習）— 本番の結果ではありません","🎬 REHEARSAL (practice) — not the live results"),pad,16);
+    cx.strokeStyle="#f59e0b";cx.lineWidth=10;cx.strokeRect(5,5,W-10,cv.height-10);
+  }
+  cx.fillStyle="#1d1f27";cx.font="900 44px "+font;
+  cx.fillText(reh?L("結果記録（リハーサル）","Results (rehearsal)"):L("結果記録","Results"),pad,pad+top);
+  cx.font="500 22px "+font;cx.fillStyle="#666";cx.fillText(fmtTime(Date.now()),pad,pad+top+56);
+  let y=pad+top+100;
+  recs.forEach(r=>{
+    cx.fillStyle="#6c5ce7";cx.font="800 30px "+font;
+    cx.fillText(logTitle(r)+"  ("+fmtTime(r.at)+")",pad,y);y+=56;
+    cx.font="600 28px "+font;
+    r.names.forEach((n,i)=>{
+      const x=pad+(i%2)*((W-pad*2)/2),yy=y+Math.floor(i/2)*rowH;
+      cx.fillStyle=(r.w&&i<r.w)||(r.rk&&r.rk[i])?"#b45309":"#1d1f27";
+      cx.fillText(rankStr(i+1)+"  "+n+(r.w&&i<r.w?" ★":"")+(r.rk&&r.rk[i]?"  ("+r.rk[i]+")":""),x,yy);
+    });
+    y+=Math.ceil(r.names.length/2)*rowH+44;
+  });
+  cv.toBlob(b=>{if(b)downloadBlob(b,reh?"derby-rehearsal-results.png":"derby-results.png");},"image/png");
+}
+function logFlash(t){
+  const m=document.getElementById("logMsg");m.textContent=t;
+  setTimeout(()=>{if(m.textContent===t)m.textContent="";},2500);
+}
+function renderLog(){
+  if(!isEventTier())return;   // 無料・標準プランでは鍵つきの表示だけ(中身は syncEventPanel が出す)
+  const q=id=>document.getElementById(id);
+  if(!q("logBox"))return;
+  const n=liveLog.length,m=rehLog.length,cur=curLog().length;
+  q("logSummary").textContent=(n||m)?L("本番 "+n+"件・リハーサル "+m+"件。「結果を見る・保存する」で、画面で確認できます。リハーサルの結果は、本番とは別に保管されます。","Live: "+n+", rehearsal: "+m+". Open them to review and save. Rehearsal results are kept separately from the live ones.")
+              :L("まだ記録がありません。レースが終わるたびに、着順を残します（本番とリハーサルは別々に保管します）。","No records yet. The order of each finished race is recorded (live and rehearsal are kept separately).");
+  ["logCopy","logImg","logCsv","logClear"].forEach(id=>{q(id).disabled=!cur;});
+  q("logTabLive").textContent=L("本番（"+n+"）","Live ("+n+")");
+  q("logTabReh").textContent=L("🎬 リハーサル（"+m+"）","🎬 Rehearsal ("+m+")");
+  if(!q("logDlg").hidden)renderLogList();
+}
+function syncLogTabs(){
+  document.getElementById("logTabLive").setAttribute("aria-selected",String(logTab==="live"));
+  document.getElementById("logTabReh").setAttribute("aria-selected",String(logTab==="reh"));
+}
+/* 結果の一覧: 本番(またはリハーサル)ごとにまとめ、新しいものを上に。各レースは「当選・上位」を大きく、全員の順位は開くと見える */
+function renderLogList(){
+  const box=document.getElementById("logList");if(!box)return;
+  const reh=logTab==="reh",arr=curLog();
+  const hasDisc=arr.some(r=>r.disc),showDisc=document.getElementById("logShowDisc").checked;
+  document.getElementById("logDiscWrap").hidden=!hasDisc;
+  const bn=document.getElementById("logBanner");
+  bn.classList.toggle("is-reh",reh);
+  bn.textContent=reh
+    ?L("🎬 リハーサルの結果です（練習用）。本番の記録とは別に保管されます。本番では、この結果は引き継がれず、順位は新しく決まります。","🎬 These are rehearsal results (practice only). They are kept apart from the live records. The live event does not reuse them: the order is decided anew.")
+    :L("本番の記録です。リハーサルの結果は混ざりません。新しい結果が上に出ます。","These are the live records. Rehearsal results are not mixed in. Newest first.");
+  box.textContent="";
+  const recs=arr.filter(r=>showDisc||!r.disc);
+  if(!recs.length){
+    const p=document.createElement("p");p.className="log-empty";
+    p.textContent=reh?L("まだリハーサルの記録がありません。リハーサルでレースが終わると、ここに着順が残ります。","No rehearsal records yet. Finished rehearsal races will appear here.")
+                     :L("まだ本番の記録がありません。本番でレースが終わると、ここに着順が残ります。","No live records yet. Finished live races will appear here.");
+    box.appendChild(p);return;
+  }
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+  const bySess=new Map();
+  recs.forEach(r=>{if(!bySess.has(r.sess))bySess.set(r.sess,[]);bySess.get(r.sess).push(r);});
+  [...bySess.keys()].sort((x,y)=>y-x).forEach(s=>{
+    const grp=bySess.get(s);
+    const sh=el("div","log-sess"+(reh?" is-reh":""));
+    sh.appendChild(el("span",null,reh?L(fmtTime(s)+" からのリハーサル","Rehearsal · started "+fmtTime(s)):L(fmtTime(s)+" からの本番","Live event · started "+fmtTime(s))));
+    const sdel=el("button","log-del",L("この回をまとめて消す","Delete this session"));sdel.type="button";
+    sdel.addEventListener("click",()=>{
+      if(!confirm(L("この回の記録（"+arr.filter(r=>r.sess===s).length+"件）をまとめて消します。よろしいですか？","Delete all records of this session ("+arr.filter(r=>r.sess===s).length+")?")))return;
+      const rest=arr.filter(r=>r.sess!==s);arr.length=0;rest.forEach(r=>arr.push(r));
+      saveLog();renderLog();
+    });
+    sh.appendChild(sdel);box.appendChild(sh);
+    grp.sort((x,y)=>x.at-y.at).forEach(r=>{
+      const card=el("div","log-card"+(r.disc?" is-disc":"")+(reh?" is-reh":""));
+      const top=el("div","log-top");
+      if(reh)top.appendChild(el("span","log-badge reh",L("🎬 リハーサル","🎬 Rehearsal")));
+      top.appendChild(el("span","log-title",logTitle(r)));
+      if(r.disc)top.appendChild(el("span","log-badge",L("やり直し前","Before redo")));
+      top.appendChild(el("span","log-meta",fmtTime(r.at)));
+      const del=el("button","log-del",L("削除","Delete"));del.type="button";
+      del.setAttribute("aria-label",L("この記録を消す","Delete this record"));
+      del.addEventListener("click",()=>{
+        if(!confirm(L("この記録を消します。よろしいですか？","Delete this record?")))return;
+        const i=arr.indexOf(r);if(i>=0)arr.splice(i,1);
+        saveLog();renderLog();
+      });
+      top.appendChild(del);
+      card.appendChild(top);
+      if(r.prize&&logTitle(r).indexOf(r.prize)<0)card.appendChild(el("span","log-prize","🎁 "+r.prize));
+      if(r.abs&&r.abs.length)card.appendChild(el("span","log-prize","⚠ "+L("除外: ","Excluded: ")+r.abs.join(L("、",", "))));
+      // 上に大きく出すもの: 順位ごとの景品 → 景品ごとの当選者 → 上位3名
+      const win=[];
+      r.names.forEach((n,i)=>{
+        if(r.rk&&r.rk.some(x=>x)){if(r.rk[i])win.push({i,n,gift:r.rk[i],w:true});}
+        else if(r.w){if(i<r.w)win.push({i,n,w:true});}
+        else if(i<3)win.push({i,n,w:false});
+      });
+      const ul=el("ul","log-win");
+      win.forEach(x=>{
+        const li=el("li");
+        li.appendChild(el("span","log-rk"+(x.w?" is-win":""),x.w&&r.w&&!r.rk?L("当選","Winner"):rankStr(x.i+1)));
+        li.appendChild(el("span",null,x.n));
+        if(x.gift)li.appendChild(el("span","log-gift","🎁 "+x.gift));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      if(r.names.length>win.length){
+        const det=el("details","log-all");
+        det.appendChild(el("summary",null,L("全員の順位を見る（"+r.names.length+"人）","See all ranks ("+r.names.length+")")));
+        const ol=el("ol");
+        r.names.forEach((n,i)=>{const li=el("li");li.appendChild(el("b",null,rankStr(i+1)));li.appendChild(document.createTextNode(" "+n));ol.appendChild(li);});
+        det.appendChild(ol);card.appendChild(det);
+      }
+      box.appendChild(card);
+    });
+  });
+}
+let logOnClose=null;
+function openLogDlg(note,tab,onClose){
+  const d=document.getElementById("logDlg"),nt=document.getElementById("logNote");
+  logOnClose=onClose||null;
+  logTab=tab||((liveLog.length||!rehLog.length)?"live":"reh");
+  nt.hidden=!note;nt.textContent=note||"";
+  document.getElementById("logMsg").textContent="";
+  syncLogTabs();
+  d.hidden=false;renderLog();renderLogList();
+  document.querySelector("#logDlg .setup-body").scrollTop=0;
+  document.getElementById("logDlgClose").focus();
+}
+function closeLogDlg(){
+  document.getElementById("logDlg").hidden=true;
+  const f=logOnClose;logOnClose=null;if(f)f();
+}
+["live","reh"].forEach(t=>document.getElementById(t==="live"?"logTabLive":"logTabReh").addEventListener("click",()=>{
+  logTab=t;syncLogTabs();document.getElementById("logMsg").textContent="";renderLog();renderLogList();
+  document.querySelector("#logDlg .setup-body").scrollTop=0;
+}));
+document.getElementById("logOpen").addEventListener("click",()=>openLogDlg());
+document.getElementById("logDlgClose").addEventListener("click",closeLogDlg);
+document.getElementById("logDlg").addEventListener("click",ev=>{if(ev.target.id==="logDlg")closeLogDlg();});
+document.getElementById("logShowDisc").addEventListener("change",renderLogList);
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&!document.getElementById("logDlg").hidden&&!liveMode){ev.preventDefault();closeLogDlg();}
+});
+document.getElementById("logCopy").addEventListener("click",()=>{
+  const t=logText();
+  const done=()=>logFlash(L("コピーしました","Copied"));
+  const fail=()=>logFlash(L("コピーできませんでした","Could not copy"));
+  const legacy=()=>{   // clipboard API が使えない・断られたとき
+    const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;left:-9999px";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+    ta.remove();ok?done():fail();
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,legacy);
+  else legacy();
+});
+document.getElementById("logImg").addEventListener("click",logImage);
+document.getElementById("logCsv").addEventListener("click",()=>downloadBlob(new Blob([logCsv()],{type:"text/csv;charset=utf-8"}),logTab==="reh"?"derby-rehearsal-results.csv":"derby-results.csv"));
+document.getElementById("logClear").addEventListener("click",()=>{
+  const reh=logTab==="reh";
+  if(!confirm(reh?"リハーサルの結果記録を消します。よろしいですか？（本番の記録は消えません）":"本番の結果記録を消します。よろしいですか？（リハーサルの記録は消えません）"))return;
+  if(reh)rehLog=[];else liveLog=[];
+  saveLog();renderLog();
+});
+// ---- ゴールのリプレイ: 1着がゴールする少し前へ戻して、もう一度見せる ----
+function liveReplayAction(){
+  if(liveState()!=="ended")return;
+  stopAnnounce();liveLastTouch=Date.now();
+  if(toolMode==="real"){
+    const m=Real3D.audioMarks();
+    if(!m)return;
+    Real3D.seekFrame(Math.max(0,Math.floor((m.firstGoal-4)*Real3D.FPS)));
+    Real3D.play();
+  }else{
+    const R=race;
+    if(!R)return;
+    const ts=R.horses.map(h=>h.goalTime).filter(t=>t!=null);
+    if(!ts.length)return;
+    seekTo(Math.max(R.t0,Math.min(...ts)-3.5));
+    paused=false;
+  }
+  setTimeout(liveTick,60);
+}
+/* ---- 本番の途中復帰: 組分け・連続抽選の進み具合を保存し、再読み込みしたら続きから ----
+   保存するのは、組ごとの本番(hs)と、いまのレースの抽選(demoDraw)。体験版・リハーサルは保存しない。
+   再開すると、そのレースの最初(スタート待ち)から。抽選は保存したものを使うので、再読み込みでやり直せない。 */
+const LIVE_KEY="grs_derby_live_v1";
+let liveSaveKey="";
+function saveLiveProgress(){
+  if(!hs||demoActive||rehearsal)return;
+  const key=hs.idx+"|"+hs.races.length+"|"+hs.rec.map(r=>r?r.length:0).join(",")+"|"+(demoDraw?demoDraw.number:"");
+  if(key===liveSaveKey)return;
+  liveSaveKey=key;
+  try{localStorage.setItem(LIVE_KEY,JSON.stringify({v:1,at:Date.now(),sess:logSess,hs,draw:demoDraw}));}catch(_){}
+}
+function clearLiveProgress(){liveSaveKey="";try{localStorage.removeItem(LIVE_KEY);}catch(_){}}
+function savedLiveProgress(){
+  try{
+    const sv=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");
+    if(sv&&sv.v===1&&sv.hs&&Array.isArray(sv.hs.races)&&Array.isArray(sv.hs.rec||[])&&Date.now()-sv.at<48*3600*1000){sv.hs.rec=sv.hs.rec||[];return sv;}
+  }catch(_){}
+  return null;
+}
+function renderResume(){
+  const q=id=>document.getElementById(id);
+  if(!q("resumeBox"))return;
+  const sv=savedLiveProgress();
+  q("resumeBox").hidden=!(sv&&isEventTier());
+  if(!sv)return;
+  const keep=hs;hs=sv.hs;const t=stageTitle(sv.hs.idx);hs=keep;
+  q("resumeSummary").textContent=L((t||"結果")+" まで進んでいます（"+fmtTime(sv.at)+"）。続きから再開すると、そのレースの最初から走らせます。抽選結果は前回のものを使います。","Progress was saved at: "+(t||"result")+" ("+fmtTime(sv.at)+"). Resuming restarts that race with the same draw.");
+}
+document.getElementById("resumeGo").addEventListener("click",()=>{const sv=savedLiveProgress();if(sv)enterLive(false,false,sv);});
+document.getElementById("resumeDrop").addEventListener("click",()=>{if(confirm("前回の続きを破棄します。よろしいですか？")){clearLiveProgress();renderResume();}});
+function announceLabel(){
+  const q=id=>document.getElementById(id);
+  const t=q("announceTpl"),o=t.options[t.selectedIndex];
+  let x=o?o.textContent:"";
+  if(t.value!=="board")x+="・"+q("announceCount").value+L("名"," winner(s)");
+  return IS_I18N&&window.I18N?I18N.translate(x):x;
+}
+/* パネルの要約(いまの設定)。押すと準備のポップアップが開く */
+function renderEventSummary(){
+  const box=document.getElementById("eventSummary");
+  if(!box)return;
+  const ev=isEventTier();
+  const rows=[],tr=x=>IS_I18N&&window.I18N?I18N.translate(x):x;
+  let status;
+  if(ev){
+    const r=rosterActive()?rosterList():null;
+    rows.push([L("参加者","People"),r?L("名簿 "+r.length+"人 → ","Roster "+r.length+" → ")+planText():L("出走馬 "+entries.length+"頭","Horses: "+entries.length)]);
+    const sp=prizeSpec();
+    rows.push([L("景品","Prizes"),sp.mode==="none"?L("なし","None"):sp.mode==="rank"?L("順位ごと "+prizeCount(sp.ranks)+"件"+(rosterData.partPrize&&rosterData.partPrize.trim()?"＋参加賞":""),"By rank: "+prizeCount(sp.ranks)+(rosterData.partPrize&&rosterData.partPrize.trim()?" + participation":"")):L("連続抽選 "+sp.items.length+"件","In sequence: "+sp.items.length)]);
+    rows.push([L("発表","Reveal"),announceLabel()]);
+    const warn=checkItems().filter(i=>i.lv==="warn").length;
+    status=warn?{cls:"warn",t:L("⚠ 確認が必要です（"+warn+"件）","⚠ Needs attention ("+warn+")")}:{cls:"ok",t:L("✓ 準備OK","✓ Ready")};
+  }else{
+    rows.push([L("参加者","People"),L("サンプル（体験版）","Sample (demo)")]);
+    rows.push([L("景品","Prizes"),"—"]);
+    rows.push([L("発表","Reveal"),announceLabel()]);
+    status={cls:"lock",t:L("好きな名前・景品を使うにはイベントパス","Using your own names and prizes needs the Event Pass")};
+  }
+  box.textContent="";
+  rows.forEach(r=>{
+    const row=document.createElement("div");row.className="es-row";
+    const k=document.createElement("span");k.className="es-k";k.textContent=r[0];
+    const v=document.createElement("span");v.className="es-v";v.textContent=r[1];
+    row.append(k,v);box.appendChild(row);
+  });
+  const st=document.createElement("div");st.className="es-status "+status.cls;st.textContent=status.t;box.appendChild(st);
+  const op=document.createElement("div");op.className="es-open";op.textContent=L("参加者・景品・発表を設定する ›","Set up people, prizes & reveal ›");box.appendChild(op);
+}
+function syncEventPanel(){
+  const q=id=>document.getElementById(id);
+  if(!q("eventStartBtn"))return;
+  const ev=isEventTier();
+  // 名簿・景品・結果記録は全員に見せる。イベントパス以外は鍵つき(薄く表示・触れない・押すと購入案内)
+  ["rosterBox","prizeBox","logBox"].forEach(id=>{
+    const b=q(id);
+    b.hidden=false;b.classList.toggle("is-locked",!ev);
+    b.querySelectorAll("textarea,button,input").forEach(x=>{x.disabled=!ev;});
+    const c=b.querySelector(".lock-chip");if(c)c.hidden=ev;
+  });
+  if(ev){renderRoster();renderPrize();renderLog();}
+  else{
+    q("rosterSummary").textContent=L("参加者の名簿を貼り付けて、組分けや景品の抽選に使えます。","Paste a roster of participants to use for heats and prize draws.");
+    q("prizeSummary").textContent=L("景品は、順位ごとに配ることも、景品ごとにレースして連続で抽選することもできます。","Hand out prizes by rank, or draw them one race at a time.");
+    q("prizeNote").textContent="";
+    q("rosterLive").textContent="";
+    q("logSummary").textContent=L("本番の結果（着順）を残して、画面で見返したり、コピー・画像・CSVで保存できます。","Keep the results of live races, review them on screen, or save them as text, an image or CSV.");
+    if(prizeUI&&!document.getElementById("prizeRows").childElementCount){prizeUI.mode="rank";buildPrizeRows();}
+    q("heatOpen").hidden=true;
+  }
+  renderResume();
+  q("demoCountField").hidden=ev;q("eventPassMore").hidden=ev;
+  q("rehearsalBox").hidden=!ev;
+  q("setupFileBtns").querySelectorAll("button").forEach(x=>{x.disabled=!ev;});
+  q("setupSaved").hidden=!ev;q("setupSaveNote").hidden=!ev;
+  syncAnnounceUI();
+  if(ev)renderCheck();
+  renderEventSummary();
+  try{renderEntFromRoster();}catch(_){}
+  // 2つのボタン: リハーサル(準備のポップアップを開く)／本番(イベントパス)
+  q("eventStartBtn").classList.toggle("is-locked",!ev);
+  q("eventStartBtn").textContent=ev?"▶ 本番（全画面）":"🔒 本番（全画面）";
+  q("setupLiveBtn").classList.toggle("is-locked",!ev);
+  q("setupLiveBtn").textContent=ev?"▶ 本番（全画面）":"🔒 本番（全画面）";
+  q("setupRehBtn").textContent=ev?"▶ リハーサル開始":"▶ サンプルでリハーサル";
+  q("setupRehBtn").dataset.track=ev?"event_rehearsal_start":"event_demo_start";
+  q("rehHint").textContent=ev
+    ?L("「リハーサル」で設定と練習ができます。設定は自動で保存され、本番で利用できます。","Set up and practise with “Rehearsal”. Settings are saved automatically and used in the live event.")
+    :L("サンプルの名前で、本番の流れを練習できます。好きな名前・景品で使うにはイベントパスが必要です。","Practise the flow with sample names. Using your own names and prizes needs the Event Pass.");
+  q("setupFlow").textContent=ev
+    ?L("リハーサルは入れた名前のままで、操作の説明つきです。結果は本番とは別に「結果記録」の「リハーサル」に残り、本番には影響しません。準備ができたら「本番」へ。","Rehearsal uses your own names with an on-screen guide. Draws are not saved and do not affect the live event. When you are ready, start the live event.")
+    :L("サンプルの名前で、操作の説明つきの通し練習ができます。結果は保存されません。","Practise the whole flow with sample names and an on-screen guide. Nothing is saved.");
+}
+/* ④確認: いまのレースの設定(左のパネルの設定)を一覧にして、「変更」で該当の設定へ移る */
+function renderRaceSummary(){
+  const box=document.getElementById("raceSummary");
+  if(!box)return;
+  const tr=x=>IS_I18N&&window.I18N?I18N.translate(x):x;
+  const sel=id=>{const el=document.getElementById(id);if(!el||!el.options)return null;const o=el.options[el.selectedIndex];return o?o.textContent.replace(/\s*👑/g,"").trim():null;};
+  const vis=id=>{const el=document.getElementById(id);if(!el)return false;const f=el.closest(".mode-real,.mode-classic");if(!f)return true;return f.classList.contains("mode-real")?toolMode==="real":toolMode==="classic";};
+  const v=id=>vis(id)?sel(id):null;
+  const volEl=document.getElementById("volume");
+  const rows=[
+    ["race","コース",v("coursePreset")],["race","回り",v("handed")],["race","展開の派手さ",v("drama")],
+    ["theme","テーマ",toolMode==="classic"?sel("theme"):null],
+    ["screen","画面サイズ",v("aspect")],["screen","実況テロップ",v("captions")],
+    ["sound","スタート前の演出",v("countdown")],["sound","歓声・蹄の音",v("sfx")],
+    ["sound","レース中のBGM",sel(toolMode==="real"?"bgm3d":"bgm2d")],
+    ["sound","全体の音量",volEl?volEl.value+"%":null],
+    ["result","結果の発表",sel("announceTpl")],
+    ["sound","発表の効果音",document.getElementById("annSfx").value==="off"?L("入れない","Off"):L("入れる","On")+" "+document.getElementById("annSfxVolume").value+"%"]
+  ];
+  box.textContent="";
+  rows.forEach(r=>{
+    if(!r[2])return;
+    const row=document.createElement("div");row.className="rs-row";
+    const k=document.createElement("span");k.className="rs-k";k.textContent=tr(r[1]);
+    const val=document.createElement("span");val.className="rs-v";val.textContent=r[2];
+    const go=document.createElement("button");go.type="button";go.className="btn btn-sm btn-text accent rs-go";go.textContent=L("変更 ›","Change ›");
+    go.addEventListener("click",()=>{
+      setupClose();
+      const b=document.getElementById("stepBtn_"+r[0]);if(b)b.click();
+      const side=document.getElementById("umaraceSide");if(side&&side.scrollIntoView)side.scrollIntoView({block:"start"});
+    });
+    row.append(k,val,go);box.appendChild(row);
+  });
+}
+/* ---- イベントの準備(ポップアップ) ---- */
+let setupStep=1;
+function setupGo(n){
+  setupStep=n;
+  document.querySelectorAll("#setupDlg .setup-tab").forEach(t=>t.setAttribute("aria-selected",String(+t.dataset.s===n)));
+  document.querySelectorAll("#setupDlg .setup-pane").forEach(p=>p.hidden=+p.dataset.s!==n);
+  if(n===3&&window.syncAnnSound)window.syncAnnSound();
+  if(n===4){if(isEventTier())renderCheck();renderRaceSummary();}
+  if(n===2&&isEventTier())renderPrize();
+  const b=document.querySelector("#setupDlg .setup-body");if(b)b.scrollTop=0;
+}
+function setupOpen(step){
+  const d=document.getElementById("setupDlg");
+  syncEventPanel();
+  const ev=isEventTier(),has=rosterList().length>=MIN_ENTRIES||prizeSpec().mode!=="none";
+  d.hidden=false;
+  document.getElementById("setupMsg").textContent="";document.getElementById("setupMsg").classList.remove("is-warn");
+  setupGo(step||(ev&&!has?1:4));
+  if(ev){renderRoster();renderPrize();}
+  const f=d.querySelector(".setup-pane:not([hidden]) textarea, .setup-pane:not([hidden]) input[type=text]");
+  if(f&&!f.disabled&&step===1)f.focus();
+}
+function setupClose(){
+  if(isEventTier()&&document.getElementById("rosterBox")&&Heats.parseRoster(document.getElementById("rosterText").value).list.length>=MIN_ENTRIES)loadRoster(true);   // 入力欄を離れずに閉じても、名簿を反映する
+  document.getElementById("setupDlg").hidden=true;renderEventSummary();
+}
+function setupIsOpen(){return !document.getElementById("setupDlg").hidden;}
+document.querySelectorAll("#setupDlg .setup-tab").forEach(t=>t.addEventListener("click",()=>setupGo(+t.dataset.s)));
+document.querySelectorAll("#setupDlg [data-go]").forEach(b=>b.addEventListener("click",()=>setupGo(+b.dataset.go)));
+document.getElementById("setupClose").addEventListener("click",setupClose);
+document.getElementById("setupDlg").addEventListener("click",ev=>{if(ev.target.id==="setupDlg")setupClose();});
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&setupIsOpen()&&document.getElementById("heatDlg").hidden&&!liveMode){ev.preventDefault();setupClose();}
+});
+document.getElementById("rehStartBtn").addEventListener("click",()=>setupOpen());
+document.getElementById("eventSummary").addEventListener("click",()=>setupOpen(1));
+document.getElementById("eventSummary").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();setupOpen(1);}});
+document.getElementById("setupRehBtn").addEventListener("click",()=>{if(startBlocked())return;setupClose();enterLive(!isEventTier(),true);});   // 無料・標準はサンプルの名前でリハーサル
+/* 本番・リハーサルを始められない理由(組分け未完了・景品の人数の超過 など)があれば、準備の確認(④)を開いて、理由を見せる。
+   これがないと、ボタンを押しても何も起きないように見える */
+function startBlocked(){
+  if(!isEventTier())return false;
+  const b=checkItems().find(i=>i.block);
+  if(!b)return false;
+  setupOpen(4);
+  const m=document.getElementById("setupMsg");
+  if(m){m.textContent="⚠ "+(IS_I18N&&window.I18N?I18N.translate(b.text):b.text);m.classList.add("is-warn");}
+  return true;
+}
+/* 本番を始める前の確認: 本番を止めるほどではない注意(名前の重複・期限が近い など)があれば、一度たずねる */
+function startLiveChecked(){
+  if(startBlocked())return;
+  if(isEventTier()){
+    const w=checkItems().filter(i=>i.lv==="warn"&&!i.block);
+    if(w.length&&!confirm(L("本番の前に、次の注意があります。\n\n・"+w.map(i=>i.text).join("\n・")+"\n\nこのまま本番を始めますか？\n（「キャンセル」で、準備の確認に戻ります）","Before the live event, please check:\n\n- "+w.map(i=>(IS_I18N&&window.I18N?I18N.translate(i.text):i.text)).join("\n- ")+"\n\nStart the live event anyway?\n(Cancel returns to the setup check.)"))){
+      setupOpen(4);return;
+    }
+  }
+  enterLive(false);
+}
+document.getElementById("setupLiveBtn").addEventListener("click",()=>{if(startBlocked())return;setupClose();startLiveChecked();});
+// 設定のファイル保存・読み込み(当日、別のパソコンで本番をするとき用)
+/* レース設定(コース・テーマ・展開・音・BGMなど)もファイルに入れる。入れないもの:
+   順位の決め方(イベントモードは常にランダム)、馬の見た目、記録、イベントパス */
+const RACE_FILE_SKIP=["orderMode"];
+function raceSettingsForFile(){
+  const pick=ids=>{const o=readGroup(ids.filter(id=>!RACE_FILE_SKIP.includes(id)));Object.keys(o).forEach(k=>{if(String(o[k]).length>200)delete o[k];});return o;};
+  return{page:PAGE_MODE,common:pick(SETTING_GROUPS.common),classic:pick(SETTING_GROUPS.classic),real:pick(SETTING_GROUPS.real)};
+}
+/* 読み込み: 選択肢にない値や長すぎる値は無視する。2Dの設定は2Dページだけ、3Dの設定は3Dページだけに入れる */
+function applyRaceSettingsFromFile(r){
+  if(!r||typeof r!=="object")return false;
+  setAspectOptions(toolMode);
+  const groups=[["common",SETTING_GROUPS.common],[PAGE_MODE,SETTING_GROUPS[PAGE_MODE]]];
+  let n=0;
+  groups.forEach(([key,ids])=>{
+    const g=r[key];if(!g||typeof g!=="object")return;
+    ids.forEach(id=>{
+      if(RACE_FILE_SKIP.includes(id))return;
+      const el=document.getElementById(id),v=g[id];
+      if(!el||v==null||String(v).length>200)return;
+      if(el.tagName==="SELECT"){if(![...el.options].some(o=>o.value===String(v)))return;}
+      el.value=String(v);el.dispatchEvent(new Event("change",{bubbles:true}));n++;
+    });
+  });
+  syncSfxField();saveState();
+  return n>0;
+}
+document.getElementById("setupExport").addEventListener("click",()=>{
+  const q=id=>document.getElementById(id);
+  const data={app:"grs-derby-event",v:1,roster:rosterData.roster,heats:rosterData.heats,prizesText:rosterData.prizesText||"",heatPrizes:rosterData.heatPrizes||{},partPrize:rosterData.partPrize||"",announce:{tpl:q("announceTpl").value,count:q("announceCount").value,sfx:q("annSfx").value,sfxVol:q("annSfxVolume").value},race:raceSettingsForFile()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="derby-event-setup.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  q("setupMsg").textContent=L("設定をファイルに保存しました（馬の見た目・記録・イベントパスは入りません）","Saved the setup to a file (horse looks, results and the Event Pass are not included)");
+});
+document.getElementById("setupImport").addEventListener("click",()=>document.getElementById("setupFile").click());
+document.getElementById("setupFile").addEventListener("change",ev=>{
+  const f=ev.target.files&&ev.target.files[0];ev.target.value="";
+  const msg=document.getElementById("setupMsg");
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(String(rd.result));
+      if(!d||d.app!=="grs-derby-event"||!Array.isArray(d.roster))throw new Error("format");
+      rosterData.roster=d.roster.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string").slice(0,Heats.MAX_ROSTER).map(x=>({id:x.id.slice(0,40),name:x.name.slice(0,Heats.NAME_LEN)}));
+      rosterData.heats=d.heats&&typeof d.heats==="object"?d.heats:null;
+      if(!rosterData.heats&&rosterData.roster.length>=MIN_ENTRIES){const dp=Heats.defaultPlan(rosterData.roster.length);rosterData.heats={n:dp.n,k:dp.k,assign:Heats.autoAssign(rosterData.roster.map(x=>x.id),dp.n)};}
+      rosterData.prizesText=typeof d.prizesText==="string"?d.prizesText.slice(0,2000):"";
+      rosterData.heatPrizes=cleanHeatPrizes(d.heatPrizes);
+      rosterData.partPrize=typeof d.partPrize==="string"?d.partPrize.slice(0,24):"";
+      saveRoster();
+      const an=d.announce||{},set=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null){if(el.tagName==="SELECT"){if([...el.options].some(o=>o.value===String(v)))el.value=String(v);}else el.value=String(v).slice(0,24);el.dispatchEvent(new Event("change",{bubbles:true}));}};
+      set("announceTpl",an.tpl);set("announceCount",an.count);set("annSfx",an.sfx);set("annSfxVolume",an.sfxVol);if(window.syncAnnSound)window.syncAnnSound();
+      document.getElementById("rosterText").value=rosterData.roster.map(x=>x.name).join("\n");
+      const raceOk=applyRaceSettingsFromFile(d.race);
+      renderRoster();renderPrize();renderCheck();renderEventSummary();
+      msg.textContent=raceOk?L("設定を読み込みました（レース設定も含みます）","Loaded the setup (including race settings)"):L("設定を読み込みました（レース設定は入っていないファイルです）","Loaded the setup (this file has no race settings)");
+    }catch(_){msg.textContent=L("読み込めませんでした。このツールで保存したファイルを選んでください。","Could not read the file. Choose a file saved by this tool.");}
+  };
+  rd.readAsText(f);
+});
+// 鍵つきの欄を押したら、イベントパスの案内を出す
+["rosterBox","prizeBox","logBox","entFromRoster"].forEach(id=>document.getElementById(id).addEventListener("click",()=>{
+  if(!isEventTier()&&window.GRSPlan)GRSPlan.openUpgrade(["event_mode"],{from:"event_panel",allowStrip:false});
+}));
+/* ---- 準備チェック(イベントパス): 本番の前に、人数・名前・音・全画面・期限を確かめる ---- */
+let soundChecked=false;
+function planDaysLeft(){
+  try{
+    const l=JSON.parse(localStorage.getItem("grs_license_v1")||"null");
+    if(l&&l.expiresAt)return Math.ceil((l.expiresAt*1000-Date.now())/86400000);
+  }catch(_){}
+  return null;
+}
+function checkItems(){
+  const out=[];   // {lv:"ok"|"warn"|"info", text}
+  const rost=rosterActive()?rosterList():null,list=rost||entries;
+  if(rost){
+    const ck=Heats.check(rost,planNow());
+    out.push(ck.ok?{lv:"ok",text:L("名簿 "+rost.length+"人 → "+planText(),"Roster: "+rost.length+" people → "+planText())}
+                   :{lv:"warn",block:true,text:L("組分けが未完了です: "+issueText(ck.issues[0])+"。「組分け」で確認してください","The heat split is not finished: "+issueText(ck.issues[0])+". Open \"Heats\" to check it")});
+  }else out.push(entries.length<MIN_ENTRIES?{lv:"warn",block:true,text:L("出走馬は2頭以上必要です","At least 2 horses are needed")}:{lv:"ok",text:"出走馬 "+entries.length+"頭（"+MIN_ENTRIES+"〜"+MAX_ENTRIES+"頭）"});
+  {
+    const sp=prizeSpec();
+    if(sp.mode==="none"&&sp.issue)out.push({lv:"warn",block:true,text:sp.issue});   // 決勝がないときの、予選の景品の問題(組の人数より多いなど)も、本番を止める
+    else if(sp.mode!=="none")out.push(sp.issue?{lv:"warn",block:true,text:sp.issue}:
+      sp.mode==="rank"?{lv:"ok",text:L("順位ごとの景品 "+prizeCount(sp.ranks)+"件"+(rosterData.partPrize&&rosterData.partPrize.trim()?"＋参加賞":"")+"（"+(heatsActive()?"決勝の順位で配ります":"1レースで配ります")+"）","Rank prizes: "+prizeCount(sp.ranks)+(rosterData.partPrize&&rosterData.partPrize.trim()?" + participation prize":"")+" ("+(heatsActive()?"awarded by the final's order":"one race")+")")}
+      :{lv:"ok",text:L("景品 "+sp.items.length+"件の連続抽選（当選した人は次の景品から除きます）","Prize series: "+sp.items.length+" prizes (winners are removed for the next prize)")});
+  }
+  if(heatsActive()&&prizeUI.mode==="rank"){
+    const parts=[];
+    for(let i=0;i<planNow().n;i++){const n=prizeCount(rosterData.heatPrizes&&rosterData.heatPrizes[i]);if(n)parts.push(Heats.name(i)+L("組 "+n+"件"," "+n));}
+    if(parts.length)out.push({lv:"ok",text:noFinal()?L("各組の景品: "+parts.join("・"),"Prizes by group: "+parts.join(", ")):L("予選の景品: "+parts.join("・"),"Heat prizes: "+parts.join(", "))});
+  }
+  const seen={},dup=[];
+  list.forEach(e=>{const n=e.name.trim();if(seen[n]&&!dup.includes(n))dup.push(n);seen[n]=true;});
+  out.push(dup.length?{lv:"warn",text:"同じ名前があります: "+dup.join("、")+"。どちらが当たったか分かりにくくなるので、直してください"}
+                     :{lv:"ok",text:"名前の重複はありません"});
+  const long=list.filter(e=>e.name.trim().length>=9).map(e=>e.name);
+  if(long.length)out.push({lv:"info",text:"名前が長めです（"+long.slice(0,3).join("、")+(long.length>3?"など":"")+"）。リハーサルで画面に収まるか見てください"});
+  out.push(soundChecked?{lv:"ok",text:"音を確認しました（聞こえなかったら、音量と、iPhone・iPad は消音スイッチを確認）"}
+                       :{lv:"info",text:"音はまだ確認していません。「🔊 音を確認」で鳴らしてください（iPhone・iPad は消音スイッチを切る）"});
+  const fs=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  out.push(fs?{lv:"ok",text:"このブラウザは全画面にできます"}
+              :{lv:"info",text:"このブラウザは全画面APIがありません。画面を覆う表示で進めます（ブラウザのアドレスバーは、Safariなら「ホーム画面に追加」で消せます）"});
+  const d=planDaysLeft();
+  if(d!==null)out.push(d<=3?{lv:"warn",text:"イベントパスの期限まで あと"+Math.max(d,0)+"日です。当日に切れないか確認してください"}
+                           :{lv:"ok",text:"イベントパスは あと"+d+"日 使えます"});
+  const sd=!rost&&extras.draw&&Lottery.isValid(extras.draw,entries.map(e=>e.id))?extras.draw:null;
+  if(sd)out.push({lv:"info",text:"前回の結果が保存されています。本番は最初にこの結果で走ります（新しくするなら このレースをやり直す）"});
+  return out;
+}
+function renderCheck(){
+  const ul=document.getElementById("rehCheck");
+  if(!ul)return;
+  {const m=document.getElementById("setupMsg");   // 本番を止めた警告は、直したらすぐ消え、別の問題になったら文言が変わる
+   if(m&&m.classList.contains("is-warn")){const b=checkItems().find(i=>i.block);if(b)m.textContent="⚠ "+(IS_I18N&&window.I18N?I18N.translate(b.text):b.text);else{m.textContent="";m.classList.remove("is-warn");}}}
+  const mark={ok:"✅",warn:"⚠️",info:"ℹ️"};
+  ul.textContent="";
+  checkItems().forEach(it=>{
+    const li=document.createElement("li");
+    li.className="reh-"+it.lv;
+    li.textContent=mark[it.lv]+" "+(IS_I18N&&window.I18N?I18N.translate(it.text):it.text);
+    ul.appendChild(li);
+  });
+}
+function soundTest(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    const ac=new C();   // ボタンを押した操作の中で作る(スマホで音を出すため)
+    const t=ac.currentTime;
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+i*.18);
+      g.gain.linearRampToValueAtTime(.35,t+i*.18+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.3);
+      o.connect(g);g.connect(ac.destination);
+      o.start(t+i*.18);o.stop(t+i*.18+.32);
+    });
+    setTimeout(()=>{try{ac.close();}catch(_){}},1200);
+  }catch(_){}
+  soundChecked=true;renderCheck();
+}
+function makeDemoEntries(n){
+  return Array.from({length:n},(_,i)=>({
+    id:newEntryId(),name:IS_I18N?"Sample "+(i+1):"サンプル"+(i+1),
+    color:DEFAULT_COLORS[i%DEFAULT_COLORS.length],img:null,gate:i+1,style:"auto",coat:null}));
+}
+function liveState(){
+  if(toolMode==="real"){
+    if(!real3dReady)return "loading";
+    const s=Real3D.state();
+    if(s.playing)return "running";
+    if(s.ready&&s.totalFrames>0&&s.frame>=s.totalFrames)return "ended";
+    return s.ready&&s.frame>0?"paused":"idle";   // 途中で止めている
+  }
+  if(!race)return "idle";
+  if(race.done)return "ended";
+  return paused?"paused":"running";
+}
+async function liveLockScreen(){
+  try{
+    if(navigator.wakeLock){
+      liveWake=await navigator.wakeLock.request("screen");
+      liveWake.addEventListener("release",()=>{liveWake=null;});
+    }
+  }catch(_){}
+}
+function liveEnterFullscreen(){
+  if(liveFsElement()){liveFsEntered=true;return;}   // 最初からやり直すときは、全画面のまま
+  liveFsEntered=false;
+  try{
+    const r=stageWrap.requestFullscreen?stageWrap.requestFullscreen({navigationUI:"hide"}):(stageWrap.webkitRequestFullscreen&&stageWrap.webkitRequestFullscreen());
+    if(r&&r.catch)r.catch(()=>{});   // 使えない・断られたときは、画面を覆う表示だけで続ける
+  }catch(_){}
+}
+function liveFsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function enterLive(demo,reh,resume){
+  if(liveMode)return;
+  if(!demo&&!(window.GRSPlan&&GRSPlan.canUse("event_mode"))){
+    if(window.GRSPlan)GRSPlan.openUpgrade(["event_mode"],{from:"event_mode",allowStrip:false});
+    return;
+  }
+  // 名簿があれば組ごとの本番。体験版は「24人」を選ぶと、3組→決勝を体験できる
+  let heatPlan=null,heatRoster=null,prizeRun=null,resumeHs=null;
+  const demoVal=document.getElementById("demoCount").value,demoN=+demoVal||12;
+  const spec=(demo||resume)?{mode:"none",issue:""}:prizeSpec();
+  if(!demo&&!reh&&!resume&&savedLiveProgress()&&!confirm("前回の続きがあります。破棄して、新しく始めますか？"))return;
+  if(resume){
+    resumeHs=resume.hs;
+  }else if(demo&&demoVal==="rank"){   // 体験版: 12人で、上位3人に景品A・B・C
+    demoRankPrizes=[L("サンプル景品A","Sample prize A"),L("サンプル景品B","Sample prize B"),L("サンプル景品C","Sample prize C")];
+  }else if(demo&&demoVal==="prize"){   // 体験版: 12人で景品3つ(A×1・B×2・C×1)
+    prizeRun=makePrizeRun(makeDemoRoster(12),[{name:L("サンプル景品A","Sample prize A"),w:1},{name:L("サンプル景品B","Sample prize B"),w:2},{name:L("サンプル景品C","Sample prize C"),w:1}]);
+  }else if(!demo&&spec.issue){
+    statusEl.textContent=spec.issue;return;
+  }else if(!demo&&spec.mode==="series"){
+    if(prizePool().length<MIN_ENTRIES){statusEl.textContent="出走馬は2頭以上必要です。";return;}
+    prizeRun=makePrizeRun(prizePool(),spec.items);
+  }else if(demo&&demoN>Heats.MAX_HEAT){
+    heatRoster=makeDemoRoster(demoN);
+    heatPlan={n:3,k:2,assign:Heats.autoAssign(heatRoster.map(x=>x.id),3)};
+  }else if(!demo&&rosterActive()){
+    heatRoster=rosterList();heatPlan=planNow();
+    const ck=Heats.check(heatRoster,heatPlan);
+    if(!ck.ok){statusEl.textContent=L("組分けを確認してください: ","Check the heat split: ")+issueText(ck.issues[0]);openHeatDlg();return;}
+  }else if(!demo&&entries.length<MIN_ENTRIES){statusEl.textContent="出走馬は2頭以上必要です。";return;}
+  const orderEl=document.getElementById("orderMode");
+  liveBackup={entries,orderMode:orderEl.value};
+  if(reh){rehearsal=true;demoDraw=null;guideDone={};}   // リハーサル: 出走馬はそのまま、抽選結果だけ一時データ
+  if(demo){
+    demoActive=true;demoDraw=null;
+    if(!heatPlan&&!prizeRun)entries=makeDemoEntries(demoN);
+  }
+  if(heatPlan){heatRun=true;demoDraw=null;hs=makeHeatRun(heatRoster,heatPlan);entries=stageEntries(0);}
+  else if(prizeRun){heatRun=true;demoDraw=null;hs=prizeRun;entries=stageEntries(0);}
+  else if(resumeHs){   // 前回の続き: そのレースの最初から。抽選は保存してあるものを使う
+    heatRun=true;hs=resumeHs;hs.rec[hs.idx]=null;entries=stageEntries(hs.idx);
+    demoDraw=resume.draw&&Lottery.isValid(resume.draw,entries.map(e=>e.id))?resume.draw:null;
+  }
+  orderEl.value="random";   // 本番はランダム。終わったら元に戻す
+  drawNote="";
+  resetStage();   // 走り出す前の状態から始める
+  liveMode=true;liveFresh=true;liveEndedAt=0;logSess=resume?resume.sess:Date.now();logKey="";liveSaveKey="";
+  if(toolMode==="real"&&real3dReady)Real3D.setView({showMark:!previewNoMark()});
+  stageWrap.classList.add("is-live");
+  stageWrap.classList.toggle("is-rehearsal",!!reh);
+  document.documentElement.classList.add("live-lock");
+  syncLiveBadge();
+  liveEl.guide.hidden=!reh;
+  liveLastTouch=Date.now();
+  liveEnterFullscreen();
+  liveLockScreen();
+  clearInterval(liveTimer);
+  liveTimer=setInterval(liveTick,250);
+  liveTick();
+}
+function exitLive(opt){
+  opt=opt||{};
+  if(!liveMode)return;
+  const finished=!!hs&&liveState()==="ended"&&!nextLabel();   // 最後のレースまで終わった
+  liveMode=false;
+  stopAnnounce();
+  clearInterval(liveTimer);liveTimer=null;
+  liveEl.confirm.hidden=true;
+  if(toolMode==="real"){if(real3dReady&&Real3D.state().playing)Real3D.pause();}
+  else{race=null;paused=false;}
+  try{Sound.stop();}catch(_){}
+  stageWrap.classList.remove("is-live","cursor-hide","is-rehearsal");
+  document.documentElement.classList.remove("live-lock");
+  if(liveFsElement()&&!opt.restart){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(_){}}
+  if(liveWake){try{liveWake.release();}catch(_){}liveWake=null;}
+  // 体験版は一時データを捨て、普段の出走馬と設定に戻す
+  const wasDemo=demoActive;
+  if(finished&&!demoActive&&!rehearsal)clearLiveProgress();
+  demoRankPrizes=null;
+  if(demoActive||heatRun){demoActive=false;heatRun=false;hs=null;demoDraw=null;entries=liveBackup.entries;}
+  liveEl.next.hidden=true;
+  const wasReh=rehearsal;
+  if(rehearsal){rehearsal=false;demoDraw=null;}   // リハーサルの抽選結果は捨てる(本番は保存済みの結果か、新しい抽選から)
+  liveEl.guide.hidden=true;
+  document.getElementById("orderMode").value=liveBackup.orderMode;
+  liveBackup=null;
+  realDirty=true;classicDirty=true;
+  render();   // 設定を元に戻して保存(体験版の間は保存を止めていた)
+  if(toolMode==="real"){if(real3dReady)applyRealRace();updateStartBtnReal();}
+  else updateStartBtn();
+  if(opt.restart)return;
+  statusEl.textContent=wasReh?(wasDemo?"リハーサルを終了しました。結果は保存していません。":"リハーサルを終了しました。結果は「結果記録」の「リハーサル」で見られます。"):"イベントモードを終了しました。";
+  // 自分の名前でのリハーサルを終えたら、準備の確認(④)へ戻る: 直す → もう一度リハーサル or 本番
+  if(wasReh&&!wasDemo&&isEventTier()){
+    // リハーサルを終えたら、まず結果を見せる(本番と同じ)。閉じたら、準備の確認(④)へ戻る: 直す → もう一度リハーサル or 本番
+    const backToSetup=()=>setTimeout(()=>{
+      setupOpen(4);
+      const m=document.getElementById("setupMsg");
+      if(m)m.textContent=L("リハーサルを終えました。結果は「結果記録」の「リハーサル」に残っています（本番とは別です）。直したいところを直して、準備ができたら本番へ。","Rehearsal finished. Its results are in the Result log under “Rehearsal” (separate from the live ones). Adjust anything you like, then start the live event when ready.");
+    },200);
+    if(rehLog.some(r=>r.sess===logSess))
+      setTimeout(()=>openLogDlg(L("リハーサルおつかれさまでした。結果はここで確認できます（本番の記録とは別です）。閉じると、準備の確認に戻ります。","Rehearsal done! You can review the results here (kept apart from the live records). Close this to go back to the setup check."),"reh",backToSetup),300);
+    else backToSetup();
+  }else if(!wasReh&&!wasDemo&&isEventTier()&&liveLog.some(r=>r.sess===logSess)){
+    // 本番を終えたら、結果記録を開く(コピー・画像・CSVで持ち出せる)
+    setTimeout(()=>openLogDlg(L("本番おつかれさまでした。結果はここで確認・保存できます。","Well done! You can review and save the results here.")),300);
+  }
+}
+function liveTap(){liveLastTouch=Date.now();liveTick();}
+function liveTick(){
+  if(!liveMode)return;
+  const st=liveState();
+  annTick(st);
+  liveEl.start.hidden=st!=="idle"&&st!=="loading"&&st!=="paused";
+  liveEl.start.disabled=st==="loading";
+  liveEl.start.textContent=st==="paused"?L("▶ 再開","▶ Resume"):L("▶ スタート","▶ Start");
+  liveEl.pause.hidden=st!=="running";
+  liveEl.skip.hidden=!(rehearsal&&(st==="running"||st==="paused"));   // リハーサルだけ: ゴールまで飛ばす
+  liveEl.restart.hidden=!rehearsal;
+  liveEl.again.hidden=st!=="ended";
+  {
+    const ab=document.getElementById("liveAbsent"),n=hs?absentNames(hs.idx).length:0;
+    ab.hidden=!(st==="idle"&&hs&&isEventTier());   // レースの前(スタート待ち)だけ: 来ていない人を外す
+    const lab=n?L("除外中（"+n+"人）を変更","Change exclusions ("+n+")"):L("欠席者を除外","Exclude absent people");
+    if(ab.textContent!==lab)ab.textContent=lab;
+  }
+  liveEl.replay.hidden=st!=="ended";
+  if(st==="ended"&&!demoActive&&isEventTier())logResult();   // 本番とリハーサル(自分の名前)の結果を、別々に記録する(体験版は記録しない)
+  liveEl.redraw.hidden=!redrawAvailable(st);
+  if(hs){
+    if(st==="ended"&&!hs.rec[hs.idx]){hs.rec[hs.idx]=currentOrder().map(e=>e.id);liveEndedAt=Date.now();}
+    else if(st!=="ended"&&st!=="loading")hs.rec[hs.idx]=null;   // 走り直し・やり直しで記録を取り消す
+    saveLiveProgress();
+    const nl=nextLabel();
+    liveEl.next.hidden=!(st==="ended"&&nl);
+    liveEl.next.textContent="▶ "+L("次へ: ","Next: ")+nl;
+  }
+  liveEl.exit.classList.toggle("live-primary",st==="ended"&&!nextLabel());   // すべてのレースが終わったら、「終了」を青くして次の一手を示す
+  const d=validDraw();
+  // 本番に入った直後に前の結果が残っているときは、それが使われると伝える(新しくしたいときは このレースをやり直す)
+  const infoParts=[];
+  if(st==="paused")infoParts.push(L("⏸ 一時停止中","⏸ Paused"));
+  if(hs&&stageTitle(hs.idx))infoParts.push(stageTitle(hs.idx));
+  if(hs){const an=absentNames(hs.idx);if(an.length)infoParts.push(L("除外: ","Excluded: ")+an.join(L("、",", ")));}
+  if(d&&st==="idle"&&liveFresh)infoParts.push(L("前回の結果で走ります","Will run with the previous result"));
+  liveEl.info.textContent=infoParts.join(" ・ ");
+  if(hs&&hs.mode==="prize"&&st==="ended"&&hs.rec[hs.idx]){
+    const names=hs.rec[hs.idx].slice(0,hs.prizes[hs.idx].w).map(id=>(hs.races[hs.idx].members.find(r=>r.id===id)||{}).name).filter(Boolean);
+    liveEl.info.textContent+=(liveEl.info.textContent?" ・ ":"")+L("当選: ","Winners: ")+names.join(L("、",", "));
+  }
+  if(hs&&hs.mode!=="prize"&&st==="ended"&&hs.plan.k>0&&hs.races[hs.idx].kind==="heat"&&hs.rec[hs.idx]){
+    const names=hs.rec[hs.idx].slice(0,hs.plan.k).map(id=>(hs.roster.find(r=>r.id===id)||{}).name).filter(Boolean);
+    liveEl.info.textContent+=(liveEl.info.textContent?" ・ ":"")+L("決勝進出: ","To the final: ")+names.join(L("、",", "));
+  }
+  // 走っている間は操作バーを隠す(触ったら3秒だけ出す)。待機中・ゴール後は出したまま
+  const show=st!=="running"||Date.now()-liveLastTouch<3000;   // 止めている間(paused)も出したまま
+  liveEl.bar.classList.toggle("is-hidden",!show);
+  if(rehearsal){
+    if(st==="ended")guideDone.goal=true;
+    liveEl.guide.classList.remove("is-hidden");   // 操作ガイドは走っている間も出したままにする
+    liveEl.guide.querySelectorAll("li").forEach(li=>li.classList.toggle("done",!!guideDone[li.dataset.g]));
+  }
+  stageWrap.classList.toggle("cursor-hide",st==="running"&&Date.now()-liveLastTouch>2500);
+}
+function liveStartAction(){
+  const st0=liveState();
+  // 組分けつきの本番: ゴール後のキーは、発表を見せる3秒のあとだけ「次へ」になる(押しすぎで飛ばさない)
+  if(st0==="ended"){if(hs&&nextLabel()&&Date.now()-liveEndedAt>3000)liveNextAction();return;}
+  if(st0==="paused"){livePauseToggle();return;}
+  if(st0!=="idle")return;
+  annCtx();   // 発表の効果音のため、この操作の中で音を使えるようにしておく
+  liveLastTouch=0;liveFresh=false;guideDone.start=true;liveLastStartAt=Date.now();
+  togglePlay();
+  setTimeout(liveTick,50);
+}
+/* 一時停止/再開。走っている間だけ止められる(ゴール後・待機中は何もしない)。本番もリハーサルも同じ */
+/* 欠席者の除外(レースの前)。名前を押すと除外(もう一度押すと取り消し)。決めた人は、このレースを走らない。
+   間違えて除外しないよう、決めたあとに「次の人を除外します」と確かめる。何も選ばずに閉じれば、全員が走る。
+   景品ごとにレースでは、次の景品のレースにも出ない(その人を除いた顔ぶれで続く) */
+let absDraft=new Set();
+function absNeed(){return hs&&hs.mode==="prize"?hs.prizes[hs.idx].w+1:2;}   // 残ってほしい最低人数(景品ごとにレースは、当選人数より多く)
+function absStage(){return hs.races[hs.idx];}
+function absShow(confirmView){
+  document.getElementById("liveAbsMain").hidden=!!confirmView;
+  document.getElementById("liveAbsConfirm").hidden=!confirmView;
+}
+function absClose(){document.getElementById("liveAbs").hidden=true;absShow(false);}
+function absChanged(){const r=absStage(),cur=new Set(r.abs||[]);return absDraft.size!==cur.size||[...absDraft].some(id=>!cur.has(id));}
+function absRender(){
+  const r=absStage(),all=r.all||r.members;
+  const box=document.getElementById("liveAbsList");
+  box.textContent="";
+  box.style.setProperty("--abs-label",JSON.stringify(L("除外","Out")));
+  all.forEach(m=>{
+    const b=document.createElement("button");b.type="button";b.className="live-abs-item"+(absDraft.has(m.id)?" is-abs":"");
+    b.textContent=m.name;
+    b.addEventListener("click",()=>{if(absDraft.has(m.id))absDraft.delete(m.id);else absDraft.add(m.id);absRender();});
+    box.appendChild(b);
+  });
+  const remain=all.length-absDraft.size,need=absNeed(),ok=remain>=need,ch=absChanged();
+  const msg=document.getElementById("liveAbsMsg");
+  msg.textContent=ok?L("走る人: "+remain+"人（全員で"+all.length+"人）","Running: "+remain+" of "+all.length):L("残る人が少なすぎます（"+need+"人以上にしてください）","Too few people left (keep at least "+need+")");
+  msg.classList.toggle("is-warn",!ok);
+  const ap=document.getElementById("liveAbsApply");
+  ap.disabled=!ok||!ch;
+  ap.textContent=absDraft.size?L("除外する（"+absDraft.size+"人）","Exclude ("+absDraft.size+")"):L("全員を走らせる","Let everyone run");
+}
+document.getElementById("liveAbsent").addEventListener("click",ev=>{
+  ev.stopPropagation();
+  if(!hs||liveState()!=="idle")return;
+  absDraft=new Set(absStage().abs||[]);absShow(false);absRender();document.getElementById("liveAbs").hidden=false;
+});
+document.getElementById("liveAbsCancel").addEventListener("click",ev=>{ev.stopPropagation();absClose();});
+function absCommit(){
+  const r=absStage(),all=r.all||r.members;
+  if(all.length-absDraft.size<absNeed())return;
+  r.all=all;r.abs=all.filter(m=>absDraft.has(m.id)).map(m=>m.id);
+  r.members=all.filter(m=>!absDraft.has(m.id));
+  absClose();
+  loadStage(hs.idx);   // 残った人で、このレースを組み直す(順位の抽選も新しくなる)
+  liveSaveKey="";saveLiveProgress();   // 除外は、レースを始める前でも必ず保存する(再読み込みしても消えないように)
+}
+document.getElementById("liveAbsApply").addEventListener("click",ev=>{
+  ev.stopPropagation();
+  if(!absDraft.size){absCommit();return;}   // 全員を走らせる(除外を取り消す)ときは、確かめなくてよい
+  const all=absStage().all||absStage().members,names=all.filter(m=>absDraft.has(m.id)).map(m=>m.name);
+  document.getElementById("liveAbsAsk").textContent=L("次の"+names.length+"人を、このレースから除外します","Exclude these "+names.length+" from this race");
+  const shown=names.slice(0,14).join(L("、",", "))+(names.length>14?L("　ほか"+(names.length-14)+"人","  and "+(names.length-14)+" more"):"");
+  document.getElementById("liveAbsNames").textContent=shown;
+  absShow(true);
+});
+document.getElementById("liveAbsBack").addEventListener("click",ev=>{ev.stopPropagation();absShow(false);});
+document.getElementById("liveAbsYes").addEventListener("click",ev=>{ev.stopPropagation();absCommit();});
+let livePausedAt=0;
+function livePauseToggle(){
+  const st=liveState();
+  if(st==="running"){
+    if(Date.now()-liveLastStartAt<1200)return;   // クリッカーの押しすぎで、走り出してすぐ止まらないように
+    togglePlay();livePausedAt=Date.now();guideDone.pause=true;
+  }else if(st==="paused"){
+    togglePlay();liveLastTouch=0;
+  }else return;
+  setTimeout(liveTick,50);
+}
+let liveLastStartAt=0;
+/* リハーサルだけ: ゴールまで飛ばして、結果の発表・次へ進む流れを早く確かめる */
+function liveSkipAction(){
+  if(!liveMode||!rehearsal)return;
+  const st=liveState();
+  if(st!=="running"&&st!=="paused")return;
+  guideDone.start=true;
+  if(toolMode==="real"){
+    if(!real3dReady)return;
+    Real3D.seekFrame(Real3D.state().totalFrames);
+  }else if(race){
+    seekTo(race.endT);paused=false;
+  }
+  liveLastTouch=Date.now();
+  setTimeout(liveTick,50);
+}
+function liveRestartAction(){
+  if(!liveMode||!rehearsal)return;
+  const st=liveState();
+  if(st==="running"||st==="loading"){return;}
+  liveEl.restartConfirm.hidden=false;liveEl.restartYes.focus();
+}
+function doRestartRehearsal(){
+  liveEl.restartConfirm.hidden=true;
+  const demo=demoActive;
+  stopAnnounce();
+  exitLive({restart:true});
+  enterLive(demo,true);
+}
+/* 「やり直す」を出す場面。ゴール後(結果を見たあと)と、組分けのない1レースの待機中(前回の抽選の結果が残っているとき)。
+   組分け・景品の連続抽選の待機中は、まだ誰にも結果を見せていないのでやり直しても同じこと → 出さない */
+function redrawAvailable(st){return st==="ended"||(st==="idle"&&!hs);}
+function liveRedrawAction(){
+  const st=liveState();
+  if(!redrawAvailable(st))return;
+  // 走り出したあと(見せた結果がある)なら確認する。全画面中でも出るよう、ブラウザの confirm は使わない
+  if(st==="ended"){liveEl.confirm.hidden=false;liveEl.yes.focus();return;}
+  doLiveRedraw();
+}
+function doLiveRedraw(){
+  liveEl.confirm.hidden=true;guideDone.redraw=true;stopAnnounce();
+  redrawNow();
+  liveLastTouch=Date.now();
+  liveTick();
+}
+liveEl.replay.addEventListener("click",ev=>{ev.stopPropagation();liveReplayAction();});
+liveEl.next.addEventListener("click",ev=>{ev.stopPropagation();liveNextAction();});
+liveEl.start.addEventListener("click",ev=>{ev.stopPropagation();liveStartAction();liveEl.start.blur();});
+liveEl.again.addEventListener("click",ev=>{ev.stopPropagation();if(liveState()==="ended"){liveLastTouch=0;togglePlay();setTimeout(liveTick,50);}liveEl.again.blur();});
+liveEl.redraw.addEventListener("click",ev=>{ev.stopPropagation();liveRedrawAction();});
+liveEl.exit.addEventListener("click",ev=>{ev.stopPropagation();exitLive();});
+liveEl.pause.addEventListener("click",ev=>{ev.stopPropagation();livePauseToggle();liveEl.pause.blur();});
+liveEl.skip.addEventListener("click",ev=>{ev.stopPropagation();liveSkipAction();liveEl.skip.blur();});
+liveEl.restart.addEventListener("click",ev=>{ev.stopPropagation();liveRestartAction();});
+liveEl.restartYes.addEventListener("click",ev=>{ev.stopPropagation();doRestartRehearsal();});
+liveEl.restartNo.addEventListener("click",ev=>{ev.stopPropagation();liveEl.restartConfirm.hidden=true;});
+liveEl.yes.addEventListener("click",ev=>{ev.stopPropagation();doLiveRedraw();});
+liveEl.no.addEventListener("click",ev=>{ev.stopPropagation();liveEl.confirm.hidden=true;});
+liveEl.ui.addEventListener("pointermove",()=>{if(liveMode)liveLastTouch=Date.now();});
+liveEl.ui.addEventListener("click",()=>{if(liveMode)liveTap();});
+// 「再生・保存」の「イベントモード」ボタン: 左の「イベント」パネルを開く(準備チェック・本番・体験版はそこ)
+document.getElementById("eventOpenBtn").addEventListener("click",()=>{
+  document.getElementById("stepBtn_event").click();
+  document.getElementById("umaraceSide").scrollIntoView({block:"nearest"});
+});
+document.getElementById("eventStartBtn").addEventListener("click",startLiveChecked);
+
+document.getElementById("rehSound").addEventListener("click",soundTest);
+document.getElementById("eventPassMore").addEventListener("click",ev=>{
+  ev.preventDefault();
+  if(window.GRSPlan)GRSPlan.openUpgrade(["event_mode"],{from:"event_panel",allowStrip:false});
+});
+// ブラウザの全画面から Esc などで抜けたら、本番も終わらせる
+function onFsChange(){
+  if(liveFsElement()){liveFsEntered=true;return;}
+  if(liveMode&&liveFsEntered)exitLive();
+}
+document.addEventListener("fullscreenchange",onFsChange);
+document.addEventListener("webkitfullscreenchange",onFsChange);
+document.addEventListener("visibilitychange",()=>{if(liveMode&&document.visibilityState==="visible"&&!liveWake)liveLockScreen();});
+// 本番中のキー。リモコン(PageDown・→)・Space・Enter でスタート。ゴール後・走行中は何もしない
+document.addEventListener("keydown",ev=>{
+  if(!liveMode)return;
+  const k=ev.key;
+  const startKeys=k===" "||k==="Enter"||k==="ArrowRight"||k==="PageDown";
+  if(!document.getElementById("liveAbs").hidden){
+    if(k==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();if(!document.getElementById("liveAbsConfirm").hidden)absShow(false);else absClose();}
+    else if(startKeys||k==="r"||k==="R"||k==="s"||k==="S"||k==="p"||k==="P"){ev.preventDefault();ev.stopImmediatePropagation();}   // 開いている間は、レースを動かさない
+    return;
+  }
+  if(!liveEl.restartConfirm.hidden){
+    if(k==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();liveEl.restartConfirm.hidden=true;}
+    else if(k==="Enter"){ev.preventDefault();ev.stopImmediatePropagation();doRestartRehearsal();}
+    return;
+  }
+  if(!liveEl.confirm.hidden){
+    if(k==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();liveEl.confirm.hidden=true;}
+    else if(k==="Enter"){ev.preventDefault();ev.stopImmediatePropagation();doLiveRedraw();}
+    return;
+  }
+  if((k==="R")&&ev.shiftKey){ev.preventDefault();ev.stopImmediatePropagation();liveRestartAction();}
+  else if((k==="s"||k==="S")&&!ev.shiftKey&&rehearsal){ev.preventDefault();ev.stopImmediatePropagation();liveSkipAction();}
+  else if(k==="p"||k==="P"){ev.preventDefault();ev.stopImmediatePropagation();if(!ev.repeat)livePauseToggle();}
+  else if(startKeys){ev.preventDefault();ev.stopImmediatePropagation();if(!ev.repeat){if(liveState()==="running")livePauseToggle();else liveStartAction();}}
+  else if(k==="r"||k==="R"){ev.preventDefault();ev.stopImmediatePropagation();liveRedrawAction();}
+  else if(k==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();exitLive();}
+},true);
+
 /* ================= 動画の書き出し(shared/video-export.js) =================
    以前はキャンバスを captureStream で実時間に録画していたため、端末が重いと
    コマ落ちがそのまま動画に残り、形式も WebM だけだった。
@@ -2870,6 +5197,7 @@ async function switchMode(next){
      設定が変わっていれば今の設定で組み直す(プレビューした直後なら同じレース)。
      測るためにいったん走らせるので、終わったら元の再生位置に戻す */
   function prepareClassic(){
+    commitDraw();   // 結果を決める前に書き出したときも、ここで抽選して固定する
     if(!race||classicDirty){
       race=buildRace();classicDirty=false;paused=true; // 組んだだけでは走らせない
       timeline.disabled=false;updateStartBtn();
@@ -2879,6 +5207,7 @@ async function switchMode(next){
     return R.exportSec;
   }
   function ensureReal(){
+    commitDraw();
     const s=Real3D.state();
     if(!s.ready||realDirty)applyRealRace();
     return Real3D.state();
@@ -2891,6 +5220,8 @@ async function switchMode(next){
       if(fanfareId())used.push("derby_fanfare");
       if(sfxOn()&&soundVolume()>0&&sfxVolume()>0)used.push("derby_sound");
       if(bgmPaid()&&soundVolume()>0&&bgmVolume()>0)used.push("bgm");
+      // ランダムな結果の書き出しはイベントパスだけ(7日・月額・年額では使えない)。標準に戻す選択肢は出ない
+      if(isRandomOrder())used.push("random_export");
       return used;
     },
     /* 「有料機能を外して書き出す」を選んだとき、ファンファーレはカウントダウンに戻し、歓声・蹄の音は切る */
@@ -2931,7 +5262,8 @@ async function switchMode(next){
         saved={frame:s.frame};
         Real3D.pause();
         exportActive=true;
-        Real3D.setView({showMark:!!opts.watermark});
+        boardHideSent=false;
+        Real3D.setView({showMark:!!opts.watermark,hideBoard:false});
         Real3D.setExportMode(true,opts.size);
         Real3D.renderAtFrame(0);
       }else{
@@ -2979,11 +5311,12 @@ async function switchMode(next){
         Real3D.setExportMode(false);
         Real3D.setView(realViewConfig());
         exportActive=false;
+        syncBoardHide();
         if(saved)Real3D.seekFrame(saved.frame);
         updateStartBtnReal();
       }else{
         exportActive=false;
-        exportNoMark=false;
+        exportNoMark=null;
         setCanvasScale(1);
         if(saved&&race)seekTo(saved.t);
         paused=true;
@@ -3004,6 +5337,8 @@ async function switchMode(next){
       scales:[0.75,1.5],   // 標準(540p)・高画質(1080p)。描画解像度ごと変える。プレビューは常に720p
       paidScales:[1.5],    // 有料化後は高画質(1080p)が有料。パスなしは標準に戻す
       fpsOptions:[EXPORT_FPS],
+      // 掲示板以外の発表の演出は画面の部品なので動画に映らない。選んでいるときだけ、書き出す前に知らせる
+      notice:()=>annTplNow()!=="board"?L("発表の演出（当選カードなど）は、動画には入りません。動画の最後は、結果掲示板になります。","The announcement effect (winner card etc.) is not included in the video. The video ends with the results board."):"",
       previewMark:false,   // 透かしはツール自身が描く
       surveyId:"derby_v2", // 2問だけの短いアンケート
       // 音の設定。ファンファーレの種類(none=ファンファーレなし)。歓声なしは -nosfx、音量0は mute、BGMは +bgm-曲ID

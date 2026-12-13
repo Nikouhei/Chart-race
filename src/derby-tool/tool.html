@@ -1,11 +1,11 @@
     <section class="umarace" id="tool" data-tool-mode="{{MODE}}">
       <div class="umarace-head">
         <h2>格付け<span>ダービー</span></h2>
-        <p id="toolTagline"><span class="mode-classic">順位を決めて、走らせるだけ。競馬中継風ランキング動画メーカー</span><span class="mode-real">実際の競馬場のような3Dコースを、CGの馬が走るランキング動画メーカー</span></p>
+        <p id="toolTagline"><span class="mode-classic">大人が順位を決めて、走らせるだけ。みんなで盛り上がる競馬風レース</span><span class="mode-real">実際の競馬場のような3Dコースを、CGの馬が走るランキング動画メーカー</span></p>
         <!-- 2D と 3D は別ページ。切り替えはページ移動のリンク（今のページに aria-current） -->
         <div class="tool-switch-wrap" id="toolSwitchWrap">
           <nav class="tool-switch" aria-label="ツールの切り替え">
-            <a id="tabClassic" href="{{URL_2D}}"{{CUR_2D}}>競馬風</a>
+            <a id="tabClassic" href="{{URL_2D}}"{{CUR_2D}}>競馬風<span class="tag3d tag2d">2D</span></a>
             <a id="tabReal" href="{{URL_3D}}"{{CUR_3D}}>リアル競馬風<span class="tag3d">3D</span></a>
           </nav>
         </div>
@@ -22,13 +22,18 @@
             <button type="button" class="rail-btn" id="stepBtn_screen" data-step="screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16l3.5-4 3 3 2-2.5L19 16"/></svg><span>画面</span></button>
             <button type="button" class="rail-btn" id="stepBtn_sound" data-step="sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>演出・音</span></button>
             <button type="button" class="rail-btn" id="stepBtn_result" data-step="result" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>結果</span></button>
+            <button type="button" class="rail-btn" id="stepBtn_event" data-step="event" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8.5l4 2-4 2z"/></svg><span>イベント</span></button>
+            <!--GUIDE-RAIL--><button type="button" class="rail-btn rail-guide" id="stepBtn_guide" data-step="guide" aria-pressed="false" data-track="help_open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg><span>ガイド</span></button><!--/GUIDE-RAIL-->
           </nav>
           <div class="side-body">
             <!-- 再生・保存はいつでも押せるよう先頭に置き、畳まない -->
             <div class="panel side-pinned">
               <h3>再生・保存</h3>
               <button class="btn btn-start" id="startBtn">▶ レース開始</button>
-              <button class="btn btn-secondary" id="exportVideoBtn" type="button" title="レースを動画ファイル（MP4 / WebM）にして保存します">⬇ 動画を保存（MP4 / WebM）</button>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="exportVideoBtn" type="button" title="レースを動画ファイル（MP4 / WebM）にして保存します">⬇ 動画を保存（MP4 / WebM）</button>
+                <button class="btn btn-secondary" id="eventOpenBtn" type="button" data-track="event_mode_open" title="景品の抽選・発表会を全画面で進めるモード（リハーサルあり）">全画面</button>
+              </div>
               <div class="field">
                 <label>再生タイムライン</label>
                 <input type="range" id="timeline" min="0" max="1000" value="0" disabled>
@@ -38,7 +43,23 @@
             <div class="side-steps" id="sideSteps">
           <details data-step="entries" class="panel" open>
             <!-- iマークは文字と並べたいので、矢印と離れるよう span で包む -->
-            <summary><span>出走馬(上から最終順位)<span class="info-tip" tabindex="0" role="button" aria-label="出走馬の設定方法">i<span class="info-bubble"><b>⠿ ドラッグ</b>最終順位を入れ替えます<b>数字</b>出走枠。画面のどこを走るかで、着順とは別に決められます<span class="mode-real"><b>脚質</b>大逃げ・逃げ・先行・差し・追込から選ぶ道中の位置取り。大逃げは2番手以下を大きく引き離します。自動なら抽選で決まり、大逃げは出ても1頭だけです</span><b>頭数</b>2〜16頭<p>展開は毎回ランダムですが、必ずこの順位でゴールします。</p></span></span></span></summary>
+            <summary><span><span id="entriesTitle">出走馬(上から最終順位)</span><span class="info-tip" tabindex="0" role="button" aria-label="出走馬の設定方法">i<span class="info-bubble"><b>⠿ ドラッグ</b><span class="tip-manual">最終順位を入れ替えます</span><span class="tip-random">「ランダム」のときは使えません（順位は、スタートで決まります）</span><b>数字</b>出走枠。画面のどこを走るかで、着順とは別に決められます<span class="mode-real"><b>脚質</b>大逃げ・逃げ・先行・差し・追込から選ぶ道中の位置取り。大逃げは2番手以下を大きく引き離します。自動ならランダムに決まり、大逃げは出ても1頭だけです</span><b>頭数</b>2〜16頭<p class="tip-manual">展開は毎回ランダムですが、必ずこの順位でゴールします。</p><p class="tip-random">展開も順位も、スタートを押したときにランダムに決まります。</p></span></span></span></summary>
+            <!-- 順位の決め方。ランダムのときはスタートを押した時点で抽選し、結果は保存して固定する(「もう一度抽選」でだけ変わる) -->
+            <div class="field field-inline" id="orderModeField">
+              <label for="orderMode">順位の決め方<span class="info-tip" tabindex="0" role="button" aria-label="順位の決め方について">i<span class="info-bubble"><b>上から順に</b>下のリストの順位（上が1着）でゴールします<b>ランダム</b>スタートを押したときに、順位がランダムに決まります。イベントパスなら結果が保存され、「シャッフル」を押したときだけ変わります。3Dの展開も、順位といっしょに保存されます<p>景品決めなどに使えます。</p></span></span></label>
+              <select id="orderMode">
+                <option value="manual" selected>上から順に</option>
+                <option value="random">ランダム</option>
+              </select>
+            </div>
+            <div class="draw-row" id="drawRow" hidden>
+              <span class="draw-no-wrap">
+                <span class="draw-no" id="drawNo"></span>
+                <!-- 無料・標準プランのランダムは制限つき。使う人に分かるよう、選んでいる間は「今日のランダム あと◯回」の横に出す -->
+                <span class="info-tip draw-limit" id="drawLimit" hidden tabindex="0" role="button" aria-label="無料・標準プランのランダムについて">i<span class="info-bubble">無料・標準プランのランダムは、画面で見るだけ（動画の書き出しはできません）で、画面に大きなロゴが出ます。1日3回までです。<a href="#" id="drawLimitMore">イベントパスなら、制限なしで使えます</a></span></span>
+              </span>
+              <button type="button" class="btn btn-add" id="redrawBtn" data-track="lottery_redraw"><svg class="ico-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>シャッフル</button>
+            </div>
             <!-- 毛色パターンはリスト内の色の見え方を決める設定なので、リストの直前に置く -->
             <div class="field field-inline mode-real">
               <label>毛色<span class="info-tip" tabindex="0" role="button" aria-label="毛色について">i<span class="info-bubble"><b>リアル</b>鹿毛・芦毛・青鹿毛・青毛の4種から選びます<b>カラー</b>白い毛並みに馬体色を乗せるので、16頭すべて見分けられます。競馬風で決めた色がそのまま使われます<p>どちらを選んでも、もう一方の設定は消えません。</p></span></span></label>
@@ -46,6 +67,12 @@
                 <option value="real" selected>リアル</option>
                 <option value="color">カラー</option>
               </select>
+            </div>
+            <!-- イベントモードの名簿の組を、出走馬として読み込む(色・画像・脚質を決められる)。イベントパス以外は鍵つき -->
+            <div class="roster-box" id="entFromRoster" hidden>
+              <h4>イベントの参加者を出走馬に入れる<span class="info-tip" tabindex="0" role="button" aria-label="イベントの参加者を出走馬に入れるについて">i<span class="info-bubble"><p>イベントモードで入れた参加者を、このリストに読み込みます。</p><p>押すと、いまの出走馬は置き換わります。</p><p>ここで色・画像・脚質を決めると、本番で同じ名前の人に使われます。</p><p>組分けをしているときは、組ごとに入れられます。</p><p>このリストは、ふだんのレースや見た目の確認用です。本番の参加者や順位は、イベントモード側で決まります。</p></span></span><span class="lock-chip" hidden>🔒 イベントパス</span></h4>
+              <p class="hint" id="entFromRosterHint"></p>
+              <div class="reh-btns" id="entFromRosterBtns"></div>
             </div>
             <div id="entries"></div>
             <button class="btn btn-add" id="addEntry">＋ 出走馬を追加</button>
@@ -96,7 +123,7 @@
             <!-- 展開の作り方は2つのツールで仕組みがまったく違うので、設定も別々に持つ。
                  競馬風=揺らぎの強さを4段階 / リアル競馬風=2つの展開アルゴリズムから選択 -->
             <div class="field mode-classic">
-              <label>展開の派手さ<span class="info-tip" tabindex="0" role="button" aria-label="展開の派手さについて">i<span class="info-bubble"><b>おだやか</b>順位どおりの順当な流れ<b>ふつう</b>ほどよく順位が入れ替わります<b>波乱</b>仕掛け合いが増え、道中の変動が大きくなります<b>大波乱</b>大逃げ・大まくり・失速、なんでもあり<p>どれを選んでも、ゴールの着順は設定どおりです。</p></span></span></label>
+              <label>展開の派手さ<span class="info-tip" tabindex="0" role="button" aria-label="展開の派手さについて">i<span class="info-bubble"><b>おだやか</b>順位どおりの順当な流れ<b>ふつう</b>ほどよく順位が入れ替わります<b>波乱</b>仕掛け合いが増え、道中の変動が大きくなります<b>大波乱</b>大逃げ・大まくり・失速、なんでもあり<p>どれを選んでも、ゴールの着順（決まった順位）は変わりません。</p></span></span></label>
               <select id="drama">
                 <option value="0.6">おだやか</option>
                 <option value="1" selected>ふつう</option>
@@ -111,8 +138,8 @@
                 <option value="real">リアル</option>
               </select>
             </div>
-            <div class="field mode-real">
-              <label>展開シード<span class="info-tip" tabindex="0" role="button" aria-label="展開シードについて">i<span class="info-bubble">同じ着順のまま、道中の展開だけを変えたいときに数字を変えます。<p>同じ数字なら、何度でも同じレースが再現されます。</p></span></span></label>
+            <div class="field mode-real" id="seedField">
+              <label>展開シード<span class="info-tip" tabindex="0" role="button" aria-label="展開シードについて">i<span class="info-bubble">同じ着順のまま、道中の展開だけを変えたいときに数字を変えます。<p>同じ数字なら、何度でも同じレースが再現されます。</p><p>「上から順に」のときだけ出ます。ランダムのときは、展開も順位といっしょにランダムで決まります。</p></span></span></label>
               <input type="number" id="seed" value="1" min="0" max="99999" step="1">
             </div>
             <p class="hint mode-real" id="courseInfo"></p>
@@ -252,14 +279,34 @@
                 </div>
               </div>
             </div>
-            <p class="hint" id="soundHint">音はプレビューでも流れ、保存する動画にも入ります。</p>
+            <div class="field" id="annSfxFieldL">
+              <label for="annSfxL">結果発表の効果音</label>
+              <div class="sound-row">
+                <select id="annSfxL">
+                  <option value="on" selected>入れる</option>
+                  <option value="off">入れない</option>
+                </select>
+                <button type="button" class="btn-listen" id="annListenL" data-track="sound_preview" data-track-sound="announce" title="発表の効果音を試聴">▶ 試聴</button>
+              </div>
+              <div id="annSfxWrapL">
+                <label class="sub-label" for="annSfxVolumeL">効果音の音量</label>
+                <div class="range-row">
+                  <input type="range" id="annSfxVolumeL" min="0" max="150" step="5" value="100">
+                  <div class="timeline-time" id="annSfxVolumeValueL">100%</div>
+                </div>
+              </div>
+              <p class="hint">ゴール後の発表の音声（「掲示板」は鳴りません）。</p>
+            </div>
+            <p class="hint" id="soundHint">結果発表の効果音以外は、プレビューでも流れ、保存する動画にも入ります。</p>
           </details>
 
           <details data-step="result" class="panel" open>
             <summary>結果発表</summary>
+            <div class="sub-head sub-head-first">結果掲示板<span class="scope-tag in-video">動画にも入ります</span></div>
             <div class="field">
-              <label>掲示板タイトル</label>
+              <label for="boardTitle">結果発表のタイトル</label>
               <input type="text" id="boardTitle" value="結果発表" maxlength="16" data-i18n-value>
+              <p class="hint">掲示板・表彰台の見出し。変えると、ほかの演出でも見出しになります。</p>
             </div>
             <div class="field">
               <label>馬体色</label>
@@ -283,19 +330,378 @@
                 <option value="off">表示しない</option>
               </select>
             </div>
-            <p class="hint mode-real">リアル競馬風ではアイコン画像は使われません。設定は競馬風に戻すと残っています。</p>
+            <div class="sub-head">ゴール後の発表<span class="scope-tag screen-only">画面専用</span></div>
+            <div class="field">
+              <label for="annTplL">結果の発表</label>
+              <select id="annTplL">
+                <option value="board" selected>なし（結果掲示板のみ）</option>
+                <option value="card">当選カード</option>
+                <option value="drum">ドラムロール</option>
+                <option value="podium">表彰台</option>
+              </select>
+            </div>
+            <div class="field" id="annCountFieldL" hidden>
+              <label for="annCountL">発表する人数</label>
+              <select id="annCountL">
+                <option value="1" selected>1名</option>
+                <option value="2">2名</option>
+                <option value="3">3名</option>
+                <option value="4">4名</option>
+                <option value="5">5名</option>
+              </select>
+            </div>
+            <p class="hint">プレビューとイベントモードに出る演出です。書き出す動画には入らず、動画の最後は結果掲示板になります。イベントモードと同じ設定で、景品リストがあるときは、景品名と人数がそちらから入ります。</p>
           </details>
+          <!-- イベントモード: 景品の抽選・発表会を会場の大きな画面で進める。イベントパス限定。それ以外の人はサンプルの名前で体験できる -->
+          <details data-step="event" class="panel" open>
+            <summary>イベントモード</summary>
+            <p class="hint">景品抽選や発表会、擬似レースゲームを会場の大きな画面で進めるモードです。<span class="info-tip" tabindex="0" role="button" aria-label="イベントモードについて">i<span class="info-bubble"><b>リハーサル</b>名前・景品を入れて、通しの練習ができます。結果は、本番とは別に「結果記録」の「リハーサル」に残ります。<b>本番</b>全画面で進めます。結果は「結果記録」に残ります。<b>着順を決めたレース</b>全画面では、着順は毎回ランダムです。決めた着順のレースは、「動画を保存」で書き出して再生してください。</span></span></p>
+            <div class="event-summary" id="eventSummary" role="button" tabindex="0" aria-label="イベントの準備を開く"></div>
+            <div class="roster-box" id="resumeBox" hidden>
+              <h4>前回の続きがあります</h4>
+              <p class="hint" id="resumeSummary"></p>
+              <div class="reh-btns">
+                <button type="button" class="btn btn-start" id="resumeGo" data-track="event_resume">続きから再開</button>
+                <button type="button" class="btn btn-sm btn-text" id="resumeDrop">破棄</button>
+              </div>
+            </div>
+            <div class="btn-row event-go">
+              <button type="button" class="btn btn-secondary" id="rehStartBtn" data-track="event_setup_open">▶ リハーサル</button>
+              <button type="button" class="btn btn-start" id="eventStartBtn" data-track="event_mode_start">▶ 本番（全画面）</button>
+            </div>
+            <p class="hint" id="rehHint"></p>
+            <div class="roster-box" id="logBox" hidden>
+              <h4>結果記録<span class="lock-chip" hidden>🔒 イベントパス</span></h4>
+              <p class="hint" id="logSummary"></p>
+              <div class="reh-btns">
+                <button type="button" class="btn btn-secondary" id="logOpen" data-track="result_view">📋 結果を見る・保存する</button>
+              </div>
+            </div>
+            <p class="hint" id="eventPassMore" hidden><a href="#">イベントパスについて</a></p>
+          </details>
+
+          <!--GUIDE-PANEL-->
+          <details data-step="guide" class="panel guide-panel" open>
+            <summary>使い方・AIに聞く</summary>
+            <p class="hint">操作に迷ったら、使い方ガイドを見るか、AI に聞いてみてください。</p>
+            <a class="btn btn-secondary guide-open" href="{{GUIDE_URL}}" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">使い方ガイドを開く ↗</a>
+            <h4>目的から探す</h4>
+            <ul class="guide-links">
+              <li><a href="{{GUIDE_URL}}#make-ranking-video" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">順位を決めて、ランキング動画を作る</a></li>
+              <li><a href="{{GUIDE_URL}}#random-order" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">好きな名前で擬似競馬レースをする</a></li>
+              <li class="mode-real"><a href="{{GUIDE_URL}}#tune-race" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">コース・展開・脚質を変える</a></li>
+              <li class="mode-classic"><a href="{{GUIDE_URL}}#random-order" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">順位をランダムにする（景品決めなど）</a></li>
+              <li><a href="{{GUIDE_URL}}#event-party" target="_blank" rel="noopener" data-track="guide_click" data-track-via="tool_panel">忘年会・イベントで全員の名前でレースをする</a></li>
+            </ul>
+            <h4>AI に聞く</h4>
+            <div class="ask-box" data-ask data-doc="{{AI_DOC}}" data-tool="{{AI_TOOL}}">
+              <p class="hint">ChatGPT・Claude・Gemini などの AI に、このツールの操作資料を渡すと、「これはできる？」「どう設定する？」に答えてもらえます。コピーして、AI の入力欄に貼り付けてください。</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary ask-btn" data-kind="text">文章をコピー</button>
+                <button type="button" class="btn btn-secondary ask-btn" data-kind="url">URL をコピー</button>
+              </div>
+              <p class="hint ask-kind-hint"><b>文章</b>: 資料の全文を渡します。どの AI でも使えます。<br><b>URL</b>: ページを読める AI 向け。短く、常に最新です。</p>
+              <p class="hint ask-msg" role="status" aria-live="polite"></p>
+              <textarea class="ask-fallback" rows="5" readonly hidden aria-label="コピーする文章"></textarea>
+              <p class="hint">資料は、機能の追加や変更で実際と異なることがあります。不明な点は<a href="/about.html" target="_blank" rel="noopener">お問い合わせ</a>ください。</p>
+            </div>
+            <script src="/shared/guide-ask.js?v=20261213" defer></script>
+          </details>
+          <!--/GUIDE-PANEL-->
+
+          <!-- イベントの準備（ポップアップ）。「▶ リハーサル」で開く。参加者 → 景品 → 発表 → 確認の順。設定は自動で保存される -->
+          <div class="setup-dlg" id="setupDlg" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+            <div class="setup-box">
+              <div class="setup-head">
+                <h3 id="setupTitle">イベントの準備</h3>
+                <span class="setup-saved" id="setupSaved">✓ 設定は自動で保存されます</span>
+                <button type="button" class="btn setup-close" id="setupClose">✓ 保存して閉じる</button>
+              </div>
+              <div class="setup-tabs" role="tablist">
+                <button type="button" class="setup-tab" role="tab" data-s="1">① 参加者</button>
+                <button type="button" class="setup-tab" role="tab" data-s="2">② 景品</button>
+                <button type="button" class="setup-tab" role="tab" data-s="3">③ 発表</button>
+                <button type="button" class="setup-tab" role="tab" data-s="4">④ 確認</button>
+              </div>
+              <div class="setup-body">
+                <section class="setup-pane" data-s="1">
+                  <div class="setup-intro">
+                    <b>イベントモードのしくみ</b>
+                    <ul>
+                      <li>着順は走るまで誰にも分からない、毎回ランダムです。スタートの瞬間に決まり、その場で固定されます（くじ引きと同じ公平さ）</li>
+                      <li>好きな着順に決めて見せたいときは、通常の画面（出走馬の「順位」）を使います</li>
+                      <li>準備は名前を入れるだけ。景品・組分け・発表の演出は、必要なときだけ設定します</li>
+                      <li>馬の色・毛色・脚質は自動で割り当てられます（見た目だけで、着順には関係ありません）</li>
+                    </ul>
+                  </div>
+                  <div class="roster-box" id="rosterBox">
+                    <h4>参加者の名前を入れてください<span class="lock-chip" hidden>🔒 イベントパス</span></h4>
+                    <p class="hint">1行に1人。Excel やスプレッドシートの1列を、そのまま貼り付けできます（最大160人）。入力すると自動で登録され、本番はこの人たちで走ります。入れないときは、左の「出走馬」の名前で走ります。</p>
+                    <textarea id="rosterText" rows="6" maxlength="4000" placeholder="1行に1人ずつ（例: 田中 ／ 鈴木 ／ 佐藤）" data-i18n-placeholder></textarea>
+                    <p class="roster-live" id="rosterLive"></p>
+                    <div class="reh-btns">
+                      <button type="button" class="btn btn-sm" id="rosterFromEntries">出走馬の名前を入れる</button>
+                      <button type="button" class="btn btn-sm" id="rosterSample">例を入れる</button>
+                      <button type="button" class="btn btn-sm btn-text" id="rosterClear">クリア</button>
+                    </div>
+                    <p class="hint" id="rosterSummary"></p>
+                    <div class="reh-btns">
+                      <button type="button" class="btn btn-sm" id="heatOpen" data-track="heat_open">組分けを確認・変更</button>
+                    </div>
+                  </div>
+                  <div class="setup-next"><button type="button" class="btn" data-go="2">次へ：景品 ›</button></div>
+                </section>
+                <section class="setup-pane" data-s="2">
+                  <div class="roster-box" id="prizeBox">
+                    <h4>景品を決める（なくてもOK）<span class="info-tip" tabindex="0" role="button" aria-label="景品の配り方について">i<span class="info-bubble"><b>順位ごとに配る</b>走った順位で、上から景品を配ります（1位は景品A、2位は景品B…）。17人以上は、組に分けて、決勝の順位で配ります。<b>景品ごとにレース</b>景品を1つずつ、全員でレースします。上位の人がその景品を取って抜け、残りの人で次の景品のレースをします。1レースは16人までなので、17人以上では選べません。</span></span><span class="lock-chip" hidden>🔒 イベントパス</span></h4>
+                    <div class="prize-seg" role="radiogroup" aria-label="景品の配り方">
+                      <label class="prize-opt"><input type="radio" name="prizeMode" id="prizeModeRank" value="rank" checked><span><b>順位ごとに配る</b><small>順位ごとに景品を決める（組分けがあれば、組ごとにも）</small></span></label>
+                      <label class="prize-opt"><input type="radio" name="prizeMode" id="prizeModeSeries" value="series"><span><b>景品ごとにレース</b><small>景品の数だけ、順番にレースする</small><small id="seriesBlockNote" hidden></small></span></label>
+                    </div>
+                    <div class="prize-rows" id="prizeRows"></div>
+                    <div class="prize-stages" id="prizeStagesWrap" hidden>
+                      <div class="prize-stages-h">景品を配るレース<span class="info-tip" tabindex="0" role="button" aria-label="景品を配るレースについて">i<span class="info-bubble">組分けがあるときは、予選の組ごと・決勝ごとに、順位ごとの景品を決められます。空にしたレースには景品を配りません。</span></span></div>
+                      <div class="prize-stage-tabs" id="prizeStageTabs" role="tablist"></div>
+                      <button type="button" class="btn btn-sm" id="prizeCopyAll">いまの景品を、すべてのレースにコピー</button>
+                    </div>
+                    <button type="button" class="btn btn-sm" id="prizeAdd">＋ 景品を追加</button>
+                    <div class="part-prize" id="partPrizeBox" hidden>
+                      <label for="partPrize">それ以外の全員（参加賞など）</label>
+                      <input type="text" id="partPrize" maxlength="24" placeholder="例: 参加賞（お菓子）" autocomplete="off">
+                      <small>景品のある順位より下の全員に、この景品を配ります。空欄なら配りません。</small>
+                    </div>
+                    <p class="hint" id="prizeSummary"></p>
+                    <button type="button" class="btn btn-sm btn-fix" id="prizeFixK" hidden></button>
+                    <button type="button" class="btn btn-sm btn-fix" id="prizeFixHeat" hidden></button>
+                    <p class="hint" id="prizeNote"></p>
+                  </div>
+                  <div class="setup-next"><button type="button" class="btn" data-go="3">次へ：発表 ›</button></div>
+                </section>
+                <section class="setup-pane" data-s="3">
+                  <h4>結果の発表のしかた</h4>
+                  <p class="hint">ゴールのあとに画面に出す演出です（書き出す動画には入りません）。左のパネル（結果発表）と同じ設定で、ふだんの画面でも使われます。</p>
+                  <div class="field">
+                    <label for="announceTpl">結果の発表</label>
+                    <select id="announceTpl">
+                      <option value="board" selected>なし（結果掲示板のみ）</option>
+                      <option value="card">当選カード</option>
+                      <option value="drum">ドラムロール</option>
+                      <option value="podium">表彰台</option>
+                    </select>
+                  </div>
+                  <div class="field" id="announceCountField" hidden>
+                    <label for="announceCount">発表する人数</label>
+                    <select id="announceCount">
+                      <option value="1" selected>1名</option>
+                      <option value="2">2名</option>
+                      <option value="3">3名</option>
+                      <option value="4">4名</option>
+                      <option value="5">5名</option>
+                    </select>
+                  </div>
+                  <p class="hint">景品リストがあるときは、景品名と人数がそちらから自動で入ります。</p>
+                  <div class="roster-box ann-sound" id="annSoundBox">
+                    <h4>発表の音</h4>
+                    <div class="field">
+                      <label for="annSfx">発表の効果音</label>
+                      <div class="sound-row">
+                        <select id="annSfx">
+                          <option value="on" selected>入れる</option>
+                          <option value="off">入れない</option>
+                        </select>
+                        <button type="button" class="btn-listen" id="annListen" data-track="sound_preview" data-track-sound="announce" title="発表の効果音を試聴">▶ 試聴</button>
+                      </div>
+                      <p class="hint">ドラムロール・「ドン」という音・当選のファンファーレです。掲示板のときは鳴りません。</p>
+                    </div>
+                    <div id="annSfxWrap">
+                      <label class="sub-label" for="annSfxVolume">効果音の音量</label>
+                      <div class="range-row">
+                        <input type="range" id="annSfxVolume" min="0" max="150" step="5" value="100">
+                        <div class="timeline-time" id="annSfxVolumeValue">100%</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="setup-next"><button type="button" class="btn" data-go="4">次へ：確認 ›</button></div>
+                </section>
+                <section class="setup-pane" data-s="4">
+                  <div class="roster-box" id="raceSumBox">
+                    <h4>レースの設定（左のパネルの設定がそのまま使われます）</h4>
+                    <div id="raceSummary"></div>
+                    <p class="hint">コース・画面・音は、リハーサルも本番も、左のパネルの設定で走ります。変えたいときは「変更」を押すと、その設定へ移ります。</p>
+                  </div>
+                  <div class="rehearsal-box" id="rehearsalBox" hidden>
+                    <h4>本番の前に確認</h4>
+                    <ul class="reh-check" id="rehCheck"></ul>
+                    <div class="reh-btns">
+                      <button type="button" class="btn btn-sm" id="rehSound">🔊 音を確認</button>
+                    </div>
+                  </div>
+                  <div class="field field-inline" id="demoCountField" hidden>
+                    <label for="demoCount">リハーサルのサンプル</label>
+                    <select id="demoCount">
+                      <option value="8">8人</option>
+                      <option value="12" selected>12人</option>
+                      <option value="16">16人</option>
+                      <option value="24">24人（3組に分けて決勝）</option>
+                      <option value="prize">12人（景品3つを連続抽選）</option>
+                      <option value="rank">12人（順位ごとの景品）</option>
+                    </select>
+                  </div>
+                  <p class="hint" id="setupFlow"></p>
+                  <p class="hint" id="setupSaveNote">設定（名簿・景品・発表）はこのブラウザに保存されます。別のパソコンやスマホで本番をするときは、下の「設定をファイルに保存」で持ち出せます。</p>
+                </section>
+              </div>
+              <div class="setup-foot">
+                <div class="setup-foot-l" id="setupFileBtns">
+                  <button type="button" class="btn btn-sm" id="setupExport" title="名簿・景品・レース設定（コース・テーマ・音など）をファイルに保存します。当日の別のパソコンに持っていけます（馬の見た目・記録・イベントパスは入りません）">設定をファイルに保存</button>
+                  <button type="button" class="btn btn-sm" id="setupImport">ファイルから読み込む</button>
+                  <input type="file" id="setupFile" accept="application/json,.json" hidden>
+                  <span class="setup-msg" id="setupMsg" role="status"></span>
+                </div>
+                <div class="setup-foot-r">
+                  <button type="button" class="btn btn-secondary" id="setupRehBtn" data-track="event_rehearsal_start">▶ リハーサル開始</button>
+                  <button type="button" class="btn btn-start" id="setupLiveBtn" data-track="event_mode_start">▶ 本番（全画面）</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 結果記録（ポップアップ）。本番とリハーサルの結果を別々に、ツールの中で見返して、コピー・画像・CSVで保存する -->
+          <div class="setup-dlg" id="logDlg" hidden role="dialog" aria-modal="true" aria-labelledby="logDlgTitle">
+            <div class="setup-box">
+              <div class="setup-head">
+                <h3 id="logDlgTitle">結果記録</h3>
+                <span class="setup-saved">✓ 結果は自動で残ります</span>
+                <button type="button" class="btn setup-close" id="logDlgClose">閉じる</button>
+              </div>
+              <div class="setup-tabs" role="tablist">
+                <button type="button" class="setup-tab" id="logTabLive" role="tab" aria-selected="true">本番</button>
+                <button type="button" class="setup-tab log-tab-reh" id="logTabReh" role="tab" aria-selected="false">🎬 リハーサル</button>
+              </div>
+              <div class="setup-body">
+                <p class="setup-intro" id="logNote" hidden></p>
+                <p class="log-banner" id="logBanner"></p>
+                <label class="log-opt" id="logDiscWrap" hidden><input type="checkbox" id="logShowDisc"> <span>「やり直す」前の結果も表示する</span></label>
+                <div id="logList"></div>
+              </div>
+              <div class="setup-foot">
+                <div class="setup-foot-l">
+                  <button type="button" class="btn" id="logCopy" data-track="result_copy" title="メールやチャットに貼り付けられます">📋 コピー</button>
+                  <button type="button" class="btn" id="logImg" data-track="result_image" title="画像として保存します">🖼 画像で保存</button>
+                  <button type="button" class="btn" id="logCsv" data-track="result_csv" title="表計算ソフトで開けます">📄 CSVで保存</button>
+                  <span class="setup-msg" id="logMsg" role="status"></span>
+                </div>
+                <div class="setup-foot-r">
+                  <button type="button" class="btn btn-sm btn-text" id="logClear">記録を消す</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="heat-dlg" id="heatDlg" hidden role="dialog" aria-modal="true" aria-label="組分け">
+            <div class="heat-box">
+              <div class="heat-head">
+                <h3>組分け</h3>
+                <span class="heat-saved">✓ 変更は自動で保存されます</span>
+                <button type="button" class="btn" id="heatClose">✓ 保存して閉じる</button>
+              </div>
+              <div class="heat-top">
+                <label>組の数 <select id="heatN"></select></label>
+                <label>各組の上位 <select id="heatK"></select> が決勝へ</label>
+                <button type="button" class="btn btn-sm" id="heatRandom">ランダムに振り分け</button>
+                <button type="button" class="btn btn-sm btn-text" id="heatClear">全員を未割り当てに戻す</button>
+              </div>
+              <p class="hint heat-msg" id="heatMsg"></p>
+              <p class="hint">名前をタップして選び、移したい組の「ここへ入れる」を押します（PC は名前をドラッグしても移せます）。</p>
+              <div class="heat-board" id="heatBoard"></div>
+            </div>
+          </div>
             </div>
           </div>
         </div>
 
         <div class="umarace-preview">
-          <div class="stage-wrap">
+          <div class="stage-wrap" id="stageWrap">
+          <!-- 本番(全画面)の操作画面。イベントモードの間だけステージの上に重ねる -->
+          <div class="live-ui" id="liveUi">
+            <div class="live-badge" id="liveBadge" hidden>体験版（サンプルの名前）</div>
+            <button type="button" class="live-start" id="liveStart" data-track="live_start">▶ スタート</button>
+            <p class="live-rotate">横向きにすると大きく映ります</p>
+            <div class="announce" id="announce" hidden>
+              <button type="button" class="ann-close" id="annClose" hidden>✕ 閉じる</button>
+              <div class="ann-stage" id="annStage"></div>
+              <canvas class="ann-confetti" id="annConfetti"></canvas>
+              <div class="ann-body" id="annBody"></div>
+            </div>
+            <ol class="live-guide" id="liveGuide" hidden>
+              <li class="live-guide-h">🎬 リハーサルの操作</li>
+              <li data-g="start"><b>1</b> ▶ スタートを押す（Space・Enter）</li>
+              <li data-g="goal"><b>2</b> ゴールまで見る（Space で一時停止）</li>
+              <li data-g="redraw"><b>3</b> <svg class="ico-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M21 21v-5h-5"/></svg>このレースをやり直す（R）</li>
+              <li data-g="exit"><b>4</b> ✕ 終了で戻る（Esc）</li>
+              <li class="live-guide-sub">⏭ ゴールまで飛ばす（S）　↺ リハーサルを最初から（Shift+R）</li>
+            </ol>
+            <div class="live-bar" id="liveBar">
+              <span class="live-info" id="liveInfo"></span>
+              <button type="button" class="live-btn live-primary" id="liveNext" hidden></button>
+              <button type="button" class="live-btn" id="liveReplay" hidden>ゴールのリプレイ</button>
+              <button type="button" class="live-btn" id="liveAgain" hidden>↻ もう一度走らせる</button>
+              <button type="button" class="live-btn" id="liveAbsent" hidden>欠席者を除外</button>
+              <button type="button" class="live-btn" id="livePause" hidden>⏸ 一時停止</button>
+              <button type="button" class="live-btn" id="liveSkip" hidden>⏭ ゴールまで飛ばす</button>
+              <button type="button" class="live-btn" id="liveRedraw"><svg class="ico-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M21 21v-5h-5"/></svg>このレースをやり直す</button>
+              <button type="button" class="live-btn" id="liveRestart" hidden>↺ リハーサルを最初から</button>
+              <button type="button" class="live-btn live-exit" id="liveExit">✕ 終了</button>
+            </div>
+            <div class="live-confirm" id="liveRestartConfirm" hidden role="alertdialog" aria-modal="true" aria-label="リハーサル全体を最初からやり直しますか？">
+              <div class="live-confirm-box">
+                <p>リハーサル全体を最初からやり直しますか？<small>最初のレースに戻ります。</small></p>
+                <div class="live-confirm-btns">
+                  <button type="button" class="live-btn live-primary" id="liveRestartYes">最初からやり直す</button>
+                  <button type="button" class="live-btn" id="liveRestartNo">やめる</button>
+                </div>
+              </div>
+            </div>
+            <div class="live-confirm" id="liveAbs" hidden role="dialog" aria-modal="true" aria-label="除外する人を選んでください">
+              <div class="live-confirm-box live-abs-box">
+                <div id="liveAbsMain">
+                  <p>除外する人を選んでください<small>選んだ人は、このレースを走りません。欠席の人も一緒に走らせたいときは、何も選ばずに「やめる」を押してください。</small></p>
+                  <div class="live-abs-list" id="liveAbsList"></div>
+                  <div class="live-abs-msg" id="liveAbsMsg"></div>
+                  <div class="live-confirm-btns">
+                    <button type="button" class="live-btn live-primary" id="liveAbsApply">除外する</button>
+                    <button type="button" class="live-btn" id="liveAbsCancel">やめる</button>
+                  </div>
+                </div>
+                <div id="liveAbsConfirm" hidden>
+                  <p id="liveAbsAsk"></p>
+                  <div class="live-abs-names" id="liveAbsNames"></div>
+                  <div class="live-abs-warn">この人たちは、このレースを走りません。レースが始まったあとは変えられません。</div>
+                  <div class="live-confirm-btns">
+                    <button type="button" class="live-btn live-primary" id="liveAbsYes" data-track="event_exclude">除外する</button>
+                    <button type="button" class="live-btn" id="liveAbsBack">戻る</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="live-confirm" id="liveConfirm" hidden role="alertdialog" aria-modal="true" aria-label="このレースをやり直しますか？">
+              <div class="live-confirm-box">
+                <p>このレースをやり直しますか？<small>出走する顔ぶれはそのまま、このレースの順位を新しく決め直します。</small></p>
+                <div class="live-confirm-btns">
+                  <button type="button" class="live-btn live-primary" id="liveConfirmYes">このレースをやり直す</button>
+                  <button type="button" class="live-btn" id="liveConfirmNo">やめる</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="stage">
             <canvas id="cv" width="1280" height="720"></canvas>
             <!-- リアル競馬風の描画先。real3d.js が読み込まれるまでは空のまま。
                  表示の切り替えは #stage3d 自身のCSSで行う -->
             <div id="stage3d"></div>
+            <!-- 無料・標準プランのランダム中だけ出す大きなロゴ(プレビュー用。書き出しはイベントパスのみ) -->
+            <div class="random-mark" id="randomMark" aria-hidden="true" hidden>
+              <img src="/Logo/GraphRace_Studio_Logo.png" alt="" width="160" height="160" decoding="async">
+              <span>GraphRace Studio</span>
+            </div>
             <div class="play-overlay" id="playOverlay" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </div>

@@ -1,0 +1,49 @@
+---
+/*
+ * 「AIに聞く」ボックス（使い方ガイド用）。設計: docs/ai-guide-design.md 第6章
+ *   AI 向け資料（/ai/knowledge/<doc>.md）の「URL」または「全文」を、質問の前置き付きでコピーさせる。
+ *   選んだ方式は localStorage（grs-ask-mode）に覚える。初回は「文章」（どの AI でも動くため）。
+ *   資料の URL は、いま開いているサイトの origin から作る（本番・プレビューどちらでも自分の資料を指す）。
+ *   コピー処理は shared/guide-ask.js（ツール画面の「ガイド」パネルと共通。計測もそこ）
+ */
+interface Props { doc: string; toolName: string }
+const { doc, toolName } = Astro.props;
+---
+<section class="ask" id="ask-ai" data-ask data-doc={doc} data-tool={toolName} aria-labelledby="ask-title">
+  <h2 id="ask-title" class="ask-title">AI に聞きながら使う</h2>
+  <p class="ask-lead">ChatGPT・Claude・Gemini などの AI に、このツールの操作資料を渡すと、「こんなことはできる？」「どう設定する？」に答えてもらえます。使い方に合うほうのボタンを押して、AI の入力欄に貼り付けてください。</p>
+  <div class="ask-modes">
+    <div class="ask-mode" data-mode="text">
+      <button type="button" class="ask-btn" data-kind="text">文章をコピー</button>
+      <p>資料の全文と質問の前置きをコピーします。ページを読めない AI や無料版でも確実に使えます。</p>
+    </div>
+    <div class="ask-mode" data-mode="url">
+      <button type="button" class="ask-btn" data-kind="url">URL をコピー</button>
+      <p>資料の URL と前置きだけをコピーします。短く、常に最新の資料を読みます。Web のページを読める AI 向けです。</p>
+    </div>
+  </div>
+  <p class="ask-msg" role="status" aria-live="polite"></p>
+  <textarea class="ask-fallback" rows="6" readonly hidden aria-label="コピーする文章"></textarea>
+  <p class="ask-note">資料は機能の追加や変更で実際と異なることがあります。不明な点は AI の回答に頼らず、<a href="/about.html">お問い合わせ</a>ください。</p>
+</section>
+
+<style is:inline>
+  .ask { margin: 28px 0; padding: 20px 22px; border: 1px solid var(--panel-border); border-radius: 14px; background: var(--panel-surface); }
+  .ask-title { margin: 0 0 8px; font-size: 18px; color: var(--text-strong); }
+  .ask-lead { margin: 0 0 14px; font-size: 14px; }
+  .ask-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ask-mode { padding: 12px 14px; border: 1px solid var(--panel-border); border-radius: 10px; background: var(--panel-bg); }
+  .ask-mode.is-pref { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .ask-mode p { margin: 8px 0 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+  .ask-btn { appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  .ask-btn:hover { background: var(--accent-strong); }
+  .ask-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .ask-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 13px; color: var(--success); }
+  .ask-msg.is-err { color: var(--danger); }
+  .ask-fallback { width: 100%; margin-top: 8px; font: inherit; font-size: 12px; border: 1px solid var(--panel-border); border-radius: 8px; padding: 8px; box-sizing: border-box; }
+  .ask-note { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+  .ask-note a { color: var(--accent-strong); }
+  @media (max-width: 640px) { .ask-modes { grid-template-columns: 1fr; } .ask { padding: 16px; } }
+</style>
+
+<script is:inline src="/shared/guide-ask.js?v=20261213" defer></script>

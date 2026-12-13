@@ -12,6 +12,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { iconSvg } from '../../i18n/icons.mjs';
 import { horseRaceParts } from '../../../build/legacy-tool.mjs';
+import { getPage, includeDrafts } from '../../i18n/utils.mjs';
 const locale = 'ja';
 /* 音まわり(ファンファーレ・歓声・蹄の音)を使えるようにするか。有料プランの公開に合わせて有効にした(2026-11)。
    書き出しでは有料機能(shared/export-plan.js の derby_fanfare / derby_sound / bgm)として判定する。
@@ -19,11 +20,14 @@ const locale = 'ja';
    ★ツール部分には Astro の式を書けない(スクリプトが head のメタタグで読む)ので、メタタグで渡す */
 const soundReady = true;
 const { css, toolHtml, script } = horseRaceParts(locale, 'real');
+// 使い方ガイド（routes.mjs の horse-race-guide）が出力されるときだけ、ガイドへのリンクを出す（下書きの間は本番にリンク切れを出さない）
+const gp = getPage('horse-race-guide');
+const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
 ---
 <BaseLayout
   pageId="horse-race"
   title={"競馬風ランキング動画メーカー無料｜格付けダービー3D（リアル競馬風）"}
-  description={"3DCGの馬が実際の競馬場のようなコースを走る「リアル競馬風」のランキング発表動画を無料で作成。順位を決めて走らせるだけ。最大16頭・展開は毎回ランダム、でも結果は指定どおり。MP4／WebMで動画保存、インストール不要。"}
+  description={"3DCGの馬が実際の競馬場のようなコースを走る「リアル競馬風」のランキング発表動画を無料で作成。順位を決めて走らせるだけ。最大16頭・展開は毎回ランダム、でも結果は指定どおり。コース・脚質・毛色を選べて、MP4／WebMで動画保存、インストール不要。"}
   ogTitle={"競馬風ランキング動画メーカー無料｜格付けダービー3D（リアル競馬風）"}
   ogDescription={"3DCGの馬が実際の競馬場のようなコースを走るリアル競馬風のランキング発表動画を無料作成。インストール不要、ブラウザだけで完結。"}
   twitterTitle={"競馬風ランキング動画メーカー無料｜格付けダービー3D（リアル競馬風）"}
@@ -32,10 +36,10 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
   ogImage={"https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.jpg"}
 >
   <Fragment slot="head">
-    <script is:inline src="/shared/export-plan.js?v=2026120801" defer></script>
-    <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
+    <script is:inline src="/shared/export-plan.js?v=2026121212" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026121301" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
-    <script is:inline src="/shared/i18n.js?v=2026121103" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026121300" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
     <style is:inline set:html={css}></style>
   <script type="application/ld+json" is:inline>
@@ -56,7 +60,9 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
         "description": "順位を決めて走らせるだけで、3DCGの馬が実際の競馬場のようなコースを走る競馬中継風のランキング発表動画を、ブラウザだけで無料作成できるツール。",
         "featureList": [
           "最大16頭・ドラッグで最終順位を指定",
-          "3DCGの馬が走るリアル競馬風（コース・脚質を選べる）",
+          "3DCGの馬が走るリアル競馬風（コース3種・回り・脚質・毛色を選べる）",
+          "展開シードで同じ展開を再現、コースマップ・隊列パネル付き",
+          "景品抽選・組分け・結果発表を全画面で進めるイベントモード",
           "MP4／WebM形式での動画書き出し",
           "16:9 / 9:16 / 3:4 / 1:1 のアスペクト比に対応"
         ],
@@ -81,7 +87,7 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
             "@type": "HowToStep",
             "position": 2,
             "name": "レースを設定する",
-            "text": "コースと展開、各馬の脚質、画面に表示するレース名を選びます。"
+            "text": "コース（距離）と回り、展開、各馬の脚質、レース名を選びます。コースマップや隊列パネルの表示も切り替えられます。"
           },
           {
             "@type": "HowToStep",
@@ -109,7 +115,7 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
           <span class="badge">3DCGのリアル競馬</span>
         </div>
         <h1>リアルな3D競馬風ランキング動画を<br>無料でカンタン作成</h1>
-        <p class="lead">順位を決めて、走らせるだけ。展開は毎回ランダムなのに、ゴールは必ず設定どおり。3DCGの馬が実際の競馬場のようなコースを駆ける<strong>「リアル競馬風」</strong>を、ブラウザだけでMP4／WebMの動画に保存できます。ページを開いてすぐ使える軽快な<a href="/horse-race-2d-ranking-maker/"><strong>2Dの「競馬風」</strong></a>もあります。</p>
+        <p class="lead">順位を決めて、走らせるだけ。展開は毎回ランダムなのに、ゴールは必ず設定どおり。3DCGの馬が実際の競馬場のようなコースを駆ける<strong>「リアル競馬風」</strong>を、ブラウザだけでMP4／WebMの動画に保存できます。コース・脚質・毛色まで選べて、カメラは中継のように自動で切り替わります。ページを開いてすぐ使える軽快な<a href="/horse-race-2d-ranking-maker/"><strong>2Dの「競馬風」</strong></a>（お子さま向けのお楽しみ会にも）もあります。</p>
       </div>
     </section>
 
@@ -129,22 +135,27 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
             <h3>3DCGの馬が実際のコースを走る</h3>
-            <p>3DCGの馬が、実際の競馬場のようなコースを走ります。カメラワークは自動で切り替わり、コースや各馬の脚質も選べます。もっと軽く使いたいときは、すぐ開ける<a href="/horse-race-2d-ranking-maker/">2Dの「競馬風」</a>もあります。</p>
+            <p>3DCGの馬が、実際の競馬場のようなコースを走ります。コースは469m・1000m・2400mの3種類（右回り・左回り）で、距離がそのまま動画の長さになります。カメラワークは中継のように自動で切り替わります。もっと軽く使いたいときは、すぐ開ける<a href="/horse-race-2d-ranking-maker/">2Dの「競馬風」</a>もあります。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
             <h3>展開は自由に調整できる</h3>
-            <p>展開を選べるほか、大逃げ・差しなど各馬の脚質まで設定可能。ゴールは必ず設定した順位のまま、気に入る展開になるまで何度でも走らせられます。</p>
+            <p>展開は「波乱」（見せ場重視）と「リアル」（脚質どおり）から選べ、大逃げ・逃げ・先行・差し・追込と各馬の脚質まで設定可能。ゴールは必ず設定した順位のまま。気に入った展開は「展開シード」の数字で何度でも再現できます。毛色（鹿毛・芦毛・青鹿毛・青毛）も選べます。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('megaphone')} />
-            <h3>実況テロップと結果掲示板つき</h3>
-            <p>道中は実況テロップでレースを盛り上げ、ゴール後はレース名入りの結果掲示板を自動表示。ハナ・クビ・1馬身といった着差まで競馬の表記で出せます。</p>
+            <h3>コースマップ・隊列パネルと結果掲示板つき</h3>
+            <p>コース全体を俯瞰する「コースマップ」と、隊列の位置関係が分かる「隊列パネル」を画面に重ねられ、そのまま動画にも記録されます。ゴール後はレース名入りの結果掲示板を自動表示。ハナ・クビ・1馬身といった着差まで競馬の表記で出せます。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('video')} />
             <h3>そのまま動画保存</h3>
             <p>「動画を保存」ボタンから、スタートから結果掲示板までをMP4／WebMの動画ファイルに書き出し。1コマずつ動画にするので、端末が重くてもカクつきません。編集ソフトなしで投稿用素材が完成します。</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('gift')} />
+            <h3>景品の抽選・発表会に</h3>
+            <p>忘年会や結婚式の二次会向けに、全画面で進める「イベントモード」を用意。名簿を入れて組分け、景品の連続抽選、表彰台などの結果発表まで、1つの画面で進められます（イベントパス）。サンプルの名前でのリハーサルは、無料で試せます。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('browser')} />
@@ -173,7 +184,7 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
           <div class="use-case-card">
             <span class="tag">配信・イベント企画</span>
             <h3>結果発表の演出</h3>
-            <p>ライブ配信の企画結果や社内イベント・オフ会の表彰などを、実況テロップ付きのレースで盛り上げながら発表できます。</p>
+            <p>ライブ配信の企画結果や社内イベント・忘年会・オフ会の表彰などを、中継風のレースで盛り上げながら発表できます。全画面のイベントモードなら、景品の抽選から表彰台まで1つの画面で進められます。</p>
           </div>
           <div class="use-case-card">
             <span class="tag">エンタメ・SNS投稿</span>
@@ -207,7 +218,7 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
           <div class="step">
             <span class="num">2</span>
             <h3>表現とレースを設定</h3>
-            <p>コース、展開、各馬の脚質、レース名を設定します。</p>
+            <p>コースと回り、展開、各馬の脚質、レース名を設定します。</p>
           </div>
           <div class="step">
             <span class="num">3</span>
@@ -215,6 +226,12 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
             <p>「レース開始」でプレビューし、気に入ったら「動画を保存」でMP4またはWebMの動画ファイルに書き出します。</p>
           </div>
         </div>
+        {guideOn && <Fragment set:html={`        <a class="guide-link" href="/horse-race-ranking-maker/guide/">
+          <span class="label">使い方ガイド</span>
+          <span class="ttl">格付けダービー（3D）の使い方ガイド｜目的別の手順と設定項目の説明</span>
+          <span class="desc">目的別の手順（動画の作り方・コース・展開・脚質・イベントモード）と、設定項目ごとの説明をまとめています。AI に聞きながら使うこともできます。</span>
+          <span class="more">ガイドを読む →</span>
+        </a>`} />}
         <a class="guide-link" href="/blog/how-to-make-horse-race-ranking-video/">
           <span class="label">くわしい使い方ガイド</span>
           <span class="ttl">競馬風の順位発表動画「格付けダービー」の作り方｜2D・3D両ツールの詳しい使い方</span>
@@ -236,16 +253,24 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
         <h2 class="section-title">よくある質問</h2>
         <div class="faq-list">
           <details class="faq-item">
+            <summary class="faq-q">忘年会などの抽選・景品の発表に使えますか？</summary>
+            <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、全画面で本番を進められます。名簿（最大160人）を貼り付けて組分け、景品を連続で抽選、当選者を表彰台やドラムロールで発表、結果をコピー・画像・CSVで保存、といったことができます。サンプルの名前でのリハーサルは無料で試せます。自分の名前での利用・着順のランダム・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます。 {guideOn && <Fragment set:html={`イベントモードの進め方は、<a href="/horse-race-ranking-maker/guide/#event-party">使い方ガイド</a>で手順を説明しています。`} />}</div>
+          </details>
+          <details class="faq-item">
             <summary class="faq-q">利用は無料ですか？商用利用やYouTubeでの配信に使っても問題ありませんか？</summary>
             <div class="faq-a">はい、無料でご利用いただけます。商用利用をはじめ、YouTubeやTikTokへの動画投稿、SNSへのシェアなども自由に行っていただいて問題ありません。事前のご連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・一部のBGMは有料プランで使えます（有料プランではクレジット表記は不要です）。</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">作成したレース動画を保存するにはどうすればいいですか？</summary>
-            <div class="faq-a">「動画を保存」ボタン（レースが終わったときに出る「この動画を保存」からも可）を押し、形式を選んで書き出すと、スタートから結果掲示板までの動画ファイルがダウンロードされます。iPhoneやAndroidでそのまま再生できるMP4にも対応しており、特別な録画ソフトは不要です。書き出される形式や、SNSへ投稿するときの注意点は<a href="/blog/how-to-make-horse-race-ranking-video/#step3">解説記事のSTEP3</a>で説明しています。</div>
+            <div class="faq-a">「動画を保存」ボタン（レースが終わったときに出る「この動画を保存」からも可）を押し、形式を選んで書き出すと、スタートから結果掲示板までの動画ファイルがダウンロードされます。iPhoneやAndroidでそのまま再生できるMP4にも対応しており、特別な録画ソフトは不要です。書き出される形式や、SNSへ投稿するときの注意点は<a href="/blog/how-to-make-horse-race-ranking-video/#step3">解説記事のSTEP3</a>で説明しています。 {guideOn && <Fragment set:html={`形式・画質・透かしの違いは、<a href="/horse-race-ranking-maker/guide/#save-video">使い方ガイド</a>にまとめています。`} />}</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">「競馬風（2D）」と「リアル競馬風（3D）」は何が違いますか？設定は引き継がれますか？</summary>
-            <div class="faq-a">「競馬風」は2Dのイラスト表現で、ページを開いてすぐに使える軽量なツールです。「リアル競馬風」は3DCGの馬が実際の競馬場のようなコースを走り、カメラワークも自動で切り替わります。<strong>2つは別のページ</strong>で（<a href="/horse-race-2d-ranking-maker/">2Dの競馬風</a>・<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>）、出走馬や設定はページごとに保存されます。2Dのページを初めて開いたときだけ、それまでに保存していた出走馬と設定が引き継がれます。出走馬のアイコン画像は3Dの馬には貼れないため、リアル競馬風では使われません。読み込みの速さやカメラワークまで含めた違いは、<a href="/blog/how-to-make-horse-race-ranking-video/#s5">2Dと3Dの比較早見表</a>にまとめています。</div>
+            <div class="faq-a">「競馬風」は2Dのイラスト表現で、ページを開いてすぐに使える軽量なツールです。馬の背にアイコン画像を乗せたり、テーマで見た目を変えたりでき、お子さま向けのお楽しみ会にも向いています。「リアル競馬風」は3DCGの馬が実際の競馬場のようなコースを走り、カメラワークも自動で切り替わります。コース・脚質・毛色・展開シードを選べるのは3Dだけです。<strong>2つは別のページ</strong>で（<a href="/horse-race-2d-ranking-maker/">2Dの競馬風</a>・<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>）、出走馬や設定はページごとに保存されます。2Dのページを初めて開いたときだけ、それまでに保存していた出走馬と設定が引き継がれます。出走馬のアイコン画像は3Dの馬には貼れないため、リアル競馬風では使われません。読み込みの速さやカメラワークまで含めた違いは、<a href="/blog/how-to-make-horse-race-ranking-video/#s5">2Dと3Dの比較早見表</a>にまとめています。 {guideOn && <Fragment set:html={`違いを表にした<a href="/horse-race-ranking-maker/guide/#2d-or-3d">使い方ガイド</a>もあります。`} />}</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">気に入った展開をもう一度再現できますか？</summary>
+            <div class="faq-a">できます。「展開シード」の数字を覚えておけば、同じ数字で何度でも同じ展開のレースが再現されます。着順を変えずに道中の展開だけ変えたいときは、数字を変えてください。展開の性格は「波乱」（直線で見せ場ができるよう調整）と「リアル」（各馬が脚質どおりに走る）から選べます。 {guideOn && <Fragment set:html={`コース・展開・脚質の設定は、<a href="/horse-race-ranking-maker/guide/#tune-race">使い方ガイド</a>で説明しています。`} />}</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">「リアル競馬風」は読み込みに時間がかかります。</summary>
@@ -274,6 +299,16 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
           <ul class="update-list">
             <li class="update-item">
               <span class="badge-new">New</span>
+              <span class="update-date">2026.12.12</span>
+              <span class="update-content">格付けダービーを「競馬風（2D）」と「リアル競馬風（3D）」の別ページに分けました。このページは3Dです。コース・脚質・毛色・展開シードの設定、コースマップと隊列パネルの表示など、3Dで使う設定に絞って見やすくなりました。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.12.12</span>
+              <span class="update-content">格付けダービー：「イベントモード」を追加しました。全画面で進める本番・リハーサル、名簿（最大160人）と組分け、景品の連続抽選・順位ごとの景品、結果発表の演出（当選カード・ドラムロール・表彰台）、結果の記録（コピー・画像・CSV）が使えます。着順のランダム設定とあわせて、新しい「イベントパス」（30日・1回払い）の機能です。サンプルの名前でのリハーサルは、無料で試せます。</span>
+            </li>
+            <li class="update-item">
+              <span class="badge-new">New</span>
               <span class="update-date">2026.12.06</span>
               <span class="update-content">競馬風（2D）に「テーマ」を追加しました。クリスマステーマでは馬がトナカイになり、雪の降る夜のコースを走ります。トナカイのマフラーは馬ごとの色なので、どれがどの馬かすぐ分かります。テーマは絵付きのカードから選べ、見た目だけが変わるので展開や着順はそのままです。</span>
             </li>
@@ -299,7 +334,7 @@ const { css, toolHtml, script } = horseRaceParts(locale, 'real');
             </li>
             <li class="update-item">
               <span class="update-date">2026.08.02</span>
-              <span class="update-content">格付けダービー：3DCGの馬が実際の競馬場のようなコースを走る「リアル競馬風」を追加しました。従来の「競馬風」とはツール上部のボタンで切り替えられ、出走馬やレース設定はそのまま引き継がれます。</span>
+              <span class="update-content">格付けダービー：3DCGの馬が実際の競馬場のようなコースを走る「リアル競馬風」を追加しました。従来の「競馬風」（2D）とは、ツール上部のボタンで行き来できます。</span>
             </li>
             <li class="update-item">
               <span class="update-date">2026.07.18</span>

@@ -295,6 +295,7 @@ function classify(path) {
   if (/^\/blog(\/|$)/.test(p)) type = "blog";
   else if (p === "/" || p === "/index.html") type = "home";
   else if (tool && /\/app(-bar)?(\/|$)/.test(p)) type = "app";
+  else if (tool && /\/guide(\/|$)/.test(pathname)) type = "guide";
   else if (tool && SINGLE_PAGE_TOOLS.has(tool)) type = "tool_page";
   else if (tool) type = "lp";
   return { tool, type };
@@ -336,6 +337,9 @@ const CUSTOM_DIMENSIONS = [
   ["sound", "サウンド設定"],
   // 格付けダービーの書き出し時のモード（2d=競馬風 / 3d=リアル競馬風）
   ["tool_mode", "ツールモード"],
+  // 格付けダービーの順位の決め方（manual=入力どおり / random=ランダム）。lottery_draw・lottery_redraw を含む全イベントに付く
+  ["order_mode", "順位の決め方"],
+  ["announce_template", "発表の演出"],
   // 格付けダービー競馬風(2D)の見た目のテーマ。値はページ内のテーマ表 THEMES の id（standard=競馬場 / xmas=クリスマス …）
   ["theme", "テーマ"],
   // 有料化の判定・購入案内（shared/export-plan.js）

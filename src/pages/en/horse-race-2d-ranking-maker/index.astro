@@ -19,8 +19,8 @@ const locale = 'en';
 const soundReady = true;
 const { css, toolHtml, script } = horseRaceParts(locale, 'classic');
 
-const title = 'Horse Race Ranking Video Maker | Ranking Derby 2D';
-const description = 'Turn any ranking into a horse race video with a light, fast 2D race that opens instantly. Set the finishing order, pick a theme, and export MP4 or WebM.';
+const title = 'Horse Race Reveal for Kids’ Parties & Classrooms | Ranking Derby 2D';
+const description = 'A grown-up sets the finishing order; the kids just watch the race. Reveal rankings, prizes and team picks with a cute 2D horse race at parties and in class. Use your own images as icons, pick a Christmas theme, and save MP4 or WebM — free, no install.';
 
 const ldJson = {
   '@context': 'https://schema.org',
@@ -37,11 +37,13 @@ const ldJson = {
         'https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.webp',
       ],
       inLanguage: 'en',
-      description: 'A browser tool that turns a ranking into a horse-race-style video with a light, fast 2D race that opens instantly.',
+      description: 'A browser tool for kids’ parties and classrooms: an adult sets the finishing order in advance, then the children watch a cute 2D horse race reveal the result. Opens instantly, works on tablets and phones.',
       featureList: [
         'Up to 16 horses, finishing order set by drag and drop',
-        'Light, fast 2D race that opens instantly',
-        'Themes to change the look of the race',
+        'Fixed side-on camera that keeps every horse on screen',
+        'Your own images as horse icons, shown on the results board too',
+        'Themes such as Christmas, with reindeer on a snowy night course',
+        'Event Mode for prize draws and team picks, full screen',
         'Export as MP4 or WebM',
         '16:9, 9:16 and 3:4 aspect ratios',
       ],
@@ -49,12 +51,12 @@ const ldJson = {
     },
     {
       '@type': 'HowTo',
-      name: 'How to make a horse race ranking video',
-      description: 'Make a horse race ranking video in three steps.',
+      name: 'How to set up a horse race reveal for kids',
+      description: 'Set up a horse race reveal in three steps.',
       step: [
-        { '@type': 'HowToStep', position: 1, name: 'Add your horses', text: 'Enter up to 16 names and drag them into the finishing order you want, from 1st at the top.' },
-        { '@type': 'HowToStep', position: 2, name: 'Set up the race', text: 'Pick the race length, how dramatic the race should be, a theme and the race name.' },
-        { '@type': 'HowToStep', position: 3, name: 'Run it and save the video', text: 'Press “Start race” to preview. When you like it, press “Save video” to export an MP4 or WebM file.' },
+        { '@type': 'HowToStep', position: 1, name: 'Add your horses', text: 'Enter up to 16 names and drag them into the finishing order you want, from 1st at the top. Add pictures as icons if you like.' },
+        { '@type': 'HowToStep', position: 2, name: 'Set up the race', text: 'Pick the race length (about 15 to 40 seconds), how dramatic the race should be, a theme and the race name.' },
+        { '@type': 'HowToStep', position: 3, name: 'Show it to the kids', text: 'Put it on a TV or projector and press “Start race”. To keep it as a memento, press “Save video” to export an MP4 or WebM file.' },
       ],
     },
   ],
@@ -63,11 +65,11 @@ const ldJson = {
 <BaseLayout pageId="horse-race-2d" title={title} description={description} ogImage="https://graphrace-studio.com/horse-race-ranking-maker/og/thumb-16x9.jpg">
   <Fragment slot="head">
     <!-- 動画書き出し・アンケート・保存への導線（日本語版と同じ部品） -->
-    <script is:inline src="/shared/export-plan.js?v=2026120801" defer></script>
-    <script is:inline src="/shared/video-export.js?v=2026120901" defer></script>
+    <script is:inline src="/shared/export-plan.js?v=2026121212" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026121301" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
     <!-- 表示言語（URL の /en/ から英語と判定） -->
-    <script is:inline src="/shared/i18n.js?v=2026121103" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026121300" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
     <style is:inline set:html={css}></style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ldJson)}></script>
@@ -83,10 +85,10 @@ const ldJson = {
           <span class="badge">No sign-up</span>
           <span class="badge">Commercial use OK</span>
           <span class="badge">Runs in your browser</span>
-          <span class="badge">Opens instantly</span>
+          <span class="badge">Kid-friendly 2D</span>
         </div>
-        <h1>Horse Race Ranking<br>Video Maker</h1>
-        <p class="lead">Turn any ranking into a horse race. Set the finishing order, press start, and every race plays out differently — yet always ends exactly the way you chose. Use the <strong>light, fast 2D race</strong> that opens instantly, then save it as an MP4 or WebM video. Want CG horses on a real-looking track? Try the <a href="/en/horse-race-ranking-maker/"><strong>3D race</strong></a>.</p>
+        <h1>Horse Race Reveals for<br>Kids’ Parties and Classrooms</h1>
+        <p class="lead">A grown-up does the setup: add the names and the finishing order. When it’s time, press start and let the kids cheer. Every race plays out differently, yet always ends exactly the way you chose — so prize and ranking reveals go just as planned. This <strong>light, fast 2D race</strong> opens instantly, even on a tablet or phone, and can be saved as an MP4 or WebM video. Want CG horses on a realistic track? Try the <a href="/en/horse-race-ranking-maker/"><strong>3D race</strong></a>.</p>
       </div>
     </section>
 
@@ -96,37 +98,52 @@ const ldJson = {
     <section>
       <div class="wrap">
         <h2 class="section-title">Features</h2>
-        <p class="section-sub">All you need is a browser. Name your horses, set the order, and they’re off.</p>
+        <p class="section-sub">All you need is a browser. Name the horses, set the order, and they’re off.</p>
         <div class="features">
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('horse')} />
-            <h3>You decide the winner</h3>
-            <p>Drag up to 16 horses into the finishing order. Give each one a name, a color and an icon image.</p>
+            <h3>Set up in advance, press start on the day</h3>
+            <p>Add up to 16 names and drag them into the finishing order. The race is different every time but always finishes your way, and you can rehearse as often as you like before the kids see it.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
-            <h3>Light and instant 2D</h3>
-            <p>An illustrated race that opens the moment the page loads, with themes to change the look. If you want CG horses on a realistic track, try the <a href="/en/horse-race-ranking-maker/">3D race</a>.</p>
+            <h3>A fixed side view everyone can follow</h3>
+            <p>The 2D race is shown from the side with every horse always on screen, so even young children can see who is where and cheer along.</p>
           </div>
           <div class="feature-card">
-            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
-            <h3>Control the drama</h3>
-            <p>Choose from calm to chaotic. The result never changes, so rerun it until the race looks just right.</p>
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('image')} />
+            <h3>Put your own pictures on the horses</h3>
+            <p>Use a child’s photo, a character drawing or a favorite snack as a round icon on each horse’s back. The icons appear on the results board too, and images stay in your browser.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('megaphone')} />
             <h3>Commentary and a results board</h3>
-            <p>Live-style captions build the excitement, and a results board with your race name appears at the finish — complete with winning margins like nose, neck and lengths.</p>
+            <p>Live-style captions (“…takes the lead!”) pop up during the race, and you can switch them off. A results board with your race name appears at the finish, with margins like nose, neck and lengths.</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('gift')} />
+            <h3>Themes for the season</h3>
+            <p>In the Christmas theme the horses turn into reindeer racing on a snowy night course. Each reindeer wears a scarf in its horse’s color, so the kids can still tell them apart. Pick a theme from the picture cards; only the look changes.</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('shuffle')} />
+            <h3>Short races, adjustable excitement</h3>
+            <p>Choose a race of about 15, 25 or 40 seconds to match your audience’s attention span, and set the drama from calm to chaotic. The finishing order never changes.</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('video')} />
             <h3>Save it as a video</h3>
-            <p>Export the whole race, from the gate to the results board, as an MP4 or WebM file. Frames are rendered one by one, so the video stays smooth even on slower devices.</p>
+            <p>Export the whole race, from the gate to the results board, as an MP4 or WebM file. Frames are rendered one by one, so it stays smooth even on slower devices — handy as a keepsake or to share with parents.</p>
           </div>
           <div class="feature-card">
-            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('bolt')} />
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('trophy')} />
+            <h3>Prize draws and team picks</h3>
+            <p>Event Mode runs a draw full screen: load a roster of up to 160 people, split it into teams, draw prizes in sequence and reveal winners on a podium (Event Pass for your own names). A free rehearsal with sample names lets you try it first.</p>
+          </div>
+          <div class="feature-card">
+            <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('browser')} />
             <h3>Nothing to install</h3>
-            <p>No app and no account. Open the page and start making race videos right away. Your data stays in your browser.</p>
+            <p>No app and no account. Open the page and start. It runs in phone and tablet browsers too, and your data stays in your browser.</p>
           </div>
         </div>
       </div>
@@ -134,38 +151,38 @@ const ldJson = {
 
     <section>
       <div class="wrap">
-        <h2 class="section-title">Ways to use it</h2>
-        <p class="section-sub">Reveal a ranking as a race, and people watch to the very end.</p>
+        <h2 class="section-title">Where it works well</h2>
+        <p class="section-sub">Turn a ranking reveal into a race, and children watch to the very end.</p>
         <div class="use-cases">
           <div class="use-case-card">
-            <span class="tag">YouTube · TikTok</span>
-            <h3>Ranking videos</h3>
-            <p>Present “top 10” lists and poll results as a horse race. The build-up to the finish keeps viewers watching.</p>
+            <span class="tag">Classrooms · After-school clubs</span>
+            <h3>Class parties and reward time</h3>
+            <p>Reveal a class vote — favorite lunch, favorite game — as a horse race. The teacher sets the order beforehand and just projects it on the day.</p>
           </div>
           <div class="use-case-card">
-            <span class="tag">Parties · Events</span>
-            <h3>Award and results reveals</h3>
-            <p>Announce contest winners, office awards or giveaway results with a race that has everyone cheering.</p>
+            <span class="tag">Birthday parties</span>
+            <h3>The birthday race</h3>
+            <p>Put the kids’ photos or favorite characters on the horses and run the race. The icons show on the results board, so it doubles as a keepsake.</p>
           </div>
           <div class="use-case-card">
-            <span class="tag">Streams · Classrooms</span>
-            <h3>Quiz and game reveals</h3>
-            <p>Reveal answers or team scores as a race during a live stream, a class or a game night.</p>
+            <span class="tag">Holidays</span>
+            <h3>Christmas party races</h3>
+            <p>Pick the Christmas theme and the horses become reindeer on a snowy night course — perfect for “most wanted present” rankings and holiday parties.</p>
           </div>
           <div class="use-case-card">
-            <span class="tag">Fun · Social</span>
-            <h3>Fan battles and memes</h3>
-            <p>Pit favorite characters, friends or snacks against each other and share the result on social media.</p>
+            <span class="tag">Clubs · Lessons · Kindergartens</span>
+            <h3>Awards and prize reveals</h3>
+            <p>Announce awards or record-day results as a race. Short races (about 15 seconds) keep young children watching.</p>
           </div>
           <div class="use-case-card">
-            <span class="tag">Simulation</span>
-            <h3>Fantasy horse races</h3>
-            <p>Simulate races with made-up horses or “what if” matchups, and build the race you want to see.</p>
+            <span class="tag">Family</span>
+            <h3>Family game night</h3>
+            <p>Rank family snack favorites or pick the next outing. You set the order ahead of time, so the reveal can be a surprise.</p>
           </div>
           <div class="use-case-card">
-            <span class="tag">Racing fans</span>
-            <h3>Share your love of racing</h3>
-            <p>Create races with your own horse names and post them to racing communities.</p>
+            <span class="tag">Community events</span>
+            <h3>Team picks and prize draws</h3>
+            <p>Event Mode can split a roster into teams and draw prizes in sequence with race-style flair. A free rehearsal with sample names is available.</p>
           </div>
         </div>
       </div>
@@ -173,23 +190,23 @@ const ldJson = {
 
     <section>
       <div class="wrap">
-        <h2 class="section-title">How to make a horse race ranking video</h2>
-        <p class="section-sub">Your first race video takes just a few minutes.</p>
+        <h2 class="section-title">How to set it up</h2>
+        <p class="section-sub">A few minutes of prep. On the day, just press start.</p>
         <div class="steps">
           <div class="step">
             <span class="num">1</span>
             <h3>Add your horses</h3>
-            <p>Enter up to 16 names and drag them into the finishing order you want — 1st place at the top.</p>
+            <p>Enter up to 16 names and drag them into the finishing order you want — 1st place at the top. Add pictures as icons if you like.</p>
           </div>
           <div class="step">
             <span class="num">2</span>
             <h3>Set up the race</h3>
-            <p>Pick the race length, how dramatic it should be, a theme and the race name.</p>
+            <p>Pick the race length (about 15–40 seconds), how dramatic it should be, a theme and the race name.</p>
           </div>
           <div class="step">
             <span class="num">3</span>
-            <h3>Run it and save</h3>
-            <p>Press “Start race” to preview. When you like it, press “Save video” to export an MP4 or WebM file.</p>
+            <h3>Show it to the kids</h3>
+            <p>Put it on a TV or projector and press “Start race”. To keep it as a memento, press “Save video” to export an MP4 or WebM file.</p>
           </div>
         </div>
       </div>
@@ -197,8 +214,8 @@ const ldJson = {
 
     <section class="cta-band">
       <div class="wrap">
-        <h2>Ready? Let’s race.</h2>
-        <a class="btn-primary" href="#tool">Make a race video now</a>
+        <h2>Try a practice run.</h2>
+        <a class="btn-primary" href="#tool">Try it free now</a>
       </div>
     </section>
 
@@ -207,7 +224,11 @@ const ldJson = {
         <h2 class="section-title">FAQ</h2>
         <div class="faq-list">
           <details class="faq-item">
-            <summary class="faq-q">Can I use the videos on YouTube or for commercial projects?</summary>
+            <summary class="faq-q">Can I use it for team picks or prize draws at a kids’ event?</summary>
+            <div class="faq-a">Yes. Press “Full screen” to open Event Mode and run the event full screen. Paste a roster (up to 160 people) and split it into heats, draw prizes in sequence, reveal winners on a podium or with a drum roll, and save the results as text, an image or CSV. A rehearsal with sample names is free. Using your own names, the random finishing order and exports need the <a href="/en/pricing.html">Event Pass</a> (30 days, one-time payment).</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">Can I post the videos on social media or YouTube?</summary>
             <div class="faq-a">Yes. You can post your videos on YouTube, TikTok and other social media, and use them commercially. You don’t need to ask. Videos exported with the free version include a GraphRace Studio watermark, which serves as the credit. Watermark-free export, 1080p, the fanfare, sound (crowd and hoofbeats) and most race music tracks are available with a paid plan (no credit needed).</div>
           </details>
           <details class="faq-item">
@@ -216,7 +237,15 @@ const ldJson = {
           </details>
           <details class="faq-item">
             <summary class="faq-q">What’s the difference between 2D and 3D, and are my settings shared?</summary>
-            <div class="faq-a">The 2D race is a lightweight illustrated race that opens instantly. The 3D race has CG horses on a realistic track with automatic camera work. They are <strong>two separate pages</strong> (<a href="/en/horse-race-2d-ranking-maker/">2D</a> and <a href="/en/horse-race-ranking-maker/">3D</a>), and each page saves its own horses and settings. The first time you open the 2D page, it picks up the horses and settings you had saved before. Icon images can’t be placed on 3D horses, so they’re only used in 2D. See our <a href="/en/blog/horse-race-simulator/">3D Virtual Horse Race Simulator guide</a> for a closer look at tracks, running styles, and race seeds.</div>
+            <div class="faq-a">For kids’ parties the 2D race is the better fit: it opens instantly, keeps every horse on screen from a fixed side view, and supports icon images, captions and themes. The 3D race has CG horses on a realistic track with automatic camera work. They are <strong>two separate pages</strong> (<a href="/en/horse-race-2d-ranking-maker/">2D</a> and <a href="/en/horse-race-ranking-maker/">3D</a>), and each page saves its own horses and settings. The first time you open the 2D page, it picks up the horses and settings you had saved before. Icon images can’t be placed on 3D horses, so they’re only used in 2D. See our <a href="/en/blog/horse-race-simulator/">3D Virtual Horse Race Simulator guide</a> for a closer look at tracks, running styles, and race seeds.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">Is it OK to use children’s photos and names?</summary>
+            <div class="faq-a">The race and the video are made entirely in your browser; names and images aren’t uploaded, and settings stay on your device. If you post an exported video publicly, get permission from the children’s parents or guardians first.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">How do I show it to the kids?</summary>
+            <div class="faq-a">Connect your computer or tablet to a TV or projector and press “Start race”. Run it a few times beforehand to check the length and drama. Choose the “Short” race (about 15 seconds) for little ones, or set the drama to “Dramatic” for more excitement — the finishing order never changes.</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">Does it work on phones?</summary>

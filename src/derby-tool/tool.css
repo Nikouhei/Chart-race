@@ -392,115 +392,129 @@
     }
 
     /* ================= 格付けダービー ツール本体 ================= */
-    /* 競馬中継の雰囲気を出すためツールセクションだけ専用のダーク配色を使う */
+    /* サイトの他の編集画面（バーチャートレース等）と同じ、白＋グレー＋アクセント1色の見た目に揃える。
+       色は共有トークン（--accent など）を使い、ここでは独自の色を増やさない */
     .umarace{
-      --turf:#2e7d46;
-      --turf-dark:#1f5c31;
-      --dirt:#8a6a45;
-      --night:#14241b;
-      --panel:#f6f3ec;
-      --ink:#22271f;
-      --gold:#c9a227;
-      --red:#b3402e;
-      --line:#d9d2c2;
-      font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-      background:var(--night);
-      color:var(--ink);
+      --line:var(--panel-border);
+      --line-strong:#D7DAE0;
+      --ink:var(--text-strong);
+      --red:var(--danger);
+      font-family:var(--font-sans);
+      background:var(--panel-surface);
+      border-top:1px solid var(--panel-border);
+      border-bottom:1px solid var(--panel-border);
+      color:var(--text-main);
       line-height:1.5;
       padding:0;
     }
     .umarace-head{
-      background:linear-gradient(180deg,#0f1d14,#14241b);
-      color:#f2ecd9;
-      padding:18px 24px 14px;
-      border-bottom:3px solid var(--gold);
-      display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+      max-width:1320px;margin:0 auto;padding:22px 20px 0;
+      display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;
     }
     .umarace-head h2{
-      font-size:22px;letter-spacing:.14em;font-weight:800;margin:0;
+      font-size:20px;letter-spacing:.02em;font-weight:800;margin:0;color:var(--text-strong);
     }
-    .umarace-head h2 span{color:var(--gold)}
-    .umarace-head p{font-size:12px;opacity:.75;letter-spacing:.05em;margin:0}
-    /* ツール切替。2つのエンジンは見た目も重さも別物なので、
-       見出しの中の一番目に付く場所に置いて今どちらなのかを常に示す */
+    .umarace-head h2 span{color:var(--accent)}
+    .umarace-head p{font-size:14px;color:var(--text-muted);margin:0}
+    /* ツール切替(2D / 3D は別ページへのリンク)。今どちらなのかを白い台座で示す */
     .tool-switch{
-      display:flex;gap:4px;padding:4px;
-      background:rgba(0,0,0,.35);border:1px solid #2c4033;border-radius:999px;
+      display:flex;gap:2px;padding:3px;
+      background:var(--panel-surface-2);border:1px solid var(--panel-border);border-radius:10px;
     }
     .tool-switch a{
       display:flex;align-items:center;gap:6px;
-      border:none;background:none;cursor:pointer;text-decoration:none;
-      color:#9db3a6;font:inherit;font-size:12.5px;font-weight:700;
-      letter-spacing:.06em;padding:7px 15px;border-radius:999px;
-      transition:background .18s ease,color .18s ease;
+      text-decoration:none;color:var(--text-muted);
+      font-size:14px;font-weight:600;padding:6px 14px;border-radius:8px;
+      transition:background .15s ease,color .15s ease;
     }
-    .tool-switch a:hover{color:#f2ecd9}
-    .tool-switch a[aria-current="page"]{background:var(--gold);color:#1a1408}
-    .tool-switch a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .tool-switch a:hover{color:var(--text-strong)}
+    .tool-switch a[aria-current="page"]{background:#fff;color:var(--text-strong);box-shadow:0 1px 2px rgba(16,18,22,.10)}
+    .tool-switch a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .tool-switch .tag3d{
-      font-size:9.5px;letter-spacing:.1em;padding:1px 5px;border-radius:4px;
-      background:rgba(255,255,255,.16);color:inherit;
+      font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 5px;border-radius:4px;
+      background:var(--accent-soft);color:var(--accent-strong);
     }
-    .tool-switch a[aria-current="page"] .tag3d{background:rgba(0,0,0,.22)}
-    /* 初回案内の位置の基準。案内がツール本体の上に乗るよう重ね順も上げる */
+    .tool-switch .tag2d{background:#eceef3;color:var(--text-muted)}
+    :lang(en) .tool-switch .tag2d{display:none}   /* 英語は「2D Race」で、すでに 2D と分かる */
     .tool-switch-wrap{margin-left:auto;position:relative;z-index:70}
     @media(max-width:600px){
       .tool-switch-wrap{margin-left:0;width:100%}
       .tool-switch{width:100%}
-      .tool-switch a{flex:1;justify-content:center;padding:9px 8px}
+      .tool-switch a{flex:1;justify-content:center;padding:8px}
     }
     /* モード別の出し分け。DOMは常に両方あり、表示だけ切り替える */
     .umarace[data-tool-mode="classic"] .mode-real{display:none}
     .umarace[data-tool-mode="real"] .mode-classic{display:none}
     /* テーマ選び(競馬風)。サムネイルは本番と同じ描画関数で高解像度に描く */
-    .theme-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .theme-card{display:flex;flex-direction:column;gap:5px;padding:5px;border:1.5px solid rgba(0,0,0,.12);border-radius:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
-    .theme-card:hover{border-color:rgba(0,0,0,.3)}
-    .theme-card[aria-checked="true"]{border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}
-    .theme-card:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
-    .theme-thumb{display:block;width:100%;aspect-ratio:3/2;border-radius:5px}
-    .theme-name{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.3}
-    .theme-badge{flex:none;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#c0262b;color:#fff}
+    .theme-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .theme-card{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s ease,box-shadow .15s ease}
+    .theme-card:hover{border-color:var(--text-muted)}
+    .theme-card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    .theme-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .theme-thumb{display:block;width:100%;aspect-ratio:3/2;border-radius:6px}
+    .theme-name{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 2px 2px;font-size:13px;font-weight:600;color:var(--text-strong);line-height:1.3}
+    .theme-badge{flex:none;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong)}
     /* ツールの高さを固定し、設定列だけをスクロールさせる。
        ページ全体が出走馬の頭数ぶん伸びてしまうのを防ぎ、
        プレビューを常に同じ位置・同じ大きさで見せるための構成 */
     .umarace{--tool-h:clamp(540px, calc(100vh - 150px), 760px)}
     .umarace-grid{
-      max-width:1200px;margin:0 auto;padding:20px 24px 40px;
-      display:grid;grid-template-columns:428px 1fr;gap:12px 18px;
+      max-width:1320px;margin:0 auto;padding:18px 20px 36px;
+      display:grid;grid-template-columns:456px 1fr;gap:12px 20px;
       /* 1行目=設定パネルとプレビュー(同じ高さ) / 2行目=ステータス */
       grid-template-rows:var(--tool-h) auto;
     }
     .umarace-grid .status{grid-column:1/-1}
     /* 子要素の固有幅でグリッド列が広がるのを防ぐ(スマホの横はみ出し対策) */
     .umarace-grid>div{min-width:0}
-    /* 設定列は2段階。左のアイコン列(.side-rail)で項目を選び、右(.side-body)にその項目の設定を出す。
+    /* 設定列は1枚のカード。左のアイコン列(.side-rail)で項目を選び、右(.side-body)にその項目の設定を出す。
        「再生・保存」は常に見える位置に固定し、項目の中身(.side-steps)だけがスクロールする */
-    .umarace-side{display:flex;gap:10px;min-height:0;min-width:0}
+    .umarace-side{
+      display:flex;min-height:0;min-width:0;overflow:hidden;
+      background:#fff;border:1px solid var(--panel-border);border-radius:14px;box-shadow:var(--shadow-soft);
+    }
     .side-rail{
-      flex:none;width:58px;align-self:flex-start;
-      display:flex;flex-direction:column;gap:4px;padding:5px;
-      background:rgba(0,0,0,.35);border:1px solid #2c4033;border-radius:14px;
+      flex:none;width:72px;
+      display:flex;flex-direction:column;gap:2px;padding:10px 6px;
+      background:var(--panel-surface);border-right:1px solid var(--panel-border);
     }
     .rail-btn{
       all:unset;box-sizing:border-box;cursor:pointer;
-      display:flex;flex-direction:column;align-items:center;gap:3px;
-      padding:8px 2px 6px;border-radius:10px;
-      color:#9db3a6;font-size:10.5px;font-weight:700;letter-spacing:0;line-height:1.2;text-align:center;white-space:nowrap;
-      transition:background .18s ease,color .18s ease;
+      display:flex;flex-direction:column;align-items:center;gap:4px;
+      padding:9px 2px 7px;border-radius:10px;
+      color:var(--text-muted);font-size:11.5px;font-weight:600;letter-spacing:0;line-height:1.2;text-align:center;white-space:nowrap;
+      transition:background .15s ease,color .15s ease;
     }
-    .rail-btn svg{width:20px;height:20px;flex:none}
-    .rail-btn:hover{color:#f2ecd9}
-    .rail-btn[aria-pressed="true"]{background:var(--gold);color:#1a1408}
-    .rail-btn:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-    .side-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
-    .side-pinned{flex:none}
+    .rail-btn svg{width:22px;height:22px;flex:none}
+    .rail-btn:hover{background:var(--panel-surface-2);color:var(--text-strong)}
+    .rail-btn[aria-pressed="true"]{background:rgba(110,98,240,.14);color:var(--accent-strong)}
+    .rail-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    .rail-guide{margin-top:auto}   /* 使い方ガイド・AIに聞く: 列の一番下 */
+    /* 「ガイド」パネル（使い方ガイドへの入口・AIに聞く） */
+    .umarace .guide-panel .guide-open{display:block;text-align:center;text-decoration:none;margin-top:10px}
+    .umarace .guide-panel h4{margin:16px 0 6px;font-size:13px;color:var(--text-strong)}
+    .umarace .guide-links{list-style:none;margin:0;padding:0}
+    .umarace .guide-links li{margin:0}
+    .umarace .guide-links a{display:block;padding:6px 2px;font-size:13px;line-height:1.5;color:var(--accent-strong);text-decoration:none;border-bottom:1px solid var(--panel-border-soft)}
+    .umarace .guide-links a:hover{text-decoration:underline}
+    .umarace .ask-box .btn-row{margin-top:8px}
+    .umarace .ask-btn.is-pref{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+    .umarace .ask-kind-hint{margin-top:8px}
+    .umarace .ask-msg{min-height:1.4em;color:var(--success)}
+    .umarace .ask-msg.is-err{color:var(--danger)}
+    .umarace .ask-fallback{width:100%;box-sizing:border-box;font:inherit;font-size:12px;border:1px solid var(--panel-border);border-radius:8px;padding:8px;margin-top:6px}
+    .side-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+    .side-pinned{flex:none;padding:16px;border-bottom:1px solid var(--panel-border)}
+    /* 見出しは画面には出さない(ボタンを見れば分かる)。読み上げ用に残す */
+    .umarace .panel h3{
+      position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+    }
     .side-steps{
-      flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;
-      scrollbar-width:thin;scrollbar-color:#6b6450 transparent;
+      flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 16px;
+      scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
     }
     .side-steps::-webkit-scrollbar{width:8px}
-    .side-steps::-webkit-scrollbar-thumb{background:#6b6450;border-radius:4px}
+    .side-steps::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:4px}
     .side-steps::-webkit-scrollbar-track{background:transparent}
     .side-steps>details[hidden]{display:none}
     /* プレビュー列。枠は列の高さいっぱい = 設定パネルと同じ高さ */
@@ -509,58 +523,42 @@
     @media(max-width:900px){
       /* 縦積み。高さの固定もスクロールもやめて、ページ本来の流れに戻す */
       .umarace{--tool-h:auto}
-      .umarace-grid{grid-template-columns:1fr;grid-template-rows:none;padding-bottom:40px}
-      .umarace-side{flex-direction:column;gap:8px}
-      /* スマホ: 「再生・保存」→項目の横並びボタン→選んだ項目の設定、の順に縦に積む */
+      .umarace-grid{grid-template-columns:1fr;grid-template-rows:none;padding-bottom:32px}
+      /* 1枚のカードをやめ、「再生・保存」「項目ボタン」「設定」をそれぞれカードにして縦に積む */
+      .umarace-side{flex-direction:column;gap:10px;background:none;border:none;box-shadow:none;border-radius:0;overflow:visible}
       .side-body{display:contents}
-      .side-pinned{order:0}
-      .side-rail{order:1;width:auto;flex-direction:row;overflow-x:auto;align-self:stretch;scrollbar-width:none}
+      .side-pinned{order:0;background:#fff;border:1px solid var(--panel-border);border-radius:14px;box-shadow:var(--shadow-soft)}
+      .side-rail{order:1;width:auto;flex-direction:row;overflow-x:auto;gap:4px;padding:6px;border:1px solid var(--panel-border);border-radius:14px;background:#fff;scrollbar-width:none}
       .side-rail::-webkit-scrollbar{display:none}
-      .rail-btn{flex:1 0 auto;min-width:56px}
-      .side-steps{order:2;overflow:visible;padding-right:0}
+      .rail-btn{flex:1 1 0;min-width:0;padding:8px 2px 6px}
+      .rail-guide{margin-top:0}
+      .side-steps{order:2;overflow:visible;padding:16px 12px;background:#fff;border:1px solid var(--panel-border);border-radius:14px;box-shadow:var(--shadow-soft)}
       /* スマホではプレビュー→ステータス→設定の順に見せる */
       .umarace-preview{order:-2;height:auto}
       .umarace-grid .status{order:-1}
       .umarace .stage-wrap{height:auto}
     }
     @media(max-width:600px){
-      .umarace-grid{padding:14px 10px 40px;gap:14px}
-      .umarace .panel{padding:12px}
-      .umarace-head{padding:14px 14px 10px;gap:8px}
+      .umarace-grid{padding:14px 12px 32px;gap:12px}
+      .umarace-head{padding:16px 14px 0}
       .umarace-head h2{font-size:18px}
       .umarace .entry{gap:4px}
     }
-    .umarace .panel{
-      background:var(--panel);
-      border-radius:10px;
-      padding:16px;
-      box-shadow:0 4px 18px rgba(0,0,0,.35);
-    }
-    /* パネル同士の間隔。.mode-real などで隠れたパネルは数えない */
-    /* 再生・保存パネル: ボタンの下のタイムラインを少し離す */
-    .umarace .panel>.btn+.field{margin-top:14px}
-    .umarace .panel h3{
-      font-size:13px;letter-spacing:.18em;color:#5c5540;font-weight:700;
-      border-bottom:2px solid var(--line);padding-bottom:8px;margin:0 0 12px;
-    }
+    /* 設定の項目。パネルは枠なしで、カードの中に直接並べる */
+    .umarace details.panel{background:none;border:none;box-shadow:none;padding:0;margin:0}
     .umarace details.panel summary{
-      font-size:13px;letter-spacing:.18em;color:#5c5540;font-weight:700;
-      padding:0;margin:0;cursor:default;list-style:none;
-      display:flex;align-items:center;justify-content:space-between;
+      font-size:17px;letter-spacing:0;color:var(--text-strong);font-weight:700;
+      padding:0;margin:0 0 18px;cursor:default;list-style:none;
+      display:flex;align-items:center;
     }
     .umarace details.panel summary::-webkit-details-marker{display:none}
-    /* 項目は1つずつ表示するので、畳む必要はない(矢印は出さない) */
     .umarace details.panel summary::after{content:none}
-    /* 閉じているときは余白も線もなし(文字がパネルの上下中央に来る)。開いたときだけ付ける */
-    .umarace details.panel[open] summary{
-      padding-bottom:8px;border-bottom:2px solid var(--line);margin-bottom:12px;
-    }
-    .umarace #timeline{width:100%;accent-color:var(--gold);cursor:pointer}
+    .umarace #timeline{width:100%;accent-color:var(--accent);cursor:pointer;margin:0}
     .umarace #timeline:disabled{cursor:default;opacity:.5}
-    .umarace .timeline-time{font-size:11px;color:#8a8060;text-align:right;margin-top:2px}
+    .umarace .timeline-time{font-size:12px;color:var(--text-muted);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums}
     /* 設定のスライダー: 値(%)をスライダーの右に並べて、縦に場所を取らないようにする */
     .umarace .range-row{display:flex;align-items:center;gap:10px}
-    .umarace .range-row input[type=range]{flex:1;min-width:0;margin:0}
+    .umarace .range-row input[type=range]{flex:1;min-width:0;margin:0;accent-color:var(--accent)}
     .umarace .range-row .timeline-time{flex:none;min-width:3.2em;margin-top:0}
     /* 並べ替えの判定は行の offsetTop 基準なので、基準点(offsetParent)をこの箱に固定する。
        positionを外すと offsetTop がページ全体からの距離になり、入れ替え先の計算が壊れる */
@@ -568,22 +566,23 @@
     /* 16頭ぶんが縦に伸びすぎないよう、1行1頭で高さを詰めている。
        名前欄は狭くなるが、入力中は name-editing で他の操作要素を隠して広がる */
     .umarace .entry{
-      display:flex;align-items:center;gap:5px;
-      background:#fff;border:1px solid var(--line);border-radius:7px;
-      padding:4px 6px;margin-bottom:5px;
-      transition:transform .15s ease;
+      display:flex;align-items:center;gap:6px;
+      background:#fff;border:1px solid var(--line);border-radius:8px;
+      padding:4px 6px;margin-bottom:6px;
+      transition:transform .15s ease,border-color .15s ease;
     }
+    .umarace .entry:hover{border-color:var(--line-strong)}
     .umarace .entry .rank{
-      width:24px;height:24px;border-radius:5px;flex:none;
-      background:var(--ink);color:#ffe9a8;font-weight:800;font-size:12px;
+      width:24px;height:24px;border-radius:6px;flex:none;
+      background:var(--panel-surface-2);color:var(--text-strong);font-weight:700;font-size:13px;
       display:flex;align-items:center;justify-content:center;
     }
     .umarace .entry input[type=text]{
-      flex:1;min-width:0;border:none;border-bottom:1px solid var(--line);
-      /* 16px未満にするとiOSでフォーカス時にズームするので下げない */
-      font-size:16px;padding:2px 2px;background:transparent;
+      flex:1;min-width:0;border:none;border-bottom:1px solid transparent;border-radius:0;
+      font:inherit;font-size:15px;color:var(--text-strong);padding:3px 2px;background:transparent;
     }
-    .umarace .entry input[type=text]:focus{outline:none;border-bottom-color:var(--gold)}
+    .umarace .entry input[type=text]:hover{border-bottom-color:var(--line)}
+    .umarace .entry input[type=text]:focus{outline:none;border-bottom-color:var(--accent)}
     /* 名前入力中は他の操作要素を隠して入力欄を行幅いっぱいに広げる */
     .umarace .entry.name-editing .avatar,
     .umarace .entry.name-editing input[type=color],
@@ -594,20 +593,428 @@
     }
     .umarace .entry .avatar{
       width:28px;height:28px;border-radius:50%;flex:none;cursor:pointer;
-      background:#e8e2d2 center/cover no-repeat;
+      background:var(--panel-surface-2) center/cover no-repeat;
       border:1px solid var(--line);
       display:flex;align-items:center;justify-content:center;
-      font-size:12px;color:#a09878;
+      font-size:12px;color:var(--text-muted);
       overflow:hidden;
     }
     .umarace .entry .grip{
-      cursor:grab;color:#b8b09a;font-size:15px;flex:none;user-select:none;
+      cursor:grab;color:var(--line-strong);font-size:15px;flex:none;user-select:none;
       padding:9px 3px;margin:-7px -2px -7px -4px;
       touch-action:none;
     }
+    .umarace .entry:hover .grip{color:var(--text-muted)}
+    /* ランダムの間は順位を動かせない */
+    .umarace .entry .grip.locked,.umarace .entry:hover .grip.locked{cursor:not-allowed;opacity:.35}
+    .umarace .draw-row{display:flex;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
+    .umarace .draw-row[hidden]{display:none}
+    .umarace .draw-no-wrap{flex:1 1 140px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .umarace .draw-no{font-size:13px;font-weight:700;color:var(--accent-strong)}
+    .umarace .sub-head{margin:18px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:800}
+    .umarace .sub-head-first{margin-top:4px;padding-top:0;border-top:0}
+    .umarace .setup-pane h4+.hint{margin-bottom:12px}
+    .umarace .scope-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:1px}
+    .umarace .scope-tag.in-video{background:#e7f6ec;color:#1f7a3d}
+    .umarace .scope-tag.screen-only{background:#eef0ff;color:#4a43c4}
+    .umarace .draw-row .btn-add{width:auto;margin:0;padding:8px 12px;flex:none}
+    .umarace .draw-row .btn-add[hidden],.umarace .draw-limit[hidden],.umarace .draw-limit[hidden]{display:none}
+    .umarace .draw-limit a{color:var(--accent-strong);font-weight:700;margin-left:4px}
+    /* 無料・標準プランのランダム中の大きなロゴ。クリックは下の再生に通す */
+    .umarace .random-mark{
+      position:absolute;inset:0;z-index:4;pointer-events:none;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+      opacity:.42;color:#fff;font-weight:800;font-size:clamp(14px,3.4vw,28px);
+      text-shadow:0 2px 10px rgba(0,0,0,.65);
+    }
+    .umarace .random-mark[hidden]{display:none}
+    .umarace .random-mark img{width:clamp(72px,22%,190px);height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
+
+    /* ===== イベントモード ===== */
+    .umarace .event-demo-note{background:var(--accent-soft);border-radius:8px;padding:8px 10px}
+    .umarace .event-roster{word-break:break-all}
+    .umarace .event-roster b{color:var(--accent-strong)}
+    .umarace #eventStartBtn[hidden],.umarace #eventDemoBtn[hidden]{display:none}
+    /* 本番の操作画面。ふだんは出さず、本番の間だけステージ(.stage-wrap)の上に重ねる */
+    .umarace .stage-wrap{position:relative}
+    .umarace .live-ui{position:absolute;inset:0;z-index:6;display:none;pointer-events:none;color:#fff}
+    .umarace .stage-wrap.is-live{
+      position:fixed;inset:0;z-index:5000;width:auto;height:auto;background:#000;
+    }
+    .umarace .stage-wrap.is-live .live-ui{display:block}
+    /* 画面いっぱいに収める(余りは黒)。書き出しの比率の設定とは別 */
+    .umarace .stage-wrap.is-live .stage{
+      width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;
+      border-radius:0;box-shadow:none;display:flex;align-items:center;justify-content:center;
+    }
+    .umarace .stage-wrap.is-live canvas{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+    .umarace .stage-wrap.is-live #stage3d .r3d-stage canvas{object-fit:fill}
+    .umarace .stage-wrap.is-live .play-overlay,.umarace .stage-wrap.is-live .random-mark{display:none!important}
+    .umarace .stage-wrap.is-live.cursor-hide{cursor:none}
+    html.live-lock,html.live-lock body{overflow:hidden}
+    .umarace .live-ui button{pointer-events:auto;font:inherit;cursor:pointer}
+    .umarace .live-ui [hidden]{display:none!important}
+    .umarace .live-badge{
+      position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));
+      background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);border-radius:999px;
+      padding:6px 14px;font-size:14px;font-weight:700;pointer-events:none;
+    }
+    /* リハーサル: 本番と見間違えないよう、左上の札と画面のふち(オレンジ)で区別する */
+    .umarace .live-badge .reh-tag{display:inline-block;margin-right:8px;padding:2px 12px;border-radius:999px;background:#f59e0b;color:#1a1200;font-size:17px;font-weight:900;letter-spacing:.04em}
+    .umarace .live-badge.is-reh{padding:6px 14px 6px 6px;border-color:#f59e0b}
+    .umarace .stage-wrap.is-live.is-rehearsal .live-ui::before{content:"";position:absolute;inset:0;border:6px solid #f59e0b;pointer-events:none;z-index:30}
+    .umarace .live-guide .live-guide-h{font-weight:800;color:#fbbf24;opacity:1;margin-bottom:2px}
+    .umarace .live-guide{border-color:#f59e0b}
+    .umarace .live-guide .live-guide-sub{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.2);font-size:12px;opacity:.85}
+    .umarace .live-start{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      min-width:min(80%,320px);min-height:64px;padding:16px 36px;
+      font-size:clamp(20px,4vw,34px);font-weight:800;color:#fff;
+      background:var(--accent,#6c5ce7);border:3px solid rgba(255,255,255,.85);border-radius:999px;
+      box-shadow:0 8px 30px rgba(0,0,0,.5);
+    }
+    .umarace .live-start:disabled{opacity:.55;cursor:wait}
+    .umarace .live-rotate{display:none;position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;font-size:13px;color:rgba(255,255,255,.8);pointer-events:none}
+    @media(orientation:portrait) and (max-width:700px){
+      .umarace .live-rotate{display:block}
+    }
+    .umarace .live-bar{
+      position:absolute;left:0;right:0;bottom:0;
+      display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+      padding:28px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+      background:linear-gradient(transparent,rgba(0,0,0,.72));
+      transition:opacity .25s;pointer-events:auto;
+    }
+    .umarace .live-bar.is-hidden{opacity:0;pointer-events:none}
+    .umarace .live-bar.is-hidden .live-btn{pointer-events:none}
+    .umarace .live-info{font-size:15px;font-weight:700;margin-right:6px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+    .umarace .live-btn{
+      min-height:48px;padding:10px 20px;font-size:16px;font-weight:700;color:#fff;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);border-radius:10px;
+    }
+    .umarace .live-btn:hover{background:rgba(255,255,255,.28)}
+    .umarace .live-btn.live-primary{background:var(--accent,#6c5ce7);border-color:transparent}
+    /* 結果の発表(重ね表示): 当選カード・ドラムロール・景品つきカード */
+    .umarace .announce{
+      position:absolute;inset:0;pointer-events:auto;overflow:hidden;container-type:size;   /* 大きさの単位(cqw/cqh)は、この発表の画面を基準にする(全画面でも、ふだんの小さな画面でも同じ見え方) */
+      --gold:#d8c48f;--gold-d:#a38d55;--ink:#f3eee2;
+      --serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','YuMincho','Times New Roman',serif;
+      font-family:var(--serif);color:var(--ink);
+      background:radial-gradient(ellipse at 50% 42%,rgba(16,18,28,.80),rgba(3,4,8,.93));   /* 最後のフレームが透けて見える暗さ(掲示板のときと同じく、レースの画面が背景になる) */
+      animation:annFade .9s ease both;
+    }
+    /* 1位の発表で、中央にほんのり光が差す(紙吹雪のかわりの、控えめな演出) */
+    .umarace .announce::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.8s ease;
+      background:radial-gradient(ellipse 60% 55% at 50% 46%,rgba(255,236,190,.17),rgba(255,236,190,0) 70%)}
+    .umarace .announce.lit::before{opacity:1}
+    .umarace .announce[hidden]{display:none}
+    /* ふだんの画面(全画面でないとき)の発表: 操作画面は出さず、発表だけをステージに重ねる */
+    .umarace .stage-wrap.ann-normal .live-ui{display:block}
+    .umarace .stage-wrap.ann-normal .live-ui>:not(.announce){display:none!important}
+    .umarace .stage-wrap.ann-normal .ann-body{padding:3cqh 4cqw 12px}
+    .umarace .ann-close{position:absolute;top:10px;right:10px;z-index:5;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+    .umarace .ann-close:hover{background:rgba(0,0,0,.65)}
+    @keyframes annFade{from{opacity:0}to{opacity:1}}
+    .umarace .ann-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .umarace .ann-body{
+      position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:clamp(10px,2.4cqh,28px);padding:4cqh 4cqw 96px;text-align:center;
+    }
+    .umarace .ann-title{position:relative;font-size:clamp(24px,4.6cqw,58px);font-weight:500;letter-spacing:.32em;text-indent:.32em;color:var(--gold);padding-bottom:.55em}
+    .umarace .ann-title::after{content:"";position:absolute;left:50%;bottom:0;width:3.2em;height:1px;margin-left:-1.6em;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+    .umarace .ann-sub{font-size:clamp(13px,2.2cqw,24px);font-weight:500;letter-spacing:.4em;text-indent:.4em;color:rgba(243,238,226,.7)}
+    .umarace .ann-prize{font-size:clamp(26px,5.4cqw,64px);font-weight:600;letter-spacing:.06em;color:var(--ink);word-break:break-all;max-width:94%;line-height:1.3}
+    .umarace .ann-foot,.umarace .ann-cap{font-size:clamp(14px,2.4cqw,28px);font-weight:500;letter-spacing:.34em;text-indent:.34em;color:rgba(243,238,226,.78);min-height:1.4em}
+    .umarace .ann-cards{display:flex;flex-wrap:wrap;gap:clamp(10px,2cqw,24px);justify-content:center;max-width:100%}
+    .umarace .ann-card{
+      position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1cqw,12px);
+      min-width:clamp(120px,20cqw,240px);padding:clamp(14px,2.2cqw,28px) clamp(14px,2cqw,26px);border-radius:3px;
+      background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--ink);
+      border:1px solid rgba(216,196,143,.34);border-bottom:2px solid var(--c,var(--gold));
+      box-shadow:0 18px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(18px);
+    }
+    .umarace .ann-card.show{animation:annIn 1s cubic-bezier(.22,.61,.36,1) forwards}
+    @keyframes annIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes annLand{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+    .umarace .ann-card.big{min-width:clamp(220px,44cqw,500px);padding:clamp(22px,3.4cqw,46px);border-color:rgba(216,196,143,.6)}
+    .umarace .ann-rank{font-size:clamp(11px,1.7cqw,19px);font-weight:500;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+    .umarace .ann-av{width:clamp(48px,8cqw,100px);height:clamp(48px,8cqw,100px);border-radius:50%;background:var(--c,#6c5ce7) center/cover no-repeat;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.45)}
+    .umarace .ann-card.big .ann-av{width:clamp(80px,16cqw,190px);height:clamp(80px,16cqw,190px)}
+    .umarace .ann-name{font-size:clamp(18px,3.2cqw,40px);font-weight:600;letter-spacing:.06em;word-break:break-all;line-height:1.25}
+    .umarace .ann-card.big .ann-name{font-size:clamp(30px,7cqw,84px)}
+    .umarace .ann-stack{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:94%}
+    .umarace .ann-chip{padding:5px 16px;border-radius:2px;background:rgba(255,255,255,.06);border:1px solid rgba(216,196,143,.32);border-left:3px solid var(--c,var(--gold));font-size:clamp(13px,2.2cqw,24px);font-weight:500;letter-spacing:.05em;color:var(--ink);word-break:break-all}
+    .umarace .ann-rest{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 16px;width:min(92%,860px);max-height:12cqh;overflow:auto;padding:clamp(5px,.9cqw,10px) clamp(10px,1.6cqw,20px);border-radius:2px;background:rgba(255,255,255,.05);border:1px solid rgba(216,196,143,.3);color:var(--ink);font-size:clamp(11px,1.6cqw,17px);font-weight:500;letter-spacing:.04em;text-align:left;box-sizing:border-box;opacity:0;transition:opacity 1s ease;flex:0 0 auto}
+    .umarace .ann-rest.show{opacity:1}
+    .umarace .ann-body.has-rest{gap:clamp(6px,1.4cqh,16px);padding-bottom:112px}
+    /* スマホの縦持ち: 下の操作ボタンが3段になるので、発表をその上に収める */
+    @media(max-width:640px){.umarace .ann-body,.umarace .ann-body.has-rest{padding-bottom:248px}}
+    .umarace .ann-body.has-rest .ann-pblock{height:calc(clamp(70px,17cqh,200px) * var(--k,1))}
+    .umarace .ann-body.has-rest .ann-foot,.umarace .ann-body.has-rest .ann-cap{font-size:clamp(15px,2.6cqw,30px)}
+    .umarace .ann-body.has-rest .ann-title{font-size:clamp(20px,3.6cqw,44px)}
+    .umarace .ann-body.has-rest .ann-prize{font-size:clamp(22px,4cqw,48px)}
+    .umarace .ann-body.has-rest .ann-cards{gap:clamp(8px,1.4cqw,16px)}
+    .umarace .ann-body.has-rest .ann-cards .ann-card{padding:clamp(6px,1cqw,14px) clamp(10px,1.6cqw,22px);gap:4px}
+    .umarace .ann-body.has-rest .ann-cards .ann-av{width:clamp(34px,6cqw,76px);height:clamp(34px,6cqw,76px)}
+    .umarace .ann-body.has-rest .ann-cards .ann-name{font-size:clamp(16px,2.8cqw,34px)}
+    .umarace .ann-body.has-rest .ann-card.big{min-width:clamp(200px,40cqw,460px);padding:clamp(8px,1.6cqw,22px);gap:4px}
+    .umarace .ann-body.has-rest .ann-card.big .ann-av{width:clamp(50px,10cqw,120px);height:clamp(50px,10cqw,120px)}
+    .umarace .ann-body.has-rest .ann-card.big .ann-name{font-size:clamp(24px,5cqw,60px)}
+    .umarace .ann-body.has-rest .ann-card.big .ann-pz{font-size:clamp(14px,2.6cqw,32px)}
+    .umarace .ann-body.has-rest .ann-chip{padding:3px 12px;font-size:clamp(12px,1.9cqw,22px)}
+    .umarace .ann-body.has-rest .ann-stack{gap:5px}
+    .umarace .ann-body.has-rest .ann-main{min-height:clamp(100px,24cqh,300px)}
+    .umarace .ann-rest-h{flex:0 0 100%;font-size:clamp(10px,1.5cqw,16px);font-weight:500;letter-spacing:.3em;text-indent:.3em;color:var(--gold);text-align:center}
+    .umarace .ann-rest-row{display:inline-flex;gap:6px;align-items:baseline;max-width:100%}
+    .umarace .ann-rest-r{flex:0 0 auto;color:rgba(243,238,226,.68)}
+    .umarace .ann-rest-n{min-width:0;word-break:break-all}
+    .umarace .ann-rest-g{flex:0 0 auto;color:var(--gold)}
+    .umarace .ann-main{min-height:clamp(120px,30cqh,360px);display:flex;align-items:center;justify-content:center}
+    .umarace .ann-dots{font-size:clamp(10px,1.8cqw,20px);color:var(--gold);letter-spacing:1em;text-indent:1em;animation:annBlink 1.1s ease-in-out infinite alternate}
+    @keyframes annBlink{from{opacity:.2}to{opacity:.95}}
+    .umarace .ann-pz{font-size:clamp(11px,1.8cqw,22px);font-weight:500;letter-spacing:.06em;color:var(--gold);word-break:break-all;line-height:1.3}
+    .umarace .ann-card.big .ann-pz{font-size:clamp(18px,3.6cqw,44px)}
+    /* 表彰台 */
+    .umarace .ann-title-s{font-size:clamp(20px,3.6cqw,44px)}
+    .umarace .ann-podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,1.2cqw,16px);width:min(100%,1000px)}
+    .umarace .ann-pcol{position:relative;flex:1 1 0;max-width:230px;min-width:0;display:flex;flex-direction:column;align-items:center}
+    .umarace .ann-pcol .ann-card{min-width:0;width:100%;padding:clamp(8px,1.2cqw,16px) clamp(6px,.8cqw,12px);gap:4px;transform:translateY(-14px)}
+    .umarace .ann-pcol .ann-av{width:clamp(34px,5.4cqw,76px);height:clamp(34px,5.4cqw,76px)}
+    .umarace .ann-pcol .ann-name{font-size:clamp(12px,2.1cqw,28px)}
+    .umarace .ann-pcol.r1 .ann-name{font-size:clamp(15px,2.8cqw,36px)}
+    .umarace .ann-pcol.r1 .ann-card{border-color:rgba(216,196,143,.7)}
+    .umarace .ann-crown{width:clamp(22px,3.6cqw,48px);line-height:0}
+    .umarace .ann-card.big .ann-crown{width:clamp(30px,5.4cqw,72px)}
+    .umarace .ann-crown svg{display:block;width:100%;height:auto;fill:rgba(216,196,143,.16);stroke:var(--gold);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+    .umarace .ann-pcol.r1 .ann-av{width:clamp(42px,7cqw,98px);height:clamp(42px,7cqw,98px)}
+    .umarace .ann-pcol.show .ann-card{animation:annLand 1s .35s cubic-bezier(.22,.61,.36,1) forwards}
+    .umarace .ann-pblock{
+      width:100%;height:calc(clamp(110px,26cqh,260px) * var(--k,1));margin-top:6px;border-radius:2px 2px 0 0;
+      display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(6px,1.4cqh,16px);
+      font-size:clamp(22px,4.6cqw,58px);font-weight:500;color:rgba(255,255,255,.88);
+      background:linear-gradient(#5c6270,#2d313b);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+      transform:scaleY(0);transform-origin:bottom;
+    }
+    .umarace .ann-pcol.show .ann-pblock{animation:annRise 1.1s cubic-bezier(.22,.61,.36,1) forwards}
+    @keyframes annRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .umarace .ann-pcol.r1 .ann-pblock{background:linear-gradient(#d4c08a,#8f7b48);color:#2a2414}
+    .umarace .ann-pcol.r2 .ann-pblock{background:linear-gradient(#aeb3bd,#6a707c);color:#1f222a}
+    .umarace .ann-pcol.r3 .ann-pblock{background:linear-gradient(#a98466,#6d4f38);color:#241810}
+    @media(prefers-reduced-motion:reduce){
+      .umarace .ann-card.show{animation:none;opacity:1;transform:none}
+      .umarace .ann-pcol.show .ann-card,.umarace .ann-pcol.show .ann-pblock{animation:none;opacity:1;transform:none}
+      .umarace .ann-dots{animation:none}
+    }
+    /* 名簿と組分け */
+    .umarace .roster-box{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-surface)}
+    .umarace .roster-box[hidden]{display:none}
+    .umarace .roster-box h4{margin:0 0 6px;font-size:13px}
+    .umarace .roster-box textarea#prizeText{min-height:64px}
+    .umarace .roster-box textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+    .umarace .heat-dlg{position:fixed;inset:0;z-index:5500;background:rgba(10,12,20,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+    .umarace .heat-dlg[hidden]{display:none}
+    .umarace .heat-box{background:#fff;border-radius:14px;width:min(1100px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    .umarace .heat-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+    .umarace .heat-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+    .umarace .heat-head h3{margin:0;font-size:18px}
+    .umarace .heat-head #heatClose{width:auto;margin-left:auto}
+    .umarace .heat-top label{font-size:13px;display:flex;align-items:center;gap:4px}
+    .umarace .heat-top .btn{padding:9px 14px;font-size:13.5px;min-height:44px}
+    .umarace .heat-msg.ok{color:#15803d;font-weight:700}
+    .umarace .heat-msg.warn{color:#b45309;font-weight:700}
+    .umarace .heat-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+    .umarace .heat-col{border:2px solid var(--line);border-radius:12px;padding:8px;background:#f7f7fb;display:flex;flex-direction:column;gap:6px;min-height:120px}
+    .umarace .heat-col.tray{border-style:dashed;background:#fff}
+    .umarace .heat-col.drop{border-color:var(--accent);background:var(--accent-soft)}
+    .umarace .heat-h{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+    .umarace .heat-h .over{color:#dc2626;font-weight:900}
+    .umarace .heat-here{min-height:44px;padding:8px;font-size:13.5px;background:var(--accent);color:#fff}
+    .umarace .heat-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:34vh;overflow:auto}
+    .umarace .heat-chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-strong,#c9c9d6);background:#fff;font:inherit;font-size:14px;cursor:grab}
+    .umarace .heat-chip.sel{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    .umarace .ann-stage{position:absolute;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;font-size:clamp(14px,2.4vw,26px);font-weight:800;color:#fff;opacity:.9;pointer-events:none;z-index:2}
+    /* リハーサル: 準備チェックと、本番画面の操作案内 */
+    .umarace .roster-box.is-locked{opacity:.6;cursor:pointer}
+    .umarace .roster-box.is-locked textarea,.umarace .roster-box.is-locked button,.umarace .roster-box.is-locked input,.umarace .roster-box.is-locked select,.umarace .roster-box.is-locked .prize-opt{pointer-events:none}
+    .umarace .lock-chip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#b45309;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+    .umarace .lock-chip[hidden]{display:none}
+    .umarace .btn-row.event-go .btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:11px 8px;font-size:14px}
+    .umarace #eventStartBtn.is-locked{opacity:.85}
+    /* イベントの準備(ポップアップ) */
+    .umarace .event-summary{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-surface);cursor:pointer}
+    .umarace .event-summary:hover,.umarace .event-summary:focus-visible{border-color:var(--accent-strong);outline:none}
+    .umarace .es-row{display:flex;gap:10px;font-size:13px;padding:2px 0}
+    .umarace .es-k{flex:0 0 3.6em;color:var(--muted,#667085)}
+    .umarace .es-v{flex:1;min-width:0;word-break:break-all}
+    .umarace .es-status{margin-top:6px;font-size:12.5px;font-weight:700}
+    .umarace .es-status.ok{color:#15803d}.umarace .es-status.warn{color:#b45309}.umarace .es-status.lock{color:#b45309;font-weight:600}
+    .umarace .es-open{margin-top:6px;font-size:12.5px;color:var(--accent-strong);font-weight:700}
+    .umarace .setup-dlg{position:fixed;inset:0;z-index:5400;background:rgba(10,12,20,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+    .umarace .setup-dlg[hidden]{display:none}
+    .umarace .setup-box{background:#fff;border-radius:14px;width:min(900px,100%);height:min(780px,calc(100vh - 24px));height:min(780px,calc(100dvh - 24px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}   /* 大きさは固定(タブを切り替えても変わらない)。中身は .setup-body の中でスクロール */
+    .umarace .setup-intro{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:13px;line-height:1.6}
+    .umarace .setup-intro ul{margin:4px 0 0;padding-left:1.2em}
+    .umarace .setup-intro li{margin:2px 0}
+    .umarace .setup-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px 8px}
+    .umarace .setup-head h3{margin:0;font-size:18px}
+    .umarace .setup-saved{font-size:12px;color:#15803d;font-weight:600}
+    .umarace .setup-close{margin-left:auto}
+    .umarace .setup-tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+    .umarace .setup-tab{flex:1 0 auto;padding:10px 12px;font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted,#667085);cursor:pointer;min-height:44px;white-space:nowrap}
+    .umarace .setup-tab[aria-selected="true"]{color:var(--accent-strong);border-bottom-color:var(--accent-strong)}
+    .umarace .setup-body{flex:1;overflow:auto;padding:12px 16px}
+    .umarace .setup-pane{padding:0;margin:0;border:0;background:none;min-height:0}
+    .umarace .setup-pane[hidden]{display:none}
+    .umarace .setup-pane .field[hidden]{display:none}
+    .umarace #raceSumBox{margin-bottom:12px}
+    .umarace .rs-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .umarace .rs-row:last-child{border-bottom:0}
+    .umarace .rs-k{flex:0 0 9em;color:var(--muted,#667085)}
+    .umarace .rs-v{flex:1;min-width:0;font-weight:600;word-break:break-all}
+    .umarace #entFromRoster{margin:8px 0}
+    .umarace #entFromRoster[hidden]{display:none}
+    /* ボタン式の選択(順位の決め方・毛色)。もとの select は隠して、値はそちらに持たせる */
+    .umarace .seg-src{display:none !important}
+    .umarace .seg{display:inline-flex;flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+    .umarace .seg-btn{flex:1;padding:5px 10px;font:inherit;font-size:14px;line-height:1.2;border:0;border-left:1px solid var(--line);background:none;color:inherit;cursor:pointer;min-height:34px}
+    .umarace .seg-btn:first-child{border-left:0}
+    .umarace .seg-btn.on{background:var(--accent-strong,#6c5ce7);color:#fff;font-weight:700}
+    .umarace .seg-btn:disabled{opacity:.5;cursor:not-allowed}
+    .umarace .prize-stages{margin:6px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .umarace .prize-stages[hidden]{display:none}
+    .umarace .prize-stages-h{font-size:13px;font-weight:700;margin-bottom:6px}
+    .umarace .prize-stage-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    .umarace .prize-stage-tab{padding:5px 12px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;min-height:34px}
+    .umarace .prize-stage-tab[aria-selected="true"]{background:var(--accent-strong,#6c5ce7);border-color:var(--accent-strong,#6c5ce7);color:#fff;font-weight:700}
+    .umarace .prize-stage-tab small{opacity:.8;margin-left:4px}
+    .umarace .btn.btn-attn{box-shadow:0 0 0 2px #f59e0b;background:#fffbeb}
+    .umarace #entFromRoster .reh-btns{margin-top:8px}
+    .umarace .setup-pane .btn-start,.umarace .setup-pane .btn{width:auto}
+    .umarace .setup-pane .reh-btns{margin-top:6px}
+    .umarace .setup-pane h4{margin:0 0 6px;font-size:14px}
+    .umarace .setup-pane .roster-box{margin:0}
+    .umarace .setup-pane .roster-box h4{font-size:15px}
+    .umarace .setup-pane textarea#rosterText{min-height:130px;font-size:15px}
+    .umarace .setup-next{display:flex;justify-content:flex-end;margin-top:12px}
+    .umarace .roster-live{margin:6px 0;font-size:13px;font-weight:600;min-height:1.2em}
+    .umarace .roster-live.warn{color:#b45309}
+    .umarace .prize-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+    .umarace .prize-opt{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+    .umarace .prize-opt:has(input:checked){border-color:var(--accent-strong);background:var(--panel-surface);box-shadow:0 0 0 1px var(--accent-strong) inset}
+    .umarace .prize-opt input{margin-top:3px;flex:none}
+    .umarace .prize-opt b{display:block;font-size:14px}
+    .umarace .prize-opt small{display:block;font-size:12px;color:var(--muted,#667085);margin-top:2px}
+    .umarace .prize-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+    .umarace .prize-row{display:flex;align-items:center;gap:6px}
+    .umarace .prize-no{flex:0 0 2.6em;font-weight:700;font-size:13px;text-align:center}
+    .umarace .prize-row input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;min-height:44px;box-sizing:border-box}
+    .umarace .prize-opt:has(input:disabled){opacity:.6;cursor:not-allowed}
+    .umarace .btn-fix{margin:2px 0 6px;border-color:#f59e0b;background:#fffbeb}
+    .umarace .part-prize{display:flex;flex-direction:column;gap:5px;margin:14px 0 4px;padding-top:12px;border-top:1px dashed var(--line)}
+    .umarace .part-prize label{font-size:13.5px;font-weight:700}
+    .umarace .part-prize input{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%}
+    .umarace .part-prize small{font-size:12px;color:var(--text-muted)}
+    .umarace .prize-row select{font:inherit;font-size:14px;padding:9px 6px;border:1px solid var(--line);border-radius:8px;min-height:44px}
+    .umarace .prize-del{padding:0 12px;min-height:44px}
+    .umarace .setup-foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);background:#f8f9fb}
+    .umarace .setup-foot-l,.umarace .setup-foot-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .umarace .setup-foot .btn{width:auto}
+    .umarace .setup-foot .btn-secondary,.umarace .setup-foot .btn-start{margin-top:0}   /* 「リハーサル開始」だけ下にずれないように */
+    .umarace .setup-foot-r{flex-wrap:nowrap}
+    .umarace .setup-foot .btn-start,.umarace .setup-foot .btn-secondary{font-size:14px;padding:0 14px;min-height:40px}
+    .umarace .setup-msg{font-size:12px;color:#15803d}
+    /* 出走馬のiの説明: 順位の決め方で出し分ける */
+    .umarace .tip-random{display:none}
+    .umarace details.order-random .tip-manual{display:none}
+    .umarace details.order-random span.tip-random{display:inline}
+    .umarace details.order-random p.tip-random{display:block}
+    .umarace .field[hidden]{display:none}
+    .umarace .heat-saved{font-size:12px;font-weight:700;color:#15803d}
+    .umarace .setup-msg.is-warn{font-size:13px;font-weight:700;color:#b45309}
+    .umarace #setupLiveBtn.is-locked{opacity:.85}
+    /* 背の低い画面(横向きのスマホ・小さなウィンドウ)では、見出し・タブ・下のボタンを詰めて、中身の場所を確保する */
+    @media (max-height:640px){
+      .umarace .setup-head{padding:8px 12px 4px}
+      .umarace .setup-tab{min-height:36px;padding:6px 10px}
+      .umarace .setup-foot{padding:6px 12px}
+      .umarace .setup-foot .btn{min-height:36px;padding:6px 10px}
+      .umarace .setup-body{padding:8px 12px}
+    }
+    @media (max-width:560px){
+      .umarace .setup-dlg .btn:not(.btn-sm){min-height:42px}
+      .umarace .setup-box{height:100%;border-radius:12px}
+      .umarace .setup-foot-r{flex-wrap:wrap}
+      .umarace .prize-seg{grid-template-columns:1fr}
+      .umarace .setup-foot-r{width:100%}
+      .umarace .setup-foot-r .btn{flex:1}
+    }
+    .ico-redo{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px;flex:none}
+    /* 結果記録(ポップアップ) */
+    .umarace .log-opt{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;cursor:pointer}
+    .umarace .log-opt[hidden]{display:none}
+    .umarace .log-sess{margin:16px 0 6px;font-size:13px;font-weight:800;color:var(--text-muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .umarace .log-del{flex:none;border:0;background:none;padding:2px 4px;font:inherit;font-size:12px;font-weight:600;color:var(--text-muted);text-decoration:underline;cursor:pointer}
+    .umarace .log-del:hover{color:#c0392b}
+    .umarace .log-sess .log-del{margin-left:auto}
+    .umarace .log-top .log-meta{margin-left:auto}
+    .umarace .log-top .log-meta + .log-del{margin-left:0}
+    .umarace .log-sess:first-child{margin-top:0}
+    .umarace .log-sess.is-reh{color:#b45309}
+    .umarace .log-banner{margin:0 0 10px;padding:8px 10px;border-radius:8px;background:#f3f4f6;font-size:13px;line-height:1.6;color:var(--text-muted)}
+    .umarace .log-banner.is-reh{background:#fff7ed;border:1px solid #f59e0b;color:#9a3412;font-weight:700}
+    .umarace .log-tab-reh[aria-selected="true"]{color:#b45309;border-bottom-color:#f59e0b}
+    .umarace .log-card.is-reh{border-color:#f59e0b;border-left-width:5px}
+    .umarace .log-badge.reh{background:#fef3c7;color:#b45309}
+    .umarace .log-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+    .umarace .log-card.is-disc{opacity:.65;background:#f8f9fb}
+    .umarace .log-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+    .umarace .log-title{font-size:15px;font-weight:800}
+    .umarace .log-meta{margin-left:auto;font-size:12px;color:var(--text-muted)}
+    .umarace .log-badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#e5e7eb;color:#555}
+    .umarace .log-prize{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700}
+    .umarace .log-win{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+    .umarace .log-win li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px;font-weight:700}
+    .umarace .log-rk{flex:none;min-width:2.8em;text-align:center;padding:1px 6px;border-radius:6px;background:#eef2ff;color:var(--accent-strong);font-size:12px;font-weight:800}
+    .umarace .log-rk.is-win{background:#fde68a;color:#92400e}
+    .umarace .log-gift{font-size:12px;font-weight:600;color:#92400e}
+    .umarace .log-all{margin-top:8px;font-size:13px}
+    .umarace .log-all summary{cursor:pointer;color:var(--accent-strong);font-weight:600}
+    .umarace .log-all ol{margin:6px 0 0;padding-left:0;list-style:none;columns:2;column-gap:16px}
+    .umarace .log-all li{break-inside:avoid;padding:1px 0}
+    .umarace .log-all li b{display:inline-block;min-width:2.4em;color:var(--text-muted);font-weight:700}
+    .umarace .log-empty{padding:28px 12px;text-align:center;color:var(--text-muted);font-size:14px;line-height:1.7}
+    @media (max-width:560px){.umarace .log-all ol{columns:1}}
+    .umarace .ann-sound .sound-row{margin-top:8px}
+    .umarace .rehearsal-box{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-surface)}
+    .umarace .rehearsal-box[hidden]{display:none}
+    .umarace .rehearsal-box h4{margin:0 0 6px;font-size:13px}
+    .umarace .reh-check{list-style:none;margin:0 0 8px;padding:0;font-size:12px;line-height:1.6}
+    .umarace .reh-check li{padding:2px 0}
+    .umarace .reh-check li.reh-warn{color:#b45309;font-weight:700}
+    .umarace .reh-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .umarace .live-guide{
+      position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
+      margin:0;padding:10px 14px;list-style:none;max-width:min(60%,300px);
+      background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);border-radius:12px;
+      font-size:13px;line-height:1.7;pointer-events:none;transition:opacity .25s;
+    }
+    .umarace .live-guide.is-hidden{opacity:0}
+    .umarace .live-guide li{opacity:.9}
+    .umarace .live-guide li b{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:rgba(255,255,255,.25);margin-right:6px;font-size:12px}
+    .umarace .live-guide li.done{opacity:.55;text-decoration:line-through}
+    .umarace .live-guide li.done b{background:#22c55e}
+    .umarace .live-confirm{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.6);pointer-events:auto;
+    }
+    .umarace .live-confirm[hidden]{display:none}
+    .umarace .live-confirm-box{background:#1d1f27;border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:20px 24px;text-align:center;max-width:min(90%,360px)}
+    .umarace .live-confirm-box p{margin:0 0 16px;font-size:18px;font-weight:700}
+    .umarace .live-confirm-box small{display:block;margin-top:6px;font-size:13px;font-weight:400;color:rgba(255,255,255,.75)}
+    .umarace .live-confirm-btns{display:flex;gap:10px;justify-content:center}
     .umarace .entry.dragging{
-      border-color:var(--gold);
-      box-shadow:0 6px 18px rgba(0,0,0,.18);
+      border-color:var(--accent);
+      box-shadow:var(--shadow-pop);
       transform:scale(1.02);
       position:relative;z-index:5;
       transition:none;
@@ -616,16 +1023,16 @@
     .umarace .entry.dragging .grip{cursor:grabbing}
     body.umarace-grabbing,body.umarace-grabbing *{cursor:grabbing!important}
     .umarace .entry select.gate{
-      flex:none;width:42px;border:1px solid var(--line);border-radius:5px;
-      font-size:11px;padding:5px 1px;background:#faf8f2;color:#5c5540;
+      flex:none;width:42px;border:1px solid var(--line);border-radius:6px;
+      font-size:12px;padding:5px 1px;background:var(--panel-surface);color:var(--text-main);
       text-align:center;
     }
     .umarace .entry button.del{
-      border:none;background:none;color:#b0a890;font-size:14px;cursor:pointer;flex:none;
+      border:none;background:none;color:var(--text-muted);font-size:14px;cursor:pointer;flex:none;
       padding:9px 3px;margin:-7px -2px;
     }
-    .umarace .entry button.del:hover,.umarace .entry button.del:active{color:var(--red)}
-    .umarace .entry button.del:disabled{color:#dcd6c6;cursor:default}
+    .umarace .entry button.del:hover,.umarace .entry button.del:active{color:var(--danger)}
+    .umarace .entry button.del:disabled{color:var(--line-strong);cursor:default}
     /* 出走馬リストは2つのツールで共通。片方でしか使わない項目もDOMは常に作っておき、
        表示だけ data-tool-mode で切り替える。こうすると値がモードをまたいでも残る */
     .umarace .entry select.style{display:none}
@@ -633,8 +1040,8 @@
        なってしまうので、1行のまま各要素を詰めて収める */
     .umarace[data-tool-mode="real"] .entry select.style{
       /* 「大逃げ」の3文字と▼が窮屈にならない幅 */
-      display:block;flex:none;width:60px;border:1px solid var(--line);border-radius:5px;
-      font-size:11px;padding:5px 1px;background:#faf8f2;color:#5c5540;
+      display:block;flex:none;width:60px;border:1px solid var(--line);border-radius:6px;
+      font-size:12px;padding:5px 1px;background:var(--panel-surface);color:var(--text-main);
     }
     .umarace[data-tool-mode="real"] .entry.name-editing select.style{display:none}
     /* アイコン画像は3Dの馬には貼れないので、リアルでは隠す(値は消さない) */
@@ -646,7 +1053,7 @@
     .umarace .entry select.coat{display:none}
     .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry select.coat{
       display:block;width:26px;height:26px;flex:none;padding:0;
-      border:1px solid var(--line);border-radius:6px;cursor:pointer;
+      border:1px solid var(--line-strong);border-radius:6px;cursor:pointer;
       color:transparent;text-shadow:none;
       -webkit-appearance:none;appearance:none;
       /* 押せば選べることを示す▼。灰色は芦毛(白)にも青毛(黒)にも乗る */
@@ -662,100 +1069,145 @@
       .umarace .entry .grip{font-size:18px;padding:11px 5px;margin:-9px -3px -9px -5px}
       .umarace .entry .rank{width:28px;height:28px;font-size:13px}
       .umarace .entry .avatar{width:32px;height:32px;font-size:13px}
+      .umarace .entry input[type=text]{font-size:16px}
       .umarace .entry input[type=color],
       .umarace[data-tool-mode="real"][data-coat-mode="real"] .entry select.coat{width:30px;height:30px}
       .umarace .entry select.gate,
       .umarace[data-tool-mode="real"] .entry select.style{padding:8px 1px}
       .umarace .entry button.del{font-size:16px;padding:11px 5px;margin:-9px -3px}
     }
-    .umarace .hint{font-size:11px;color:#8a836c;line-height:1.6;margin:6px 0 0}
+    .umarace .hint{font-size:13px;color:var(--text-muted);line-height:1.6;margin:8px 0 0}
+    .umarace .hint a{color:var(--accent-strong)}
     /* 見出し横のiマーク: ホバー/フォーカスで説明を表示 */
     .umarace .info-tip{
       position:relative;display:inline-flex;align-items:center;justify-content:center;
-      width:15px;height:15px;margin-left:6px;vertical-align:middle;
-      border:1px solid #8a836c;border-radius:50%;
-      font-size:10px;font-weight:700;font-style:italic;font-family:Georgia,serif;
-      letter-spacing:0;color:#8a836c;cursor:help;
+      width:16px;height:16px;margin-left:6px;vertical-align:middle;
+      border:1px solid var(--line-strong);border-radius:50%;
+      font-size:10px;font-weight:700;font-style:normal;font-family:inherit;
+      letter-spacing:0;color:var(--text-muted);cursor:help;
     }
-    .umarace .info-tip:hover,.umarace .info-tip:focus{color:var(--gold);border-color:var(--gold);outline:none}
+    .umarace .info-tip:hover,.umarace .info-tip:focus{color:var(--accent);border-color:var(--accent);outline:none}
     /* 設定列は overflow-y:auto なので横方向も切り取られる(overflow-x が visible のままに
        できないため)。吹き出しは position:fixed にして枠の外へ出し、
        位置は placeInfoBubble() が「i」に合わせて毎回計算する */
     .umarace .info-tip .info-bubble{
       display:none;position:fixed;top:0;left:0;z-index:60;
-      width:min(280px,calc(100vw - 24px));padding:10px 12px;
-      background:#2e2a20;color:#f0ead2;border:1px solid var(--gold);border-radius:8px;
-      font-size:11px;font-weight:400;font-style:normal;letter-spacing:.02em;line-height:1.7;
+      width:min(300px,calc(100vw - 24px));padding:12px 14px;
+      background:var(--text-strong);color:#E7E9ED;border-radius:10px;
+      font-size:13px;font-weight:400;font-style:normal;letter-spacing:0;line-height:1.7;
       font-family:inherit;text-align:left;
       /* 親のラベルが white-space:nowrap のことがあるので必ず打ち消す。
          継承したままだと文章が一行のまま吹き出しからはみ出す */
       white-space:normal;overflow-wrap:anywhere;
-      box-shadow:0 6px 18px rgba(0,0,0,.35);
+      box-shadow:var(--shadow-pop);
       cursor:auto;
     }
     /* 三角は「i」の真下に来るよう、JSが --arrow-x を入れる */
     .umarace .info-tip .info-bubble::before{
-      content:"";position:absolute;top:-5px;left:var(--arrow-x,13px);margin-left:-4px;
-      width:8px;height:8px;background:#2e2a20;
-      border-left:1px solid var(--gold);border-top:1px solid var(--gold);
+      content:"";position:absolute;top:-4px;left:var(--arrow-x,13px);margin-left:-4px;
+      width:8px;height:8px;background:var(--text-strong);
       transform:rotate(45deg);
     }
     /* 上に出す場合は三角も下向きにする */
-    .umarace .info-tip .info-bubble.above::before{
-      top:auto;bottom:-5px;
-      border:none;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);
-    }
+    .umarace .info-tip .info-bubble.above::before{top:auto;bottom:-4px}
     .umarace .info-tip:hover .info-bubble,
     .umarace .info-tip:focus .info-bubble{display:block}
     /* 説明はパッと見で拾えるよう「見出し語+説明」の段組みにする。
        bを行頭のラベルとして立てると、選択肢ごとの違いが一目で追える */
-    .umarace .info-bubble b{display:block;margin-top:8px;color:var(--gold);font-weight:700}
+    .umarace .info-bubble b{display:block;margin-top:8px;color:#fff;font-weight:700}
     .umarace .info-bubble>b:first-child{margin-top:0}
-    .umarace .info-bubble p{margin:8px 0 0}
+    .umarace .info-bubble p{margin:8px 0 0;color:#B9BEC7}
     .umarace .btn{
       display:inline-flex;align-items:center;justify-content:center;gap:6px;
-      border:none;border-radius:8px;cursor:pointer;
-      font-weight:700;letter-spacing:.06em;
-      transition:transform .08s,opacity .15s;
+      border:1px solid #d5d8de;border-radius:10px;cursor:pointer;
+      background:#fff;color:var(--text-strong);min-height:38px;padding:0 14px;line-height:1.2;
+      font:inherit;font-size:14px;font-weight:600;
+      transition:background .15s ease,border-color .15s ease,color .15s ease,transform .08s;
     }
     .umarace .btn:active{transform:translateY(1px)}
+    .umarace .btn[hidden]{display:none}
+    .umarace .live-abs-box{max-width:min(560px,92%)}
+    .umarace .live-abs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:10px 0 8px;max-height:44vh;overflow:auto;text-align:left}
+    .umarace .live-abs-item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left;word-break:break-all}
+    .umarace .live-abs-item.is-abs{background:rgba(220,38,38,.35);border-color:#f87171;text-decoration:line-through}
+    .umarace .live-abs-item.is-abs::after{content:var(--abs-label,"除外");font-size:12px;font-weight:800;color:#fecaca;text-decoration:none;flex:0 0 auto}
+    .umarace .live-abs-names{margin:0 0 10px;font-size:16px;font-weight:700;color:#fecaca;word-break:break-all;line-height:1.6}
+    .umarace .live-abs-warn{margin:0 0 14px;font-size:13px;color:rgba(255,255,255,.8)}
+    .umarace .live-abs-msg{margin:0 0 12px;font-size:14px;color:rgba(255,255,255,.8)}
+    .umarace .live-abs-msg.is-warn{color:#fecaca;font-weight:700}
+    .umarace .live-confirm-btns .live-btn:disabled{opacity:.45;cursor:not-allowed}
+    /* ボタンの体系(イベントの準備・結果記録など): 主役=紫の塗り(btn-start)・薄い紫(btn-secondary)・ふつう=白地＋ふち線(btn)・文字だけ(btn-text)。大きさは標準(38px)と小(btn-sm・32px) */
+    .umarace .btn:not(.btn-start):not(.btn-secondary):not(.btn-add):not(.btn-text):hover:not(:disabled){background:var(--panel-surface);border-color:#b8bdc7}
+    .umarace .btn.btn-sm{min-height:32px;padding:0 12px;font-size:13px}
+    .umarace .btn.btn-text{background:transparent;border-color:transparent;color:#667085}
+    .umarace .btn.btn-text:hover:not(:disabled){background:var(--panel-surface);color:var(--text-strong)}
+    .umarace .btn.btn-text.accent{color:var(--accent-strong)}
+    .umarace .btn.btn-text.accent:hover:not(:disabled){background:var(--accent-soft);color:var(--accent-strong)}
+    .umarace .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .umarace .btn-add{
-      width:100%;padding:9px;font-size:13px;
-      background:#fff;border:2px dashed #c4bca4;color:#7a7258;
+      width:100%;padding:10px;font-size:14px;font-weight:700;margin-top:2px;
+      background:#fff;border:1px dashed var(--line-strong);color:var(--text-muted);
     }
+    .umarace .btn-add:hover{border-color:var(--accent);color:var(--accent-strong);background:var(--accent-soft)}
     .umarace .btn-start{
-      width:100%;padding:13px;font-size:16px;margin-top:14px;
-      background:linear-gradient(180deg,#d8b842,var(--gold));color:#241d05;
+      width:100%;padding:13px;font-size:16px;font-weight:700;border-color:transparent;
+      background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(16,18,22,.12);
     }
+    .umarace .btn-start:hover:not(:disabled){background:var(--accent-strong)}
     .umarace .btn-secondary{
-      width:100%;padding:11px;font-size:14px;margin-top:8px;
-      background:var(--ink);color:#f2ecd9;
+      width:100%;padding:11px;font-size:14.5px;font-weight:700;margin-top:8px;
+      background:var(--accent-soft);border-color:rgba(110,98,240,.35);color:var(--accent-strong);
     }
+    .umarace .btn-secondary:hover:not(:disabled){background:rgba(110,98,240,.18);border-color:var(--accent)}
     .umarace .btn:disabled{opacity:.45;cursor:not-allowed}
+    /* 「動画を保存」と「全画面」を横に並べる */
+    .umarace .btn-row{display:flex;gap:8px;margin-top:8px}
+    .umarace .btn-row .btn-secondary{margin-top:0;width:auto;padding:11px 8px;font-size:13.5px}
+    .umarace .btn-row #exportVideoBtn{flex:1 1 auto;min-width:0}
+    .umarace .btn-row #eventOpenBtn{flex:none;padding:11px 14px;font-size:14.5px}
+    /* 再生・保存パネル: ボタンの下のタイムラインを少し離す */
+    .umarace .panel>.btn+.field,.umarace .side-pinned .field{margin:14px 0 0}
+    .umarace .side-pinned .field label{margin-bottom:6px}
     /* サウンド: ファンファーレの選択と試聴ボタンを1行に */
-    .umarace .sub-label{display:block;margin:10px 0 4px;font-size:11.5px;opacity:.78}
-    .umarace .sound-row{display:flex;gap:6px;align-items:stretch}
+    .umarace .sub-label{display:block;margin:12px 0 6px;font-size:13px;color:var(--text-muted)}
+    .umarace .sound-row{display:flex;gap:8px;align-items:stretch}
     .umarace .sound-row select{flex:1;min-width:0}
     .umarace .btn-listen{
-      flex:none;padding:0 12px;border:1px solid var(--line);border-radius:6px;
-      background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+      flex:none;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;
+      background:#fff;color:var(--text-strong);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+      transition:background .15s ease;
     }
-    .umarace .btn-listen.playing{background:var(--ink);color:#f2ecd9;border-color:var(--ink)}
-    .umarace .field{margin-bottom:12px}
+    .umarace .btn-listen:hover{background:var(--panel-surface)}
+    .umarace .btn-listen.playing{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .umarace .field{margin-bottom:18px}
     /* 出走馬リストの直前に置く設定。縦を食わないようラベルと入力を1行に並べる */
-    .umarace .field-inline{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .umarace .field-inline{display:flex;align-items:center;gap:10px;margin-bottom:12px}
     .umarace .field-inline label{margin-bottom:0;flex:none;white-space:nowrap}
-    .umarace .field-inline select{flex:1;min-width:0;padding:6px 8px;font-size:14px}
-    .umarace .field label{font-size:12px;color:#5c5540;display:block;margin-bottom:4px;letter-spacing:.05em}
-    .umarace .field select,.umarace .field input[type=text]{
-      width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;
-      font-size:16px;background:#fff;color:var(--ink);
+    .umarace .field-inline select{flex:1;min-width:0}
+    .umarace .field label{font-size:13.5px;color:var(--text-strong);font-weight:600;display:block;margin-bottom:6px}
+    .umarace .field select,.umarace .field input[type=text],.umarace .field input[type=number]{
+      width:100%;height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;
+      font:inherit;font-size:15px;background-color:#fff;color:var(--text-strong);
+      transition:border-color .15s ease,box-shadow .15s ease;
+    }
+    .umarace .field select{
+      -webkit-appearance:none;appearance:none;padding-right:30px;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238A8F98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 11px center;
+    }
+    .umarace .field select:hover,.umarace .field input[type=text]:hover,.umarace .field input[type=number]:hover{border-color:var(--text-muted)}
+    .umarace .field select:focus,.umarace .field input[type=text]:focus,.umarace .field input[type=number]:focus{
+      outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+    }
+    @media (pointer: coarse){
+      /* 16px未満にするとiOSでフォーカス時にズームするので、タッチ端末では下げない */
+      .umarace .field select,.umarace .field input[type=text],.umarace .field input[type=number]{font-size:16px;height:42px}
     }
     /* 既定(縦積み時)は幅基準。枠そのものが比率を持つ。
        --cap は縦長を横に伸ばしすぎないための幅の上限 */
     .umarace .stage{
-      position:relative;border-radius:10px;overflow:hidden;
-      box-shadow:0 6px 24px rgba(0,0,0,.5);
+      position:relative;border-radius:14px;overflow:hidden;
+      box-shadow:var(--shadow-pop);
       background:#000;
       --cap:9999px;
       aspect-ratio:16/9;
@@ -791,13 +1243,13 @@
     .umarace .stage .loading3d{
       position:absolute;inset:0;display:none;
       flex-direction:column;align-items:center;justify-content:center;gap:12px;
-      background:rgba(6,12,9,.88);color:#dfe9e2;font-size:13px;letter-spacing:.06em;
+      background:rgba(16,18,22,.9);color:#E7E9ED;font-size:13px;
       text-align:center;padding:20px;
     }
     .umarace .stage .loading3d.visible{display:flex}
     .umarace .stage .loading3d .spinner{
       width:34px;height:34px;border-radius:50%;
-      border:3px solid rgba(227,179,76,.25);border-top-color:var(--gold);
+      border:3px solid rgba(255,255,255,.18);border-top-color:#fff;
       animation:spin3d .9s linear infinite;
     }
     @keyframes spin3d{to{transform:rotate(360deg)}}
@@ -820,9 +1272,9 @@
     .umarace .stage .play-overlay.visible{opacity:1;visibility:visible}
     .umarace .stage .play-overlay svg{
       width:72px;height:72px;
-      fill:rgba(255,255,255,.75);
+      fill:rgba(255,255,255,.85);
       filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));
     }
     .umarace .status{
-      margin-top:10px;font-size:12px;color:#c9c2ad;letter-spacing:.05em;min-height:18px;
+      margin-top:4px;font-size:13.5px;color:var(--text-muted);min-height:18px;
     }

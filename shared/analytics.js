@@ -2,12 +2,13 @@
  * analytics.js — GraphRace Studio の行動計測（GA4 カスタムイベント）
  *
  * 各ページの gtag スニペットの「後」に読み込むだけで動く。HTML 側の個別改修は不要。
- *   <script src="../shared/analytics.js?v=20261209" defer></script>
+ *   <script src="../shared/analytics.js?v=2026121310" defer></script>
  *
  * ── 送るイベント（GA4 のイベント名）──────────────────────────
  *   tool_open        ツール画面を開いた            （/app/ や単体ツールページ）
  *   tool_engaged     ツール画面で最初に操作した    （1ページ表示につき1回）
  *   tool_link_click  LP・ブログ・トップからツールへのリンクを押した
+ *   ai_guide_copy    使い方ガイドの「AIに聞く」でコピーした（file_kind=資料ID、via=text|url。コピー処理はガイドのページ内）
  *   tool_ui_click    ツール内のボタン操作（下の SEMANTIC に無いもの全部）
  *   preview_start    再生プレビュー／レース開始
  *   export_start     書き出し・録画ボタンを押した
@@ -70,6 +71,7 @@
     if (/^\/blog(\/|$)/.test(pathname)) type = "blog";
     else if (pathname === "/" || pathname === "/index.html") type = "home";
     else if (tool && /\/app(-bar)?(\/|$)/.test(pathname)) type = "app";
+    else if (tool && /\/guide(\/|$)/.test(pathname)) type = "guide";   // 使い方ガイド（ツール画面ではないので tool_open は出さない）
     else if (tool && SINGLE_PAGE_TOOLS[tool]) type = "tool_page";
     else if (tool) type = "lp";
     else type = "other";
@@ -114,7 +116,7 @@
   window.grsTrack = track;
 
   // ── ユーザーのプラン（GA4 ユーザープロパティ plan_tier）──────────────
-  // free=ライセンスなし / pass7・monthly・yearly=有効なライセンス / expired=保存済みだが失効・返金などで無効
+  // free=ライセンスなし / pass7・event30・monthly・yearly=有効なライセンス / expired=保存済みだが失効・返金などで無効
   // GA4 では「ユーザー」スコープのカスタムディメンションに登録する（イベント単位の上限50とは別枠）。個人情報（キー・メール）は送らない。
   var LS_LICENSE_KEY = "grs_license_v1", lastTier = null;
   function currentTier() {
@@ -123,7 +125,7 @@
     if (!lic || !lic.key) return "free";
     if (!lic.valid) return "expired";
     var p = String(lic.plan || "");
-    return /yearly/.test(p) ? "yearly" : /monthly/.test(p) ? "monthly" : /pass7/.test(p) ? "pass7" : "paid";
+    return /yearly/.test(p) ? "yearly" : /monthly/.test(p) ? "monthly" : /pass7/.test(p) ? "pass7" : /event30/.test(p) ? "event30" : "paid";
   }
   function refreshTier() {
     var t = currentTier();

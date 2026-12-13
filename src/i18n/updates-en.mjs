@@ -23,6 +23,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-12-12', isNew: true, text: 'Ranking Derby: Added Event Mode for prize draws and announcements: a full-screen live mode and rehearsal, roster (up to 160 people) and heats, prize draws in sequence and prizes by rank, result announcements (winner cards, drum roll, podium) and a result log (copy, image, CSV). Together with the random finishing order, it is part of the new Event Pass (30 days, one-time payment). A free rehearsal with sample names is available.' },
     { date: '2026-12-10', isNew: true, text: 'Bar, line and pie chart races: added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' },
     { date: '2026-12-06', isNew: true, text: 'Ranking Derby: added themes to the 2D mode. In the Christmas theme, horses become reindeer and race on a snowy night course.' },
     { date: '2026-12-05', isNew: true, text: 'Bar, line and pie chart races: added a “What we read” card for your data and a “Safe area” guide showing where social app buttons may cover your video.' },
@@ -85,12 +86,14 @@ export const UPDATES_EN = {
     { date: '2026-10-26', isNew: true, text: 'Released the Pie Chart Race maker: switch between pie and donut, group small items into “Other”, fine-tune labels and the legend, and save as MP4 or WebM.' },
   ],
   'horse-race-ranking-maker': [
+    { date: '2026-12-12', isNew: true, text: 'Split Ranking Derby into separate 2D and 3D pages. Each page now shows only the settings it uses: icon images, captions, themes and race length in 2D; courses, running styles, coat colors, race seed, the course map and the field panel in 3D.' },
+    { date: '2026-12-12', isNew: true, text: 'Added Event Mode for prize draws and announcements: a full-screen live mode and rehearsal, roster (up to 160 people) and heats, prize draws in sequence and prizes by rank, result announcements (winner cards, drum roll, podium) and a result log (copy, image, CSV). Together with the random finishing order, it is part of the new Event Pass (30 days, one-time payment). A free rehearsal with sample names is available.' },
     { date: '2026-12-06', isNew: true, text: 'Added themes to the 2D mode. In the Christmas theme, horses become reindeer and race on a snowy night course. Each reindeer wears a scarf in its horse’s color, so you can still tell them apart. Pick a theme from the picture cards; only the look changes, so the race and finishing order stay the same.' },
     { date: '2026-11-28', isNew: true, text: 'Added race music: pick from six tracks each for 2D and 3D. The music plays from the moment the gates open until the winner crosses the line, and you can listen before choosing. You can now also adjust the volume of the crowd and hoofbeats.' },
     { date: '2026-11-27', isNew: true, text: 'Tidied up the settings panel into clear sections: Play & save, Horses, Race, Screen & overlays, Intro & sound, and Results. Every section can be collapsed. The rider icon size now updates as soon as you move the slider.' },
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} (7-Day Pass, monthly and yearly): export without the watermark, in 1080p, and with sound. Also added an export quality option, fanfare volume and crown decorations on the race card, and fixed the race title not showing before the start in 3D.` },
     { date: '2026-10-17', isNew: true, text: 'Videos can now be saved as MP4, rendered frame by frame so they stay smooth even on slower devices and play right away on phones.' },
-    { date: '2026-08-02', text: 'Added the 3D mode, where horses race on a realistic course. Switch modes with the buttons at the top; your entries and race settings carry over.' },
+    { date: '2026-08-02', text: 'Added the 3D mode, where horses race on a realistic course. The 2D and 3D versions can be switched with the buttons at the top of the tool.' },
     { date: '2026-07-18', text: 'Released Ranking Derby, a horse-race style ranking video maker.' },
   ],
   'ranking-video': [

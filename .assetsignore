@@ -13,6 +13,8 @@ First Coding/
 スクリーンショット*
 generate-sitemap.js
 node_modules/
+# AI 向け操作資料の元ファイル。配信するのは build/ai-knowledge.mjs が dist/ai/knowledge/ に書き出したものだけ
+ai-knowledge/
 # 計測データ取得スクリプトとその出力（サイトには載せない）
 analytics/
 # 株価レース（未公開の検証用）。誤ってデプロイしないよう除外
