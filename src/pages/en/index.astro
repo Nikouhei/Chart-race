@@ -1,10 +1,11 @@
 ---
 // トップページ（英語）— /en/
 // 見た目は日本語トップと共通（src/styles/home.css）。文章は英語圏向けに書いている。
-// 英語版があるツールだけを載せる（ブログ・あみだくじは英語版なし）
+// 英語版があるツール・ブログ記事を載せる（あみだくじは英語版なし）
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UpdateHistory from '../../components/UpdateHistory.astro';
 import { UPDATES_EN } from '../../i18n/updates-en.mjs';
+import { EN_BLOG_POSTS } from '../../i18n/blog-en.mjs';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import homeCss from '../../styles/home.css?raw';
@@ -35,6 +36,12 @@ const TOOL_GROUPS = [
 // 用途カードから各ツールへのリンク
 const toolLink = (id) => TOOLS.find((t) => t.id === id);
 const useCaseLinks = (ids) => ids.map(toolLink).filter(Boolean);
+
+// 英語ブログの公開済み記事（routes.mjs の drafts を反映）
+const latestPosts = EN_BLOG_POSTS
+  .map((post) => ({ ...post, href: pathFor(post.id, 'en', { drafts }) }))
+  .filter((post) => post.href)
+  .slice(0, 3);
 
 const FAQ = [
   { q: 'Is it free? Can I use it commercially?', a: 'Yes. Every tool is free to use without an account, including commercially for YouTube videos, social media posts and business presentations. Videos exported with the free version include a GraphRace Studio watermark, which serves as the credit. For watermark-free, high-quality or transparent exports, see our paid plans (no credit needed with a paid plan). Tournament Bracket and Ranking Video have no watermark and are completely free — please credit GraphRace Studio when you publish work made with them.' },
@@ -216,6 +223,34 @@ const FAQ = [
         </div>
       </div>
     </section>
+
+    {latestPosts.length > 0 && (
+      <section class="blog-latest" style="border-bottom: 1px solid var(--panel-border);">
+        <div class="wrap">
+          <h2 class="section-title">Guides &amp; tutorials</h2>
+          <p class="section-sub">Step-by-step tutorials, CSV templates, and tips for animated charts and race videos.</p>
+          <ul class="blog-latest-list">
+            {latestPosts.map((post) => (
+              <li class="blog-latest-item">
+                <a href={post.href}>
+                  <img
+                    src={post.eyecatch.webp}
+                    alt={post.eyecatch.alt}
+                    width={post.eyecatch.width}
+                    height={post.eyecatch.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="blog-latest-date"><time datetime={post.updatedAt}>{post.updatedAt}</time></span>
+                  <span class="blog-latest-title">{post.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="blog-latest-more"><a href="/en/blog/">View all guides →</a></div>
+        </div>
+      </section>
+    )}
 
     <UpdateHistory items={UPDATES_EN['home']} visible={3} />
   </main>

@@ -36,6 +36,7 @@ interface Props {
   features: { title: string; sub: string; items: Item[] };
   useCases: { title: string; sub: string; items: Item[] };
   steps: { title: string; sub: string; items: Item[] };
+  guide?: { label?: string; title: string; text: string; href: string; cta?: string };
   faq: { q: string; a: string }[];
   featureList: string[];
   /** 検索結果・SNS用の代表画像（/<フォルダ>/og/<ogPrefix>-1x1.webp など）。英語の画像がないツールは 'thumb'（日本語版と共用） */
@@ -76,6 +77,14 @@ const cta = p.primaryCta || 'Start creating';
     <style is:inline>
       .intro-text { max-width: 720px; margin: 0 auto 14px; font-size: 15px; line-height: 1.8; color: var(--text-main); }
       .intro-text strong { color: var(--text-strong); }
+      .guide-banner { max-width: 760px; margin: 36px auto 0; padding: 20px 24px; background: var(--panel-surface); border: 1px solid var(--panel-border); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .guide-banner-body { flex: 1; min-width: 0; }
+      .guide-banner-label { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 4px; }
+      .guide-banner-title { font-size: 16px; font-weight: 700; color: var(--text-strong); margin: 0 0 4px; line-height: 1.4; }
+      .guide-banner-text { font-size: 13.5px; color: var(--text-muted); margin: 0; line-height: 1.6; }
+      .guide-banner-link { flex-shrink: 0; display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent-strong); color: var(--accent-strong); font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
+      .guide-banner-link:hover { background: var(--accent-strong); color: #fff; }
+      @media (max-width: 640px) { .guide-banner { flex-direction: column; align-items: flex-start; padding: 18px; } }
     </style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ldJson)}></script>
   </Fragment>
@@ -175,6 +184,16 @@ const cta = p.primaryCta || 'Start creating';
             </div>
           ))}
         </div>
+        {p.guide && (
+          <div class="guide-banner">
+            <div class="guide-banner-body">
+              <span class="guide-banner-label">{p.guide.label || 'Step-by-step guide'}</span>
+              <h3 class="guide-banner-title">{p.guide.title}</h3>
+              <p class="guide-banner-text">{p.guide.text}</p>
+            </div>
+            <a class="guide-banner-link" href={p.guide.href}>{p.guide.cta || 'Read the guide →'}</a>
+          </div>
+        )}
       </div>
     </section>
 
