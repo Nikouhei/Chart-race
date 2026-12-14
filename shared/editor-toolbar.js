@@ -83,28 +83,28 @@
     const adapter = cfg.adapter;
     const VE = window.GRSVideoExport;
     if (!adapter || !VE || VE.busy) return;
-    if (!adapter.isReady()) { adapter.onNotReady?.(); return; }
+    if (!adapter.isReady()) { if (adapter.onNotReady) adapter.onNotReady(); return; }
 
     // 有料機能・透かしの判定は動画と同じ（BGM は画像に関係ないので外す）
     const stage = adapter.getStage();
-    const features = (adapter.getPaidFeatures?.() || []).filter(f => f !== 'bgm');
+    const features = ((adapter.getPaidFeatures ? adapter.getPaidFeatures() : null) || []).filter(f => f !== 'bgm');
     if (stage.classList.contains('grs-transparent')) features.push('transparent_export');
-    if (window.GRSBackground?.isImage()) features.push('background_image');
-    if (window.GRSLogo?.isOn()) features.push('custom_logo');
-    if (window.GRSFonts?.isPremium()) features.push('premium_font');
+    if (window.GRSBackground && window.GRSBackground.isImage()) features.push('background_image');
+    if (window.GRSLogo && window.GRSLogo.isOn()) features.push('custom_logo');
+    if (window.GRSFonts && window.GRSFonts.isPremium()) features.push('premium_font');
     if (window.GRSPlan) {
       const result = await window.GRSPlan.gate(features, { from: 'png_frame' });
       if (result === 'cancel') return;
       if (result === 'strip') {
-        adapter.stripPaidFeatures?.(features);
-        if (window.GRSLogo?.isOn() && window.GRSPlan.lockedOf(features).includes('custom_logo')) window.GRSLogo.strip();
-        if (window.GRSPlan.lockedOf(features).includes('premium_font')) window.GRSFonts?.strip();
+        if (adapter.stripPaidFeatures) adapter.stripPaidFeatures(features);
+        if (window.GRSLogo && window.GRSLogo.isOn() && window.GRSPlan.lockedOf(features).includes('custom_logo')) window.GRSLogo.strip();
+        if (window.GRSPlan.lockedOf(features).includes('premium_font') && window.GRSFonts) window.GRSFonts.strip();
       }
     }
     const watermark = window.GRSPlan ? !window.GRSPlan.canUse('no_watermark') : true;
 
     button.disabled = true;
-    try { await window.GRSFonts?.ready(stage); } catch (e) {}
+    try { if (window.GRSFonts) await window.GRSFonts.ready(stage); } catch (e) {}
     const size = adapter.getSize();
     try {
       await adapter.beginExport({ watermark, fps: 30, size });
@@ -142,7 +142,7 @@
         ? '画像の一部が保存を許可していないため、PNG を作れませんでした'
         : 'PNG の保存に失敗しました';
       window.alert(message);
-      window.grsTrack?.('js_error', { error_source: 'editor-toolbar', error_message: String(err && err.message || err).slice(0, 100) });
+      if (window.grsTrack) window.grsTrack('js_error', { error_source: 'editor-toolbar', error_message: String(err && err.message || err).slice(0, 100) });
     } finally {
       try { await adapter.endExport(); } catch (e) {}
       button.disabled = false;
@@ -243,9 +243,9 @@
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
       }
-      if (undoBtn) undoBtn.disabled = !cfg.canUndo?.();
-      if (redoBtn) redoBtn.disabled = !cfg.canRedo?.();
-      if (pngBtn && !window.GRSVideoExport?.busy) pngBtn.disabled = !cfg.adapter.isReady();
+      if (undoBtn) undoBtn.disabled = !(cfg.canUndo && cfg.canUndo());
+      if (redoBtn) redoBtn.disabled = !(cfg.canRedo && cfg.canRedo());
+      if (pngBtn && !(window.GRSVideoExport && window.GRSVideoExport.busy)) pngBtn.disabled = !cfg.adapter.isReady();
     }
     sync();
     setInterval(sync, 400);

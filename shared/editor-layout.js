@@ -617,7 +617,7 @@
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
       const left = Array.from(document.querySelectorAll('#settingsTab input, #settingsTab select, #settingsTab textarea, #settingsTab button'))
         .filter(n => n.type !== 'hidden' && !n.closest('[hidden]') && !n.classList.contains('accordion-toggle')
-          && !/display:\s*none/.test(n.closest('.input-group')?.getAttribute('style') || '')
+          && !/display:\s*none/.test((n.closest('.input-group') && n.closest('.input-group').getAttribute('style')) || '')
           && !n.dataset.grsReplaced
           && !['startBtn', 'exportVideoBtn'].includes(n.id));
       if (left.length) console.warn('[layout] ステップに載っていない部品', left.map(n => n.id || n.name || n.outerHTML.slice(0, 60)));

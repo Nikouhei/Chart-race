@@ -952,17 +952,17 @@
   });
 
   // --- アプリシェル: モバイル用タブ（設定 / プレビュー）---
+  function switchMobileTab(name) {
+    document.querySelectorAll('.panel-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+    if (name === 'preview') {
+      document.body.classList.add('mobile-preview-active');
+      setTimeout(fitToScreen, 40);
+    } else {
+      document.body.classList.remove('mobile-preview-active');
+    }
+  }
   document.querySelectorAll('.panel-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.panel-tab').forEach(x => x.classList.remove('active'));
-      tab.classList.add('active');
-      if (tab.dataset.tab === 'preview') {
-        document.body.classList.add('mobile-preview-active');
-        setTimeout(fitToScreen, 40);
-      } else {
-        document.body.classList.remove('mobile-preview-active');
-      }
-    });
+    tab.addEventListener('click', () => switchMobileTab(tab.dataset.tab));
   });
 
   // --- アプリシェル: パネル幅リサイズ ---
@@ -1247,9 +1247,19 @@
           if (!id || bgmVol() <= 0) return null;
           return bgmMix(id, sec, rate, bgmVol());
         },
-        beginExport() {
-          saved = { offset, playing };
+        async beginExport() {
+          const isMobile = window.matchMedia('(max-width: 900px)').matches;
+          const wasPreview = document.body.classList.contains('mobile-preview-active');
+          saved = { offset, playing, restoreSettingsTab: isMobile && !wasPreview };
           setPlaying(false);
+          // スマホで「設定」タブを開いたままだと .preview-area が display:none で描き写せないため、
+          // 書き出しの間だけ「プレビュー」タブに切り替える
+          if (saved.restoreSettingsTab) {
+            switchMobileTab('preview');
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            fitToScreen();
+            await new Promise(r => requestAnimationFrame(r));
+          }
           offset = 0;
           applyFrame();
         },
@@ -1261,6 +1271,7 @@
           if (!saved) return;
           offset = saved.offset;
           applyFrame();
+          if (saved.restoreSettingsTab) switchMobileTab('settings');
           saved = null;
         },
       },

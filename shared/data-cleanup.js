@@ -24,7 +24,7 @@
   // 数値に読み、どんな直しをしたかも返す。読めなければ null
   function analyze(value) {
     if (typeof value === 'number') return Number.isFinite(value) ? { value, kinds: [] } : null;
-    const raw = String(value ?? '').trim();
+    const raw = String(value == null ? '' : value).trim();
     if (raw === '') return null;
 
     const kinds = [];
@@ -113,7 +113,7 @@
     rows.slice(1).forEach(row => {
       valueColumns.forEach(column => {
         const cell = row[column];
-        const text = String(cell ?? '').trim();
+        const text = String(cell == null ? '' : cell).trim();
         if (text === '') return;
         const result = analyze(text);
         if (!result) return;
@@ -133,7 +133,7 @@
     if (!keepTotals && rows.length > 3) {
       const body = rows.slice(1);
       const totalRows = body.filter(row => {
-        if (!TOTAL_LABEL_RE.test(String(row[labelColumn] ?? '').normalize('NFKC').trim())) return false;
+        if (!TOTAL_LABEL_RE.test(String(row[labelColumn] == null ? '' : row[labelColumn]).normalize('NFKC').trim())) return false;
         let largest = 0;
         let compared = 0;
         valueColumns.forEach(column => {
@@ -147,7 +147,7 @@
         return compared > 0 && largest / compared >= 0.8;
       });
       if (totalRows.length && totalRows.length < body.length - 1) {
-        totalRows.forEach(row => removedTotals.push(String(row[labelColumn] ?? '').trim()));
+        totalRows.forEach(row => removedTotals.push(String(row[labelColumn] == null ? '' : row[labelColumn]).trim()));
         kept = rows.filter(row => !totalRows.includes(row));
       }
     }
@@ -163,7 +163,7 @@
       out.push(`カテゴリ列${report.roles.useCategory ? 'オン' : 'オフ'}・画像列${report.roles.useImage ? 'オン' : 'オフ'}`);
     }
     if (report.changedCells) out.push(`数値を${report.changedCells}か所修正`);
-    if (report.removedTotals?.length) out.push(`合計行（${report.removedTotals.join('、')}）を除外`);
+    if (report.removedTotals && report.removedTotals.length) out.push(`合計行（${report.removedTotals.join('、')}）を除外`);
     return out.join(' / ');
   }
 
@@ -171,7 +171,7 @@
   // 列の中身から「カテゴリ列・画像列があるか」を推定する（B列・C列を見る）
   // table: 値の配列の配列（table[0] は見出し）。分からなければ null
   function classifyColumn(table, index) {
-    const cells = table.slice(1).map(row => String(row[index] ?? '').trim()).filter(Boolean);
+    const cells = table.slice(1).map(row => String(row[index] == null ? '' : row[index]).trim()).filter(Boolean);
     if (!cells.length) return 'empty';
     const ratio = test => cells.filter(test).length / cells.length;
     if (ratio(v => /^(https?:\/\/|data:image\/|\/)/i.test(v)) >= 0.6) return 'url';
@@ -188,5 +188,5 @@
     return null; // B列が空：画像列（空欄）として今の設定のまま
   }
 
-  window.GRSDataCleanup = { parseNumber, analyze, cleanTable, describe, detectColumnRoles, isTotalLabel: label => TOTAL_LABEL_RE.test(String(label ?? '').normalize('NFKC').trim()) };
+  window.GRSDataCleanup = { parseNumber, analyze, cleanTable, describe, detectColumnRoles, isTotalLabel: label => TOTAL_LABEL_RE.test(String(label == null ? '' : label).normalize('NFKC').trim()) };
 })();
