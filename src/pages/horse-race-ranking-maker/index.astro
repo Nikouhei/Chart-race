@@ -37,9 +37,9 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
 >
   <Fragment slot="head">
     <script is:inline src="/shared/export-plan.js?v=2026121310" defer></script>
-    <script is:inline src="/shared/video-export.js?v=2026121301" defer></script>
+    <script is:inline src="/shared/video-export.js?v=2026121403" defer></script>
     <script is:inline src="/shared/export-cta.js?v=2026102501" defer></script>
-    <script is:inline src="/shared/i18n.js?v=2026121303" data-i18n-bundles="common,horse-race"></script>
+    <script is:inline src="/shared/i18n.js?v=2026121401" data-i18n-bundles="common,horse-race"></script>
     <meta name="grs-sound-ready" content={soundReady ? '1' : '0'}>
     <style is:inline set:html={css}></style>
   <script type="application/ld+json" is:inline>
@@ -248,7 +248,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
         <div class="faq-list">
           <details class="faq-item">
             <summary class="faq-q">忘年会などの抽選・景品の発表に使えますか？</summary>
-            <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、名簿（最大160人）の組分け、景品の連続抽選、表彰台での発表、結果のコピー・画像・CSV保存までを全画面で進められます。サンプルの名前でのリハーサルは無料です。自分の名前での利用や、着順のランダムを回数の制限なく使うこと・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます（無料・標準プランの着順のランダムは、1日3回までプレビューできます）。 {guideOn && <Fragment set:html={`進め方は<a href="/horse-race-ranking-maker/guide/#event-party">使い方ガイド</a>で説明しています。`} />}</div>
+            <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、名簿（最大160人）の組分け、景品の連続抽選、表彰台での発表、結果のコピー・画像・CSV保存までを全画面で進められます。サンプルの名前でのリハーサルは無料です。自分の名前での利用や、着順のランダムを回数の制限なく使うこと・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます（無料・標準プランの着順のランダムは、1日5回までプレビューできます）。 {guideOn && <Fragment set:html={`進め方は<a href="/horse-race-ranking-maker/guide/#event-party">使い方ガイド</a>で説明しています。`} />}</div>
           </details>
           <details class="faq-item">
             <summary class="faq-q">利用は無料ですか？商用利用やYouTubeでの配信に使っても問題ありませんか？</summary>

@@ -9,6 +9,8 @@
  *   黒＋白フチに切り替える（透過のときだけ出る。計測は id がそのまま tool_ui_click の button_id）。プレビューは市松模様で見せ、
  *   書き出し（shared/video-export.js）は #chartArea の .grs-transparent を見て透過で書き出す
  *     押す → feature_toggle（button_id: transparentExport）※HTML の data-track で送る
+ *   透かし（shared/video-export.js）の色は透過のとき白に固定。文字色を変えても透かしは変わらない
+ *   「テキスト色」を自分で変えると、タイトル・ラベル・軸などの個別の文字色にも同じ色が入る（白・黒のとき）
  *   今後 Polar で有料化するときは、ここに課金判定を入れる
  * - 文字のフチ（textOutlineWidth / textOutlineColor）と影（textShadowStrength）は #chartArea の .grs-outlined と CSS 変数で付ける。
  *   計測：太さを変えると tool_ui_click（button_id: textOutlineWidth）、影の強さを変えると tool_ui_click（button_id: textShadowStrength）
@@ -332,6 +334,19 @@
         b.addEventListener('click', function () { applyTone(b.getAttribute('data-text-tone')); });
       });
     }
+
+    // 「テキスト色」を自分で変えたら、タイトル・ラベル・軸など個別の文字色にも同じ色を入れる
+    // （個別の色は背景を選んだときに入る値で、そのままだとテキスト色を変えても見た目が変わらない）。
+    // 読み込みや背景切り替えがコードから起こす変更（isTrusted が false）では何もしない
+    var layoutText = $('layoutTextColor');
+    if (layoutText) layoutText.addEventListener('input', function (e) {
+      if (!e.isTrusted) return;
+      Object.keys(DARK).forEach(function (id) {
+        if (id === 'layoutTextColor' || id === 'axisLineColor' || id === 'pieGapColor') return;
+        var el = $(id);
+        if (el) setValue(el, layoutText.value);
+      });
+    });
 
     var change = $('bgImageChange');
     if (change) change.addEventListener('click', function () { pickBackground(); });

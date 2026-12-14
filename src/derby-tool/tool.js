@@ -314,7 +314,7 @@ addEntryBtn.onclick=()=>addEntry();
      変わるのは「もう一度抽選」を押したときと、出走馬の顔ぶれが変わってやり直すときだけ
    ・無料・標準プラン: スタートのたびに新しく抽選する(メモリだけ・保存しない)。プレビューのみで、1日 FREE_DRAWS_PER_DAY 回まで。
      画面には大きなロゴが出る。書き出し・「もう一度抽選」・結果の固定は使えない(イベントパスの機能) */
-const FREE_DRAWS_PER_DAY=3;
+const FREE_DRAWS_PER_DAY=5;
 const DRAWS_KEY="grs_derby_draws_v1";   // 無料・標準プランの「今日の抽選回数」(端末ごと)
 let shuffledMark=false;   // 「シャッフル」を押したあと、順位が決まっている間だけ「シャッフルしました」を出す
 let drawNote="";   // やり直したときの一言(抽選番号の横に出す)

@@ -745,12 +745,17 @@
   //              "band"（斜めに1本）/ "grid"（ロゴだけ格子）/ "drift"（tile がゆっくり流れる）
   // ════════════════════════════════════════════════════════
   var MARK_TEXT = "GraphRace Studio";
+  var MARK_TEXT_JA = "グラフレーススタジオ"; // tile / drift では行ごとに英語と交互に並べる（位置は同じ。縦長は1行の個数が少ないので、行ごとにしないと片方がほぼ出ない）
   var MARK_STYLE = "tile";
   var MARK_OPACITY = { tile: 0.10, center: 0.16, band: 0.14, grid: 0.12, drift: 0.13 };
   var MARK_DARK_BOOST = 2.2;  // 白い透かし（暗い背景）の濃さの倍率（tile: 0.10 → 0.22）
   var MARK_DARK_MAX = 0.3;
   var MARK_ANGLE = -24 * Math.PI / 180;
   var markTone = "#000000";
+  // 背景が分からない（透過・背景画像）か中間の明るさのときは、白い文字に黒いフチを付けて、どんな背景でも読めるようにする
+  var markDual = false;
+  var MARK_DUAL_FILL = 0.26;  // 二重のときの白の濃さ
+  var MARK_DUAL_EDGE = 0.17;  // 二重のときの黒フチの濃さ（白より薄くして文字を読みやすくする）
   var logoPromise = null, logoImg = null;
   function loadLogo() {
     if (!logoPromise) {
@@ -784,8 +789,17 @@
   function setMarkToneFrom(stage) {
     var lum = stageBgLuminance(stage);
     markTone = lum < 0.5 ? "#ffffff" : "#000000";
-    // 透過のときは後ろの色が分からないので、文字と同じ色味にする
-    if (isAlphaStage(stage)) markTone = luminance(getComputedStyle(stage).color) < 0.5 ? "#000000" : "#ffffff";
+    markDual = false;
+    if (isAlphaStage(stage) || stageHasBgImage(stage) || (lum > 0.3 && lum < 0.7)) {
+      // 透過・背景画像は後ろの明るさが分からず、中間色は黒でも白でも差が小さい。白＋黒フチに固定する
+      // （文字色を変えても透かしは変わらない）
+      markTone = "#ffffff";
+      markDual = true;
+    }
+  }
+
+  function stageHasBgImage(stage) {
+    try { var bi = getComputedStyle(stage).backgroundImage; return !!bi && bi !== "none"; } catch (e) { return false; }
   }
 
   function rgbOf(c) { return /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(c || ""); }
@@ -795,37 +809,52 @@
   }
 
   // ロゴ＋文字の1単位を (0,0) 中心に描く。h は文字の高さの目安
-  function markUnit(ctx, h, withText) {
+  function markUnit(ctx, h, withText, text) {
+    text = text || MARK_TEXT;
+    var baseAlpha = ctx.globalAlpha, edge = h * 0.08;
     var logo = logoImg ? h * 1.1 : 0;
     var gap = logoImg && withText ? h * 0.3 : 0;
     ctx.font = "800 " + Math.round(h) + "px Inter, 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
-    var tw = withText ? ctx.measureText(MARK_TEXT).width : 0;
+    var tw = withText ? ctx.measureText(text).width : 0;
     var w = logo + gap + tw, x = -w / 2;
     if (logoImg) {
       // ロゴは色付きなので、透かしの色で塗りつぶしたシルエットにする
-      ctx.drawImage(markLogoMask(Math.ceil(logo)), x, -logo / 2, logo, logo);
+      if (markDual) {
+        ctx.globalAlpha = MARK_DUAL_EDGE;
+        ctx.drawImage(markLogoMask(Math.ceil(logo + edge * 2), "#000000"), x - edge, -logo / 2 - edge, logo + edge * 2, logo + edge * 2);
+        ctx.globalAlpha = baseAlpha;
+      }
+      ctx.drawImage(markLogoMask(Math.ceil(logo), markTone), x, -logo / 2, logo, logo);
     }
     if (withText) {
       ctx.textBaseline = "middle";
       ctx.textAlign = "left";
+      if (markDual) {
+        ctx.globalAlpha = MARK_DUAL_EDGE;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = h * 0.16;
+        ctx.strokeStyle = "#000000";
+        ctx.strokeText(text, x + logo + gap, h * 0.04);
+        ctx.globalAlpha = baseAlpha;
+      }
       ctx.fillStyle = markTone;
-      ctx.fillText(MARK_TEXT, x + logo + gap, h * 0.04);
+      ctx.fillText(text, x + logo + gap, h * 0.04);
     }
     return w;
   }
 
-  var maskCache = { key: "", canvas: null };
-  function markLogoMask(px) {
-    var key = px + markTone;
-    if (maskCache.key === key) return maskCache.canvas;
+  var maskCache = {};
+  function markLogoMask(px, color) {
+    var key = px + color;
+    if (maskCache[key]) return maskCache[key];
     var c = document.createElement("canvas");
     c.width = c.height = Math.max(1, px);
     var g = c.getContext("2d");
     g.drawImage(logoImg, 0, 0, c.width, c.height);
     g.globalCompositeOperation = "source-in";
-    g.fillStyle = markTone;
+    g.fillStyle = color;
     g.fillRect(0, 0, c.width, c.height);
-    maskCache = { key: key, canvas: c };
+    maskCache[key] = c;
     return c;
   }
 
@@ -836,7 +865,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var alpha = MARK_OPACITY[style] || 0.13;
     // 白い透かし（暗い背景）は同じ不透明度だと見えにくく、MP4 圧縮でも潰れるので濃くする
-    if (markTone === "#ffffff") alpha = Math.min(MARK_DARK_MAX, alpha * MARK_DARK_BOOST);
+    if (markDual) alpha = MARK_DUAL_FILL;
+    else if (markTone === "#ffffff") alpha = Math.min(MARK_DARK_MAX, alpha * MARK_DARK_BOOST);
     ctx.globalAlpha = alpha;
     ctx.translate(W / 2, H / 2);
     if (style === "center") {
@@ -874,7 +904,7 @@
         for (var tx = -nx; tx <= nx; tx++) {
           ctx.save();
           ctx.translate(tx * stepX + (ty % 2 ? stepX / 2 : 0) + off, ty * stepY);
-          markUnit(ctx, ht, true);
+          markUnit(ctx, ht, true, (ty % 2 + 2) % 2 ? MARK_TEXT_JA : MARK_TEXT);
           ctx.restore();
         }
       }

@@ -466,7 +466,7 @@ I18N.registerText('en', {
   '全画面では、着順は毎回ランダムです。決めた着順のレースは、「動画を保存」で書き出して再生してください。': 'In full screen the order is random every time. To show a race with a set order, export it with “Save video” and play it back.',
   '操作': 'Controls',
   '無料・標準プランのランダムについて': 'About Random on the Free and Standard plans',
-  '無料・標準プランのランダムは、画面で見るだけ（動画の書き出しはできません）で、画面に大きなロゴが出ます。1日3回までです。': 'Random on the Free and Standard plans is view-only (no video export), and a large logo is shown on screen. Up to 3 times a day.',
+  '無料・標準プランのランダムは、画面で見るだけ（動画の書き出しはできません）で、画面に大きなロゴが出ます。1日5回までです。': 'Random on the Free and Standard plans is view-only (no video export), and a large logo is shown on screen. Up to 5 times a day.',
   'イベントパスなら、制限なしで使えます': 'With the Event Pass there are no limits',
   '▶ リハーサル': '▶ Rehearsal',
   '▶ 本番（全画面）': '▶ Live (full screen)',
