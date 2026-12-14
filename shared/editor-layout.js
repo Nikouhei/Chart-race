@@ -77,7 +77,7 @@
     { key: 'motion', label: 'モーション', desc: '動画の長さ・動き方' },
     { key: 'audio', label: '音', desc: 'BGM' }
   ];
-  const SAVE_STEP = { key: 'save', label: '保存', desc: '保存済みデータ・バックアップ' };
+  const SAVE_STEP = { key: 'save', label: '保存データ', desc: '保存済みデータ・バックアップ' };
   // カードを折りたたみにするステップ（開くのは1枚だけ）
   const COLLAPSIBLE = ['elements', 'text', 'canvas'];
 

@@ -103,6 +103,7 @@ I18N.registerText('en', {
   'プレビューを表示': 'Show preview',
   '← データに戻る': '← Back to data',
   '保存済みデータ': 'Saved data',
+  '保存データ': 'Saved data',
   '最後に止める時間': 'Hold at the end',
   '再生し終わったあと、最後の場面を止めて見せる長さ（動画に入ります）': 'How long the final frame stays on screen after the race ends (included in the video)',
   // ── 共通の短い文言 ──
