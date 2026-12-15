@@ -22,19 +22,19 @@
   <!-- 無断複製サイト検知（許可ドメイン以外でのみ案内帯を表示） -->
   <script src="../../shared/origin-guard.js" defer></script>
   <meta name="description"
-    content="競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、MP4／WebMでの動画保存までを画像付きで紹介します。">
+    content="競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が最新UIと全設定項目まで解説。3D「リアル競馬風」を中心に、年間MVPダービーや勝ち抜け制景品レース、子供向け2D「競馬風」との使い分け、動画保存までを画像付きで紹介します。">
   <link rel="canonical" href="https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/">
   <meta name="theme-color" content="#6E62F0">
   <!-- Open Graph -->
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="GraphRace Studio">
   <meta property="og:title" content="競馬風の順位発表動画「格付けダービー」の作り方｜2D・3D両ツールの詳しい使い方">
-  <meta property="og:description" content="競馬中継風のランキング発表動画を無料で作れる「格付けダービー」の使い方を、全設定項目まで画像付きで解説。2Dと3Dの違いと使い分けもまとめました。">
+  <meta property="og:description" content="競馬中継風のランキング発表動画を無料で作れる「格付けダービー」の使い方を、3D中心に最新UI・イベントモード・2Dとの使い分けまで画像付きで解説します。">
   <meta property="og:url" content="https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/">
   <meta property="og:image"
     content="https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/kakuzuke-derby-eyecatch.jpg">
   <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="721">
+  <meta property="og:image:height" content="720">
   <meta property="og:locale" content="ja_JP">
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
@@ -70,12 +70,12 @@
       "@id": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/"
     },
     "headline": "競馬風の順位発表動画「格付けダービー」の作り方！2D・3D両ツールの詳しい使い方",
-    "description": "競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が全設定項目まで解説。2Dの「競馬風」と3DCGの「リアル競馬風」の違い、出走馬の並べ替え、脚質・展開・コースの設定、MP4／WebMでの動画保存までを画像付きで紹介します。",
+    "description": "競馬中継風のランキング動画が作れる無料ツール「格付けダービー」の使い方を、開発者が最新UIと全設定項目まで解説。3D「リアル競馬風」を中心に、年間MVPダービーや勝ち抜け制景品レース、子供向け2D「競馬風」との使い分け、動画保存までを画像付きで紹介します。",
     "image": {
       "@type": "ImageObject",
       "url": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/kakuzuke-derby-eyecatch.jpg",
       "width": 1280,
-      "height": 721
+      "height": 720
     },
     "author": {
       "@type": "Person",
@@ -92,7 +92,7 @@
     },
     "inLanguage": "ja",
     "datePublished": "2026-08-26",
-    "dateModified": "2026-12-06",
+    "dateModified": "2026-12-15",
     "about": {
       "@type": "SoftwareApplication",
       "name": "格付けダービー（競馬風ランキング動画メーカー）",
@@ -123,22 +123,22 @@
       {
         "@type": "HowToStep",
         "position": 1,
-        "name": "出走馬を入力して最終順位を決める",
-        "text": "出走馬の名前を入力し（2〜16頭・各10文字まで）、上が1位になるようドラッグで並べ替えます。枠番・馬体色・アイコン画像・脚質もここで設定します。",
+        "name": "出走馬を入力して最終順位（またはランダム）を決める",
+        "text": "左のアイコン列から「出走馬」を開き、名前を入力（2〜16頭・各10文字まで）して上が1位になるようドラッグで並べ替えます。ランダムで抽選したいときは「順位の決め方」を「ランダム」にします。",
         "url": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/#step1"
       },
       {
         "@type": "HowToStep",
         "position": 2,
-        "name": "表現とレースを設定する",
-        "text": "2Dの「競馬風」か3DCGの「リアル競馬風」を選び、レース時間またはコース、展開、レース名、画面サイズを設定します。出走馬の設定はモードを切り替えても引き継がれます。",
+        "name": "レース・画面・音を設定する",
+        "text": "「レース」「画面」「演出・音」「結果」の各パネルで、レース名、コース（2Dはレース時間とテーマ）、展開、画面サイズ、BGMやファンファーレを設定します。",
         "url": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/#step2"
       },
       {
         "@type": "HowToStep",
         "position": 3,
         "name": "レースを走らせて動画として保存する",
-        "text": "「レース開始」でプレビューし、気に入った展開になったら「動画を保存」を押します。形式（MP4／WebM）を選んで書き出すと、動画ファイルがダウンロードされます。",
+        "text": "「▶ レース開始」でプレビューし、気に入った展開になったら「動画を保存（MP4 / WebM）」を押します。形式・透かし・画質を選んで書き出すと、動画ファイルがダウンロードされます。",
         "url": "https://graphrace-studio.com/blog/how-to-make-horse-race-ranking-video/#step3"
       }
     ]
@@ -162,8 +162,13 @@
       },
       {
         "@type": "Question",
-        "name": "「競馬風」と「リアル競馬風」で設定はやり直しになりますか？",
-        "acceptedAnswer": { "@type": "Answer", "text": "なりません。出走馬（名前・順位・枠番・馬体色・脚質）とレース名、カウントダウン、結果発表設定は2つのモードで共通です。レース時間とコース、展開の設定、一部の画面サイズなど仕組みが異なる項目は、それぞれのモードで別々に記憶され、戻ると元の状態に復元されます。" }
+        "name": "「競馬風」（2D）と「リアル競馬風」（3D）で設定はやり直しになりますか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "なりません。2Dと3Dは別ページに分かれていますが、出走馬（名前・順位・枠番・馬体色・脚質・アイコン画像）のデータは両ページで共通です。レース時間やコース、展開、画面表示など仕組みが異なる設定は、それぞれのページごとに別々に保存されます。" }
+      },
+      {
+        "@type": "Question",
+        "name": "着順を決めずに、景品抽選やランダムなレースもできますか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "できます。「出走馬」パネルの「順位の決め方」を「ランダム」にすると、スタートを押した瞬間に着順が決まります（無料・標準プランは1日5回まで、イベントパスは無制限・動画保存可）。また「イベント」パネルのイベントモードでは、最大160人の組分けや勝ち抜け制景品レースを全画面で進行できます（サンプル名前での体験版は無料）。" }
       },
       {
         "@type": "Question",
@@ -449,13 +454,13 @@
 
         <h1 class="rvg-title">競馬風の順位発表動画「格付けダービー」の作り方！2D・3D両ツールの詳しい使い方</h1>
         <div class="blog-meta">
-          <span>更新日: 2026.12.06</span>
+          <span>更新日: 2026.12.15</span>
           <span>カテゴリー: チュートリアル</span>
           <span>執筆: <a href="../../about.html" style="color: inherit; text-decoration: underline;">GraphRace Studio 開発者</a></span>
         </div>
 
         <div class="blog-eyecatch">
-          <img src="kakuzuke-derby-eyecatch.webp" alt="格付けダービーの3Dモードで、最終直線を先頭争いする2頭を横から捉えた画面" width="1280" height="721" decoding="async" fetchpriority="high">
+          <img src="kakuzuke-derby-eyecatch.webp" alt="格付けダービー3D「2026年 年間MVPダービー」の最終直線。佐藤（営業）が先頭でゴール板へ向かい、後続が競り合う画面" width="1280" height="720" decoding="async" fetchpriority="high">
         </div>
 
         <p class="lede">
@@ -463,23 +468,24 @@
         </p>
 
         <p>
-          <a href="../../horse-race-ranking-maker/">格付けダービー</a>は、順位を決めて走らせるだけで競馬中継風のランキング発表動画が作れる無料ツールです。道中の展開は毎回ランダムに変わりますが、<strong>ゴールの着順は必ず指定どおり</strong>になります。さらに、軽快な2Dの<strong>「競馬風」</strong>と、3DCGの馬が実際の競馬場のようなコースを走る<strong>「リアル競馬風」</strong>を、ボタンひとつで切り替えられます。
+          格付けダービーは、順位を決めて走らせるだけで競馬中継風のランキング発表動画が作れる無料ツールです。道中の展開は毎回変わりますが、<strong>ゴールの着順は必ず指定どおり</strong>になります。また、用途に合わせて3DCGの<strong><a href="../../horse-race-ranking-maker/">「リアル競馬風」（3D）</a></strong>と、子供向けにも親しみやすい軽快な<strong><a href="../../horse-race-2d-ranking-maker/">「競馬風」（2D）</a></strong>の2つの専用ページを用意しています。
         </p>
 
         <p>
-          この記事では開発者の立場から、<strong>2つのモードの全設定項目</strong>と、どちらを選ぶべきかの判断基準、そして動画として書き出すまでの手順を、実際の画面とあわせて解説します。
+          この記事では開発者の立場から、利用者の多い<strong>3D「リアル競馬風」</strong>を中心に、新しい操作画面と「年間MVPダービー」「勝ち抜け制景品レース」などの具体的な設定例、さらに子供向けイベントで人気の<strong>2D「競馬風」</strong>との違いまでを画像付きで解説します。
         </p>
 
         <div class="toc">
           <span class="bt">この記事の内容</span>
           <ol>
             <li><a href="#s1">格付けダービーでできること・できないこと</a></li>
-            <li><a href="#s2">基本の流れは3ステップ</a></li>
-            <li><a href="#step1">STEP1：出走馬を設定する</a></li>
-            <li><a href="#step2">STEP2：レースを設定する（2D・3D別）</a></li>
+            <li><a href="#s2">画面の見かたと基本の3ステップ</a></li>
+            <li><a href="#step1">STEP1：出走馬を設定する（順位指定・ランダム・脚質）</a></li>
+            <li><a href="#step2">STEP2：レースと画面・音を設定する（3D中心＋2Dの違い）</a></li>
             <li><a href="#s5">2Dと3Dの違い・使い分け早見表</a></li>
             <li><a href="#step3">STEP3：レースを走らせて動画に保存する</a></li>
             <li><a href="#s7">結果発表画面をカスタマイズする</a></li>
+            <li><a href="#s-event">会場で盛り上げる「イベントモード」（勝ち抜け制景品レース・大人数）</a></li>
             <li><a href="#s8">仕上がりが変わるコツ6つ</a></li>
             <li><a href="#s9">よくある質問（FAQ）</a></li>
             <li><a href="#s10">まとめ</a></li>
@@ -489,19 +495,19 @@
         <h2 id="s1">格付けダービーでできること・できないこと</h2>
 
         <p>
-          はじめに、ツールの性格をはっきりさせておきます。格付けダービーは<strong>「発表の演出」に特化したツール</strong>で、数値データを可視化するツールではありません。
+          はじめに、ツールの性格をはっきりさせておきます。格付けダービーは<strong>「発表や抽選の演出」に特化したツール</strong>で、数値データを可視化するツールではありません。
         </p>
 
         <div class="fit">
           <div class="fit-y">
             <span class="ft">向いている使い方</span>
             <ul>
+              <li>社内表彰（年間MVPダービーなど）・部活・サークルの成績発表</li>
+              <li>忘年会・イベントでの景品抽選や勝ち抜け制景品レース</li>
               <li>アンケート結果や人気投票の1位発表</li>
-              <li>子供向けのお楽しみ会・教室のレクリエーション</li>
-              <li>社内表彰・部活・サークルの成績発表</li>
+              <li>子供向けのお楽しみ会・教室のレクリエーション（2Dが特におすすめ）</li>
               <li>推し対決、身内ネタの「勝手にグランプリ」</li>
-              <li>順位に根拠がない主観ランキング</li>
-              <li>架空のレースを再現するシミュレーション</li>
+              <li>架空のレースを再現するシミュレーション・擬似競馬</li>
             </ul>
           </div>
           <div class="fit-n">
@@ -509,8 +515,8 @@
             <ul>
               <li>数値の大小や差を正確に伝えたいとき</li>
               <li>時系列で順位が入れ替わる推移の可視化</li>
-              <li>17項目以上の大量発表</li>
-              <li>独自の実況音声やナレーションまで一体で編集したいとき</li>
+              <li>独自の実況音声やナレーションまで一体で生成したいとき</li>
+              <li>参加者の予想集計や得点管理まで自動で行いたいとき</li>
             </ul>
           </div>
         </div>
@@ -527,80 +533,69 @@
             <li>ブラウザだけで動作。インストール・会員登録は不要です</li>
             <li>入力した名前や画像は<strong>外部に送信されません</strong>（すべてブラウザ内で処理）</li>
             <li>設定はブラウザに自動保存され、次に開いたときに復元されます</li>
-            <li>出走馬は<strong>2〜16頭</strong>。名前は10文字までです</li>
-            <li>動画の書き出し形式は<strong>MP4またはWebM</strong>（選べます）</li>
+            <li>通常レースの出走馬は<strong>2〜16頭</strong>（名前は10文字まで）。17人以上（最大160人）はイベントモードの組分けで対応します</li>
+            <li>動画の書き出し形式は<strong>MP4またはWebM</strong>（標準540p／高画質HDを選択可能）</li>
             <li>レース中のBGM（2D・3D各6曲、一部無料）や、有料プランのファンファーレ・歓声・蹄の音を動画に入れて書き出せます</li>
           </ul>
         </div>
 
-        <h2 id="s2">基本の流れは3ステップ</h2>
+        <h2 id="s2">画面の見かたと基本の3ステップ</h2>
 
-        <p>ツールを開くと、左に設定パネル、右にプレビュー画面が並んだ画面が表示されます。作業はこの左パネルを上から順に埋めていくだけです。</p>
+        <p>ツールを開くと、左端に<strong>設定のアイコン列</strong>、その隣に選んだ項目の設定パネル、右側にプレビュー画面が並びます。アイコン列で「出走馬」「レース」「画面」「演出・音」「結果」「イベント」「ガイド」（2Dには「テーマ」も）を切り替える構成で、<strong>再生・保存ボタンとタイムラインは常に上部に見えたまま</strong>作業できます。</p>
 
         <figure class="fig">
-          <img src="kakuzuke-derby-tool-overview.webp" alt="格付けダービーの操作画面。左に再生・保存と出走馬のパネル、右にレースのプレビュー画面が並ぶ" width="1280" height="880" loading="lazy" decoding="async">
-          <figcaption>左が設定パネル、右がプレビュー。設定を変えるたびに右の見え方が変わります。</figcaption>
+          <img src="kakuzuke-derby-tool-overview.webp" alt="格付けダービー3Dの操作画面。左端にアイコン列、その隣に出走馬設定パネル、右側に「年間MVPダービー」の3Dプレビューと再生・保存ボタンが並ぶ" width="1280" height="730" loading="lazy" decoding="async">
+          <figcaption>左のアイコン列から設定項目を切り替えます。再生・保存ボタンはどの項目を開いていても常に押せる位置にあります。</figcaption>
+        </figure>
+
+        <p>また、画面右上のリンクから<strong>「競馬風 2D」</strong>と<strong>「リアル競馬風 3D」</strong>の専用ページを行き来できます。出走馬のデータは両ページで共通なので、同じ顔ぶれのまま2Dと3Dを見比べられます。</p>
+
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-mode-switch.webp" alt="ツール上部にある「競馬風 2D」と「リアル競馬風 3D」のページ切り替えリンク" width="520" height="84" loading="lazy" decoding="async">
+          <figcaption>ツール上部のリンクで2Dと3Dのページを行き来できます。出走馬の名前や順位は自動で引き継がれます。</figcaption>
         </figure>
 
         <ol class="steps">
-          <li><b>出走馬を入力する</b>名前を入れて、上が1位になるようドラッグで並べ替えます。</li>
-          <li><b>表現とレースを設定する</b>「競馬風」か「リアル競馬風」を選び、尺・展開・レース名を決めます。</li>
-          <li><b>走らせて保存する</b>プレビューで確認し、気に入ったら「動画を保存」でMP4かWebMに書き出します。</li>
+          <li><b>出走馬を入力する</b>「出走馬」パネルで名前を入れ、上が1位になるようドラッグで並べ替えます（抽選にしたい場合は「ランダム」を選択）。</li>
+          <li><b>レース・画面・音を設定する</b>コース（2Dは秒数とテーマ）、展開、レース名、BGMなどを整えます。</li>
+          <li><b>走らせて保存する</b>「▶ レース開始」でプレビューを確認し、気に入ったら「動画を保存（MP4 / WebM）」で書き出します。</li>
         </ol>
 
-        <p>ここからは、各ステップの設定項目を1つずつ見ていきます。</p>
+        <p>ここからは、社内表彰の<strong>「2026年 年間MVPダービー」</strong>を例に、3D画面をベースにして各ステップの設定項目を見ていきます。</p>
 
         <h2 id="step1">STEP1：出走馬を設定する</h2>
 
-        <p>「出走馬(上から最終順位)」のパネルが、このツールでいちばん重要な部分です。<strong>ここに並んでいる順番が、そのままゴールの着順になります。</strong></p>
+        <p>左のアイコン列から「出走馬」を開きます。ここがこのツールでいちばん重要な部分で、順位の決め方が「上から順に」のときは<strong>並んでいる順番がそのままゴールの着順</strong>になります。</p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-entries-2d.webp" alt="格付けダービーの出走馬リスト。上から順に1位から10位までの馬名・馬体色・枠番が並ぶ" width="708" height="1136" loading="lazy" decoding="async">
-          <figcaption>2Dモードの出走馬リスト。左端の「⠿」を掴んで上下にドラッグすると順位が入れ替わります。</figcaption>
+          <img src="kakuzuke-derby-entries-3d.webp" alt="3D版の出走馬パネル。順位の決め方（上から順に／ランダム）、毛色（リアル／カラー）、佐藤（営業）ら8頭の名前・色・枠番・脚質が並ぶ" width="272" height="373" loading="lazy" decoding="async">
+          <figcaption>3D「出走馬」パネル。左端の「⠿」をドラッグして順位を入れ替え、各馬の色・枠番・脚質を設定します。</figcaption>
         </figure>
 
-        <h3>名前と順位</h3>
+        <h3>順位の決め方（「上から順に」と「ランダム」）</h3>
 
         <p>
-          テキスト欄に発表したい項目名を入力します。名前は<strong>10文字まで</strong>で、初期状態では架空の競走馬名が入っています。順位を入れ替えるときは、行の左端にある<strong>「⠿」マークをドラッグ</strong>してください。行そのものを掴んでも動かないので注意します。
+          パネル上部の<strong>「順位の決め方」</strong>では、2つの方式を選べます。
         </p>
 
-        <p>頭数は「＋ 出走馬を追加」で増やし、右端の「✕」で減らします。<strong>2頭から16頭まで</strong>設定できます。</p>
+        <ul>
+          <li><strong>上から順に</strong>：リストの一番上が1着になるよう、あらかじめ決めた着順でゴールします。ランキング発表や表彰動画ではこちらを使います。</li>
+          <li><strong>ランダム</strong>：スタートを押した瞬間に着順がランダムで決まります。順位欄は「?」で隠れ、結果が分からない抽選レースや擬似競馬として遊べます（無料・標準プランは1日5回まで・画面表示のみ、イベントパスでは回数無制限・動画保存可）。</li>
+        </ul>
 
-        <h3>枠番（左の数字）</h3>
-
-        <p>
-          着順とは別に、<strong>画面のどこを走るか</strong>を決める番号です。着順と枠番は独立しているので、「1位の馬を大外から走らせる」といった配置も作れます。何も触らなければ着順と同じ並びになります。
-        </p>
-
-        <h3>馬体色とアイコン画像</h3>
+        <h3>名前・順位・枠番</h3>
 
         <p>
-          色見本をクリックすると馬体の色を変えられます。初期の16色は、芝の緑と競合せず、同系色どうしも明度で見分けられるよう選ばれています。<strong>並べ替えても色は馬に付いたまま</strong>なので、順位を入れ替えても見た目が崩れません。
+          テキスト欄に発表したい項目名を入力します（<strong>10文字まで</strong>）。社内表彰なら「佐藤（営業）」「鈴木（開発）」のように名前＋部署を6〜8文字程度に収めると、レース中のラベルが読みやすくなります。順位を入れ替えるときは、行の左端にある<strong>「⠿」マークをドラッグ</strong>します。頭数は「＋ 出走馬を追加」と「✕」で<strong>2〜16頭</strong>の範囲で調整できます。
         </p>
 
         <p>
-          名前の左にある丸いアイコンをクリックすると、画像ファイルを設定できます。設定した画像は<strong>結果発表の掲示板に表示</strong>されます。ロゴや人物の顔写真を入れると、誰の順位かがひと目で分かるようになります。
+          各行の数字は<strong>枠番（出走枠）</strong>です。着順とは独立しているので、「1位の馬をあえて大外枠から走らせる」といった配置も作れます。
         </p>
 
-        <div class="box warn">
-          <span class="bt">アイコン画像は3Dでは使われません</span>
-          <p style="margin-bottom:0">3DCGの馬に画像を貼ることはできないため、アイコン画像は「競馬風」（2D）専用の機能です。設定自体は消えないので、2Dに戻せばそのまま反映されます。
-          </p>
-        </div>
+        <h3>毛色と馬体色（3D）</h3>
 
-        <h3>脚質と毛色（3Dモードのみ）</h3>
-
-        <p>
-          「リアル競馬風」に切り替えると、各行に<strong>脚質</strong>の選択肢が増えます。脚質は道中の位置取りを決める設定で、<strong>大逃げ・逃げ・先行・差し・追込</strong>の5種類と「自動」から選べます。「自動」なら抽選で決まり、大逃げは出ても1頭だけになります。
-        </p>
-
-        <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-entries-3d.webp" alt="3Dモードの出走馬リスト。毛色の選択欄と、各行の脚質プルダウンが追加されている" width="708" height="1200" loading="lazy" decoding="async">
-          <figcaption>3Dモードではリストの上に「毛色」が加わり、各行に脚質のプルダウンが増えます。</figcaption>
-        </figure>
-
-        <p>リストの上にある「毛色」は、3Dの馬の見た目を決める設定です。</p>
+        <p>3Dではリストの上にある「毛色」で、馬の見た目を2パターンから選べます。</p>
 
         <div class="tw">
           <table class="narrow">
@@ -615,35 +610,36 @@
               <tr>
                 <th>リアル</th>
                 <td>鹿毛・芦毛・青鹿毛・青毛の4種類から選ぶ</td>
-                <td>本物の競馬らしさを優先したいとき</td>
+                <td>本物の競馬らしさやシミュレーション感を優先したいとき</td>
               </tr>
               <tr>
                 <th>カラー</th>
                 <td>白い毛並みに馬体色を乗せる</td>
-                <td>16頭すべてを確実に見分けたいとき</td>
+                <td>年間MVP発表や6頭以上のランキングで全員を見分けたいとき</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <p>
-          毛色を「リアル」にすると本物らしくなりますが、4色しかないため頭数が多いと見分けがつきにくくなります。<strong>6頭以上なら「カラー」が無難</strong>です。なお、どちらを選んでも、もう一方の色設定は消えません。
+          色見本をクリックすると馬体色を自由に変更できます。<strong>並べ替えても色は馬に付いたまま</strong>なので、順位を入れ替えても見た目が崩れません。なお、2D版では色見本に加えて<strong>丸いアイコン画像</strong>も設定でき、馬の背と結果掲示板の両方に表示されます（3Dの馬にはアイコン画像は貼られません）。
         </p>
 
-        <h2 id="step2">STEP2：レースを設定する</h2>
+        <h3>脚質（3Dのみ）</h3>
 
-        <p>出走馬が決まったら、表現とレースの設定に進みます。まず、ツール上部のボタンで<strong>2Dか3Dかを選びます。</strong></p>
+        <p>
+          3Dの各行には<strong>脚質</strong>のプルダウンがあります。道中の位置取りを決める設定で、<strong>大逃げ・逃げ・先行・差し・追込</strong>の5種類と「自動」から選びます。たとえば1位の「佐藤（営業）」を<strong>追込</strong>にしておくと、最後方から最終直線で一気に抜き去るドラマチックな演出になります。
+        </p>
 
-        <figure class="fig">
-          <img src="kakuzuke-derby-mode-switch.webp" alt="ツール上部にある「競馬風」と「リアル競馬風3D」の切り替えボタン" width="900" height="158" loading="lazy" decoding="async">
-          <figcaption>ツール右上のボタンでモードを切り替えます。出走馬の設定は引き継がれます。</figcaption>
-        </figure>
+        <h2 id="step2">STEP2：レースと画面・音を設定する</h2>
 
-        <h3 id="s3">「競馬風」（2D）のレース設定</h3>
+        <h3 id="s4">「リアル競馬風」（3D）のレース設定</h3>
+
+        <p>左のアイコン列から「レース」を開きます。3Dでは秒数を指定するのではなく、<strong>「コース」を選ぶとその距離と実際の競走馬に近い速度（約17m/s）から動画の長さが決まります。</strong></p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-race-settings-2d.webp" alt="2Dモードのレース設定パネル。表現モード、レース名、レース時間、展開の派手さの各項目" width="720" height="605" loading="lazy" decoding="async">
-          <figcaption>2Dは「秒数」で尺を決めます。冠マークの付いた項目（ファンファーレなど）は有料機能ですが、プレビューでは無料で試せます。</figcaption>
+          <img src="kakuzuke-derby-race-settings-3d.webp" alt="3D版のレース設定パネル。レース名「2026年 年間MVPダービー」、コース「ショート 469m・約30秒」、回り「右回り」、展開「波乱」、展開シード「1」" width="241" height="360" loading="lazy" decoding="async">
+          <figcaption>パネル下部には、選んだコースの1周の長さや直線距離、動画の長さの目安が表示されます。</figcaption>
         </figure>
 
         <div class="tw">
@@ -658,64 +654,13 @@
             <tbody>
               <tr>
                 <th>レース名</th>
-                <td>24文字まで自由入力</td>
-                <td>画面左上と結果掲示板に表示されます</td>
+                <td>40文字まで自由入力</td>
+                <td>ファンファーレ演出時の出馬表や結果発表の見出し周りに使われます</td>
               </tr>
-              <tr>
-                <th>レース時間</th>
-                <td>約15秒／約25秒／約40秒</td>
-                <td>頭数が多いほど長めが見やすくなります</td>
-              </tr>
-              <tr>
-                <th>展開の派手さ</th>
-                <td>おだやか／ふつう／波乱／大波乱</td>
-                <td>道中の順位変動の大きさ。着順は変わりません</td>
-              </tr>
-              <tr>
-                <th>スタート前の演出</th>
-                <td>なし／カウントダウン（3秒）／ファンファーレ</td>
-                <td>スタート前に3秒のカウントか、ファンファーレ（有料プラン）を入れます</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p>
-          「展開の派手さ」は、道中の見せ場をどれだけ作るかの設定です。<strong>「大波乱」では大逃げ・大まくり・失速まで起こります</strong>が、それでもゴールの着順は設定どおりです。ランキングの信頼性を印象づけたいときは「おだやか」、盛り上げたいときは「波乱」以上が向いています。
-        </p>
-
-        <p>2Dモードだけの設定として、「動画設定」パネルに<strong>実況テロップ</strong>の表示／非表示があります。「〇〇がレースを引っ張る展開!」のような文字が道中に表示される機能で、字幕を自分で入れたい場合は非表示にしてください。</p>
-
-        <p>また、2Dモードでは<strong>テーマ</strong>の切り替えにも対応しています。通常の「競馬場」のほか、「クリスマス」を選ぶと馬がトナカイに変わり、雪の降る夜のコースを走ります（マフラーが出走ごとの色になります）。見た目だけが変わるため、展開や着順の設定はそのまま使えます。クリスマス会での使い方は<a href="../christmas-party-game/#g19">クリスマス会で盛り上がるゲーム20選</a>でも紹介しています。</p>
-
-        <figure class="fig">
-          <img src="kakuzuke-derby-2d-race.webp" alt="2Dモードの走行中の画面。色分けされた馬が名前入りで走り、下部に実況テロップが表示されている" width="1280" height="720" loading="lazy" decoding="async">
-          <figcaption>2Dモードの走行中。真横からの固定カメラで、全頭の位置関係が常に把握できます。</figcaption>
-        </figure>
-
-        <h3 id="s4">「リアル競馬風」（3D）のレース設定</h3>
-
-        <p>3Dモードでは、尺の決め方が根本的に変わります。<strong>秒数ではなく「コース」を選び、その距離と実際の馬の走行速度から動画の長さが決まります。</strong></p>
-
-        <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-race-settings-3d.webp" alt="3Dモードのレース設定パネル。表現モード、レース名、コース、回り、展開、展開シードの各項目" width="720" height="605" loading="lazy" decoding="async">
-          <figcaption>パネル下部には、選んだコースの1周の長さや直線距離、動画の長さが表示されます。</figcaption>
-        </figure>
-
-        <div class="tw">
-          <table class="narrow">
-            <thead>
-              <tr>
-                <th>設定項目</th>
-                <th>選べる値</th>
-                <th>ポイント</th>
-              </tr>
-            </thead>
-            <tbody>
               <tr>
                 <th>コース</th>
                 <td>ショート 469m（約30秒）／小回り 1000m（約61秒）／広い 2400m（約2分27秒）</td>
-                <td>距離がそのまま動画の長さになります</td>
+                <td>SNS向けはショート、中継らしさを味わうなら小回り、会場演出は広いコースが目安です</td>
               </tr>
               <tr>
                 <th>回り</th>
@@ -725,129 +670,129 @@
               <tr>
                 <th>展開</th>
                 <td>波乱／リアル</td>
-                <td>波乱は見せ場を作り、リアルは脚質どおりに走ります</td>
+                <td>波乱は直線での叩き合いを作り、リアルは脚質どおりの淡々とした流れになります</td>
               </tr>
               <tr>
                 <th>展開シード</th>
                 <td>0〜99999の数字</td>
-                <td>同じ数字なら同じレースが再現されます</td>
+                <td>同じ数字なら何度でも同じレースを再現できます（ランダム時は非表示）</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p>
-          「展開」の2つは性格がはっきり違います。<strong>「波乱」</strong>は演出重視で、直線での叩き合いなどドラマが起きるように調整されます。<strong>「リアル」</strong>は実戦のシミュレーションに近く、各馬が脚質どおりの役割を最後まで貫くため、序盤から中盤は団子のまま大きな動きが出ません。動画として盛り上げたいなら「波乱」、競馬らしさを優先するなら「リアル」です。
-        </p>
-
         <div class="box pick">
           <span class="bt">「展開シード」の使いどころ</span>
           <p style="margin-bottom:0">
-            気に入った展開が出たら、そのときのシード値を控えておけば同じレースを再現できます。逆に「着順は変えたくないが、道中がつまらない」ときは、シードの数字を1つずつ変えて走らせ直すのが最短です。</p>
+            気に入った展開が出たら、そのときのシード値を控えておけば同じレースを再現できます。逆に「着順は変えたくないが、道中の流れを変えたい」ときは、シードの数字を1つずつ変えて走らせ直すのが最短です。</p>
         </div>
 
-        <h4>コース選びの目安</h4>
-
-        <p>
-          <strong>ショート（約30秒）</strong>はSNS投稿向けで、向正面スタート→ワンターン→最終直線という構成です。<strong>小回り（約61秒）</strong>はコースをちょうど1周し、競馬中継らしいカメラの切り替わりを一通り味わえます。<strong>広い（約2分27秒）</strong>は本格的ですが、ランキング発表としては長すぎることが多いため、イベント会場での上映など「待たせること自体が演出になる」場面向けです。
-        </p>
-
         <figure class="fig">
-          <img src="kakuzuke-derby-3d-start.webp" alt="3Dモードのスタート直後。ゲートを飛び出した10頭がコースマップと隊列パネル付きで表示されている" width="1280" height="721" loading="lazy" decoding="async">
-          <figcaption>スタート直後。左下がコースマップ、中央下が隊列パネルです。</figcaption>
+          <img src="kakuzuke-derby-3d-start.webp" alt="3D版「2026年 年間MVPダービー」のスタート直後。ゲートを飛び出した8頭がコースマップと隊列パネル付きで表示されている" width="1280" height="720" loading="lazy" decoding="async">
+          <figcaption>スタート直後。左下にコースマップ、中央下に隊列パネルが表示されます。</figcaption>
         </figure>
 
-        <h4>画面表示（3Dのみ）</h4>
+        <figure class="fig">
+          <img src="kakuzuke-derby-3d-corner.webp" alt="3D版「2026年 年間MVPダービー」のコーナー通過シーン。カラー毛色の8頭が斜め上からの俯瞰カメラでカーブを駆け抜ける" width="1280" height="720" loading="lazy" decoding="async">
+          <figcaption>カメラワークはJRA中継を参考に自動で切り替わります。コーナーは斜め上からの俯瞰で隊列を捉えます。</figcaption>
+        </figure>
 
-        <p>3Dモードには「画面表示」パネルがあり、画面に重ねる情報を2つ切り替えられます。</p>
+        <h4>「画面」パネルと「演出・音」パネル</h4>
+
+        <p>左のアイコン列の<strong>「画面」</strong>では、動画の縦横比（3Dは <strong>16:9／1:1／9:16</strong>）と、画面下部に重ねる<strong>コースマップ</strong>・<strong>隊列パネル</strong>の表示／非表示を切り替えられます。</p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-display-settings.webp" alt="画面・表示パネル。画面サイズ、実況テロップ、馬上アイコンの大きさなどの表示設定" width="720" height="567" loading="lazy" decoding="async">
+          <img src="kakuzuke-derby-display-settings.webp" alt="3D版の画面・表示パネル。画面サイズ（16:9横長）、コースマップ、隊列パネルの表示設定" width="249" height="240" loading="lazy" decoding="async">
           <figcaption>ここで表示した内容は、そのまま書き出した動画にも記録されます。</figcaption>
         </figure>
 
+        <p><strong>「演出・音」</strong>パネルでは、全体の音量、スタート前の演出（なし／カウントダウン3秒／ファンファーレ）、歓声・蹄の音、レース中のBGM、結果発表の効果音を設定できます。BGMは3Dで<strong>「壮大 1」</strong>（2Dは「明るいポップロック 1・2」）が無料で動画書き出しまで使え、有料プランでは全6曲のBGM・ファンファーレ・歓声・蹄の音も動画に入れられます。</p>
+
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-sound-settings.webp" alt="演出・サウンドパネル。全体の音量、スタート前の演出、歓声・蹄の音と音量、レース中のBGMと試聴ボタン、結果発表の効果音" width="272" height="374" loading="lazy" decoding="async">
+          <figcaption>ファンファーレ・BGM・歓声・蹄の音はそれぞれ音量を調整でき、プレビューと試聴はすべて無料です。</figcaption>
+        </figure>
+
+        <h3 id="s3">子供向けや手軽な発表なら「競馬風」（2D）も選べる</h3>
+
+        <p>
+          基本的な操作は3Dと同じですが、<strong><a href="../../horse-race-2d-ranking-maker/">「競馬風」（2D）</a></strong>の専用ページには子供向けのお楽しみ会やレクリエーションで喜ばれる2D固有の機能があります。
+        </p>
+
         <ul>
-          <li><strong>コースマップ</strong>：左下に出るコース全体の俯瞰図。現在位置と走った軌跡が表示されます</li>
-          <li><strong>隊列パネル</strong>：中央下に出る位置関係の表示。先頭を右端、最後尾を左端に固定し、隊列の実際の長さを全幅に対応させています</li>
+          <li><strong>テーマ切り替え</strong>：左のアイコン列に「テーマ」があり、通常の「競馬場」のほか、トナカイが雪の夜のコースを走る<strong>「クリスマス」</strong>を選べます（見た目だけ変わり、展開や着順はそのまま）。</li>
+          <li><strong>馬上アイコン画像と大きさ調整</strong>：出走馬に設定した丸いアイコン画像が、走行中の馬の背と結果掲示板の両方に表示されます。「画面」パネルで馬上アイコンの大きさ（80〜130%）や実況テロップの表示も調整できます。</li>
+          <li><strong>秒数で尺を決める</strong>：レース時間は<strong>ショート（約15秒）／スタンダード（約25秒）／ロング（約40秒）</strong>、展開の派手さは<strong>おだやか／ふつう／波乱／大波乱</strong>から選びます。</li>
         </ul>
 
-        <p>縦型（9:16）で作る場合は、画面が狭くなるぶんコースマップと隊列パネルを消したほうがすっきりします。なお、画面を流れる「GraphRace Studio」の透かしは、このパネルではなく<strong>書き出し画面</strong>で有無を選びます。</p>
-
-        <div class="box note">
-          <span class="bt">カメラワークは自動です</span>
-          <p style="margin-bottom:0">
-            スタート全景から、コーナー、向正面の分割画面、最終直線、ゴール真横までのカメラ切り替えはJRA中継を参考に固定してあります。ユーザーが変更できるのは馬とレースの設定だけで、そのぶん<strong>誰が作っても中継らしい画になります</strong>。
-          </p>
-        </div>
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-theme-2d.webp" alt="2D版のテーマパネル。クリスマス（トナカイ）と競馬場の2つのスタイルカード" width="249" height="153" loading="lazy" decoding="async">
+          <figcaption>2D版だけの「テーマ」パネル。クリスマス会など季節イベントではトナカイに切り替えられます。</figcaption>
+        </figure>
 
         <figure class="fig">
-          <img src="kakuzuke-derby-3d-corner.webp" alt="3Dモードのコーナー通過シーン。斜め上からの俯瞰カメラで隊列が縦長に伸びている" width="1280" height="721" loading="lazy" decoding="async">
-          <figcaption>コーナーは斜め上からの俯瞰。中盤にかけて隊列が縦長に伸びていきます。</figcaption>
+          <img src="../how-to-make-kids-quiz-video/kids-quiz-derby-race.webp" alt="2D版「のりものダービー」の走行画面。ロケットやひこうきなどのアイコンを背中に乗せた馬が芝を走り、下部に実況テロップが表示されている" width="1280" height="720" loading="lazy" decoding="async">
+          <figcaption>2D版で子供向けの「のりものダービー」を作った例。真横からの固定カメラで全頭の位置関係がひと目で分かります。</figcaption>
+        </figure>
+
+        <figure class="fig">
+          <img src="../how-to-make-kids-quiz-video/kids-quiz-derby-result.webp" alt="2D版「のりものダービー」の結果掲示板。1着ロケットから10着じてんしゃまでアイコン画像と着差付きで並んでいる" width="1280" height="720" loading="lazy" decoding="async">
+          <figcaption>2Dの結果掲示板では、設定したアイコン画像も並べて表示できます。子供向けクイズでの活用例は<a href="../how-to-make-kids-quiz-video/">クイズ動画の作り方</a>で紹介しています。</figcaption>
         </figure>
 
         <h2 id="s5">2Dと3Dの違い・使い分け早見表</h2>
 
-        <p>どちらを選ぶか迷ったときのために、違いを整理します。</p>
+        <p>どちらのページで作るか迷ったときのために、違いを整理します。</p>
 
         <div class="tw">
           <table>
             <thead>
               <tr>
                 <th>比較項目</th>
-                <th>競馬風（2D）</th>
-                <th>リアル競馬風（3D）</th>
+                <th><a href="../../horse-race-ranking-maker/">リアル競馬風（3D）</a></th>
+                <th><a href="../../horse-race-2d-ranking-maker/">競馬風（2D）</a></th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th>読み込み</th>
-                <td>開いてすぐ使える</td>
-                <td>初回のみ約4MBを読み込む</td>
-              </tr>
-              <tr>
-                <th>動作の軽さ</th>
-                <td>軽い（スマホでも安定）</td>
-                <td>端末の性能による</td>
+                <th>読み込み・動作</th>
+                <td>初回のみ約4MB読み込み。端末性能により重くなる場合あり</td>
+                <td>開いてすぐ使えて軽い（スマホでも安定）</td>
               </tr>
               <tr>
                 <th>尺の決め方</th>
-                <td>秒数を選ぶ（15／25／40秒）</td>
                 <td>コース距離で決まる（約30秒／約61秒／約2分27秒）</td>
+                <td>秒数を選ぶ（約15秒／約25秒／約40秒）</td>
               </tr>
               <tr>
                 <th>カメラ</th>
-                <td>真横からの固定</td>
                 <td>中継風に自動で切り替わる</td>
+                <td>真横からの固定カメラ（全頭が常に画面内）</td>
               </tr>
               <tr>
-                <th>全頭の位置把握</th>
-                <td>常に画面内に収まる</td>
-                <td>隊列パネルで補助する</td>
+                <th>脚質・展開シード</th>
+                <td>脚質5種＋自動、展開シードで再現可能</td>
+                <td>なし（展開の派手さ4段階から選択）</td>
               </tr>
               <tr>
-                <th>脚質の指定</th>
-                <td>できない</td>
-                <td>5種類＋自動から選べる</td>
-              </tr>
-              <tr>
-                <th>アイコン画像</th>
-                <td>使える</td>
-                <td>使えない</td>
+                <th>テーマ・アイコン画像</th>
+                <td>毛色（リアル／カラー）のみ</td>
+                <td>テーマ（競馬場／クリスマス）・馬上＆掲示板アイコン画像あり</td>
               </tr>
               <tr>
                 <th>実況テロップ</th>
-                <td>使える</td>
-                <td>使えない</td>
+                <td>なし（コースマップ・隊列パネルあり）</td>
+                <td>あり（表示／非表示を切替可能）</td>
               </tr>
               <tr>
                 <th>画面サイズ</th>
-                <td>16:9／3:4／9:16</td>
                 <td>16:9／1:1／9:16</td>
+                <td>16:9／3:4／9:16</td>
               </tr>
               <tr>
                 <th>向いている例</th>
-                <td>子供向けのお楽しみ会、教室やクラブのレクリエーション、頭数の多いランキング、スマホだけで作りたいとき</td>
-                <td>SNS向けの見栄え重視の投稿、競馬ファンに向けた企画、配信やイベントでの結果発表</td>
+                <td>社内表彰（年間MVPダービー）、イベント景品レース、SNS向けの見栄え重視動画、擬似競馬</td>
+                <td>子供向けのお楽しみ会、幼稚園・小学校のクラス会、スマホだけで手軽に作りたいとき</td>
               </tr>
             </tbody>
           </table>
@@ -857,135 +802,140 @@
         <div class="box pick">
           <span class="bt">選び方の結論</span>
           <ul style="margin-bottom:0">
-            <li><strong>子供向けのお楽しみ会で使う</strong>／<strong>16頭など頭数が多い</strong>／<strong>アイコン画像を出したい</strong>／<strong>スマホで完結させたい</strong> → 競馬風（2D）</li>
-            <li><strong>見栄えを最優先したい</strong>／<strong>競馬らしい展開を作りたい</strong>／<strong>同じ展開を再現したい</strong> → リアル競馬風（3D）</li>
+            <li><strong>見栄えや迫力を重視したい</strong>／<strong>社内表彰・イベント・SNS投稿</strong>／<strong>脚質や同じ展開にこだわりたい</strong> → <a href="../../horse-race-ranking-maker/">リアル競馬風（3D）</a></li>
+            <li><strong>子供向けのお楽しみ会・クリスマス会</strong>／<strong>馬の背にアイコン画像を乗せたい</strong>／<strong>スマホで軽く完結させたい</strong> → <a href="../../horse-race-2d-ranking-maker/">競馬風（2D）</a></li>
           </ul>
         </div>
 
         <p>
-          出走馬・レース名・カウントダウン・結果発表設定は2つのモードで共通なので、<strong>同じ顔ぶれのまま両方を試して見比べる</strong>のがおすすめです。レース時間とコース、展開の設定など仕組みが違う項目は、それぞれのモードで別々に記憶されるので、行き来しても設定は失われません。
+          出走馬のデータは両ページで共通なので、<strong>同じ顔ぶれのまま2Dと3Dを行き来して見比べる</strong>ことができます。コースや秒数などページ固有の設定はそれぞれ別々に記憶されるため、行き来しても設定は失われません。
         </p>
 
         <h2 id="step3">STEP3：レースを走らせて動画に保存する</h2>
 
-        <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-video-settings.webp" alt="再生・保存パネル。レース開始ボタン、動画を保存（MP4 / WebM）ボタン、再生タイムライン" width="720" height="592" loading="lazy" decoding="async">
-          <figcaption>「レース開始」でプレビュー、「動画を保存」で書き出しです。</figcaption>
-        </figure>
-
         <h3>まずプレビューで展開を確認する</h3>
 
         <p>
-          「▶ レース開始」を押すとプレビューが始まります。再生中は同じボタンが「⏸ 一時停止」に変わり、その下の<strong>再生タイムライン</strong>を動かせば好きな時点に移動できます。決定的な場面だけを繰り返し確認したいときに便利です。
+          左パネル上部の<strong>「▶ レース開始」</strong>を押すとプレビューが始まります。再生中は同じボタンが「⏸ 一時停止」に変わり、その下の<strong>再生タイムライン</strong>を動かせば好きな時点に移動できます。
         </p>
 
         <p>
-          展開が気に入らなければ、もう一度「レース開始」を押すだけで引き直せます。<strong>何度走らせても着順は変わりません</strong>ので、納得いくまで試してください。3Dなら展開シードを変えるほうが確実です。
+          展開が気に入らなければ、3Dでは「レース」パネルの<strong>展開シード</strong>の数字を変えるだけで、着順はそのまま道中の流れだけを作り直せます。
         </p>
 
         <h3>動画ファイルに書き出して保存する</h3>
 
         <p>
-          「⬇ 動画を保存」を押すと書き出し画面が開きます（レースを最後まで見たときに出る「この動画を保存」からも開けます）。形式と透かしの有無（透かしなしは有料プラン）を選んで「書き出す」を押すと、<strong>スタートから結果掲示板までが動画ファイルになり、自動でダウンロード</strong>されます。別途キャプチャソフトを用意する必要はありません。
+          <strong>「⬇ 動画を保存（MP4 / WebM）」</strong>を押すと、書き出し画面が開きます。形式（MP4／WebM）、透かしの有無（透かしなしは有料プラン）、画質（標準540p／高画質HD）、最後に止める秒数を選んで「書き出す」を押すと、<strong>スタートから結果掲示板までが動画ファイルになり、自動でダウンロード</strong>されます。
         </p>
+
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-video-settings.webp" alt="動画書き出し画面。形式（MP4／WebM）、透かし（あり／なし）、画質（高画質HD／標準540p）、最後に止める秒数の設定と書き出すボタン" width="398" height="466" loading="lazy" decoding="async">
+          <figcaption>「動画を保存（MP4 / WebM）」を押すと開く書き出し画面。形式・透かし・画質を選んで書き出します。</figcaption>
+        </figure>
 
         <div class="box warn">
           <span class="bt">書き出すときのポイント</span>
           <ul style="margin-bottom:0">
-            <li>形式は<strong>MP4</strong>がおすすめです。iPhoneやAndroidでそのまま再生でき、写真アプリにも保存できます。WebMはパソコン向けです</li>
-            <li>実時間で録画するのではなく<strong>1コマずつ動画にする</strong>ので、端末が重くてもカクつきません。そのぶん、古いスマホの3Dでは書き出しに時間がかかることがあります</li>
-            <li>画面に出ている表示（実況テロップなど）はそのまま記録されます。透かしの有無は書き出し画面で選べます（透かしなしは有料プラン）</li>
-            <li>ファンファーレや歓声・蹄の音を入れると、その音も動画に記録されます（サウンドは有料プラン）。BGMを足したいときは編集ソフトで重ねてください</li>
-            <li>LINEやInstagramなど<strong>アプリの中のブラウザでは保存できない</strong>ことがあります。SafariやChromeで開いてから作ってください</li>
+            <li>形式は<strong>MP4</strong>がおすすめです。iPhoneやAndroidでそのまま再生でき、TikTok・Instagram・PowerPointにもそのまま使えます</li>
+            <li>実時間で録画するのではなく<strong>1コマずつ動画にする</strong>ので、端末が重くてもカクつきません</li>
+            <li>画面に出ている表示（コースマップ・隊列パネル・2Dの実況テロップなど）はそのまま記録されます</li>
+            <li>レース中のBGM（無料曲あり）や、有料プランのファンファーレ・歓声・蹄の音もそのまま動画に入って書き出されます。独自の曲や実況を重ねたい場合はBGMを「なし」にして書き出してください</li>
+            <li>LINEやInstagramなど<strong>アプリ内ブラウザでは保存できない</strong>ことがあります。SafariやChromeで開いてから作ってください</li>
           </ul>
         </div>
 
-        <p>
-          MP4で書き出せば、TikTokやInstagram、PowerPointへの貼り付けにもそのまま使えます。会場で上映する場合は、事前に再生機材で試写しておくと安心です。
-        </p>
-
         <h3>縦型（9:16）で作る場合</h3>
 
-        <figure class="fig">
-          <img src="kakuzuke-derby-vertical.webp" alt="9:16の縦型で書き出した3Dレースの最終直線と結果発表画面" width="920" height="802" loading="lazy" decoding="async">
-          <figcaption>9:16の縦型。ショート動画やリール向けの比率です。</figcaption>
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-vertical.webp" alt="9:16の縦型で表示した3D「年間MVPダービー」の最終直線。佐藤（営業）が先頭でゴール板へ向かう場面" width="450" height="800" loading="lazy" decoding="async">
+          <figcaption>9:16の縦型。YouTubeショート・TikTok・リール向けの比率です。</figcaption>
         </figure>
 
         <p>
-          「動画設定」の画面サイズを<strong>9:16</strong>にすると縦型で書き出せます。縦型は横幅が狭いぶん、馬同士が重なって見えやすくなります。<strong>8頭以下に絞る</strong>、コースマップと隊列パネルを消す、といった調整をすると見やすくなります。
+          「画面」パネルの画面サイズを<strong>9:16</strong>にすると縦型で書き出せます。縦型は横幅が狭いぶん、馬同士が重なって見えやすくなるため、<strong>8頭以下に絞る</strong>とすっきり収まります。
         </p>
 
         <h2 id="s7">結果発表画面をカスタマイズする</h2>
 
-        <p>ゴール後に表示される結果掲示板も、「結果発表設定」パネルで調整できます。動画のいちばん美味しい部分なので、ここは丁寧に設定する価値があります。</p>
+        <p>左のアイコン列から<strong>「結果」</strong>を開くと、ゴール後の結果掲示板や、会場上映・画面専用の発表演出を設定できます。</p>
 
         <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-result-settings.webp" alt="結果発表設定パネル。掲示板タイトル、馬体色、アイコン画像、着差の表示切り替え" width="708" height="642" loading="lazy" decoding="async">
-          <figcaption>掲示板タイトルは16文字まで。「結果発表」以外の言葉にも変えられます。</figcaption>
+          <img src="kakuzuke-derby-result-settings.webp" alt="結果発表パネル。結果掲示板のタイトル「年間MVP 結果発表」、馬体色・着差の表示設定、画面専用のゴール後の発表設定" width="272" height="374" loading="lazy" decoding="async">
+          <figcaption>結果掲示板（動画にも入る）と、画面専用の「ゴール後の発表」（当選カード・ドラムロール・表彰台）を設定できます。</figcaption>
         </figure>
 
         <ul>
-          <li><strong>掲示板タイトル</strong>：「最終結果」「2026年上半期ベスト10」など、内容に合わせて変更できます</li>
+          <li><strong>結果発表のタイトル</strong>：16文字まで。「年間MVP 結果発表」「最終結果」など内容に合わせて変えられます</li>
           <li><strong>馬体色</strong>：各行に色の丸を表示するかどうか。どの馬だったか分かりやすくなります</li>
-          <li><strong>アイコン画像</strong>：設定した画像を掲示板に表示します（2Dのみ）</li>
+          <li><strong>アイコン画像（2Dのみ）</strong>：設定した画像を掲示板に表示するかどうか</li>
           <li><strong>着差</strong>：1つ上の馬との差を「ハナ」「クビ」「1馬身」など競馬の表記で表示します</li>
+          <li><strong>ゴール後の発表（画面専用）</strong>：なし（結果掲示板のみ）／当選カード／ドラムロール／表彰台から選べます（画面とイベントモード専用の演出で、書き出す動画の最後は結果掲示板になります）</li>
         </ul>
 
         <figure class="fig">
-          <img src="kakuzuke-derby-2d-result.webp" alt="2Dモードの結果発表掲示板。1着から10着まで着差付きで表示されている" width="1280" height="720" loading="lazy" decoding="async">
-          <figcaption>2Dの結果掲示板。1〜3着は色分けと文字サイズで強調されます。</figcaption>
+          <img src="kakuzuke-derby-3d-result.webp" alt="3D版「年間MVP 結果発表」の結果掲示板。1着 佐藤（営業）、2着 鈴木（開発）、3着 高橋（企画）など8頭が着差付きで表示されている" width="1280" height="720" loading="lazy" decoding="async">
+          <figcaption>3Dの結果掲示板。1〜3着は色分けと文字サイズで強調され、接戦だった場合は「ハナ」などの着差も出ます。</figcaption>
         </figure>
 
+        <h2 id="s-event">会場で盛り上げる「イベントモード」（勝ち抜け制景品レース・大人数）</h2>
+
         <p>
-          着差の表示は、<strong>接戦だったことを一言で伝えられる</strong>のが利点です。「ハナ差」と出るだけで最後の競り合いに意味が生まれます。逆に、順位の差を強調したくない主観ランキングでは非表示にしたほうが角が立ちません。
+          動画を事前に作るのではなく、<strong>忘年会・パーティー・社内イベントの会場スクリーンで、その場でランダムに抽選レースを進行したい</strong>ときは、左のアイコン列にある<strong>「イベント」</strong>を使います（自分の名前・景品での本番進行はイベントパス限定。サンプルの名前でのリハーサル体験版は無料で試せます）。
         </p>
 
+        <figure class="fig fig-panel">
+          <img src="kakuzuke-derby-event-panel.webp" alt="イベントモードパネル。参加者・景品・発表の設定リンク、リハーサル、本番（全画面）、結果記録のボタン" width="272" height="374" loading="lazy" decoding="async">
+          <figcaption>左のアイコン列「イベント」から、準備画面・リハーサル・本番（全画面）・結果記録へ進めます。</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>最大160人の名簿貼り付け＆自動組分け</strong>：Excelやスプレッドシートから1行1人で貼り付け可能。17人以上は自動で予選組に分けて走り、各組の上位が決勝へ進みます</li>
+          <li><strong>2通りの景品設定</strong>：決勝の順位で配る「順位ごとに配る」と、1つの景品ごとに全員で走り当選者が抜けていく<strong>「景品ごとにレース（勝ち抜け制景品レース）」</strong>が選べます</li>
+          <li><strong>全画面の本番＆結果記録</strong>：設定パネルを隠した全画面で、スペースキーや画面タップだけで進行できます。欠席者の除外やゴールのリプレイ、結果のコピー・画像・CSV保存にも対応しています</li>
+        </ul>
+
         <figure class="fig">
-          <img src="kakuzuke-derby-3d-result.webp" alt="3Dモードの結果発表画面。ゴール板の先で結果掲示板が表示されている" width="1280" height="721" loading="lazy" decoding="async">
-          <figcaption>3Dの結果発表。掲示板の背後でも馬は走り続けています。</figcaption>
+          <img src="kakuzuke-derby-event-setup.webp" alt="イベントの準備画面の「④ 確認」タブ。コースや音の設定一覧と、リハーサルのサンプル「12人（景品3つを連続抽選）」が選ばれている" width="722" height="624" loading="lazy" decoding="async">
+          <figcaption>イベント準備画面の「④ 確認」タブ。無料のサンプルでも「12人（景品3つを連続抽選）」や「24人（3組に分けて決勝）」の流れを通しで体験できます。</figcaption>
         </figure>
 
         <h2 id="s8">仕上がりが変わるコツ6つ</h2>
 
-        <h3>1. 名前は短く、記号を混ぜない</h3>
+        <h3>1. 名前は短く、6〜8文字に収める</h3>
 
-        <p>名前は10文字までですが、走行中の名前ラベルは小さく表示されます。<strong>実際には6〜8文字に収める</strong>と読みやすくなります。長い項目名は「〇〇株式会社」→「〇〇」のように略しましょう。</p>
+        <p>名前は10文字まで入りますが、走行中のラベルは小さく表示されます。「佐藤（営業）」のように<strong>6〜8文字に収める</strong>と一目で読みやすくなります。</p>
 
-        <h3>2. 頭数は8頭前後が最も見やすい</h3>
+        <h3>2. 通常レースは8頭前後が最も見やすい</h3>
 
-        <p>16頭まで設定できますが、全頭を追える上限は実質8頭ほどです。それ以上ある場合は、上位8項目だけをレースにして、残りは静止画のリストで補足する構成が効きます。</p>
+        <p>1レースは16頭まで設定できますが、画面で全員を追える目安は8頭前後です。17人以上のイベントではイベントモードの組分け（予選→決勝）を使うと無理なく盛り上がります。</p>
 
-        <h3>3. 色は「隣り合う順位」で離す</h3>
+        <h3>3. 3Dで6頭以上なら毛色は「カラー」が見分けやすい</h3>
 
-        <p>初期の16色は見分けやすく並べてありますが、色を変えるときは<strong>1位と2位、2位と3位のように隣り合う順位の色を離す</strong>のがコツです。ゴール前で並んだときの見分けやすさが変わります。</p>
+        <p>リアル毛色は4種類しかないため、頭数が多いと見分けにくくなります。年間MVP発表やランキング動画では毛色を<strong>「カラー」</strong>にし、隣り合う順位の色を離しておくとゴール前の競り合いがくっきり見えます。</p>
 
         <h3>4. 3Dなら脚質で物語を作る</h3>
 
         <p>
-          1位の馬を<strong>「追込」</strong>に設定すると、最後方から差し切る展開になり、直線での逆転劇が生まれます。逆に1位を「逃げ」にすると、序盤から先頭を守り切る横綱相撲になります。<strong>同じ順位でも脚質次第で動画の意味が変わる</strong>ので、発表したい内容に合わせて選んでください。
+          1位の馬を<strong>「追込」</strong>に設定すると最後方から差し切る逆転劇に、<strong>「逃げ」</strong>にすると序盤から先頭を守り切る横綱相撲になります。<strong>同じ順位でも脚質次第で動画の印象が変わる</strong>ので、発表内容に合わせて選んでみてください。
         </p>
 
         <h3>5. カウントダウンは会場向け、SNSでは切る</h3>
 
-        <p>3秒のカウントダウンは会場での上映では期待感を作りますが、SNSのタイムラインでは冒頭3秒が離脱の分かれ目です。<strong>ショート動画では「なし」にして、いきなり走り出す</strong>ほうが最後まで見てもらえます。</p>
+        <p>3秒のカウントダウンは会場上映で期待感を作りますが、SNSのショート動画では冒頭3秒が離脱の分かれ目です。SNS投稿では「演出・音」のスタート前の演出を<strong>「なし」</strong>にして、いきなり走り出すほうが最後まで見てもらえます。</p>
 
-        <h3>6. 音はツールで入れるか、後から足す</h3>
+        <h3>6. 迷ったら左下の「ガイド」と「AIに聞く」を活用する</h3>
 
         <p>
-          「演出・サウンド」パネルで、レース中のBGM（2D・3D各6曲・一部無料）を選んでそのまま動画に入れられます。<a href="/pricing.html">有料プラン</a>では、スタート前のファンファーレ、レース中の歓声・蹄の音（音量調整にも対応）、全曲のBGMを動画に入れられます。無料版で音なしにしたい場合や、独自の曲・実況を入れたい場合は、BGMをオフにして書き出し、編集ソフトで足します。素材の選び方は<a
-            href="../how-to-make-ranking-announcement-video/#s3">順位発表動画の作り方</a>にまとめています。
+          左のアイコン列の一番下にある<strong>「ガイド」</strong>からは、目的別の使い方ページを開けるほか、ツールの操作資料をコピーしてChatGPTやGeminiなどのAIにそのまま質問できる<strong>「AI に聞く」</strong>機能も用意しています。
         </p>
-
-        <figure class="fig fig-panel">
-          <img src="kakuzuke-derby-sound-settings.webp" alt="演出・サウンドパネル。全体の音量、スタート前の演出、歓声・蹄の音（冠マーク付き）、歓声・蹄の音の音量、レース中のBGMと試聴ボタン" width="720" height="889" loading="lazy" decoding="async">
-          <figcaption>ファンファーレ・BGM・歓声・蹄の音は「演出・サウンド」パネルで設定でき、全体の音量や歓声・蹄の音の音量も調整できます。プレビューでは無料で音を確かめられます。</figcaption>
-        </figure>
 
         <div class="cta">
           <span class="bt">実際に走らせてみる</span>
-          <p>設定はブラウザに自動保存されるので、途中でやめても次に開いたときに続きから作れます。まずは初期状態のまま「レース開始」を押してみてください。</p>
+          <p>設定はブラウザに自動保存され、出走馬データは2Dと3Dで共通です。まずは3Dまたは2Dを開いて、初期状態のまま「▶ レース開始」を押してみてください。</p>
           <div class="cta-actions">
-            <a class="cta-btn" href="../../horse-race-ranking-maker/">格付けダービーを無料で使う</a>
+            <a class="cta-btn" href="../../horse-race-ranking-maker/">リアル競馬風（3D）を無料で使う</a>
+            <a class="cta-btn secondary" href="../../horse-race-2d-ranking-maker/">競馬風（2D）を無料で使う</a>
           </div>
         </div>
 
@@ -994,54 +944,54 @@
         <details>
           <summary>格付けダービーは無料ですか？商用利用もできますか？</summary>
           <p>
-            無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・BGM全曲は<a href="/pricing.html">有料プラン</a>で使えます（有料プランではクレジット表記は不要です）。
+            無料で使えます。会員登録もインストールも不要で、YouTubeやTikTokへの投稿、社内イベントでの上映を含む商用利用も可能です。事前連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（HD）・ファンファーレ・サウンド（歓声・蹄の音）・BGM全曲は<a href="/pricing.html">有料プラン</a>で使えます（有料プランではクレジット表記は不要です）。
           </p>
         </details>
 
         <details>
           <summary>途中の展開はランダムなのに、順位は指定どおりになりますか？</summary>
-          <p>なります。道中の位置取りは毎回変わりますが、ゴールの着順は出走馬リストの並び順で固定されています。何度走らせても1位は1位のままなので、結果を気にせず展開だけを引き直せます。</p>
+          <p>なります。「順位の決め方」が「上から順に」のとき、道中の位置取りは変わってもゴールの着順は出走馬リストの並び順で固定されています。何度走らせても1位は1位のままなので、結果を気にせず展開だけを引き直せます。</p>
         </details>
 
         <details>
-          <summary>「競馬風」と「リアル競馬風」で設定はやり直しになりますか？</summary>
+          <summary>「競馬風」（2D）と「リアル競馬風」（3D）で設定はやり直しになりますか？</summary>
           <p>
-            なりません。出走馬（名前・順位・枠番・馬体色・脚質）とレース名、カウントダウン、結果発表設定は2つのモードで共通です。レース時間とコース、展開の設定、一部の画面サイズなど仕組みが異なる項目は、それぞれのモードで<strong>別々に記憶</strong>され、戻ると元の状態に復元されます。
+            なりません。2Dと3Dは別ページに分かれていますが、出走馬（名前・順位・枠番・馬体色・脚質・アイコン画像）のデータは両ページで共通です。レース時間やコース、展開、画面表示など仕組みが異なる設定は、それぞれのページごとに<strong>別々に記憶</strong>されます。
+          </p>
+        </details>
+
+        <details>
+          <summary>着順を決めずに、景品抽選やランダムなレースもできますか？</summary>
+          <p>
+            できます。「出走馬」パネルの「順位の決め方」を「ランダム」にすると、スタートを押した瞬間に着順が決まります（無料・標準プランは1日5回まで・画面表示のみ、イベントパスは回数無制限・動画保存可）。また「イベント」パネルのイベントモードでは、最大160人の組分けや勝ち抜け制景品レースを全画面で進行できます（サンプル名前での体験版は無料）。
           </p>
         </details>
 
         <details>
           <summary>動画はどの形式で保存されますか？MP4で欲しい場合は？</summary>
-          <p>MP4とWebM（どちらも30fps）から選べます。iPhoneやAndroidでそのまま再生でき、TikTok・Instagram・PowerPointにも使いやすいMP4がおすすめです。
-          </p>
+          <p>MP4とWebM（どちらも30fps）から選べます。iPhoneやAndroidでそのまま再生でき、TikTok・Instagram・PowerPointにも使いやすいMP4がおすすめです。</p>
         </details>
 
         <details>
-          <summary>「リアル競馬風」に切り替えると読み込みに時間がかかります。</summary>
+          <summary>「リアル競馬風」（3D）を開くと読み込みに時間がかかります。</summary>
           <p>
-            3Dモードでは馬のCGモデルなど約4MBのデータを読み込むため、初回だけ数秒かかります。2回目以降はブラウザのキャッシュから開くのですぐ表示されます。このデータは3Dを選んだときに初めて読み込まれるので、2Dだけを使う場合はページの表示速度に影響しません。
+            3D版では馬のCGモデルなど約4MBのデータを読み込むため、初回だけ数秒かかります。2回目以降はブラウザのキャッシュから開くのですぐ表示されます。スマホで手軽に軽く使いたい場合は<a href="../../horse-race-2d-ranking-maker/">2D版（競馬風）</a>が向いています。
           </p>
         </details>
 
         <details>
           <summary>縦型（9:16）のショート動画も作れますか？</summary>
-          <p>作れます。「画面・表示」の画面サイズで9:16を選ぶと縦型で書き出せます。2Dでは3:4、3Dでは1:1も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。</p>
+          <p>作れます。「画面」パネルの画面サイズで9:16を選ぶと縦型で書き出せます。3Dでは1:1、2Dでは3:4も選べます。縦型では画面に入る頭数が減るため、8頭以下に絞ると見やすくなります。</p>
         </details>
 
         <details>
           <summary>同じ展開をもう一度再現できますか？</summary>
-          <p>リアル競馬風なら再現できます。「展開シード」の数字が同じであれば、何度走らせても同じレースになります。数字を1つ変えれば、着順はそのままで道中の展開だけが変わります。</p>
+          <p>3D版なら再現できます。「順位の決め方」が「上から順に」のとき、「展開シード」の数字が同じであれば、何度走らせても同じレースになります。数字を1つ変えれば、着順はそのままで道中の展開だけが変わります。</p>
         </details>
 
         <details>
           <summary>作ったデータは外部に送信されますか？</summary>
-          <p>送信されません。出走馬の名前やアイコン画像を含め、処理はすべてブラウザの中で完結します。設定はお使いのブラウザに自動保存され、次に開いたときにそのまま復元されます。別の端末には引き継がれない点にはご注意ください。
-          </p>
-        </details>
-
-        <details>
-          <summary>スマートフォンでも作れますか？</summary>
-          <p>作れます。ただし3Dモードはリアルタイムに3D描画を行うため、端末によっては動作が重くなります。スマホで作業する場合は2Dの「競馬風」のほうが安定します。</p>
+          <p>送信されません。出走馬の名前やアイコン画像を含め、処理はすべてブラウザの中で完結します。設定はお使いのブラウザに自動保存され、次に開いたときにそのまま復元されます。別の端末には引き継がれない点にはご注意ください（イベントモードの設定はファイル保存・読み込みに対応しています）。</p>
         </details>
 
         <h2 id="s10">まとめ</h2>
@@ -1051,9 +1001,9 @@
         <div class="box pick">
           <span class="bt">この記事の要点</span>
           <ul style="margin-bottom:0">
-            <li><strong>出走馬リストの並び＝最終着順</strong>。ドラッグで決めれば、あとは何度走らせても結果は変わらない</li>
-            <li><strong>2Dは軽さと分かりやすさ、3Dは見栄えと競馬らしさ</strong>。出走馬は共通なので両方試して選べる</li>
-            <li><strong>動画はMP4／WebMでそのまま保存</strong>。レース中のBGMや効果音もツール内で付けられ、必要に応じて編集ソフトで仕上げられる</li>
+            <li><strong>出走馬リストの並び＝最終着順</strong>（ドラッグで設定）。抽選にしたいときは「ランダム」や「イベントモード」を使う</li>
+            <li><strong>3Dは迫力と本格中継・イベント向け、2Dは子供向け・テーマ・馬上アイコン向け</strong>。出走馬は両ページで共通</li>
+            <li><strong>動画はMP4／WebMでそのまま保存</strong>。BGMや効果音もツール内で付けて書き出せる</li>
           </ul>
         </div>
 
@@ -1062,17 +1012,17 @@
         </p>
 
         <div class="reflinks">
+          <a class="reflink" href="../horse-race-simulator/">
+            <span class="rl-t">競馬シミュレーター「格付けダービー」｜自分だけのレースを実況中継風に</span>
+            <span class="rl-d">3Dのコース・脚質・展開シードや、ランダムでの擬似競馬の楽しみ方を詳しく紹介しています。</span>
+          </a>
+          <a class="reflink" href="../how-to-make-kids-quiz-video/">
+            <span class="rl-t">盛り上がるクイズ動画の作り方｜幼稚園・小学校のクラス会アイデア</span>
+            <span class="rl-d">2D版「のりものダービー」を使った子供向けクイズの正解発表アイデアを解説しています。</span>
+          </a>
           <a class="reflink" href="../how-to-make-ranking-announcement-video/">
             <span class="rl-t">順位発表動画の作り方｜演出6タイプと無料ツール・素材まとめ</span>
             <span class="rl-d">レース型を含む6つの演出タイプを比較し、用途から最適な形式を選べる早見表をまとめています。</span>
-          </a>
-          <a class="reflink" href="../how-to-make-bar-chart-race/">
-            <span class="rl-t">バーチャートレース（動く棒グラフ）の作り方完全ガイド</span>
-            <span class="rl-d">数値データの推移を見せたい場合は、こちらの形式が適しています。</span>
-          </a>
-          <a class="reflink" href="../how-to-make-ranking-video/">
-            <span class="rl-t">YouTubeでよく見るランキング動画の作り方｜スマホでも無料！</span>
-            <span class="rl-d">カードが流れる定番形式を、スマホと無料ツールだけで作る手順です。</span>
           </a>
         </div>
 
@@ -1106,7 +1056,7 @@
         </aside>
 
         <p class="meta">
-          本記事は「格付けダービー」を開発・運用している立場から執筆しています。掲載している仕様は2026年8月時点のもので、機能追加により変更される場合があります。
+          本記事は「格付けダービー」を開発・運用している立場から執筆しています。掲載している仕様は2026年12月時点のもので、機能追加により変更される場合があります。
         </p>
 
       </div>
