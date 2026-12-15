@@ -2,7 +2,7 @@
 id: common
 title: 共通編（サイト全体）
 bundles: [all]
-version: 2026-12-13
+version: 2026-12-15
 draft: false
 watch:
   - public/llms.txt

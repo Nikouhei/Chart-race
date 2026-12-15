@@ -14,9 +14,9 @@
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
-  <script src="../../shared/analytics.js?v=2026121310" defer></script>
+  <script src="../../shared/analytics.js?v=2026121502" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
-  <script src="../../shared/export-plan.js?v=2026121501" defer></script>
+  <script src="../../shared/export-plan.js?v=2026121502" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
   <script src="../../shared/bgm.js?v=2026120704" defer></script>
   <script src="../../shared/music-upload.js?v=2026121003" defer></script>
@@ -1813,6 +1813,14 @@
             <option value="data">データ順</option>
           </select>
         </div>
+        <div class="setting-field">
+          <span data-paid-feature="overtake_speed">追い越しの速さ</span>
+          <select id="overtakeSpeed" title="順位が入れ替わるとき、棒が上下に動く速さ">
+            <option value="slow">ゆっくり</option>
+            <option value="normal" selected>標準</option>
+            <option value="fast">速い</option>
+          </select>
+        </div>
       </div>
       <!-- 昔の「詳細設定」の切り替えは廃止（値は残すので保存データは壊れない） -->
       <input type="checkbox" id="showAdvancedBarSettings" checked hidden>
@@ -1874,6 +1882,10 @@
       <div class="checkbox-group">
         <input type="checkbox" id="hideSmallThousands">
         <span>10,000未満は桁区切りを隠す</span>
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" id="fixedDigitWidth">
+        <span>数字の幅をそろえる（カウント中に桁がぶれない）</span>
       </div>
     </div>
 
@@ -2283,7 +2295,7 @@
       'labelFontSize', 'nameLabelColor', 'showNameLabels', 'valueLabelColor', 'valueLabelSpace', 'showValueLabels',
       'labelBold', 'showRankingItemAfterBar', 'showRankingValueInsideBar',
       'imagePosition', 'imageMarginRight', 'imageSizing', 'imageShape', 'barStartOffset', 'barEndOffset', 'chartOffsetTop', 'chartOffsetBottom',
-      'valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands',
+      'valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth', 'overtakeSpeed',
       'showTimeCounter', 'timeCounterColor', 'timeCounterOpacity', 'timeCounterSize', 'timeCounterX', 'timeCounterY',
       'showTotalCounter', 'totalCounterLabel', 'totalCounterColor', 'totalCounterSize', 'totalCounterX', 'totalCounterY',
       'axisTextColor', 'axisTextSize', 'axisLineColor', 'axisLineWidth', 'axisScaleMode', 'axisLineDash', 'axisFixedMax',
@@ -3097,6 +3109,9 @@
 
     function renderTotalDisplay(year, nextYear, progress) {
       const el = document.getElementById('totalDisplay');
+      const tabular = document.getElementById('fixedDigitWidth').checked ? 'tabular-nums' : '';
+      el.style.fontVariantNumeric = tabular;
+      document.getElementById('yearDisplay').style.fontVariantNumeric = tabular;
       if (!document.getElementById('showTotalCounter').checked) return;
       let total = getYearTotal(year);
       if (nextYear != null && progress > 0) total += (getYearTotal(nextYear) - total) * Math.min(Math.max(progress, 0), 1);
@@ -5799,6 +5814,8 @@
 
       rowsUpdate.selectAll(".name-label, .value-label, .ranking-item-label, .ranking-value-label")
         .style("font-weight", labelSettings.bold ? 700 : null);
+      rowsUpdate.selectAll(".value-label, .ranking-value-label")
+        .style("font-variant-numeric", document.getElementById('fixedDigitWidth').checked ? "tabular-nums" : null);
 
       rowsUpdate.select(".name-label")
         .attr("y", yScale.bandwidth() / 2)
@@ -5882,11 +5899,15 @@
     // d3 のトランジションは実時間で進むため、フレームを1枚ずつ作る書き出しでは使えない。
     // 同じ割合（1フレームの経過 dt に対する easeCubicOut(dt/340)）で近づける計算に置き換える。
     let exportRowMotion = null; // { dt, rows: Map<key, {y, o}> }
-    const EXPORT_ROW_MOTION_MS = 340;
+    // 追い越し速度（順位が入れ替わるとき、棒が上下へ動く速さ）。標準は 340ms。選択肢は有料（overtake_speed）
+    var OVERTAKE_MS = { slow: 700, normal: 340, fast: 160 };
+    function getOvertakeMs() {
+      return OVERTAKE_MS[document.getElementById('overtakeSpeed')?.value] ?? OVERTAKE_MS.normal;
+    }
 
     function stepExportRowMotion(updateSel, exitSel, getY, getOpacity, exitY) {
       const st = exportRowMotion;
-      const k = st.dt > 0 ? d3.easeCubicOut(Math.min(1, st.dt / EXPORT_ROW_MOTION_MS)) : 1;
+      const k = st.dt > 0 ? d3.easeCubicOut(Math.min(1, st.dt / getOvertakeMs())) : 1;
       const step = (node, key, ty, to) => {
         let cur = st.rows.get(key);
         if (!cur || k >= 1) {
@@ -5966,7 +5987,7 @@
           nextYearIndex: toIndex,
           transitionProgress: progress,
           timelinePosition: playback.yearIndex,
-          rowMotionDuration: reset ? 0 : 340
+          rowMotionDuration: reset ? 0 : getOvertakeMs()
         });
         reset = false;
         await new Promise(requestAnimationFrame);
@@ -5980,7 +6001,7 @@
         transitionProgress: 1,
         timelinePosition: toIndex,
         yearLabelOverride: getYearLabel(years[toIndex]),
-        rowMotionDuration: 340
+        rowMotionDuration: getOvertakeMs()
       });
       return true;
     }
@@ -6064,7 +6085,7 @@
           nextYearIndex: Math.min(floorIdx + 1, lastIndex),
           transitionProgress: pos - floorIdx,
           timelinePosition: pos,
-          rowMotionDuration: 340
+          rowMotionDuration: getOvertakeMs()
         });
       }
 
@@ -6076,7 +6097,7 @@
         transitionProgress: 1,
         timelinePosition: lastIndex,
         yearLabelOverride: getYearLabel(years[lastIndex]),
-        rowMotionDuration: 340
+        rowMotionDuration: getOvertakeMs()
       });
       return true;
     }
@@ -6949,8 +6970,8 @@ ${cols}
     ['titleSize', 'titleColor', 'sourceSize', 'sourceColor'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => applyTitleSourceStyle());
     });
-    ['valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands'].forEach(id => {
-      const eventName = ['negativeStyle', 'trimTrailingZeros', 'hideSmallThousands'].includes(id) ? 'change' : 'input';
+    ['valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth', 'overtakeSpeed'].forEach(id => {
+      const eventName = ['negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth', 'overtakeSpeed'].includes(id) ? 'change' : 'input';
       document.getElementById(id).addEventListener(eventName, () => refreshCurrentPreview({ reset: true }));
     });
     ['axisTextColor', 'axisTextSize', 'axisLineColor', 'axisLineWidth', 'axisLineDash', 'axisScaleMode', 'axisFixedMax'].forEach(id => {
@@ -7054,6 +7075,7 @@ ${cols}
           const used = [];
           if (getBarShape() === 'round') used.push('rounded_bar');
           if (getImagePosition() === 'outside') used.push('image_right');
+          if (getOvertakeMs() !== OVERTAKE_MS.normal) used.push('overtake_speed');
           if (window.GRSBgm?.isPaid(getBgmOptions().trackId)) used.push('bgm');
           return used;
         },
@@ -7062,6 +7084,7 @@ ${cols}
           if (locked.includes('background_image') || locked.includes('transparent_export')) window.GRSBackground?.strip();
           if (locked.includes('rounded_bar')) document.getElementById('barShapeNormal')?.click();
           if (locked.includes('image_right')) document.getElementById('imagePositionInside')?.click();
+          if (locked.includes('overtake_speed')) { const o = document.getElementById('overtakeSpeed'); o.value = 'normal'; o.dispatchEvent(new Event('change')); }
           if (locked.includes('bgm')) document.getElementById('bgmTrack').value = '';
         },
         getAudio: (sec) => {
@@ -7195,7 +7218,8 @@ ${cols}
             ],
             motion: [
               { title: '動画の長さ', items: [{ section: 'playbackLengthMode' }] },
-              { title: '並べ替え', items: ['sortEnabled', 'sortMode'] }
+              { title: '並べ替え', items: ['sortEnabled', 'sortMode'] },
+              { title: '順位の入れ替わり', items: ['overtakeSpeed'] }
             ],
             audio: [
               { title: 'BGM', items: [{ section: 'bgmTrack' }] }

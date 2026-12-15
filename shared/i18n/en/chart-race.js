@@ -263,6 +263,7 @@ I18N.registerText('en', {
   '表示本数': 'Bars shown',
   '間隔（%）': 'Gap (%)',
   '並べ替え': 'Sorting',
+  '順位の入れ替わり': 'Rank changes',
   'オン': 'On',
   'オフ': 'Off',
   '並び順': 'Order',
@@ -299,6 +300,10 @@ I18N.registerText('en', {
   '負の数': 'Negative numbers',
   '末尾の0を削除': 'Remove trailing zeros',
   '10,000未満は桁区切りを隠す': 'No thousands separator under 10,000',
+  '数字の幅をそろえる（カウント中に桁がぶれない）': 'Equal-width digits (numbers don\'t jiggle while counting)',
+  '順位が入れ替わるとき、棒が上下に動く速さ': 'How fast bars move up and down when ranks swap',
+  'ゆっくり': 'Slow',
+  '速い': 'Fast',
 
   // ── 時系列表示 ──
   '時系列表示': 'Time label',

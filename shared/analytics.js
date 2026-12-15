@@ -2,7 +2,7 @@
  * analytics.js — GraphRace Studio の行動計測（GA4 カスタムイベント）
  *
  * 各ページの gtag スニペットの「後」に読み込むだけで動く。HTML 側の個別改修は不要。
- *   <script src="../shared/analytics.js?v=2026121310" defer></script>
+ *   <script src="../shared/analytics.js?v=2026121502" defer></script>
  *
  * ── 送るイベント（GA4 のイベント名）──────────────────────────
  *   tool_open        ツール画面を開いた            （/app/ や単体ツールページ）
@@ -326,8 +326,14 @@
   document.addEventListener("change", function (ev) {
     var el = ev.target;
     // アスペクト比のプリセット（select）を変えたとき
-    if (el && el.tagName === "SELECT" && el.id === "aspectRatioPreset") {
-      track("tool_ui_click", { button_id: "aspectRatioPreset", button_label: clip(el.value, 40) });
+    if (el && el.tagName === "SELECT" && (el.id === "aspectRatioPreset" || el.id === "overtakeSpeed")) {
+      track("tool_ui_click", { button_id: el.id, button_label: clip(el.value, 40) });
+      markEngaged("input");
+      return;
+    }
+    // 数字の幅をそろえる（チェックボックス）
+    if (el && el.tagName === "INPUT" && el.id === "fixedDigitWidth") {
+      track("tool_ui_click", { button_id: el.id, button_label: el.checked ? "on" : "off" });
       markEngaged("input");
       return;
     }

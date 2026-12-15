@@ -81,6 +81,7 @@
     custom_logo: "自分のロゴ",
     premium_font: "デザインフォント",
     rounded_bar: "角丸バー",
+    overtake_speed: "追い越しの速さ",
     image_right: "画像の位置：バーの右",
     derby_fanfare: "ファンファーレ",
     derby_sound: "サウンド（歓声・蹄の音）",
