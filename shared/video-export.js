@@ -751,6 +751,10 @@
   var MARK_DARK_BOOST = 2.2;  // 白い透かし（暗い背景）の濃さの倍率（tile: 0.10 → 0.22）
   var MARK_DARK_MAX = 0.3;
   var MARK_ANGLE = -24 * Math.PI / 180;
+  // 日本語表示のときだけ日本語の透かしを混ぜる（英語など他の言語は「GraphRace Studio」だけ）
+  function markIsJa() {
+    try { return !(window.I18N && typeof I18N.isDefault === "function") || I18N.isDefault(); } catch (e) { return true; }
+  }
   var markTone = "#000000";
   // 背景が分からない（透過・背景画像）か中間の明るさのときは、白い文字に黒いフチを付けて、どんな背景でも読めるようにする
   var markDual = false;
@@ -904,7 +908,7 @@
         for (var tx = -nx; tx <= nx; tx++) {
           ctx.save();
           ctx.translate(tx * stepX + (ty % 2 ? stepX / 2 : 0) + off, ty * stepY);
-          markUnit(ctx, ht, true, (ty % 2 + 2) % 2 ? MARK_TEXT_JA : MARK_TEXT);
+          markUnit(ctx, ht, true, (markIsJa() && (ty % 2 + 2) % 2) ? MARK_TEXT_JA : MARK_TEXT);
           ctx.restore();
         }
       }
