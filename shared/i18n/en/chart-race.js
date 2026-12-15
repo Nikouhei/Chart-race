@@ -264,6 +264,9 @@ I18N.registerText('en', {
   '間隔（%）': 'Gap (%)',
   '並べ替え': 'Sorting',
   '順位の入れ替わり': 'Rank changes',
+  '順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。標準は0.34秒。': 'How long bars take to move up or down when ranks swap. Left is faster, right is slower. Standard is 0.34s.',
+  '1期間あたりの秒数を指定': 'Set seconds per period',
+  '1期間あたりの秒数': 'Seconds per period',
   'オン': 'On',
   'オフ': 'Off',
   '並び順': 'Order',
@@ -302,8 +305,6 @@ I18N.registerText('en', {
   '10,000未満は桁区切りを隠す': 'No thousands separator under 10,000',
   '数字の幅をそろえる（カウント中に桁がぶれない）': 'Equal-width digits (numbers don\'t jiggle while counting)',
   '順位が入れ替わるとき、棒が上下に動く速さ': 'How fast bars move up and down when ranks swap',
-  'ゆっくり': 'Slow',
-  '速い': 'Fast',
 
   // ── 時系列表示 ──
   '時系列表示': 'Time label',
@@ -629,6 +630,7 @@ I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
+  [/^(\d+\.\d+)秒$/, '$1 s'],
   [/^長さ (\d+:\d\d)$/, 'Length $1'],
   [/^✓ 動画の長さを音楽に合わせました（(\d+)秒＋最後に止める([\d.]+)秒）$/, '✓ Video length matched to the music ($1 s + $2 s hold at the end)'],
   [/^(\d+)期間（(.+) 〜 (.+)）$/, '$1 periods ($2 – $3)'],

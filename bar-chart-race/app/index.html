@@ -14,7 +14,7 @@
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
-  <script src="../../shared/analytics.js?v=2026121502" defer></script>
+  <script src="../../shared/analytics.js?v=2026121503" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
   <script src="../../shared/export-plan.js?v=2026121502" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
@@ -1813,13 +1813,15 @@
             <option value="data">データ順</option>
           </select>
         </div>
-        <div class="setting-field">
+      </div>
+      <div class="setting-row">
+        <div class="setting-field" style="flex:1 1 100%;">
           <span data-paid-feature="overtake_speed">追い越しの速さ</span>
-          <select id="overtakeSpeed" title="順位が入れ替わるとき、棒が上下に動く速さ">
-            <option value="slow">ゆっくり</option>
-            <option value="normal" selected>標準</option>
-            <option value="fast">速い</option>
-          </select>
+          <div class="range-number">
+            <input type="range" id="overtakeSpeed" value="340" min="100" max="1200" step="20" aria-label="追い越しの速さ">
+            <span id="overtakeSpeedValue" style="min-width:3.6em; text-align:right; font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <p class="playback-hint" style="margin-top:2px;">順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。標準は0.34秒。</p>
         </div>
       </div>
       <!-- 昔の「詳細設定」の切り替えは廃止（値は残すので保存データは壊れない） -->
@@ -1885,7 +1887,7 @@
       </div>
       <div class="checkbox-group">
         <input type="checkbox" id="fixedDigitWidth">
-        <span>数字の幅をそろえる（カウント中に桁がぶれない）</span>
+        <span>数字の幅をそろえる</span>
       </div>
     </div>
 
@@ -2009,11 +2011,21 @@
             <option value="30">30秒</option>
             <option value="60">60秒</option>
             <option value="custom">秒数を指定</option>
+            <option value="perStep">1期間あたりの秒数を指定</option>
           </select>
         </div>
         <div class="setting-field" id="playbackCustomSecondsWrap" style="display:none;">
           <span>秒数</span>
           <input type="number" id="playbackCustomSeconds" value="45" min="3" max="3600" step="1">
+        </div>
+      </div>
+      <div class="setting-row" id="playbackStepSecondsWrap" style="display:none;">
+        <div class="setting-field" style="flex:1 1 100%;">
+          <span>1期間あたりの秒数</span>
+          <div class="range-number">
+            <input type="range" id="playbackStepSeconds" value="1.2" min="0.1" max="5" step="0.05" aria-label="1期間あたりの秒数">
+            <span id="playbackStepSecondsValue" style="min-width:3.6em; text-align:right; font-variant-numeric:tabular-nums;"></span>
+          </div>
         </div>
       </div>
       <p class="playback-hint" id="playbackLengthHint"></p>
@@ -2286,7 +2298,7 @@
     const MAX_COLUMN_WIDTH = 420;
     const BLANK_COLUMN_PREFIX = '__blank_column_';
     const PROJECT_SETTING_IDS = [
-      'playbackLengthMode', 'playbackCustomSeconds', 'bgmTrack', 'bgmVolume', 'bgmEnding', 'musicFadeIn', 'musicFadeOut',
+      'playbackLengthMode', 'playbackCustomSeconds', 'playbackStepSeconds', 'bgmTrack', 'bgmVolume', 'bgmEnding', 'musicFadeIn', 'musicFadeOut',
       'aspectRatioPreset', 'canvasWidth', 'canvasHeight', 'autoHeight',
       'mainFont', 'layoutTextColor', 'layoutBackgroundColor', 'enableBackgroundColor', 'textOutlineWidth', 'textOutlineColor', 'textShadowStrength',
       'enableBgImage', 'bgImageData', 'bgImageFit', 'bgImageDim',
@@ -2524,6 +2536,8 @@
         else element.value = settings[id];
       });
       if (typeof updateBgmPlan === 'function') updateBgmPlan();
+      if (typeof syncOvertakeLabel === 'function') syncOvertakeLabel();
+      if (typeof updatePlaybackLengthUI === 'function') updatePlaybackLengthUI();
       // 太字を足す前の保存データは、細いラベルで描いていたので、その見た目を保つ
       // （サンプルのように設定が一部だけのデータは対象外。文字サイズを持つ保存データだけ）
       if (Object.prototype.hasOwnProperty.call(settings, 'labelFontSize') && !Object.prototype.hasOwnProperty.call(settings, 'labelBold')) {
@@ -5900,9 +5914,14 @@
     // 同じ割合（1フレームの経過 dt に対する easeCubicOut(dt/340)）で近づける計算に置き換える。
     let exportRowMotion = null; // { dt, rows: Map<key, {y, o}> }
     // 追い越し速度（順位が入れ替わるとき、棒が上下へ動く速さ）。標準は 340ms。選択肢は有料（overtake_speed）
-    var OVERTAKE_MS = { slow: 700, normal: 340, fast: 160 };
+    var OVERTAKE_DEFAULT_MS = 340;
     function getOvertakeMs() {
-      return OVERTAKE_MS[document.getElementById('overtakeSpeed')?.value] ?? OVERTAKE_MS.normal;
+      const ms = parseFloat(document.getElementById('overtakeSpeed')?.value);
+      return Number.isFinite(ms) ? Math.min(1200, Math.max(100, ms)) : OVERTAKE_DEFAULT_MS;
+    }
+    function syncOvertakeLabel() {
+      const el = document.getElementById('overtakeSpeedValue');
+      if (el) el.textContent = (getOvertakeMs() / 1000).toFixed(2) + '秒';
     }
 
     function stepExportRowMotion(updateSel, exitSel, getY, getOpacity, exitY) {
@@ -6016,6 +6035,10 @@
       const periods = Math.max(1, years.length - 1);
       const mode = document.getElementById('playbackLengthMode')?.value || 'auto';
       if (mode === 'auto') return DEFAULT_MS_PER_PERIOD;
+      if (mode === 'perStep') {
+        const step = parseFloat(document.getElementById('playbackStepSeconds')?.value);
+        return Number.isFinite(step) && step > 0 ? step * 1000 : DEFAULT_MS_PER_PERIOD;
+      }
       const seconds = mode === 'custom'
         ? parseFloat(document.getElementById('playbackCustomSeconds')?.value)
         : parseFloat(mode);
@@ -6033,6 +6056,10 @@
       const mode = document.getElementById('playbackLengthMode')?.value || 'auto';
       const wrap = document.getElementById('playbackCustomSecondsWrap');
       if (wrap) wrap.style.display = mode === 'custom' ? '' : 'none';
+      const stepWrap = document.getElementById('playbackStepSecondsWrap');
+      if (stepWrap) stepWrap.style.display = mode === 'perStep' ? '' : 'none';
+      const stepValue = document.getElementById('playbackStepSecondsValue');
+      if (stepValue) stepValue.textContent = (parseFloat(document.getElementById('playbackStepSeconds')?.value) || 0).toFixed(2) + '秒';
       const hint = document.getElementById('playbackLengthHint');
       if (!hint) return;
       if (!years.length) {
@@ -6182,6 +6209,7 @@
     });
     document.getElementById('playbackLengthMode').addEventListener('change', updatePlaybackLengthUI);
     document.getElementById('playbackCustomSeconds').addEventListener('input', updatePlaybackLengthUI);
+    document.getElementById('playbackStepSeconds').addEventListener('input', updatePlaybackLengthUI);
     updatePlaybackLengthUI();
     const timelineSvg = document.getElementById('timelineSvg');
     timelineSvg.addEventListener('pointerdown', e => {
@@ -6970,10 +6998,13 @@ ${cols}
     ['titleSize', 'titleColor', 'sourceSize', 'sourceColor'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => applyTitleSourceStyle());
     });
-    ['valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth', 'overtakeSpeed'].forEach(id => {
-      const eventName = ['negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth', 'overtakeSpeed'].includes(id) ? 'change' : 'input';
+    ['valuePrefix', 'valueSuffix', 'decimalPlaces', 'negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth'].forEach(id => {
+      const eventName = ['negativeStyle', 'trimTrailingZeros', 'hideSmallThousands', 'fixedDigitWidth'].includes(id) ? 'change' : 'input';
       document.getElementById(id).addEventListener(eventName, () => refreshCurrentPreview({ reset: true }));
     });
+    // 追い越しの速さ：動かすと、いまの再生にすぐ効く（描画のたびに値を読むので再描画は不要）
+    document.getElementById('overtakeSpeed').addEventListener('input', syncOvertakeLabel);
+    syncOvertakeLabel();
     ['axisTextColor', 'axisTextSize', 'axisLineColor', 'axisLineWidth', 'axisLineDash', 'axisScaleMode', 'axisFixedMax'].forEach(id => {
       const eventName = id === 'axisScaleMode' ? 'change' : 'input';
       document.getElementById(id).addEventListener(eventName, () => refreshCurrentPreview({ reset: true }));
@@ -7075,7 +7106,7 @@ ${cols}
           const used = [];
           if (getBarShape() === 'round') used.push('rounded_bar');
           if (getImagePosition() === 'outside') used.push('image_right');
-          if (getOvertakeMs() !== OVERTAKE_MS.normal) used.push('overtake_speed');
+          if (getOvertakeMs() !== OVERTAKE_DEFAULT_MS) used.push('overtake_speed');
           if (window.GRSBgm?.isPaid(getBgmOptions().trackId)) used.push('bgm');
           return used;
         },
@@ -7084,7 +7115,7 @@ ${cols}
           if (locked.includes('background_image') || locked.includes('transparent_export')) window.GRSBackground?.strip();
           if (locked.includes('rounded_bar')) document.getElementById('barShapeNormal')?.click();
           if (locked.includes('image_right')) document.getElementById('imagePositionInside')?.click();
-          if (locked.includes('overtake_speed')) { const o = document.getElementById('overtakeSpeed'); o.value = 'normal'; o.dispatchEvent(new Event('change')); }
+          if (locked.includes('overtake_speed')) { const o = document.getElementById('overtakeSpeed'); o.value = OVERTAKE_DEFAULT_MS; o.dispatchEvent(new Event('input')); }
           if (locked.includes('bgm')) document.getElementById('bgmTrack').value = '';
         },
         getAudio: (sec) => {
