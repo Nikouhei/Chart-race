@@ -2815,6 +2815,12 @@
         if (element.type === 'checkbox') element.checked = Boolean(value);
         else element.value = value;
       });
+      // 後から足した設定は、保存データに無ければ既定値に戻す（前に開いていた作品の値を引きずらない）
+      if (defaultProjectSettings) {
+        const fresh = {};
+        ['fixedDigitWidth', 'overtakeSpeed', 'playbackStepSeconds'].forEach(id => { fresh[id] = defaultProjectSettings[id]; });
+        applyProjectSettings(fresh);
+      }
       applyProjectSettings(project.settings || {});
       updateDataFormatHint();
       customBarColors = pickValidColors(project.customBarColors);
