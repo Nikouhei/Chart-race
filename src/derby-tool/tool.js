@@ -5340,7 +5340,7 @@ document.addEventListener("keydown",ev=>{
       // 掲示板以外の発表の演出は画面の部品なので動画に映らない。選んでいるときだけ、書き出す前に知らせる
       notice:()=>annTplNow()!=="board"?L("発表の演出（当選カードなど）は、動画には入りません。動画の最後は、結果掲示板になります。","The announcement effect (winner card etc.) is not included in the video. The video ends with the results board."):"",
       previewMark:false,   // 透かしはツール自身が描く
-      surveyId:"derby_v2", // 2問だけの短いアンケート
+      surveyId:"derby_v3", // 3問だけの短いアンケート
       // 音の設定。ファンファーレの種類(none=ファンファーレなし)。歓声なしは -nosfx、音量0は mute、BGMは +bgm-曲ID
       trackParams:()=>({sound:soundVolume()===0?"mute":((fanfareId()||"none")+(sfxOn()&&sfxVolume()>0?"":"-nosfx")+(bgmId()?"+bgm-"+bgmId():""))}),
       onNotReady:()=>{

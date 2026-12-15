@@ -346,9 +346,10 @@ const CUSTOM_DIMENSIONS = [
   ["plan_feature", "有料機能"], ["upgrade_from", "購入案内の表示元"], ["license_result", "ライセンス確認結果"],
   // 有料化アンケート（shared/export-plan.js）
   ["survey_id", "アンケートID"], ["use_case", "用途"], ["wanted_features", "欲しい機能"],
-  ["pay_model", "希望の払い方"], ["survey_comment", "アンケート自由記述"],
-  // アンケート v2（charts_v2）。無料で書き出した人の「有料にしなかった理由」／有料の人の「手間取ったところ」
-  ["no_buy_reason", "有料にしなかった理由"], ["pain_point", "手間取ったところ"],
+  ["survey_comment", "アンケート自由記述"],
+  // アンケート。no_buy_reason＝無料で書き出した人の「有料にしなかった理由」（charts_v3）、audience_size＝本番で見る人数（derby_v3）
+  // pay_model（旧 pricing_v1）と pain_point（charts_v2）は使わなくなったので GA4 でアーカイブする（2026-12-15 決定）。ここからも外した
+  ["no_buy_reason", "有料にしなかった理由"], ["audience_size", "本番で見る人数"],
   // 多言語化（表示言語）。英語版の公開時に --setup-dimensions で登録する
   ["site_language", "表示言語"],
 ];

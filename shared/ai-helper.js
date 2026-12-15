@@ -14,7 +14,7 @@
  *   ?ai=1 で開かれたときは自動でポップアップを開き、URL から ai だけを消す（?sample= があるときは開かない）。
  *
  * 計測:
- *   ai_helper_open  { via: tool | lp | skill } … ポップアップを開いた（skill = スキルを入れた AI が案内した ?ai=1&ref=skill）
+ *   ai_helper_open  { via: tool | file_tab | lp | skill } … ポップアップを開いた（skill = スキルを入れた AI が案内した ?ai=1&ref=skill）
  *   スキル（/ai/graphrace-studio-data.zip・SKILL.md）のダウンロードは analytics.js が自動で file_save にする
  *   ai_prompt_copy  { via: tool | lp }   … 頼む文をコピーした
  *   file_import     { via: ai_paste, file_ext: csv|tsv|md } … 貼り付けで読み込んだ

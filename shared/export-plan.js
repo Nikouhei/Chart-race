@@ -19,12 +19,12 @@
  *     パスの確認は CONFIG.licenseEndpoint（自前の /api/license。Stripe の支払い完了通知で
  *     発行したキーを Cloudflare D1 と照合する）に POST する。未実装なら空のままにしておく。
  *
- * ── アンケート（charts_v2 / derby_v2）────────────────────────
- *   書き出しのエンコード待ちの間に出す2問。1ブラウザにつき回答は1回。
+ * ── アンケート（charts_v3 / derby_v3 / ranking_v2）────────────────
+ *   書き出しのエンコード待ちの間に出す1〜3問。1ブラウザにつき回答は1回。
  *   スキップした人には、そのあと3回書き出したら1回だけもう一度出す（合計2回まで）。
  *   送るイベント:
  *     survey_view     アンケートを表示した（回答率の分母）
- *     survey_submit   回答した  survey_id / no_buy_reason または pain_point または use_case / wanted_features / survey_comment
+ *     survey_submit   回答した  survey_id / use_case / no_buy_reason / audience_size / wanted_features / survey_comment（出た質問の分だけ）
  *     survey_dismiss  スキップした
  *   値はすべて英語のコード（下の QUICK_SURVEYS の value）。カンマ区切りで複数選択を表す。
  */
@@ -496,63 +496,63 @@
     return n;
   }
 
-  // ── 書き出し待ちのアンケート（charts_v2：グラフ3ツール / derby_v2：格付けダービー）──
-  // どちらも2問をタップで答えるだけ。1問目は1つ選択、2問目（欲しい機能）は複数選択。
-  // 2問とも選ぶと「送信する」が押せる。「その他」を選ぶと1行の入力欄が出る（任意）。
-  //   charts_v2 の1問目は出し分ける：
-  //     有料パスが無い人 → no_buy_reason（有料にしなかった理由）
-  //     有料パスがある人 → pain_point（いちばん手間取ったところ）
-  //   survey_submit  survey_id / use_case・no_buy_reason・pain_point のどれか / wanted_features（カンマ区切り）/ survey_comment
+  // ── 書き出し待ちのアンケート（charts_v3：グラフ3ツール / derby_v3：格付けダービー / ranking_v2：ランキング動画）──
+  // どれもタップで答えるだけ。1問目は用途（1つ選択）。「ほしい機能」だけ複数選択。
+  // 複数選択の質問があるときは、全部答えると「送信する」が押せる（「その他」を選ぶと1行の入力欄が出る・任意）。
+  // 複数選択が無いとき（ランキング動画）は、選んだ時点で送信する。
+  //   charts_v3 は質問を出し分ける：
+  //     use_case（全員）→ no_buy_reason（有料パスが無い人だけ：有料にしなかった理由）→ wanted_features（全員）
+  //   derby_v3 は use_case → wanted_features → audience_size（本番で見る人数）
+  //   ranking_v2 は use_case だけ
+  //   survey_submit  survey_id / use_case・no_buy_reason・audience_size・wanted_features（カンマ区切り）/ survey_comment
   // 表示のルール：回答したら出さない。スキップは、そのあと3回書き出したら1回だけ再表示（合計2回まで）。
-  // 記録は survey_id ごとに持つので、v1 に答えた人にも v2 は1回出る。
+  // 記録は survey_id ごとに持つので、前の版に答えた人にも新しい版は1回出る。
+  // 見出しの「N問だけ」は質問の数から自動で作る。
   var CHART_WANTED = [
-    ["bgm", "多彩なBGM"], ["templates", "デザインのテンプレート"], ["samples", "すぐ使えるサンプルデータ集"],
-    ["ai_fetch", "AIでデータを取得する機能"], ["local_image", "手持ちの画像を使う"], ["other", "その他"]
+    ["templates", "デザインのテンプレート"], ["samples", "すぐ使えるサンプルデータ集"],
+    ["ai_fetch", "AIでデータを取得する機能"], ["captions", "字幕・ナレーション"], ["other", "その他"]
   ];
   var QUICK_SURVEYS = {
-    charts_v2: {
-      head: "書き出しを待つあいだに、2問だけ教えてください",
+    charts_v3: {
       questions: function (opts) {
-        var first = canUse("no_watermark")
-          ? { key: "pain_point", label: "今回、いちばん手間取ったところは？", options: [
-              ["data", "データの用意・入力"], ["design", "見た目の調整"], ["images", "画像（国旗・ロゴ）の設定"],
-              ["export_time", "書き出しに時間がかかる"], ["none", "特になかった"]
-            ] }
-          : { key: "no_buy_reason", label: "有料プラン（透かしなし）にしなかった理由は？", options: [
-              ["no_need", "透かしがあっても困らない"], ["price", "値段が高い"], ["one_time", "1回しか使わない"],
-              ["unaware", "有料プランがあると知らなかった"], ["payment", "支払いが面倒・不安"], ["trying", "まだ試しているだけ"]
-            ] };
-        return [first, { key: "wanted_features", label: "次にほしい機能は？（いくつでも）", multi: true, options: opts.features || CHART_WANTED }];
+        var qs = [{ key: "use_case", label: "何に使う予定ですか？", options: [
+          ["sns", "YouTube・SNS"], ["event", "イベント"], ["teaching", "教材・資料"],
+          ["presentation", "プレゼン・発表"], ["personal", "個人で楽しむ"], ["other", "その他"]
+        ] }];
+        if (!canUse("no_watermark")) {
+          qs.push({ key: "no_buy_reason", label: "有料プラン（透かしなし）にしなかった理由は？", options: [
+            ["no_need", "透かしがあっても困らない"], ["price", "値段が高い"], ["one_time", "1回しか使わない"],
+            ["unaware", "有料プランがあると知らなかった"], ["payment", "支払いが面倒・不安"], ["trying", "まだ試しているだけ"]
+          ] });
+        }
+        qs.push({ key: "wanted_features", label: "ほしい機能は？（いくつでも）", multi: true, options: opts.features || CHART_WANTED });
+        return qs;
       }
     },
-    derby_v2: {
-      head: "書き出しを待つあいだに、2問だけ教えてください",
+    derby_v3: {
       questions: [
-        { key: "use_case", label: "何に使う動画ですか？", options: [
+        { key: "use_case", label: "何に使う予定ですか？", options: [
           ["event_work", "忘年会・社内イベント"], ["party", "結婚式・パーティー"], ["school", "学校・子ども会"],
           ["lottery", "抽選・景品の発表"], ["sns", "YouTube・SNS"], ["personal", "個人で楽しむ"], ["other", "その他"]
         ] },
-        { key: "wanted_features", label: "次にほしい機能は？（いくつでも）", multi: true, options: [
-          ["bgm", "BGM"], ["commentary", "実況の音声"], ["photo", "3Dの馬に画像追加"], ["results", "結果発表の演出を増やす"],
-          ["more_horses", "出走頭数を増やす"], ["odds", "予想・オッズの表示"], ["other", "その他"]
+        { key: "wanted_features", label: "ほしい機能は？（いくつでも）", multi: true, options: [
+          ["commentary", "実況の音声"], ["photo", "3Dの馬に画像追加"], ["more_horses", "出走頭数を増やす"],
+          ["odds_mode", "オッズから競馬を楽しむモード"], ["jockey", "騎手の追加"], ["other", "その他"]
+        ] },
+        { key: "audience_size", label: "本番は何人くらいで見ますか？", options: [
+          ["1_5", "1〜5人"], ["6_20", "6〜20人"], ["21_plus", "21人以上"], ["online", "配信・動画として公開"]
+        ] }
+      ]
+    },
+    // ランキング動画メーカー（無料ツール）。用途だけ（選んだ時点で送信）
+    ranking_v2: {
+      questions: [
+        { key: "use_case", label: "何に使う予定ですか？", options: [
+          ["sns", "YouTube・SNS"], ["school", "学校・授業"], ["work", "仕事・プレゼン"],
+          ["event", "イベント・パーティー"], ["personal", "個人で楽しむ"], ["other", "その他"]
         ] }
       ]
     }
-  };
-
-  // ランキング動画メーカー（無料ツール）。用途と次にほしい機能
-  QUICK_SURVEYS.ranking_v1 = {
-    head: "書き出しを待つあいだに、2問だけ教えてください",
-    questions: [
-      { key: "use_case", label: "何に使う動画ですか？", options: [
-        ["sns", "YouTube・SNS"], ["school", "学校・授業"], ["work", "仕事・プレゼン"],
-        ["event", "イベント・パーティー"], ["personal", "個人で楽しむ"], ["other", "その他"]
-      ] },
-      { key: "wanted_features", label: "次にほしい機能は？（いくつでも）", multi: true, options: [
-        ["bgm", "BGM・効果音"], ["templates", "デザインのテンプレート"], ["reveal", "1位の発表を盛り上げる演出"],
-        ["motion", "カードの動き方を選べる"], ["layout", "文字・画像の配置を自由に"], ["other", "その他"]
-      ] }
-    ]
   };
 
   function shouldShowFor(lsKey) {
@@ -584,7 +584,7 @@
       var hasMulti = questions.some(function (q) { return q.multi; });
       container.innerHTML =
         '<div class="grsp-survey grsp-quick">' +
-          '<div class="grsp-survey-head"><b>' + esc(def.head) + '</b><span>' +
+          '<div class="grsp-survey-head"><b>' + esc("書き出しを待つあいだに、" + questions.length + "問だけ教えてください") + '</b><span>' +
             (hasMulti ? "選んで送信するだけです。" : "タップするだけで送信されます。") + "答えなくても書き出しは止まりません。</span></div>" +
           questions.map(function (q) {
             return '<fieldset class="grsp-q" data-q="' + q.key + '"><legend>' + esc(q.label) + '</legend><div class="grsp-chips">' +
@@ -733,7 +733,7 @@
     activateLicense: activateLicense,
     statusHtml: statusHtml,
     countExport: countExport,
-    survey: SURVEYS.charts_v2, // surveyId を指定しないツール（グラフ3ツール）が使う
+    survey: SURVEYS.charts_v3, // surveyId を指定しないツール（グラフ3ツール）が使う
     surveys: SURVEYS,
     esc: esc
   };

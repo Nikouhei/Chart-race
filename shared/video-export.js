@@ -36,7 +36,7 @@
  *     paidScales: [1.5]      （任意）有料の画質。既定は scales 未指定なら [1.5]、指定ありなら []
  *     fpsOptions: [30]       （任意）選べる fps。1つだけなら欄を出さない（既定 [30, 60]）
  *     previewMark: false     （任意）プレビューに共通の透かしを重ねない
- *     surveyId: "derby_v2"   （任意）書き出し中に出すアンケート（GRSPlan.surveys のキー）
+ *     surveyId: "derby_v3"   （任意）書き出し中に出すアンケート（GRSPlan.surveys のキー）
  *     free: true             （任意）無料ツール（ランキング動画）。透かしの欄を出さず常に透かしなし、
  *                            課金判定・プランの状態表示もしない。export-plan.js はアンケートのためだけに読む
  *     defaultWatermark()     （任意）透かしの初期値 "on" / "off"。null なら前回の選択

@@ -84,7 +84,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | export_complete | 動画・画像ファイルが実際に保存された |
 | file_save / data_download | CSV・Excel・バックアップの保存 |
 | file_import | CSV・Excel・画像の読み込み（AIの返事の貼り付けは via=ai_paste） |
-| ai_helper_open | 「AIでデータを作る」を開いた（via=tool：データ欄のボタン／lp：LPの「AIで作る」リンク＝?ai=1／skill：スキルを入れたAIが案内したリンク＝?ai=1&ref=skill）。スキルのダウンロードは file_save（file_ext=zip・md） |
+| ai_helper_open | 「AIでデータを作る」を開いた（via=tool：データ欄「AIで作る」タブのボタン／file_tab：データ欄「ファイル」タブ下の「AIでデータを作る」／lp：LPの「AIで作る」リンク＝?ai=1／skill：スキルを入れたAIが案内したリンク＝?ai=1&ref=skill）。スキルのダウンロードは file_save（file_ext=zip・md） |
 | ai_prompt_copy | AIへの頼む文をコピーした（via は同上） |
 | project_save / project_backup / project_import | 保存・バックアップ |
 | stock_fetch | 株価レースで株価を取得 |
@@ -95,7 +95,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | purchase_complete | 購入完了ページ（/thanks, /en/thanks）にキーが表示された。plan 付き。同じ購入のリロードでは1回だけ |
 | license_activate | ライセンスキーの確認（license_result = ok / invalid / error） |
 | survey_view | 有料化アンケートを表示した（回答率の分母） |
-| survey_submit | アンケートに回答（use_case / wanted_features / pay_model / survey_comment） |
+| survey_submit | アンケートに回答（use_case / wanted_features / no_buy_reason / audience_size / survey_comment） |
 | survey_dismiss | アンケートをスキップした |
 
 バーチャート・線グラフの動画書き出し（`shared/video-export.js`）では、ダイアログの「書き出す」で
