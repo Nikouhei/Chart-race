@@ -264,7 +264,8 @@ I18N.registerText('en', {
   '間隔（%）': 'Gap (%)',
   '並べ替え': 'Sorting',
   '順位の入れ替わり': 'Rank changes',
-  '順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。標準は0.34秒。': 'How long bars take to move up or down when ranks swap. Left is faster, right is slower. Standard is 0.34s.',
+  '追い越しの速さ': 'Overtaking speed',
+  '順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。初期値は0.34秒です。': 'How long bars take to move up or down when ranks swap. Left is faster, right is slower. The default is 0.34s.',
   '1期間あたりの秒数を指定': 'Set seconds per period',
   '1期間あたりの秒数': 'Seconds per period',
   'オン': 'On',
@@ -303,7 +304,7 @@ I18N.registerText('en', {
   '負の数': 'Negative numbers',
   '末尾の0を削除': 'Remove trailing zeros',
   '10,000未満は桁区切りを隠す': 'No thousands separator under 10,000',
-  '数字の幅をそろえる（カウント中に桁がぶれない）': 'Equal-width digits (numbers don\'t jiggle while counting)',
+  '数字の幅をそろえる': 'Equal-width digits',
   '順位が入れ替わるとき、棒が上下に動く速さ': 'How fast bars move up and down when ranks swap',
 
   // ── 時系列表示 ──

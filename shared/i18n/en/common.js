@@ -285,7 +285,6 @@ I18N.registerText('en', {
   '透過書き出し': 'Transparent export',
   '背景画像': 'Background image',
   '角丸バー': 'Rounded bars',
-  '追い越しの速さ': 'Overtaking speed',
   '画像の位置：バーの右': 'Image position: right of bar',
   'ライセンスキーをお持ちの方': 'I have a license key',
   '有効にする': 'Activate',

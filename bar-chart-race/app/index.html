@@ -16,7 +16,7 @@
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
   <script src="../../shared/analytics.js?v=2026121503" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
-  <script src="../../shared/export-plan.js?v=2026121502" defer></script>
+  <script src="../../shared/export-plan.js?v=2026121503" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
   <script src="../../shared/bgm.js?v=2026120704" defer></script>
   <script src="../../shared/music-upload.js?v=2026121003" defer></script>
@@ -1816,12 +1816,12 @@
       </div>
       <div class="setting-row">
         <div class="setting-field" style="flex:1 1 100%;">
-          <span data-paid-feature="overtake_speed">追い越しの速さ</span>
+          <span>追い越しの速さ</span>
           <div class="range-number">
             <input type="range" id="overtakeSpeed" value="340" min="100" max="1200" step="20" aria-label="追い越しの速さ">
-            <span id="overtakeSpeedValue" style="min-width:3.6em; text-align:right; font-variant-numeric:tabular-nums;"></span>
+            <span id="overtakeSpeedValue" style="flex:none; min-width:3.6em; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;"></span>
           </div>
-          <p class="playback-hint" style="margin-top:2px;">順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。標準は0.34秒。</p>
+          <p class="playback-hint" style="margin-top:2px;">順位が入れ替わるとき、棒が上下に動く時間です。左ほど速く、右ほどゆっくり。初期値は0.34秒です。</p>
         </div>
       </div>
       <!-- 昔の「詳細設定」の切り替えは廃止（値は残すので保存データは壊れない） -->
@@ -5919,7 +5919,7 @@
     // d3 のトランジションは実時間で進むため、フレームを1枚ずつ作る書き出しでは使えない。
     // 同じ割合（1フレームの経過 dt に対する easeCubicOut(dt/340)）で近づける計算に置き換える。
     let exportRowMotion = null; // { dt, rows: Map<key, {y, o}> }
-    // 追い越し速度（順位が入れ替わるとき、棒が上下へ動く速さ）。標準は 340ms。選択肢は有料（overtake_speed）
+    // 追い越し速度（順位が入れ替わるとき、棒が上下へ動く時間）。初期値は 340ms（無料）
     var OVERTAKE_DEFAULT_MS = 340;
     function getOvertakeMs() {
       const ms = parseFloat(document.getElementById('overtakeSpeed')?.value);
@@ -7112,7 +7112,6 @@ ${cols}
           const used = [];
           if (getBarShape() === 'round') used.push('rounded_bar');
           if (getImagePosition() === 'outside') used.push('image_right');
-          if (getOvertakeMs() !== OVERTAKE_DEFAULT_MS) used.push('overtake_speed');
           if (window.GRSBgm?.isPaid(getBgmOptions().trackId)) used.push('bgm');
           return used;
         },
@@ -7121,7 +7120,6 @@ ${cols}
           if (locked.includes('background_image') || locked.includes('transparent_export')) window.GRSBackground?.strip();
           if (locked.includes('rounded_bar')) document.getElementById('barShapeNormal')?.click();
           if (locked.includes('image_right')) document.getElementById('imagePositionInside')?.click();
-          if (locked.includes('overtake_speed')) { const o = document.getElementById('overtakeSpeed'); o.value = OVERTAKE_DEFAULT_MS; o.dispatchEvent(new Event('input')); }
           if (locked.includes('bgm')) document.getElementById('bgmTrack').value = '';
         },
         getAudio: (sec) => {
