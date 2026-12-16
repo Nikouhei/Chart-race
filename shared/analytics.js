@@ -331,6 +331,12 @@
       markEngaged("input");
       return;
     }
+    // 空欄の年の扱い（その年は出さない／前後の値をつなぐ）
+    if (el && el.tagName === "SELECT" && el.id === "emptyCellMode") {
+      track("tool_ui_click", { button_id: el.id, button_label: el.value });
+      markEngaged("input");
+      return;
+    }
     // 数字の幅をそろえる（チェックボックス）
     if (el && el.tagName === "INPUT" && el.id === "fixedDigitWidth") {
       track("tool_ui_click", { button_id: el.id, button_label: el.checked ? "on" : "off" });

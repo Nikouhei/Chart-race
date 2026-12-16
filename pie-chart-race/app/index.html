@@ -14,7 +14,7 @@
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
-  <script src="../../shared/analytics.js?v=2026121503" defer></script>
+  <script src="../../shared/analytics.js?v=2026121601" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
   <script src="../../shared/export-plan.js?v=2026121503" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
@@ -62,7 +62,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026121501" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026121601" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026121401" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
@@ -1367,11 +1367,10 @@
     <div id="settingsTab" class="tab-panel active">
 
     <div class="input-group">
-      <label>キャンバスサイズ (幅 x 高さ px)</label>
+      <label>キャンバスサイズ</label>
       <div style="margin-bottom:10px;">
         <span style="font-size:11px; color:#aaa;">アスペクト比</span>
         <select id="aspectRatioPreset">
-          <option value="custom">カスタム</option>
           <option value="1:1">1:1</option>
           <option value="9:16" selected>9:16</option>
           <option value="16:9">16:9</option>
@@ -1380,15 +1379,8 @@
           <option value="4:3">4:3</option>
         </select>
       </div>
-      <div style="display:flex; gap:10px;">
-        <input type="number" id="canvasWidth" value="720" max="2500">
-        <input type="number" id="canvasHeight" value="1280" max="2500">
-      </div>
-      <!-- autoHeight はバーチャートレース向け概念。円グラフでは非表示（互換のため input は保持） -->
-      <div class="checkbox-group" style="display:none;">
-        <input type="checkbox" id="autoHeight">
-        <span>項目数に応じて高さを自動拡張</span>
-      </div>
+      <input type="hidden" id="canvasWidth" value="720">
+      <input type="hidden" id="canvasHeight" value="1280">
     </div>
 
     <div class="input-group">
@@ -2421,7 +2413,7 @@
     const MAX_COLUMN_WIDTH = 640;
     const BLANK_COLUMN_PREFIX = '__blank_column_';
     const PROJECT_SETTING_IDS = [
-      'aspectRatioPreset', 'canvasWidth', 'canvasHeight', 'autoHeight',
+      'aspectRatioPreset', 'canvasWidth', 'canvasHeight',
       'mainFont', 'layoutTextColor', 'layoutBackgroundColor', 'enableBackgroundColor', 'textOutlineWidth', 'textOutlineColor', 'textShadowStrength',
       'enableBgImage', 'bgImageData', 'bgImageFit', 'bgImageDim',
       'logoData', 'logoPos', 'logoSize', 'logoOpacity',
@@ -2472,7 +2464,12 @@
       applyTimeCounterSettings(Math.min(w, h));
       applyLayoutAppearance();
 
-      const scale = Math.min((wrapper.clientWidth * 0.95) / w, (wrapper.clientHeight * 0.95) / h, 1);
+      const fit = Math.min((wrapper.clientWidth * 0.95) / w, (wrapper.clientHeight * 0.95) / h, 1);
+      // 正方形に近い比率（3:4〜4:3）は画面いっぱいだと大きく感じるので、PC・タブレットでは少し小さく見せる。
+      // スマホ（短い辺が600px未満）はそのまま。書き出しの大きさには関係しない
+      const nearSquare = w / h >= 0.74 && w / h <= 1.34;
+      const roomy = window.matchMedia('(min-width: 600px) and (min-height: 600px)').matches;
+      const scale = nearSquare && roomy ? fit * 0.85 : fit;
       chart.style.transform = `scale(${scale})`;
     }
     window.addEventListener('resize', () => {
@@ -2662,6 +2659,7 @@
         if (element.type === 'checkbox') element.checked = Boolean(settings[id]);
         else element.value = settings[id];
       });
+      syncCanvasPreset();
       if (typeof updateBgmPlan === 'function') updateBgmPlan();
       syncBarSettingsControls();
       updateBarColorControls();
@@ -4895,6 +4893,7 @@
       return Math.min(Math.max(1, number), MAX_CANVAS_SIZE);
     }
 
+    const CANVAS_BASE_WIDTH = 720;
     function applyAspectRatioPreset() {
       const preset = document.getElementById('aspectRatioPreset').value;
       if (preset === 'custom') return;
@@ -4902,10 +4901,9 @@
       const [ratioWidth, ratioHeight] = preset.split(':').map(Number);
       if (!ratioWidth || !ratioHeight) return;
 
-      document.getElementById('autoHeight').checked = false;
       const widthInput = document.getElementById('canvasWidth');
       const heightInput = document.getElementById('canvasHeight');
-      let width = clampCanvasSize(widthInput.value, 720);
+      let width = CANVAS_BASE_WIDTH;
       let height = Math.round(width * ratioHeight / ratioWidth);
 
       if (height > MAX_CANVAS_SIZE) {
@@ -4915,18 +4913,12 @@
 
       widthInput.value = clampCanvasSize(width, 720);
       heightInput.value = clampCanvasSize(height, 1280);
+      document.querySelector('#aspectRatioPreset option[value="custom"]')?.remove();
       refreshCurrentPreview({ reset: true });
     }
 
     function resolveCanvasHeight() {
       const heightInput = document.getElementById('canvasHeight');
-      if (document.getElementById('autoHeight').checked) {
-        const graphSettings = getGraphSettings();
-        const labelSettings = getLabelSettings();
-        const height = clampCanvasSize(graphSettings.topN * (labelSettings.fontSize * 2.8) + 180, 1280);
-        heightInput.value = height;
-        return height;
-      }
       const height = clampCanvasSize(heightInput.value, 1280);
       heightInput.value = height;
       return height;
@@ -4937,6 +4929,38 @@
       const width = clampCanvasSize(widthInput.value, 720);
       widthInput.value = width;
       return width;
+    }
+
+    // 保存データのサイズに合う縦横比を選ぶ。どれにも合わないもの（以前のカスタムサイズ・高さの自動拡張）は
+    // そのサイズのまま開けるように、読み込んだときだけ選択肢を足す
+    function syncCanvasPreset() {
+      const select = document.getElementById('aspectRatioPreset');
+      const width = resolveCanvasWidth();
+      const height = resolveCanvasHeight();
+      let saved = select.querySelector('option[value="custom"]');
+      const matched = [...select.options].find(option => {
+        const [ratioWidth, ratioHeight] = option.value.split(':').map(Number);
+        return ratioWidth && ratioHeight && Math.abs(width * ratioHeight / ratioWidth - height) <= 1;
+      });
+      if (matched) {
+        select.value = matched.value;
+        saved?.remove();
+        return;
+      }
+      if (!saved) {
+        saved = new Option('保存データのサイズ', 'custom');
+        select.add(saved, 0);
+      }
+      select.value = 'custom';
+    }
+
+    // 書き出しの大きさ。短辺が720pxに満たない横長（16:9・4:3）は、見た目を変えずに720pxまで拡大して出す
+    function getExportSize() {
+      const width = resolveCanvasWidth();
+      const height = resolveCanvasHeight();
+      const isPreset = document.getElementById('aspectRatioPreset').value !== 'custom';
+      const scale = isPreset ? Math.max(1, CANVAS_BASE_WIDTH / Math.min(width, height)) : 1;
+      return { width: width * scale, height: height * scale };
     }
 
     // %指定の文字サイズの基準。横長キャンバスで文字が相対的に巨大化しないよう短辺を使う
@@ -6187,9 +6211,6 @@
     }
 
     function onLayoutSettingChange(source) {
-      if (source === 'canvasHeight') {
-        document.getElementById('autoHeight').checked = false;
-      }
       refreshCurrentPreview({ reset: true });
     }
 
@@ -7584,14 +7605,6 @@ ${cols}
     document.getElementById('showSafeArea').addEventListener('change', updateSafeAreaGuide);
     document.getElementById('safeAreaUse').addEventListener('change', updateSafeAreaGuide);
     document.getElementById('safeAreaTarget').addEventListener('change', updateSafeAreaGuide);
-    document.getElementById('canvasWidth').addEventListener('input', () => {
-      document.getElementById('aspectRatioPreset').value = 'custom';
-      onLayoutSettingChange('canvasWidth');
-    });
-    document.getElementById('canvasHeight').addEventListener('input', () => {
-      document.getElementById('aspectRatioPreset').value = 'custom';
-      onLayoutSettingChange('canvasHeight');
-    });
     ['mainFont', 'layoutTextColor', 'layoutBackgroundColor', 'enableBackgroundColor', 'textOutlineWidth', 'textOutlineColor', 'textShadowStrength', 'enableBgImage', 'bgImageData', 'bgImageFit', 'bgImageDim'].forEach(id => {
       const eventName = ['mainFont', 'enableBackgroundColor', 'enableBgImage', 'bgImageFit'].includes(id) ? 'change' : 'input';
       document.getElementById(id).addEventListener(eventName, () => {
@@ -7633,7 +7646,6 @@ ${cols}
     });
     syncPieSettingsControls();
     syncImageToggleAvailability();
-    document.getElementById('autoHeight').addEventListener('change', () => onLayoutSettingChange('autoHeight'));
     // タイトル・出典の有無で円の位置が変わるので、文字の反映に加えて描き直す
     ['titleInput', 'sourceInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => refreshCurrentPreview({ reset: true }));
@@ -7756,7 +7768,7 @@ ${cols}
           return window.GRSBgm && window.GRSBgm.isTrack(o.trackId) ? window.GRSBgm.mix(o.trackId, sec, o) : null;
         },
         getStage: () => document.getElementById('chartArea'),
-        getSize: () => ({ width: resolveCanvasWidth(), height: resolveCanvasHeight() }),
+        getSize: getExportSize,
         getDurationMs: () => getMsPerPeriod() * Math.max(0, years.length - 1),
         async beginExport() {
           saved = { yearIndex: playback.yearIndex, tab: null };

@@ -63,7 +63,6 @@ I18N.registerText('en', {
   'プレビュー': 'Preview',
 
   // ── キャンバスサイズ ──
-  'キャンバスサイズ (幅 x 高さ px)': 'Canvas size (W × H px)',
   'アスペクト比': 'Aspect ratio',
   'セーフエリア': 'Safe area',
   '通常投稿': 'Regular post',
@@ -84,8 +83,11 @@ I18N.registerText('en', {
   '数値': 'Values',
   '使う': 'used',
   '自動で直した点': 'Auto-fixed',
-  'カスタム': 'Custom',
-  '項目数に応じて高さを自動拡張': 'Grow height with the number of items',
+  '保存データのサイズ': 'Size from saved file',
+  '空欄の年': 'Blank periods',
+  'その年は出さない': 'Hide in that period',
+  '前後の値をつなぐ': 'Fill from neighbors',
+  '「前後の値をつなぐ」は、間の空欄を前後の値から埋めて表示します。最初の値より前と、最後の値より後の空欄は出しません。表の中身は変わりません。': '"Fill from neighbors" estimates gaps from the values before and after them. Blanks before the first value or after the last one stay hidden. Your table is not changed.',
 
   // ── レイアウト ──
   'レイアウト': 'Layout',
@@ -631,6 +633,11 @@ I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
+  // 空欄・読めない値の案内
+  [/^空欄のセルが(\d+)か所あります$/, 'Blank cells: $1'],
+  [/^数値として読めない値が(\d+)か所あります（空欄と同じ扱い）$/, 'Values that are not numbers: $1 (treated as blank)'],
+  [/^([A-Z]+)列(\d+)行目「(.*)」$/, 'Column $1, row $2: “$3”'],
+  [/^ほか(\d+)か所$/, '$1 more'],
   [/^(\d+\.\d+)秒$/, '$1 s'],
   [/^長さ (\d+:\d\d)$/, 'Length $1'],
   [/^✓ 動画の長さを音楽に合わせました（(\d+)秒＋最後に止める([\d.]+)秒）$/, '✓ Video length matched to the music ($1 s + $2 s hold at the end)'],

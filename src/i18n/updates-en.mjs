@@ -10,6 +10,8 @@ const SAVE_BUTTON = { date: '2026-10-17', text: 'Added a “Save video” button
 const BGM = { date: '2026-11-27', isNew: true, text: 'Added background music: hear it in the preview and export it straight into your MP4 or WebM video. Tracks loop smoothly for longer videos and finish with a clean closing sting.' };
 const SAFE_AREA = { date: '2026-12-05', isNew: true, text: 'After loading data, a “What we read” card shows which columns were used, the item count, the period and anything fixed automatically. Added a “Safe area” guide showing where TikTok, YouTube Shorts and Instagram Reels buttons and captions may cover your video (preview only; not exported).' };
 const BAR_MOTION = { date: '2026-12-15', isNew: true, text: 'Bar chart race: added “Equal-width digits” so numbers do not jiggle while counting, “Overtaking speed” (a slider for how long bars take to move when ranks swap), and a “Set seconds per period” option for the video length.' };
+const CANVAS_RATIO = { date: '2026-12-16', isNew: true, text: 'Canvas size is now set by picking an aspect ratio (typing a width and height, and the auto-height option, have been removed). Landscape 16:9 and 4:3 videos now export at a higher resolution (16:9 at 960×540 standard or 1920×1080 HD).' };
+const BAR_BLANKS = { date: '2026-12-16', isNew: true, text: 'Bar chart race: choose whether blank periods are hidden or filled from the values around them, and see where any value could not be read as a number.' };
 const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
@@ -24,6 +26,8 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { ...BAR_BLANKS },
+    { ...CANVAS_RATIO },
     { ...BAR_MOTION },
     { date: '2026-12-12', isNew: true, text: 'Ranking Derby: Added a random finishing order and Event Mode to Ranking Derby. Pick the order at random, or run a party or event full screen with Event Mode. Both are part of the new Event Pass (30 days, one-time payment). A free rehearsal with sample names is available.' },
     { date: '2026-12-10', isNew: true, text: 'Bar, line and pie chart races: added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' },
@@ -50,6 +54,8 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    BAR_BLANKS,
+    CANVAS_RATIO,
     BAR_MOTION,
     NEW_EDITOR,
     SAFE_AREA,
@@ -66,6 +72,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'line-chart-race': [
+    CANVAS_RATIO,
     NEW_EDITOR,
     SAFE_AREA,
     BGM,
@@ -81,6 +88,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'pie-chart-race': [
+    CANVAS_RATIO,
     NEW_EDITOR,
     SAFE_AREA,
     BGM,
