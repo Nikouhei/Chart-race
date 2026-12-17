@@ -396,7 +396,7 @@ const TOOLS = [
     description: [
       "GraphRace Studio の Stripe（本番）の実際の購入・継続課金・返金・サブスク数を、読み取り専用キーで取得する（書き込みはしない）。",
       "purchases: 完了した Checkout（初回購入）。plan=pass7|monthly|yearly, lang=ja|en, source=購入前に見ていたツールのslug, promo=セール経由ならコード, amount=支払総額（通貨の通常単位）。",
-      "renewals: サブスクの自動更新で支払われた請求。refunds: 返金。subscriptions: 現在有効なサブスクの数（プラン別、解約予約を含む）。",
+      "purchases[].refunded/refund_amount: その購入が返金されたか（期間後の返金も含む）。renewals: サブスクの自動更新で支払われた請求。refunds: 返金（plan・purchase_date＝対応する購入）。subscriptions: 現在有効なサブスクの数（プラン別、解約予約を含む）。",
       "日付は tz（既定 Asia/Tokyo）の暦日。個人情報（メール・氏名）は返さない。",
       "~/.config/graphrace-studio/stripe-exclude.txt に書いたテスト購入（cs_/cus_/メール）は、購入・返金・更新・サブスク数のすべてから除外する（excluded_sessions に除外件数）。",
     ].join("\n"),
@@ -418,7 +418,7 @@ const TOOLS = [
       const [cs, inv, rf, subs, ex] = await Promise.all([
         stripeAll("/checkout/sessions", { ...created, status: "complete" }),
         stripeAll("/invoices", { ...created, status: "paid" }),
-        stripeAll("/refunds", created),
+        stripeAll("/refunds", { "created[gte]": created["created[gte]"] }),   // 期間内の購入が後から返金された分も拾うため、終了日で切らない
         stripeAll("/subscriptions", { status: "active" }),
         stripeExclusions(),
       ]);
@@ -427,17 +427,35 @@ const TOOLS = [
       inv.data = inv.data.filter((i) => !exCus(i.customer) && !ex.emails.has((i.customer_email || "").toLowerCase()));
       rf.data = rf.data.filter((r) => !ex.pis.has(r.payment_intent));
       subs.data = subs.data.filter((s) => !ex.subs.has(s.id) && !exCus(s.customer));
+      // 返金と購入の対応づけ（payment_intent）。サブスクは Checkout に payment_intent が無いので、最初の請求書から引く
+      const piOfInv = new Map();
+      for (const i of inv.data) { const pi = i.payment_intent || (i.payments?.data || []).map((p) => p.payment?.payment_intent).find(Boolean); if (pi) piOfInv.set(i.id, pi); }
+      const piOfSession = (s) => s.payment_intent || (s.invoice && piOfInv.get(typeof s.invoice === "string" ? s.invoice : s.invoice.id)) || "";
+      const okRefunds = rf.data.filter((r) => r.status === "succeeded" || r.status === "pending");
+      const refundedBy = new Map();
+      for (const r of okRefunds) if (r.payment_intent) refundedBy.set(r.payment_intent, (refundedBy.get(r.payment_intent) || 0) + r.amount);
+      const purchaseOfPi = new Map();
       const purchases = cs.data.filter((s) => s.livemode && (s.payment_status === "paid" || s.payment_status === "no_payment_required")).map((s) => ({
         date: dayOf(s.created, tz), plan: s.metadata?.plan || s.client_reference_id || "(unknown)", lang: s.metadata?.lang || "", source: s.metadata?.source || "",
         promo: s.metadata?.promo || "", mode: s.mode, currency: (s.currency || "").toLowerCase(), amount: major(s.amount_total, s.currency),
-      }));
+        pi: piOfSession(s),
+      })).map((p) => {
+        const r = p.pi ? refundedBy.get(p.pi) || 0 : 0;
+        const out = { ...p, refunded: r > 0, refund_amount: r > 0 ? major(r, p.currency) : 0 };
+        if (p.pi) purchaseOfPi.set(p.pi, out);
+        delete out.pi;
+        return out;
+      });
       const renewals = inv.data.filter((i) => i.livemode && i.billing_reason === "subscription_cycle" && i.amount_paid > 0).map((i) => ({
         date: dayOf(i.created, tz), plan: i.subscription_details?.metadata?.plan || i.parent?.subscription_details?.metadata?.plan || "(unknown)",
         currency: (i.currency || "").toLowerCase(), amount: major(i.amount_paid, i.currency),
       }));
-      const refunds = rf.data.filter((r) => r.status === "succeeded" || r.status === "pending").map((r) => ({
-        date: dayOf(r.created, tz), status: r.status, currency: (r.currency || "").toLowerCase(), amount: major(r.amount, r.currency),
-      }));
+      const endSec = created["created[lt]"];
+      const refunds = okRefunds.filter((r) => r.created < endSec).map((r) => {
+        const p = r.payment_intent ? purchaseOfPi.get(r.payment_intent) : null;
+        return { date: dayOf(r.created, tz), status: r.status, currency: (r.currency || "").toLowerCase(), amount: major(r.amount, r.currency),
+          plan: p ? p.plan : "", purchase_date: p ? p.date : "" };
+      });
       const active = {};
       for (const s of subs.data.filter((x) => x.livemode)) {
         const k = s.metadata?.plan || "(unknown)";

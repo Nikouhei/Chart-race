@@ -95,6 +95,15 @@
 
   var PAGE = classify(stripLang(location.pathname));
   var IS_TOOL_SCREEN = PAGE.type === "app" || PAGE.type === "tool_page";
+
+  // 購入の集計用：最後に見たツールの slug を覚えておく（料金ページで referrer が無いとき＝新しいタブ・直接アクセス・言語切替の補い）。
+  // 個人情報は入らない（URL の1階層目だけ）。料金ページ（src/components/PricingPage.astro の readSource）が読む
+  if (PAGE.tool && PAGE.type !== "other") {
+    try {
+      var seg0 = stripLang(location.pathname).split("/")[1] || "";
+      if (/^[a-z0-9-]{1,40}$/.test(seg0)) localStorage.setItem("grs_last_tool", JSON.stringify({ s: seg0, t: Date.now() }));
+    } catch (e) {}
+  }
   var OPENED_AT = Date.now();
 
   // ── 送信 ──────────────────────────────────────────────

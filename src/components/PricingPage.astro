@@ -563,6 +563,14 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
         }
         if (!SOURCE_RE.test(s)) s = '';
         if (!s && SOURCE_RE.test(stored)) s = stored;
+        // それでも分からないとき（新しいタブで開いた・ブックマーク・メールのリンクなど）や、直前がトップ・ブログなどツール以外のときは、
+        // 直近7日以内に見たツールを使う（shared/analytics.js が保存）
+        if (!s || /^(home|blog|about|terms|privacy|tokushoho|thanks)$/.test(s)) {
+          try {
+            var lt = JSON.parse(localStorage.getItem('grs_last_tool') || 'null');
+            if (lt && SOURCE_RE.test(lt.s) && Date.now() - lt.t < 7 * 864e5) s = lt.s;
+          } catch (e) {}
+        }
         try { if (s) sessionStorage.setItem('grs_buy_from', s); } catch (e) {}
         return s;
       }
