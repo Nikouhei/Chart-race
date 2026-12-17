@@ -346,6 +346,12 @@
       markEngaged("input");
       return;
     }
+    // テロップの表示場所（グラフの上／下）
+    if (el && el.tagName === "SELECT" && el.id === "telopPosition") {
+      track("tool_ui_click", { button_id: el.id, button_label: el.value });
+      markEngaged("input");
+      return;
+    }
     // 数字の幅をそろえる（チェックボックス）
     if (el && el.tagName === "INPUT" && el.id === "fixedDigitWidth") {
       track("tool_ui_click", { button_id: el.id, button_label: el.checked ? "on" : "off" });

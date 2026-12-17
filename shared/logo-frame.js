@@ -89,6 +89,16 @@
     ctx.restore();
   }
 
+  // ロゴが置かれる正方形の場所（ほかの表示が避けるため）。ロゴが無ければ null
+  function box(W, H) {
+    if (!isOn()) return null;
+    var s = settings();
+    var short = Math.min(W, H);
+    var side = short * s.size / 100;
+    var m = short * MARGIN;
+    return { x: s.pos.charAt(1) === 'l' ? m : W - m - side, y: s.pos.charAt(0) === 't' ? m : H - m - side, w: side, h: side };
+  }
+
   // --- プレビューに重ねる --------------------------------------------------
   var overlay = null, lastKey = '';
   function ensureOverlay() {
@@ -233,6 +243,7 @@
   }
 
   window.GRSLogo = {
+    box: box,
     isOn: isOn,
     ready: ready,
     draw: draw,

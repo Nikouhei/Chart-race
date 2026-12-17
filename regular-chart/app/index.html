@@ -14,7 +14,7 @@
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
-  <script src="../../shared/analytics.js?v=2026121601" defer></script>
+  <script src="../../shared/analytics.js?v=2026121701" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
   <script src="../../shared/export-plan.js?v=2026121503" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
@@ -62,11 +62,12 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026121601" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026121702" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
-  <script src="../../shared/background-mode.js?v=2026121401" defer></script>
+  <script src="../../shared/background-mode.js?v=2026121701" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
-  <script src="../../shared/logo-frame.js?v=2026120701" defer></script>
+  <script src="../../shared/ratio-defaults.js?v=2026121701"></script>
+  <script src="../../shared/logo-frame.js?v=2026121701" defer></script>
   <script src="../../shared/fonts.js?v=2026120803" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
@@ -1613,7 +1614,7 @@
       <div class="setting-row" id="endLabelFontRow">
         <div class="setting-field">
           <span>ラベルの文字サイズ(px)</span>
-          <input type="number" id="labelFontSize" value="18" min="1" max="120">
+          <input type="number" id="labelFontSize" value="24" min="1" max="120">
         </div>
         <div class="setting-field" id="nameLabelColorField">
           <span>項目名の色</span>
@@ -1974,7 +1975,7 @@
       <div class="setting-row">
         <div class="setting-field">
           <span>位置 X (%)</span>
-          <input type="number" id="timeCounterX" value="95" min="0" max="100" step="0.5">
+          <input type="number" id="timeCounterX" value="98" min="0" max="100" step="0.5">
         </div>
         <div class="setting-field">
           <span>位置 Y (%)</span>
@@ -2008,13 +2009,14 @@
       <div class="setting-row">
         <div class="setting-field">
           <span>位置 X (%)</span>
-          <input type="number" id="totalCounterX" value="95" min="0" max="100" step="0.5">
+          <input type="number" id="totalCounterX" value="98" min="0" max="100" step="0.5">
         </div>
         <div class="setting-field">
           <span>位置 Y (%)</span>
           <input type="number" id="totalCounterY" value="89" min="0" max="100" step="0.5">
         </div>
       </div>
+      <p class="playback-hint">位置が初期値のままなら、年のすぐ上にそろえて置きます。</p>
     </div>
 
     <div class="input-group">
@@ -2026,7 +2028,7 @@
         </div>
         <div style="flex:1;">
           <span style="font-size:11px; color:#aaa;">文字サイズ(px)</span>
-          <input type="number" id="axisTextSize" value="15" min="1" max="80">
+          <input type="number" id="axisTextSize" value="20" min="1" max="80">
         </div>
       </div>
       <div style="display:flex; gap:10px; margin-bottom:10px;">
@@ -2327,6 +2329,7 @@
     let contextMenuTarget = null;
     let customBarColors = {};
     let customCategoryColors = {};
+    let carriedTelops = [];
     let previousBarColorMode = 'pattern';
     let defaultProjectSettings = null;
     let timelineMarkerScale = null;
@@ -2791,6 +2794,7 @@
     }
 
     function resetStyleSettingsToDefault() {
+      carriedTelops = [];
       if (defaultProjectSettings) applyProjectSettings(defaultProjectSettings);
       customBarColors = {};
       customCategoryColors = {};
@@ -2810,7 +2814,9 @@
         columnWidths: [...columnWidths],
         settings: getProjectSettingsSnapshot(),
         customBarColors: { ...customBarColors },
-        customCategoryColors: { ...customCategoryColors }
+        customCategoryColors: { ...customCategoryColors },
+        // バーチャートレースのテロップ（この画面では使わないが、ツールを行き来しても消えないように持つ）
+        ...(carriedTelops.length ? { telops: carriedTelops } : {})
       };
     }
 
@@ -2855,6 +2861,7 @@
       updateDataFormatHint();
       customBarColors = pickValidColors(project.customBarColors);
       customCategoryColors = pickValidColors(project.customCategoryColors);
+      carriedTelops = Array.isArray(project.telops) ? project.telops : [];
       csvData = project.data.rows.map(row => ({ ...row }));
       csvData.columns = [...project.data.columns];
       columnWidths = Array.isArray(project.columnWidths) ? [...project.columnWidths] : csvData.columns.map(() => DEFAULT_COLUMN_WIDTH);
@@ -3174,6 +3181,7 @@
       yearDisplay.style.bottom = 'auto';
       yearDisplay.style.transform = `translate(${-settings.xPercent}%, ${-settings.yPercent}%)`;
       applyTotalCounterSettings(canvasWidth);
+      window.GRSRatioDefaults?.placeTotal(resolveCanvasHeight());
     }
 
     function getColumnLetter(index) {
@@ -4876,6 +4884,8 @@
         width = Math.round(height * ratioWidth / ratioHeight);
       }
 
+      window.GRSRatioDefaults?.apply(window.GRSRatioDefaults.ratioOf(widthInput.value, heightInput.value), preset,
+        ['titleSize', 'sourceSize', 'timeCounterSize', 'labelFontSize', 'axisTextSize', 'totalCounterSize']);
       widthInput.value = clampCanvasSize(width, 720);
       heightInput.value = clampCanvasSize(height, 1280);
       document.querySelector('#aspectRatioPreset option[value="custom"]')?.remove();

@@ -14,7 +14,7 @@
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
-  <script src="../../shared/analytics.js?v=2026121601" defer></script>
+  <script src="../../shared/analytics.js?v=2026121701" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
   <script src="../../shared/export-plan.js?v=2026121503" defer></script>
   <script src="../../shared/video-export.js?v=2026121501" defer></script>
@@ -62,11 +62,12 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026121601" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026121702" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
-  <script src="../../shared/background-mode.js?v=2026121401" defer></script>
+  <script src="../../shared/background-mode.js?v=2026121701" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
-  <script src="../../shared/logo-frame.js?v=2026120701" defer></script>
+  <script src="../../shared/ratio-defaults.js?v=2026121701"></script>
+  <script src="../../shared/logo-frame.js?v=2026121701" defer></script>
   <script src="../../shared/fonts.js?v=2026120803" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
@@ -410,6 +411,15 @@
     body.light-mode .col-badge.role-off { background: #e2e8f0; color: #64748b; }
     .source-text { position: absolute; bottom: 3%; right: 2%; color: #666; z-index: 10; }
     .total-text { position: absolute; font-weight: bold; z-index: 6; line-height: 1.2; white-space: nowrap; display: none; }
+    .telop-display { position: absolute; left: 0; width: 100%; display: none; text-align: center; font-weight: bold; line-height: 1.3; white-space: nowrap; z-index: 11; pointer-events: none; }
+    .telop-item { border: 1px solid var(--panel-border, #444); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+    .telop-range { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .telop-range select { flex: 1; min-width: 0; width: auto; }
+    .telop-range .telop-remove { flex: none; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border-radius: 8px; background: transparent; border: 1px solid var(--panel-border, #444); color: var(--text-muted, #aaa); font-size: 16px; line-height: 1; box-shadow: none; }
+    .telop-item .telop-hint { font-size: 11px; color: #888; margin: 4px 0 0; }
+    .telop-add { width: 100%; margin-bottom: 10px; }
+    .telop-item .telop-text { width: 100%; }
+    #telopList[hidden], #telopOptions[hidden] { display: none; }
     .year-text { position: absolute; left: 95%; top: 95%; transform: translate(-100%, -100%); font-weight: bold; color: rgba(0,0,0,0.08); z-index: 5; line-height: 1; }
     
     /* 国旗画像を美しく角丸にする設定 */
@@ -1623,7 +1633,7 @@
       <div class="setting-row">
         <div class="setting-field">
           <span>ラベルの文字サイズ(px)</span>
-          <input type="number" id="labelFontSize" value="18" min="1" max="120">
+          <input type="number" id="labelFontSize" value="24" min="1" max="120">
         </div>
         <div class="setting-field">
           <span>項目名の色</span>
@@ -1892,6 +1902,35 @@
       </div>
     </div>
 
+    <div class="input-group" id="telopSection">
+      <label>テロップ</label>
+      <p class="playback-hint" style="margin-top:0;">指定した期間に、ひとことを表示します。グラフとは重ならない場所に出ます。</p>
+      <div id="telopList"></div>
+      <button type="button" id="telopAdd" class="telop-add" disabled>テロップを追加</button>
+      <div id="telopOptions" hidden>
+        <div class="setting-row">
+          <div class="setting-field">
+            <span>表示する場所</span>
+            <select id="telopPosition">
+              <option value="bottom" selected>グラフの下</option>
+              <option value="top">グラフの上</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-field">
+            <span>テキストサイズ (%)</span>
+            <input type="number" id="telopSize" value="4" min="1.5" max="10" step="0.5">
+          </div>
+          <div class="setting-field">
+            <span>色</span>
+            <input type="color" id="telopColor" value="#222222">
+          </div>
+        </div>
+        <p class="playback-hint">2行に収まらない長い文は、自動で小さくします。期間が重なるときは、後から始まるほうを表示します。</p>
+      </div>
+    </div>
+
     <div class="input-group">
       <label>時系列表示</label>
       <div class="checkbox-group">
@@ -1917,7 +1956,7 @@
       <div class="setting-row">
         <div class="setting-field">
           <span>位置 X (%)</span>
-          <input type="number" id="timeCounterX" value="95" min="0" max="100" step="0.5">
+          <input type="number" id="timeCounterX" value="98" min="0" max="100" step="0.5">
         </div>
         <div class="setting-field">
           <span>位置 Y (%)</span>
@@ -1951,13 +1990,14 @@
       <div class="setting-row">
         <div class="setting-field">
           <span>位置 X (%)</span>
-          <input type="number" id="totalCounterX" value="95" min="0" max="100" step="0.5">
+          <input type="number" id="totalCounterX" value="98" min="0" max="100" step="0.5">
         </div>
         <div class="setting-field">
           <span>位置 Y (%)</span>
           <input type="number" id="totalCounterY" value="89" min="0" max="100" step="0.5">
         </div>
       </div>
+      <p class="playback-hint">位置が初期値のままなら、年のすぐ上にそろえて置きます。</p>
     </div>
 
     <div class="input-group">
@@ -1969,7 +2009,7 @@
         </div>
         <div style="flex:1;">
           <span style="font-size:11px; color:#aaa;">文字サイズ(px)</span>
-          <input type="number" id="axisTextSize" value="15" min="1" max="80">
+          <input type="number" id="axisTextSize" value="20" min="1" max="80">
         </div>
       </div>
       <div style="display:flex; gap:10px; margin-bottom:10px;">
@@ -2182,6 +2222,7 @@
         <div id="categoryLegend" class="category-legend"></div>
         <div id="yearDisplay" class="year-text"></div>
         <div id="totalDisplay" class="total-text"></div>
+        <div id="telopDisplay" class="telop-display"></div>
         <div id="sourceDisplay" class="source-text"></div>
         <svg id="svgChart"></svg>
         <div id="safeAreaGuide" class="safe-area-guide" data-grs-skip aria-hidden="true"></div>
@@ -2295,6 +2336,12 @@
     let contextMenuTarget = null;
     let customBarColors = {};
     let customCategoryColors = {};
+    // テロップ。var なのは、初期化中の fitToScreen から参照されても困らないようにするため
+    var telops = [];
+    var telopLayout = null;
+    var telopRevision = 0;
+    var renderedTelopKey = '';
+    var renderedTelopList = '';
     let previousBarColorMode = 'pattern';
     let defaultProjectSettings = null;
     let timelineMarkerScale = null;
@@ -2313,7 +2360,7 @@
     const BLANK_COLUMN_PREFIX = '__blank_column_';
     const PROJECT_SETTING_IDS = [
       'playbackLengthMode', 'playbackCustomSeconds', 'playbackStepSeconds', 'bgmTrack', 'bgmVolume', 'bgmEnding', 'musicFadeIn', 'musicFadeOut',
-      'emptyCellMode', 'aspectRatioPreset', 'canvasWidth', 'canvasHeight',
+      'emptyCellMode', 'telopPosition', 'telopSize', 'telopColor', 'aspectRatioPreset', 'canvasWidth', 'canvasHeight',
       'mainFont', 'layoutTextColor', 'layoutBackgroundColor', 'enableBackgroundColor', 'textOutlineWidth', 'textOutlineColor', 'textShadowStrength',
       'enableBgImage', 'bgImageData', 'bgImageFit', 'bgImageDim',
       'logoData', 'logoPos', 'logoSize', 'logoOpacity',
@@ -2778,6 +2825,8 @@
       if (defaultProjectSettings) applyProjectSettings(defaultProjectSettings);
       customBarColors = {};
       customCategoryColors = {};
+      telops = [];
+      telopRevision++;
       previousBarColorMode = document.getElementById('barColorMode')?.value || 'pattern';
       applyLayoutAppearance();
       syncOverlayText();
@@ -2794,9 +2843,346 @@
         columnWidths: [...columnWidths],
         settings: getProjectSettingsSnapshot(),
         customBarColors: { ...customBarColors },
-        customCategoryColors: { ...customCategoryColors }
+        customCategoryColors: { ...customCategoryColors },
+        telops: telops.map(item => ({ ...item }))
       };
     }
+
+    // ── テロップ（指定した期間に一言を出す。グラフの上か下の専用の帯に置く） ─────────
+    // telops の1件：{ from, fromIndex, to, toIndex, text }。期間は見出し（年など）で覚え、番号は見出しが重複するときの目印
+    // var と function なのは、初期化中（パネル幅の適用→タイムライン描画）から呼ばれるため
+    var TELOP_MAX_LENGTH = 60;
+    var TELOP_LINE_HEIGHT = 1.3;
+
+    function sanitizeTelops(list) {
+      if (!Array.isArray(list)) return [];
+      return list.slice(0, 500).filter(item => item && typeof item === 'object').map(item => ({
+        from: String(item.from ?? ''),
+        fromIndex: Math.max(0, Math.round(+item.fromIndex) || 0),
+        to: String(item.to ?? ''),
+        toIndex: Math.max(0, Math.round(+item.toIndex) || 0),
+        text: String(item.text ?? '').slice(0, TELOP_MAX_LENGTH)
+      }));
+    }
+
+    function resolveTelopIndex(labels, label, index) {
+      return labels[index] === label ? index : labels.indexOf(label);
+    }
+
+    // 表示する期間（列の番号）。始まりの見出しが表に無ければ null
+    function getTelopRange(item, labels) {
+      const from = resolveTelopIndex(labels, item.from, item.fromIndex);
+      if (from < 0) return null;
+      const to = resolveTelopIndex(labels, item.to, item.toIndex);
+      return { from, to: Math.max(from, to) };
+    }
+
+    function getTelopLabels() { return years.map(getYearLabel); }
+
+    function measureTelopText(text, px, bold) {
+      const ctx = measureTelopText.ctx || (measureTelopText.ctx = document.createElement('canvas').getContext('2d'));
+      ctx.font = `${bold ? 'bold ' : ''}${px}px ${measureTelopText.font}`;
+      return ctx.measureText(text).width;
+    }
+
+    // 1行に入らなければ、2行の幅がいちばん揃う位置で折り返す（英単語の途中と、行頭・行末の禁則は避ける）
+    function splitTelopText(text, px, maxWidth) {
+      const single = measureTelopText(text, px, true);
+      if (single <= maxWidth) return { lines: [text], widest: single };
+      const chars = Array.from(text);
+      let best = { lines: [text], widest: single };
+      for (let i = 1; i < chars.length; i++) {
+        if (/[A-Za-z0-9'’.,%]/.test(chars[i - 1]) && /[A-Za-z0-9'’.,%]/.test(chars[i])) continue;
+        const head = chars.slice(0, i).join('').trim();
+        const tail = chars.slice(i).join('').trim();
+        if (!head || !tail) continue;
+        if (/^[、。，．・！？）」』】ーぁぃぅぇぉっゃゅょァィゥェォッャュョ…,.!?)\]:;%]/.test(tail) || /[（「『【(\[]$/.test(head)) continue;
+        const widest = Math.max(measureTelopText(head, px, true), measureTelopText(tail, px, true));
+        if (widest < best.widest) best = { lines: [head, tail], widest };
+      }
+      return best;
+    }
+
+    // 帯の高さは、いちばん行数の多いテロップに合わせて固定する（出入りでグラフが動かない）
+    function computeTelopLayout(layout) {
+      const version = (computeTelopLayout.version = (computeTelopLayout.version || 0) + 1);
+      const empty = { version, height: 0, reserve: 0, extraTop: 0, extraBottom: 0, fits: [] };
+      measureTelopText.font = getLayoutAppearanceSettings().font;
+      const labels = getTelopLabels();
+      const items = telops.map((item, order) => {
+        const text = item.text.trim();
+        const range = text ? getTelopRange(item, labels) : null;
+        return range ? { order, text, ...range } : null;
+      }).filter(Boolean);
+      if (!items.length) return empty;
+
+      const { width, height } = layout;
+      const position = document.getElementById('telopPosition').value === 'top' ? 'top' : 'bottom';
+      const sizeRaw = parseFloat(document.getElementById('telopSize').value);
+      const size = Number.isFinite(sizeRaw) ? Math.min(Math.max(1.5, sizeRaw), 10) : 4;
+      const basePx = Math.min(width, height) * size / 100;
+      const gap = Math.max(8, height * 0.01);
+      const { titlePx, sourcePx } = resolveOverlayFontSizes(Math.min(width, height));
+      // 長いタイトル・出典は折り返すので、帯はその行数のぶん内側に置く
+      const wrappedExtra = (id, px, bold) => {
+        const text = document.getElementById(id).value;
+        const lines = text ? Math.max(1, Math.ceil(measureTelopText(text, px, bold) / (width * 0.98))) : 1;
+        return (lines - 1) * px * 1.35;
+      };
+      const extraTop = position === 'top' ? wrappedExtra('titleInput', titlePx, true) : 0;
+      const extraBottom = position === 'bottom' ? wrappedExtra('sourceInput', sourcePx, false) : 0;
+
+      const fitAll = maxWidth => items.map(item => {
+        const { lines, widest } = splitTelopText(item.text, basePx, maxWidth);
+        const fontSize = widest > maxWidth ? basePx * maxWidth / widest : basePx;
+        return { ...item, lines, fontSize };
+      });
+      const bandOf = fits => {
+        const bandHeight = Math.max(...fits.map(fit => fit.lines.length * fit.fontSize * TELOP_LINE_HEIGHT));
+        const top = position === 'top'
+          ? height * 0.04 + titlePx * 1.35 + extraTop + gap
+          : height - (height * 0.03 + sourcePx * 1.35 + extraBottom + gap) - bandHeight;
+        return { height: bandHeight, top };
+      };
+      let fits = fitAll(width * 0.92);
+      let band = bandOf(fits);
+      // 自分のロゴが帯の高さにかかるときは、ロゴのない側の幅を使う。文は中央に置き、ロゴにかかる分だけ寄せる
+      const logo = window.GRSLogo?.box?.(width, height);
+      if (logo && logo.y < band.top + band.height && logo.y + logo.h > band.top) {
+        const onLeft = logo.x + logo.w / 2 < width / 2;
+        const side = width * 0.04;
+        const left = onLeft ? logo.x + logo.w + gap : side;
+        const right = onLeft ? width - side : logo.x - gap;
+        fits = fitAll(Math.max(width * 0.4, Math.min(width * 0.92, right - left)));
+        fits.forEach(fit => {
+          const half = Math.max(...fit.lines.map(line => measureTelopText(line, fit.fontSize, true))) / 2;
+          fit.offsetX = Math.min(Math.max(width / 2, left + half), Math.max(left + half, right - half)) - width / 2;
+        });
+        band = bandOf(fits);
+      }
+      return { version, position, canvasHeight: height, ...band, reserve: band.height + gap, extraTop, extraBottom, fits };
+    }
+
+    // 位置（小数の列番号）に出すテロップを描く。同じ中身なら何もしない（毎フレーム呼ぶため）
+    function renderTelop(position) {
+      const node = document.getElementById('telopDisplay');
+      const band = telopLayout;
+      const index = Math.max(0, Math.min(years.length - 1, Math.floor(position + 1e-6)));
+      let active = null;
+      if (band) {
+        band.fits.forEach(fit => {
+          if (index >= fit.from && index <= fit.to && (!active || fit.from >= active.from)) active = fit;
+        });
+      }
+      const key = active ? `${band.version}:${active.order}` : '';
+      if (key === renderedTelopKey) return;
+      renderedTelopKey = key;
+      if (!active) {
+        node.style.display = 'none';
+        node.replaceChildren();
+        return;
+      }
+      node.style.display = 'block';
+      node.style.fontSize = active.fontSize + 'px';
+      node.style.left = (active.offsetX || 0) + 'px';
+      node.style.color = document.getElementById('telopColor').value || '#222222';
+      node.style.top = (band.top + (band.height - active.lines.length * active.fontSize * TELOP_LINE_HEIGHT) / 2) + 'px';
+      node.replaceChildren(...active.lines.map(text => {
+        const line = document.createElement('div');
+        line.textContent = text;
+        return line;
+      }));
+    }
+
+    // 年・合計値がテロップの帯に重なるときは、帯の外へ寄せる（2つの位置関係は保つ）
+    function keepCountersClearOfTelop() {
+      const counters = [['yearDisplay', 1], ['totalDisplay', 1.2]].map(([id, lineHeight]) => {
+        const node = document.getElementById(id);
+        node.style.marginTop = '';
+        return { node, lineHeight };
+      });
+      const band = telopLayout;
+      if (!band || !band.height) return;
+      const atTop = band.position === 'top';
+      let shift = 0;
+      const sameSide = counters.filter(({ node, lineHeight }) => {
+        if (node.style.display === 'none') return false;
+        const y = parseFloat(node.style.top) / 100;
+        const h = parseFloat(node.style.fontSize) * lineHeight;
+        const top = band.canvasHeight * y - h * +(node.dataset.anchorY ?? y);
+        if (top < band.top + band.height && top + h > band.top) {
+          shift = Math.max(shift, atTop ? band.top + band.height - top : top + h - band.top);
+        }
+        return atTop ? y < 0.5 : y >= 0.5;
+      });
+      if (shift) sameSide.forEach(({ node }) => { node.style.marginTop = (atTop ? shift : -shift) + 'px'; });
+    }
+
+    // ── テロップの入力欄 ──
+    function renderTelopList() {
+      const list = document.getElementById('telopList');
+      if (!list) return;
+      const labels = getTelopLabels();
+      const signature = `${telopRevision}|${labels.join('\u0001')}`;
+      document.getElementById('telopAdd').disabled = !labels.length;
+      document.getElementById('telopOptions').hidden = !telops.length || !labels.length;
+      // データが無い間は一覧を出さない（内容は持っておき、読み込むと戻る）
+      list.hidden = !labels.length;
+      if (signature === renderedTelopList) {
+        updateTelopHints();
+        return;
+      }
+      renderedTelopList = signature;
+      const el = (tag, className) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        return node;
+      };
+      list.replaceChildren(...telops.map((item, order) => {
+        const range = getTelopRange(item, labels);
+        const row = el('div', 'telop-item');
+        row.dataset.order = order;
+        const head = el('div', 'telop-range');
+        const select = (name, value) => {
+          const node = el('select', `telop-${name}`);
+          node.setAttribute('aria-label', name === 'from' ? '表示を始める期間' : '表示を終える期間');
+          if (value < 0) node.add(new Option('－', '-1'));
+          labels.forEach((label, index) => node.add(new Option(label, String(index))));
+          node.value = String(value);
+          return node;
+        };
+        const remove = el('button', 'telop-remove');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.title = 'このテロップを削除';
+        remove.setAttribute('aria-label', 'このテロップを削除');
+        remove.dataset.track = 'tool_ui_click';
+        remove.dataset.trackId = 'telopRemove';
+        const dash = el('span');
+        dash.textContent = '〜';
+        head.append(select('from', range ? range.from : -1), dash, select('to', range ? range.to : -1), remove);
+        const input = el('input', 'telop-text');
+        input.type = 'text';
+        input.maxLength = TELOP_MAX_LENGTH;
+        input.value = item.text;
+        input.placeholder = '例：リーマンショック';
+        input.setAttribute('aria-label', 'テロップの文');
+        row.append(head, input, el('p', 'telop-hint'));
+        return row;
+      }));
+      updateTelopHints();
+    }
+
+    // 各テロップが何秒出るか。最後の期間は、最後に止めている間の画面になる
+    function updateTelopHints() {
+      if (!years.length) return;
+      const labels = getTelopLabels();
+      const last = years.length - 1;
+      document.querySelectorAll('#telopList .telop-item').forEach(row => {
+        const item = telops[+row.dataset.order];
+        const range = item && getTelopRange(item, labels);
+        let text = '期間が表にありません。選び直してください';
+        if (range) {
+          const seconds = ((Math.min(range.to + 1, last) - range.from) * getMsPerPeriod() / 1000).toFixed(1);
+          if (range.from >= last) text = '最後の静止画面に表示';
+          else if (range.to >= last) text = `表示時間：約${seconds}秒＋最後の静止画面`;
+          else text = `表示時間：約${seconds}秒`;
+        }
+        const hint = row.querySelector('.telop-hint');
+        if (hint.dataset.text !== text) {
+          hint.dataset.text = text;
+          hint.textContent = text;
+        }
+      });
+    }
+
+    // 文や期間を変えたとき。帯の高さが変わらなければ、グラフは計算し直さずテロップだけ描き直す
+    function applyTelopChange() {
+      if (!years.length) return;
+      const before = telopLayout;
+      telopLayout = computeTelopLayout(getLayout());
+      const moved = !before || before.reserve !== telopLayout.reserve || before.top !== telopLayout.top
+        || before.extraTop !== telopLayout.extraTop || before.extraBottom !== telopLayout.extraBottom;
+      if (moved) refreshCurrentPreview({ reset: false });
+      else renderTelop(playback.yearIndex);
+      updateTelopHints();
+    }
+
+    // 編集中のテロップが見える場面へ移る（再生中・一時停止中は動かさない）
+    function showTelopInPreview(order) {
+      if (playback.state !== 'idle' || !telops[order]) return;
+      const range = getTelopRange(telops[order], getTelopLabels());
+      if (!range || Math.floor(playback.yearIndex) === range.from) return;
+      playback.yearIndex = range.from;
+      renderPreviewFrame(range.from, { instant: true });
+    }
+
+    function addTelop() {
+      if (!years.length) return;
+      const labels = getTelopLabels();
+      const last = years.length - 1;
+      // いま見ている期間に足す。そこに別のテロップがあれば、その次の期間から
+      let from = getCurrentYearIndex();
+      for (let guard = 0; guard <= telops.length; guard++) {
+        const covering = telops.map(item => getTelopRange(item, labels)).find(range => range && from >= range.from && from <= range.to);
+        if (!covering || covering.to >= last) break;
+        from = covering.to + 1;
+      }
+      const to = Math.min(last, from + 1);
+      telops.push({ from: labels[from], fromIndex: from, to: labels[to], toIndex: to, text: '' });
+      telopRevision++;
+      renderTelopList();
+      showTelopInPreview(telops.length - 1);
+      document.querySelector('#telopList .telop-item:last-child .telop-text')?.focus();
+    }
+
+    document.getElementById('telopAdd').addEventListener('click', addTelop);
+    document.getElementById('telopList').addEventListener('click', event => {
+      const button = event.target.closest('.telop-remove');
+      if (!button) return;
+      telops.splice(+button.closest('.telop-item').dataset.order, 1);
+      telopRevision++;
+      renderTelopList();
+      applyTelopChange();
+    });
+    document.getElementById('telopList').addEventListener('input', event => {
+      if (!event.target.classList.contains('telop-text')) return;
+      const order = +event.target.closest('.telop-item').dataset.order;
+      telops[order].text = event.target.value;
+      showTelopInPreview(order);
+      applyTelopChange();
+    });
+    document.getElementById('telopList').addEventListener('change', event => {
+      const row = event.target.closest('.telop-item');
+      if (!row) return;
+      const order = +row.dataset.order;
+      const item = telops[order];
+      if (event.target.classList.contains('telop-text')) {
+        if (event.target.value.trim()) window.grsTrack?.('tool_ui_click', { button_id: 'telopText' });
+        return;
+      }
+      const fromSelect = row.querySelector('.telop-from');
+      const toSelect = row.querySelector('.telop-to');
+      let from = +fromSelect.value, to = +toSelect.value;
+      if (from < 0) return;
+      if (to < from) {
+        if (event.target === toSelect) from = Math.max(0, to);
+        else to = from;
+        fromSelect.value = String(from);
+        toSelect.value = String(to);
+      }
+      const labels = getTelopLabels();
+      Object.assign(item, { from: labels[from], fromIndex: from, to: labels[to], toIndex: to });
+      showTelopInPreview(order);
+      applyTelopChange();
+    });
+    ['telopPosition', 'telopSize', 'telopColor'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'telopPosition' ? 'change' : 'input', applyTelopChange);
+    });
+    // ロゴの位置・大きさで、テロップの使える幅が変わる
+    document.addEventListener('change', event => {
+      if (/^logo(Data|Pos|Size)$/.test(event.target.id) && telops.length) refreshCurrentPreview({ reset: false });
+    });
 
     // ランキング表示の順位（日本語「1位」／英語「#1」）。グラフ内は自動翻訳の対象外なのでここで訳す
     function rankLabel(n) {
@@ -2838,13 +3224,15 @@
       // 後から足した設定は、保存データに無ければ既定値に戻す（前に開いていた作品の値を引きずらない）
       if (defaultProjectSettings) {
         const fresh = {};
-        ['fixedDigitWidth', 'overtakeSpeed', 'playbackStepSeconds', 'emptyCellMode'].forEach(id => { fresh[id] = defaultProjectSettings[id]; });
+        ['fixedDigitWidth', 'overtakeSpeed', 'playbackStepSeconds', 'emptyCellMode', 'telopPosition', 'telopSize', 'telopColor'].forEach(id => { fresh[id] = defaultProjectSettings[id]; });
         applyProjectSettings(fresh);
       }
       applyProjectSettings(project.settings || {});
       updateDataFormatHint();
       customBarColors = pickValidColors(project.customBarColors);
       customCategoryColors = pickValidColors(project.customCategoryColors);
+      telops = sanitizeTelops(project.telops);
+      telopRevision++;
       csvData = project.data.rows.map(row => ({ ...row }));
       csvData.columns = [...project.data.columns];
       columnWidths = Array.isArray(project.columnWidths) ? [...project.columnWidths] : csvData.columns.map(() => DEFAULT_COLUMN_WIDTH);
@@ -3173,6 +3561,8 @@
       yearDisplay.style.bottom = 'auto';
       yearDisplay.style.transform = `translate(${-settings.xPercent}%, ${-settings.yPercent}%)`;
       applyTotalCounterSettings(canvasWidth);
+      window.GRSRatioDefaults?.placeTotal(resolveCanvasHeight());
+      keepCountersClearOfTelop();
     }
 
     function getColumnLetter(index) {
@@ -4642,6 +5032,9 @@
       document.getElementById('svgChart')?.replaceChildren();
       document.getElementById('categoryLegend')?.replaceChildren();
       ['yearDisplay', 'totalDisplay'].forEach(id => { const node = document.getElementById(id); if (node) node.textContent = ''; });
+      telopLayout = null;
+      renderTelop(0);
+      renderTelopList();
       document.getElementById('startBtn').disabled = true;
       updateSelectedFileName(null);
       resetFileInput();
@@ -4877,6 +5270,8 @@
         width = Math.round(height * ratioWidth / ratioHeight);
       }
 
+      window.GRSRatioDefaults?.apply(window.GRSRatioDefaults.ratioOf(widthInput.value, heightInput.value), preset,
+        ['titleSize', 'sourceSize', 'timeCounterSize', 'labelFontSize', 'axisTextSize', 'totalCounterSize', 'telopSize']);
       widthInput.value = clampCanvasSize(width, 720);
       heightInput.value = clampCanvasSize(height, 1280);
       document.querySelector('#aspectRatioPreset option[value="custom"]')?.remove();
@@ -5171,6 +5566,7 @@
 
     function recomputeChartMetrics() {
       if (!years.length) {
+        telopLayout = null;
         chartMetrics = null;
         return null;
       }
@@ -5235,15 +5631,20 @@
 
       // カテゴリの凡例は上か下の「帯」に置く（グラフに重ならないよう、その高さぶん余白を足す）。
       // 上は タイトルの下、下は 出典の上。ユーザーの上下の余白はその外側（タイトル・出典との間）に入れる
+      // テロップの帯はタイトルのすぐ下か、出典のすぐ上。凡例はその内側（グラフの側）に置く
+      telopLayout = computeTelopLayout(layout);
+      const telopTop = telopLayout.position === 'top' ? telopLayout.reserve + telopLayout.extraTop : 0;
+      const telopBottom = telopLayout.position === 'bottom' ? telopLayout.reserve + telopLayout.extraBottom : 0;
+
       const legendBand = window.GRSLegendBand.place({
         width: layout.width,
         height: layout.height,
-        topEdge: titleTop + titlePx * 1.35 + overlayGap + layout.chartTopPx,
-        bottomEdge: sourceBottom + sourcePx * 1.35 + overlayGap + layout.chartBottomPx,
+        topEdge: titleTop + titlePx * 1.35 + overlayGap + telopTop + layout.chartTopPx,
+        bottomEdge: sourceBottom + sourcePx * 1.35 + overlayGap + telopBottom + layout.chartBottomPx,
         gap: overlayGap
       });
-      const marginTop = titleTop + titlePx * 1.35 + overlayGap + layout.chartTopPx + legendBand.top + axisTextPx + overlayGap;
-      const marginBottom = sourceBottom + sourcePx * 1.35 + overlayGap + layout.chartBottomPx + legendBand.bottom;
+      const marginTop = titleTop + titlePx * 1.35 + overlayGap + telopTop + layout.chartTopPx + legendBand.top + axisTextPx + overlayGap;
+      const marginBottom = sourceBottom + sourcePx * 1.35 + overlayGap + telopBottom + layout.chartBottomPx + legendBand.bottom;
 
       // 画像を「バーの右（数字の左）」に置くときは、右側に画像1枚分の場所を足す。
       // 画像の大きさはバーの高さで決まるので、行が一番少ない年（＝バーが一番太い）で見積もる
@@ -5317,6 +5718,7 @@
     }
 
     function renderTimeline() {
+      renderTelopList();
       updatePlaybackLengthUI();
       const svg = d3.select('#timelineSvg');
       const node = svg.node();
@@ -5775,6 +6177,7 @@
         ? getInterpolatedYearData(year, years[nextYearIndex], transitionProgress, motionTopN, layout)
         : getYearData(year, motionTopN, layout);
       const yearData = yearDataWithOverflow.slice(0, layout.topN);
+      renderTelop(timelinePosition);
       if (!yearData.length) {
         showNoDataStatus(year);
         return;
@@ -6156,6 +6559,7 @@
     }
 
     function updatePlaybackLengthUI() {
+      updateTelopHints();
       const mode = document.getElementById('playbackLengthMode')?.value || 'auto';
       const wrap = document.getElementById('playbackCustomSecondsWrap');
       if (wrap) wrap.style.display = mode === 'custom' ? '' : 'none';
@@ -7330,6 +7734,7 @@ ${cols}
             ],
             text: [
               { title: 'タイトル・出典', items: [{ caption: 'タイトル' }, 'titleInput', 'titleSize', 'titleColor', { caption: '出典' }, 'sourceInput', 'sourceSize', 'sourceColor'] },
+              { title: 'テロップ', items: [{ section: 'telopAdd' }] },
               { title: '期間の表示', items: ['showTimeCounter', 'timeCounterSize', 'timeCounterColor', 'timeCounterOpacity', 'timeCounterX', 'timeCounterY'] },
               { title: '合計値', items: ['showTotalCounter', 'totalCounterLabel', 'totalCounterSize', 'totalCounterColor', 'totalCounterX', 'totalCounterY'] },
               { title: '凡例', items: [{ section: 'showCategoryLegend' }] }

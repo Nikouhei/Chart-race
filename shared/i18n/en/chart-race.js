@@ -5,7 +5,7 @@
  */
 
 // グラフ本体・表の中身はユーザーのデータなので訳さない
-I18N.skip('#chartArea, #dataEditorTable tbody, #timelineSvg, .storage-item-title');
+I18N.skip('#chartArea, #telopList option, #dataEditorTable tbody, #timelineSvg, .storage-item-title');
 
 I18N.registerText('en', {
   // ── 読み取り結果カード（チップ型）──
@@ -84,6 +84,21 @@ I18N.registerText('en', {
   '使う': 'used',
   '自動で直した点': 'Auto-fixed',
   '保存データのサイズ': 'Size from saved file',
+  '位置が初期値のままなら、年のすぐ上にそろえて置きます。': 'With the default position, the total sits just above the year.',
+  'テロップ': 'Captions',
+  'テロップを追加': 'Add caption',
+  '指定した期間に、ひとことを表示します。グラフとは重ならない場所に出ます。': 'Show a short note during the periods you choose. It has its own space, so it never covers the chart.',
+  '表示する場所': 'Placement',
+  'グラフの下': 'Below the chart',
+  'グラフの上': 'Above the chart',
+  '2行に収まらない長い文は、自動で小さくします。期間が重なるときは、後から始まるほうを表示します。': 'Text that does not fit in two lines is made smaller. If periods overlap, the one that starts later is shown.',
+  '表示を始める期間': 'First period',
+  '表示を終える期間': 'Last period',
+  'このテロップを削除': 'Delete this caption',
+  '例：リーマンショック': 'e.g. Financial crisis',
+  'テロップの文': 'Caption text',
+  '期間が表にありません。選び直してください': 'That period is not in your table. Please choose again.',
+  '最後の静止画面に表示': 'Shown on the final still frame',
   '空欄の年': 'Blank periods',
   'その年は出さない': 'Hide in that period',
   '前後の値をつなぐ': 'Fill from neighbors',
@@ -633,6 +648,9 @@ I18N.registerPatterns('en', [
   // 読み込み時の自動整形（shared/data-cleanup.js の describe）
   [/^カテゴリ列(オン|オフ)・画像列(オン|オフ)$/, function (m, cat, img) { return 'Category column ' + (cat === 'オン' ? 'on' : 'off') + ' · Image column ' + (img === 'オン' ? 'on' : 'off'); }],
   [/^(\d+)件$/, '$1 items'],
+  // テロップの表示時間
+  [/^表示時間：約([\d.]+)秒$/, 'Shown for about $1 s'],
+  [/^表示時間：約([\d.]+)秒＋最後の静止画面$/, 'About $1 s, plus the final still frame'],
   // 空欄・読めない値の案内
   [/^空欄のセルが(\d+)か所あります$/, 'Blank cells: $1'],
   [/^数値として読めない値が(\d+)か所あります（空欄と同じ扱い）$/, 'Values that are not numbers: $1 (treated as blank)'],
