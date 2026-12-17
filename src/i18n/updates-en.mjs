@@ -15,6 +15,7 @@ const RATIO_SIZES = { date: '2026-12-17', isNew: true, text: 'Text sizes now fol
 const CANVAS_RATIO = { date: '2026-12-16', isNew: true, text: 'Canvas size is now set by picking an aspect ratio (typing a width and height, and the auto-height option, have been removed). Landscape 16:9 and 4:3 videos now export at a higher resolution (16:9 at 960×540 standard or 1920×1080 HD).' };
 const BAR_BLANKS = { date: '2026-12-16', isNew: true, text: 'Bar chart race: choose whether blank periods are hidden or filled from the values around them, and see where any value could not be read as a number.' };
 const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' };
+const GIF_EXPORT = { date: '2026-12-17', isNew: true, text: 'Added GIF export: choose 5, 10 or 15 seconds (up to 10 on phones) and drop the file straight into X, a blog or a note app. Free.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },
@@ -28,6 +29,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { ...GIF_EXPORT, text: 'Bar, line and pie chart races: ' + GIF_EXPORT.text },
     { ...RATIO_SIZES, text: 'Chart tools: ' + RATIO_SIZES.text },
     { ...BAR_CAPTIONS },
     { ...BAR_BLANKS },
@@ -58,6 +60,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    { ...GIF_EXPORT },
     RATIO_SIZES,
     BAR_CAPTIONS,
     BAR_BLANKS,
@@ -78,6 +81,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'line-chart-race': [
+    { ...GIF_EXPORT },
     RATIO_SIZES,
     CANVAS_RATIO,
     NEW_EDITOR,
@@ -95,6 +99,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'pie-chart-race': [
+    { ...GIF_EXPORT },
     { ...RATIO_SIZES, text: 'Text sizes now follow the aspect ratio you choose (sizes you set yourself are kept).' },
     CANVAS_RATIO,
     NEW_EDITOR,

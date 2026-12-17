@@ -1,5 +1,5 @@
 /*!
- * video-export.js — SVG / HTML で描いているツールの動画書き出し（WebM / MP4 / 透過MOV / PNG連番）
+ * video-export.js — SVG / HTML で描いているツールの動画書き出し（WebM / MP4 / 透過MOV / PNG連番 / GIF）
  *
  * バーチャートレース・線グラフレースは d3 で SVG に描き、タイトル・年号・凡例は HTML。
  * canvas ではないので、競馬ツールのように captureStream で録画することはできない。
@@ -37,6 +37,9 @@
  *     fpsOptions: [30]       （任意）選べる fps。1つだけなら欄を出さない（既定 [30, 60]）
  *     previewMark: false     （任意）プレビューに共通の透かしを重ねない
  *     surveyId: "derby_v3"   （任意）書き出し中に出すアンケート（GRSPlan.surveys のキー）
+ *     gif: true              （任意）形式に GIF（短尺）を出す。透過背景のときは出さない。
+ *                            長さ 5/10/15秒（スマホは 5/10秒）・長辺720pxかつ短辺540pxまで・15fps・256色・音なし。
+ *                            アニメーションが長いときは全体を早送りして収める。有料の画質・BGM の判定はしない
  *     free: true             （任意）無料ツール（ランキング動画）。透かしの欄を出さず常に透かしなし、
  *                            課金判定・プランの状態表示もしない。export-plan.js はアンケートのためだけに読む
  *     defaultWatermark()     （任意）透かしの初期値 "on" / "off"。null なら前回の選択
@@ -78,7 +81,8 @@
   var SHARED_BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/[^/]*$/, "") : "/shared/";
   var VENDOR = {
     mp4: SHARED_BASE + "vendor/mp4-muxer-5.2.2.js",
-    webm: SHARED_BASE + "vendor/webm-muxer-5.1.4-alpha.js"
+    webm: SHARED_BASE + "vendor/webm-muxer-5.1.4-alpha.js",
+    gif: SHARED_BASE + "vendor/gifenc-1.0.3.esm.js" // MIT（vendor/gifenc-1.0.3.LICENSE.txt）
   };
   var LOGO_URL = SHARED_BASE + "../Logo/GraphRace_Studio_Logo.png";
 
@@ -993,7 +997,7 @@
 
   var supportCache = {};
   function formatSupported(format, size) {
-    if (format === "png" || format === "mov" || format === "mov_rle") return Promise.resolve(true);
+    if (format === "png" || format === "mov" || format === "mov_rle" || format === "gif") return Promise.resolve(true);
     var key = format + ":" + size.width + "x" + size.height;
     if (!supportCache[key]) supportCache[key] = pickConfig(format, size.width, size.height, 30).then(function (c) { return !!c; });
     return supportCache[key];
@@ -1062,7 +1066,7 @@
     var frameMs = 1000 / opts.fps;
     var animFrames = Math.max(1, Math.ceil(durationMs / frameMs) + 1);
     var holdFrames = Math.round((opts.holdSec || 0) * opts.fps);
-    return { durationMs: durationMs, frameMs: frameMs, total: animFrames + holdFrames, keyEvery: opts.fps * 2 };
+    return { durationMs: durationMs, frameMs: frameMs, stepMs: frameMs, total: animFrames + holdFrames, keyEvery: opts.fps * 2 };
   }
 
   // 全フレームを順に ctx へ描き、1枚ごとに emit(i) を呼ぶ
@@ -1078,7 +1082,8 @@
       if (opts.signal && opts.signal.aborted) throw new DOMException("cancelled", "AbortError");
       // 最後の静止部分も毎フレーム描く（順位の入れ替わりが落ち着くまで動かすため）。
       // 透かしも止めずに動かし続ける（止まると切り取られやすい）
-      await adapter.renderAt(Math.min(timing.durationMs, i * timing.frameMs), i === 0 ? 0 : timing.frameMs);
+      // stepMs は1コマで進めるアニメーションの時間（早送りする GIF だけ frameMs より長い）
+      await adapter.renderAt(Math.min(timing.durationMs, i * timing.stepMs), i === 0 ? 0 : timing.stepMs);
       if (custom) {
         await adapter.paintFrame(ctx, size.width, size.height, {});
       } else {
@@ -1358,8 +1363,116 @@
   // 一部のPC（ハードウェアエンコーダーがBフレームを使う環境）では、latencyMode:"quality" だと
   // チャンクの時刻が前後して muxer が「Timestamps must be monotonically increasing」で止まる。
   // そのときは latencyMode:"realtime"（Bフレームなし）で最初から1回だけ作り直す
+  // ════════════════════════════════════════════════════════
+  //  GIF（短尺）。長さは「アニメーション＋最後の静止」の合計
+  // ════════════════════════════════════════════════════════
+  var GIF_FPS = 15, GIF_LONG_SIDE = 720, GIF_SHORT_SIDE = 540, GIF_MIN_ANIM_SEC = 3;
+  // 推定サイズ: 1コマ1画素あたりのバイト数。3ツールのサンプル（透かしあり）の実測は 0.027〜0.050
+  var GIF_BYTES_PER_PIXEL = 0.045;
+  var GIF_WARN_BYTES = 5 * 1048576; // X のアプリは 5MB までなので、超えそう・超えたときは知らせる
+  var GIF_BIG_TEXT = "ファイルが大きく、投稿先によってはアップロードできないことがあります。長さを短くするか、MP4 をおすすめします。";
+
+  // GIF は無料なので、短辺は無料の画質（540p）を超えない（1:1・4:5 は長辺だけの制限だと超える）
+  function gifScale(size) {
+    return Math.min(GIF_LONG_SIDE / Math.max(size.width, size.height), GIF_SHORT_SIDE / Math.min(size.width, size.height));
+  }
+
+  // 長さ totalSec に収める。収まらないアニメーションは全体を早送りする（途中で切らない）
+  function gifTiming(durationMs, totalSec, holdSec) {
+    var hold = Math.max(0, Math.min(holdSec || 0, totalSec - GIF_MIN_ANIM_SEC));
+    var animSec = Math.min(durationMs / 1000, totalSec - hold);
+    var frameMs = 1000 / GIF_FPS;
+    var animFrames = Math.max(2, Math.round(animSec * GIF_FPS));
+    return {
+      durationMs: durationMs, frameMs: frameMs, stepMs: durationMs / (animFrames - 1) || frameMs,
+      total: animFrames + Math.round(hold * GIF_FPS),
+      lengthSec: animSec + hold, speed: animSec > 0 ? durationMs / 1000 / animSec : 1
+    };
+  }
+
+  /*
+   * 前のコマから変わった画素だけを書き、残りは透明にする（背景や文字が動かないグラフはこれで小さくなる）。
+   * 色はコマごとに、変わった画素から作り直す。同じ絵が続く間は前のコマの表示時間を延ばす。
+   */
+  async function gifWriter(ctx, size) {
+    var lib;
+    try { lib = await import(VENDOR.gif); } catch (e) {
+      throw new Error("ライブラリを読み込めませんでした。通信状況を確かめ、広告ブロックなどの拡張機能を一時的に止めてから、ページを再読み込みしてもう一度お試しください");
+    }
+    var W = size.width, H = size.height, N = W * H;
+    var gif = lib.GIFEncoder();
+    var prev = null, pending = null, frames = 0;
+    // GIF の表示時間は 1/100 秒単位。端数は積み上げて配分する（15fps なら 7・6・7…）
+    function startCs(i) { return Math.round(i * 100 / GIF_FPS); }
+    function flush(endFrame) {
+      if (!pending) return;
+      var o = pending.opts;
+      o.delay = (startCs(endFrame) - startCs(pending.start)) * 10;
+      gif.writeFrame(pending.index, W, H, o);
+      pending = null;
+    }
+    return {
+      add: async function () {
+        var i = frames++;
+        var rgba = ctx.getImageData(0, 0, W, H).data;
+        var now = new Uint32Array(rgba.buffer);
+        if (!prev) {
+          var first = lib.quantize(rgba, 256);
+          pending = { start: i, index: lib.applyPalette(rgba, first), opts: { palette: first, repeat: 0, dispose: 1 } };
+          prev = now;
+          return;
+        }
+        var at = new Uint32Array(N), count = 0, p;
+        for (p = 0; p < N; p++) if (now[p] !== prev[p]) at[count++] = p;
+        if (!count) return; // 絵が変わらないので、前のコマを長く表示する
+        var changed = new Uint32Array(count);
+        for (p = 0; p < count; p++) changed[p] = now[at[p]];
+        var bytes = new Uint8Array(changed.buffer);
+        var palette = lib.quantize(bytes, 255);
+        var mapped = lib.applyPalette(bytes, palette);
+        var clear = palette.length;
+        palette.push([0, 0, 0]);
+        var index = new Uint8Array(N).fill(clear);
+        for (p = 0; p < count; p++) index[at[p]] = mapped[p];
+        flush(i);
+        pending = { start: i, index: index, opts: { palette: palette, transparent: true, transparentIndex: clear, dispose: 1 } };
+        prev = now;
+      },
+      finish: function () {
+        flush(frames);
+        gif.finish();
+        return { blob: new Blob([gif.bytes()], { type: "image/gif" }), fileExt: "gif" };
+      }
+    };
+  }
+
+  async function encodeGif(opts) {
+    var adapter = opts.adapter;
+    var size = outputSize(adapter.getSize(), gifScale(adapter.getSize()));
+    if (opts.watermark && !adapter.ownWatermark) { await loadLogo(); setMarkToneFrom(adapter.getStage()); }
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+
+    var timing = gifTiming(Math.max(0, adapter.getDurationMs()), opts.gifSec || 10, opts.holdSec);
+    var canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    var ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+    var writer = await gifWriter(ctx, size);
+
+    await adapter.beginExport({ watermark: !!opts.watermark, fps: GIF_FPS, size: size });
+    var out;
+    try {
+      await paintFrames(Object.assign({}, opts, { fps: GIF_FPS }), ctx, size, timing, writer.add);
+      out = writer.finish();
+    } finally {
+      try { await adapter.endExport(); } catch (e) {}
+    }
+    return { blob: out.blob, fileExt: out.fileExt, frames: timing.total, failedImages: failedImageCount(), size: size, audioSkipped: false };
+  }
+
   async function encodeVideo(opts) {
     if (opts.transparent) return encodeTransparent(opts);
+    if (opts.format === "gif") return encodeGif(opts);
     try {
       return await encodeVideoOnce(opts);
     } catch (e) {
@@ -1591,6 +1704,10 @@
     // ── 設定画面 ──
     var size0 = adapter.getSize();
     var alpha = typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage());
+    var gifOn = !!cfg.gif && !alpha;
+    // スマホはメモリが少ないので 10 秒まで
+    var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia("(max-width: 768px)").matches;
+    var gifLengths = phone ? [5, 10] : [5, 10, 15];
     function scaleLabel(s) { var o = outputSize(size0, s); return o.width + "×" + o.height; }
     var SCALE_NAMES = { "0.75": "標準（540p）", "1.5": "高画質（HD）", "2": "最高画質（2K）" };
     // 有料の選択肢は語尾に冠を付ける（<option> の中には画像を置けないので絵文字）
@@ -1622,8 +1739,10 @@
             '<label><input type="radio" name="grsxFormat" value="mov_rle"><b>透過MOV <em class="grsx-tag">iMovie用</em></b></label>' +
             '<label><input type="radio" name="grsxFormat" value="png"><b>PNG連番 <em class="grsx-tag">上級者向け</em></b></label>'
           : '<label><input type="radio" name="grsxFormat" value="mp4"><b>MP4 <em class="grsx-tag">おすすめ</em></b></label>' +
-            '<label><input type="radio" name="grsxFormat" value="webm"><b>WebM <em class="grsx-tag">PC向け</em></b></label>') +
+            '<label><input type="radio" name="grsxFormat" value="webm"><b>WebM <em class="grsx-tag">PC向け</em></b></label>' +
+            (gifOn ? '<label><input type="radio" name="grsxFormat" value="gif"><b>GIF <em class="grsx-tag">短尺向け</em></b></label>' : "")) +
       "</div></div>" +
+      '<p class="grsx-note" id="grsxGifNote" hidden>X・ブログ・メモアプリに貼れる短い画像アニメです（最長' + gifLengths[gifLengths.length - 1] + "秒・15fps）。</p>" +
       '<p class="grsx-note" id="grsxAlphaNote" hidden></p>' +
       '<p class="grsx-note grsx-webm-note" id="grsxWebmNote" hidden>WebM はスマホで再生できないことがあります。</p>' +
       '<div class="grsx-field"' + (cfg.free ? " hidden" : "") + '><span>透かし</span><div class="grsx-seg" data-name="mark">' +
@@ -1638,10 +1757,15 @@
       '<div class="grsx-field"' + (fpsList.length < 2 ? " hidden" : "") + '><span>なめらかさ</span><select class="grsx-select" id="grsxFps">' +
         fpsOptions +
       "</select></div>" +
+      (gifOn ? '<div class="grsx-field" id="grsxGifSecField" hidden><span>長さ</span><select class="grsx-select" id="grsxGifSec">' +
+        gifLengths.map(function (n) { return '<option value="' + n + '">' + n + "秒</option>"; }).join("") +
+      "</select></div>" : "") +
       '<div class="grsx-field"><span>最後に止める</span><select class="grsx-select" id="grsxHold">' +
         '<option value="0">止めない</option><option value="1">1秒</option><option value="2">2秒</option><option value="3">3秒</option><option value="5">5秒</option>' +
       "</select></div>" +
       '<p class="grsx-summary" id="grsxSummary"></p>' +
+      '<p class="grsx-note" id="grsxGifSpeed" hidden></p>' +
+      '<p class="grsx-warn" id="grsxGifBig" hidden>' + GIF_BIG_TEXT + "</p>" +
       '<p class="grsx-warn" id="grsxSupport" hidden></p>' +
       '<div class="grsx-actions">' +
         '<button type="button" class="grsx-btn grsx-ghost" id="grsxCancelBtn">キャンセル</button>' +
@@ -1669,6 +1793,8 @@
     fpsSel.value = String(last.fps || fpsList[0]);
     if (!fpsSel.value) fpsSel.value = String(fpsList[0]);
     body.querySelector("#grsxHold").value = String(last.hold != null ? last.hold : 2);
+    var gifSecSel = body.querySelector("#grsxGifSec");
+    if (gifSecSel) gifSecSel.value = String(gifLengths.indexOf(last.gifSec) >= 0 ? last.gifSec : 10);
 
     function current() {
       return {
@@ -1676,7 +1802,8 @@
         mark: val("grsxMark") || "on",
         scale: num(body.querySelector("#grsxScale").value, 1),
         fps: num(body.querySelector("#grsxFps").value, 30),
-        hold: num(body.querySelector("#grsxHold").value, 2)
+        hold: num(body.querySelector("#grsxHold").value, 2),
+        gifSec: gifSecSel ? num(gifSecSel.value, 10) : 10
       };
     }
 
@@ -1718,14 +1845,37 @@
     var supportToken = 0;
     function refresh() {
       var c = current();
-      var out = outputSize(size0, c.scale);
+      var gif = c.format === "gif";
+      var out = outputSize(size0, gif ? gifScale(size0) : c.scale);
       var durMs = adapter.getDurationMs() + c.hold * 1000;
       var estBytes = bitrateFor(out.width, out.height, c.fps) * 0.55 * durMs / 8000;
       if (alpha) {
         estBytes = out.width * out.height * (c.format === "mov_rle" ? 0.2 : 0.12) * c.fps * durMs / 1000;
       }
+      var fps = c.fps, timing = null;
+      if (gif) {
+        timing = gifTiming(adapter.getDurationMs(), c.gifSec, c.hold);
+        durMs = timing.lengthSec * 1000;
+        fps = GIF_FPS;
+        estBytes = out.width * out.height * GIF_BYTES_PER_PIXEL * timing.total;
+      }
       body.querySelector("#grsxSummary").innerHTML =
-        "長さ 約" + esc(fmtSec(durMs)) + "・" + out.width + "×" + out.height + "・" + c.fps + "fps・推定 " + esc(fmtMB(estBytes)) + " 前後";
+        "長さ 約" + esc(fmtSec(durMs)) + "・" + out.width + "×" + out.height + "・" + fps + "fps・推定 " + esc(fmtMB(estBytes)) + " 前後";
+      // GIF は画質となめらかさが固定なので欄を隠し、長さの欄を出す
+      if (gifOn) {
+        ["#grsxScale", "#grsxFps"].forEach(function (id) {
+          var field = body.querySelector(id).parentNode;
+          if (field.dataset.hidden == null) field.dataset.hidden = field.hidden ? "1" : "";
+          field.hidden = gif || field.dataset.hidden === "1";
+        });
+        body.querySelector("#grsxGifSecField").hidden = !gif;
+      }
+      body.querySelector("#grsxGifNote").hidden = !gif;
+      var speedNote = body.querySelector("#grsxGifSpeed");
+      var fast = gif && timing.speed >= 1.05;
+      speedNote.hidden = !fast;
+      speedNote.textContent = fast ? "アニメーション全体を約" + (Math.round(timing.speed * 10) / 10) + "倍速にして収めます。" : "";
+      body.querySelector("#grsxGifBig").hidden = !gif || estBytes <= GIF_WARN_BYTES;
       body.querySelector("#grsxWebmNote").hidden = alpha || c.format !== "webm";
       var alphaNote = body.querySelector("#grsxAlphaNote");
       alphaNote.hidden = !alpha;
@@ -1737,8 +1887,8 @@
       startBtn.setAttribute("data-track-export-format", alpha ? { mov: "mov_png_alpha", mov_rle: "mov_animation_alpha", png: "png_sequence" }[c.format] : c.format);
       startBtn.setAttribute("data-track-watermark", c.mark);
       startBtn.setAttribute("data-track-bg-tone", bgToneOf(adapter.getStage()));
-      startBtn.setAttribute("data-track-export-scale", c.scale + "x");
-      startBtn.setAttribute("data-track-export-fps", String(c.fps));
+      startBtn.setAttribute("data-track-export-scale", gif ? "gif" + GIF_LONG_SIDE : c.scale + "x");
+      startBtn.setAttribute("data-track-export-fps", String(fps));
       startBtn.setAttribute("data-track-aspect-ratio", aspectLabel(size0.width, size0.height));
       if (typeof cfg.trackParams === "function") {
         var tp = cfg.trackParams() || {};
@@ -1780,8 +1930,10 @@
       // 有料化後：使われている有料機能をここでまとめて判定する（購入案内は1回だけ）
       if (P && P.config.paywallEnabled && !cfg.free) {
         var used = [];
-        if (c.scale >= 2) used.push("hd_max");
-        if (paidScales.indexOf(c.scale) >= 0) used.push("hd_1080");
+        // GIF は大きさが固定で音も入らないので、画質と BGM は判定しない
+        var isGif = c.format === "gif";
+        if (!isGif && c.scale >= 2) used.push("hd_max");
+        if (!isGif && paidScales.indexOf(c.scale) >= 0) used.push("hd_1080");
         if (c.mark === "off") used.push("no_watermark");
         if (typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage())) used.push("transparent_export");
         if (window.GRSBackground && window.GRSBackground.isImage()) used.push("background_image"); // shared/background-mode.js
@@ -1790,6 +1942,7 @@
         if (typeof adapter.getPaidFeatures === "function") {
           try { used = used.concat(adapter.getPaidFeatures(c) || []); } catch (e) {}
         }
+        if (isGif) used = used.filter(function (f) { return f !== "bgm"; });
         var verdict = await P.gate(used, { from: "export_gate" });
         if (verdict === "cancel") return;
         if (verdict === "strip") {
@@ -1853,6 +2006,7 @@
           scale: c.scale,
           fps: c.fps,
           holdSec: c.hold,
+          gifSec: c.gifSec,
           signal: abort.signal,
           onProgress: function (p) {
             var r = p.done / p.total * BAR_SCALE;
@@ -1913,6 +2067,7 @@
       runBox.innerHTML =
         '<p class="grsx-done">書き出しが完了しました</p>' +
         '<p class="grsx-note">' + esc(fileName) + "（" + esc(fmtMB(result.blob.size)) + "・" + result.size.width + "×" + result.size.height + "）を保存しました。</p>" +
+        (result.fileExt === "gif" && result.blob.size > GIF_WARN_BYTES ? '<p class="grsx-warn">' + GIF_BIG_TEXT + "</p>" : "") +
         (result.audioSkipped ? '<p class="grsx-warn">このブラウザは音声の書き出しに対応していないため、音なしで保存しました。音を入れるにはパソコンの Chrome または Edge をお使いください。</p>' : "") +
         (result.failedImages ? '<p class="grsx-warn">画像 ' + result.failedImages + " 件は、画像のあるサイトが読み出しを許可していないため動画に入れられませんでした。画像をアップロードするか、別の画像URLに替えてください。</p>" : "") +
         '<div class="grsx-actions"><button type="button" class="grsx-btn grsx-ghost" id="grsxResaveBtn">もう一度保存</button>' +

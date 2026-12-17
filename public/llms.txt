@@ -38,6 +38,7 @@ Site languages: Japanese (https://graphrace-studio.com/) and English (https://gr
 ## Output formats / 書き出し形式
 
 - Video: MP4 or WebM (up to 60 fps), in the aspect ratios 16:9, 9:16, 1:1, 4:5, 3:4, 4:3 or a custom size. / 動画は MP4・WebM（最大60fps）。縦横比は 16:9・9:16・1:1・4:5・3:4・4:3 とカスタム。
+- GIF (bar, line and pie chart races only; 5–15 s, 15 fps, no sound). / バー・線・円グラフレースは短い GIF（5〜15秒・15fps・音なし）も書き出せる。
 - Transparent background (paid): MOV or a PNG sequence, to layer over footage in a video editor. / 透過背景（有料）は MOV または PNG 連番で、動画編集ソフトで映像に重ねられます。
 - Still image: the last frame can be saved as a PNG, for thumbnails. / 最後の場面を PNG 画像として保存できます（サムネイル用）。
 
