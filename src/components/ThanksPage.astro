@@ -139,14 +139,29 @@ const ABOUT_LABEL = locale === 'en' ? 'Contact' : 'お問い合わせ';
           document.getElementById('thanks-activated').hidden = false;
           if (window.grsRefreshTier) window.grsRefreshTier();
         } catch (e) {}
-        // 計測: 購入完了（同じ購入でリロードしても1回だけ）
+        // 計測: 購入完了（同じ購入でリロードしても1回だけ）。最後に見たツール（grs_last_tool）を tool_name に入れる
+        var toolMap = {
+          'bar-chart-race': 'bar_chart_race',
+          'regular-chart': 'line_chart_race',
+          'pie-chart-race': 'pie_chart_race',
+          'horse-race-ranking-maker': 'horse_race',
+          'horse-race-2d-ranking-maker': 'horse_race',
+          'ranking-video-maker': 'ranking_video',
+          'tournament-bracket-animator': 'tournament_bracket',
+          'amidakuji-maker': 'amidakuji'
+        };
+        var purchaseParams = { plan: d.plan };
+        try {
+          var last = JSON.parse(localStorage.getItem('grs_last_tool') || 'null');
+          if (last && last.s && toolMap[last.s]) purchaseParams.tool_name = toolMap[last.s];
+        } catch (e) {}
         try {
           var mark = 'grs_purchase_tracked_' + sid;
           if (!sessionStorage.getItem(mark)) {
             sessionStorage.setItem(mark, '1');
-            if (window.grsTrack) window.grsTrack('purchase_complete', { plan: d.plan });
+            if (window.grsTrack) window.grsTrack('purchase_complete', purchaseParams);
           }
-        } catch (e) { if (window.grsTrack) window.grsTrack('purchase_complete', { plan: d.plan }); }
+        } catch (e) { if (window.grsTrack) window.grsTrack('purchase_complete', purchaseParams); }
       }
 
       function poll() {

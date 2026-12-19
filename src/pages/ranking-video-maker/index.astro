@@ -10,12 +10,12 @@ const locale = 'ja';
 ---
 <BaseLayout
   pageId="ranking-video"
-  title={"ランキング動画作成ツール【無料・登録不要】入力するだけで完成"}
-  description={"順位・画像・名前を入力するだけで、カードが流れるランキング動画が数分で完成。アプリのインストールも会員登録も不要で、スマホのブラウザでも作れます。YouTube（16:9）・ショート/TikTok/リール（9:16）に対応、商用利用OKの無料ツールです。"}
-  ogTitle={"ランキング動画作成ツール【無料・登録不要】入力するだけで完成"}
-  ogDescription={"順位・画像・名前を入力するだけでランキング動画が完成。登録不要・無料、YouTubeやショート/TikTok向けの縦型動画にも対応。"}
-  twitterTitle={"ランキング動画作成ツール【無料・登録不要】入力するだけで完成"}
-  twitterDescription={"順位・画像・名前を入力するだけでランキング動画が完成。登録不要・無料、YouTubeやショート/TikTok向けの縦型動画にも対応。"}
+  title={"ランキング動画作成ツール＆テンプレート【無料・登録不要・スマホ対応】"}
+  description={"順位・画像・名前を入力するだけで、YouTubeやTikTok・ショート向けのランキング動画が数分で完成。テンプレート感覚で使えて登録不要・無料・透かしなし（MP4/WebM・BGM対応）、スマホのブラウザだけで作れます。"}
+  ogTitle={"ランキング動画作成ツール＆テンプレート【無料・登録不要・スマホ対応】"}
+  ogDescription={"順位・画像・名前を入力するだけでランキング動画が完成。登録不要・無料・透かしなし、YouTubeやショート/TikTok向けの縦型動画にも対応。"}
+  twitterTitle={"ランキング動画作成ツール＆テンプレート【無料・登録不要・スマホ対応】"}
+  twitterDescription={"順位・画像・名前を入力するだけでランキング動画が完成。登録不要・無料・透かしなし、YouTubeやショート/TikTok向けの縦型動画にも対応。"}
   ogType={"website"}
   ogImage={"https://graphrace-studio.com/ranking-video-maker/og/thumb-16x9.jpg"}
 >
@@ -124,7 +124,7 @@ const locale = 'ja';
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
-      justify-content: center;
+      justify-content: flex-start;
     }
     .hero-badges .badge {
       font-size: 12px;
@@ -137,12 +137,48 @@ const locale = 'ja';
       align-items: center;
       gap: 4px;
     }
-    .hero { padding: 64px 0 48px; text-align: center; }
-    .hero h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.25; margin: 0 0 18px; color: var(--text-strong); font-weight: 800; letter-spacing: -0.5px; }
-    .hero p.lead { font-size: clamp(15px, 2vw, 18px); color: var(--text-muted); max-width: 640px; margin: 0 auto 30px; }
+    .hero { padding: 52px 0 48px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(240px, 300px);
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-copy { text-align: left; }
+    .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.25; margin: 0 0 18px; color: var(--text-strong); font-weight: 800; letter-spacing: -0.5px; }
+    .hero p.lead { font-size: clamp(15px, 1.9vw, 17px); color: var(--text-muted); max-width: 580px; margin: 0 0 28px; }
     .btn-primary { display: inline-block; padding: 15px 30px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--shadow-pop); transition: background .15s ease, transform .15s ease; }
     .btn-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
     .hero .sub-note { display: block; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+    .hero-demo { display: flex; flex-direction: column; align-items: center; }
+    .hero-demo-frame {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      aspect-ratio: 9 / 16;
+    }
+    .hero-demo-frame video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-demo-cap {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    @media (max-width: 820px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-copy { text-align: center; }
+      .hero-badges { justify-content: center; }
+      .hero p.lead { margin: 0 auto 26px; }
+    }
 
     /* セクション共通 */
     section { padding: 56px 0; }
@@ -328,16 +364,28 @@ const locale = 'ja';
   <main>
     <section class="hero">
       <div class="wrap">
-        <div class="hero-badges">
-          <span class="badge">インストール不要</span>
-          <span class="badge">無料（クレジット表記要）</span>
-          <span class="badge">商用利用OK</span>
-          <span class="badge">外部送信なし</span>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-badges">
+              <span class="badge">インストール不要</span>
+              <span class="badge">無料・透かしなし</span>
+              <span class="badge">商用利用OK</span>
+              <span class="badge">BGM対応</span>
+            </div>
+            <h1>流れるランキング動画を<br>無料でカンタン作成</h1>
+            <p class="lead">テンプレート感覚で順位・画像・名前を入力するだけ。YouTubeやTikTok・ショート向けのランキング紹介動画が数分で完成します。MP4・WebM書き出しに対応し、スマホのブラウザだけで作れます。</p>
+            <a class="btn-primary" href="/ranking-video-maker/app/">今すぐ無料で作る</a>
+            <span class="sub-note">登録なし・透かしなしですぐに書き出せます</span>
+          </div>
+          <div class="hero-demo">
+            <div class="hero-demo-frame">
+              <video controls playsinline muted loop preload="metadata" poster="/blog/year-end-ranking-video/ranking-demo-9x16-poster.webp" width="540" height="960" aria-label="ランキング動画メーカーで作成した9:16のサンプル動画">
+                <source src="/blog/year-end-ranking-video/ranking-demo-9x16.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="hero-demo-cap">このツールで書き出した動画例（9:16 ショート・TikTok向け）</p>
+          </div>
         </div>
-        <h1>流れるランキング動画を<br>無料でカンタン作成</h1>
-        <p class="lead">人気のトピックや流行りのテーマを比較動画に。初心者でも簡単に、順位・画像・名称・説明を入力するだけで、カードが右から次々に流れてくるランキング紹介動画が完成。16:9・9:16・3:4のキャンバスに対応し、ブラウザだけで制作できます。</p>
-        <a class="btn-primary" href="/ranking-video-maker/app/">今すぐ無料で作る</a>
-        <span class="sub-note">インストール不要・登録なしですぐ使えます</span>
       </div>
     </section>
 

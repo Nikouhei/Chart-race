@@ -69,7 +69,7 @@
  *   MOV の構造は、9本の編集ソフトで確認した ffmpeg の出力と同じにしている（qtMoov の注）。
  *   export_format は mov_png_alpha / mov_animation_alpha / png_sequence になる。
  *
- * 計測: 書き出すボタンは data-track="export_start"（export_format / watermark /
+ * 計測: 書き出しゲート通過後（実際に開始するとき）に export_start を送信（export_format / watermark /
  *       export_scale / export_fps を付ける）。保存は a.click() なので export_complete は自動。
  *       失敗は js_error（error_source=video-export）で送る。
  */
@@ -1769,7 +1769,7 @@
       '<p class="grsx-warn" id="grsxSupport" hidden></p>' +
       '<div class="grsx-actions">' +
         '<button type="button" class="grsx-btn grsx-ghost" id="grsxCancelBtn">キャンセル</button>' +
-        '<button type="button" class="grsx-btn grsx-primary" id="grsxStartBtn" data-track="export_start">書き出す</button>' +
+        '<button type="button" class="grsx-btn grsx-primary" id="grsxStartBtn">書き出す</button>' +
       "</div>";
 
     var thumb = body.querySelector("#grsxThumb");
@@ -1962,6 +1962,26 @@
             try { adapter.stripPaidFeatures(locked); } catch (e) {}
           }
         }
+      }
+      // 実際に書き出しを開始するとき（有料ゲート通過後）に export_start を送る（ブロックされた分を混ぜない）
+      if (typeof window.grsTrack === "function") {
+        var isGifFinal = c.format === "gif";
+        var isAlphaFinal = !isGifFinal && typeof adapter.paintFrame !== "function" && isAlphaStage(adapter.getStage());
+        var etp = {
+          export_format: isAlphaFinal ? { mov: "mov_png_alpha", mov_rle: "mov_animation_alpha", png: "png_sequence" }[c.format] : c.format,
+          watermark: c.mark,
+          bg_tone: bgToneOf(adapter.getStage()),
+          export_scale: isGifFinal ? "gif" + GIF_LONG_SIDE : c.scale + "x",
+          export_fps: String(isGifFinal ? GIF_FPS : c.fps),
+          aspect_ratio: aspectLabel(size0.width, size0.height)
+        };
+        if (typeof cfg.trackParams === "function") {
+          try {
+            var extraTp = cfg.trackParams() || {};
+            Object.keys(extraTp).forEach(function (k) { etp[k] = extraTp[k]; });
+          } catch (e) {}
+        }
+        window.grsTrack("export_start", etp);
       }
       try { localStorage.setItem("grs_export_prefs", JSON.stringify(c)); } catch (e) {}
       // 選んだフォントを読み込み終えてから描き始める（shared/fonts.js）
