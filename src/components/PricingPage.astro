@@ -22,7 +22,7 @@ const css = legacyCss('about.html');
 // path は src/i18n/routes.mjs の各ツールの LP。
 const F_JA = {
   no_watermark: { icon: 'noWatermark', name: '透かしなしの書き出し', desc: '動画に入る「GraphRace Studio」の透かしを消して書き出せます。' },
-  hd_max: { icon: 'sparkle', name: '最高画質', desc: '標準の2倍の解像度で書き出せます。大きな画面での再生や、編集での拡大に。' },
+  hd_max: { icon: 'sparkle', name: '高画質（HD）・最高画質（2K）', desc: '標準（540p）より高い解像度で書き出せます（HD は標準の2倍、最高画質は2K）。大きな画面での再生や、編集での拡大に。' },
   hd_1080: { icon: 'hd', name: '高画質（1080p）', desc: 'フルHD（1080p）で書き出せます。描画ごと高解像度にするので、引き伸ばしではありません。' },
   transparent: { icon: 'transparent', name: '透過書き出し', desc: '背景を透明にした MOV・PNG連番で書き出せます。動画編集ソフトで映像に重ねられます。' },
   rounded_bar: { icon: 'pill', name: '角丸バー', desc: 'バーの端を丸くした、やわらかい見た目にできます。' },
@@ -39,7 +39,7 @@ const F_JA = {
 };
 const F_EN = {
   no_watermark: { icon: 'noWatermark', name: 'No watermark', desc: 'Export without the “GraphRace Studio” watermark.' },
-  hd_max: { icon: 'sparkle', name: 'Maximum quality', desc: 'Export at twice the standard resolution — great for big screens or zooming in while editing.' },
+  hd_max: { icon: 'sparkle', name: 'High quality (HD) and maximum quality (2K)', desc: 'Export at a higher resolution than standard (540p): HD is twice the standard, maximum quality is 2K. Great for big screens or zooming in while editing.' },
   hd_1080: { icon: 'hd', name: 'High quality (1080p)', desc: 'Export in Full HD (1080p). The scene is rendered at full resolution, not upscaled.' },
   transparent: { icon: 'transparent', name: 'Transparent export', desc: 'Export MOV or a PNG sequence with a clear background, ready to layer over footage in your editor.' },
   rounded_bar: { icon: 'pill', name: 'Rounded bars', desc: 'Give your bars soft, rounded ends.' },
@@ -105,7 +105,7 @@ const TEXT = {
           { name: '', rows: [
             ['MP4・WebM で書き出す', '○', '○'],
             ['透かしなしで書き出す', '×', '○'],
-            ['最高画質（標準の2倍の解像度）', '×', '○'],
+            ['高画質（HD）・最高画質（2K）', '×', '○'],
             ['透過書き出し', '×', '○'],
           ] },
         ] },
@@ -182,7 +182,7 @@ const TEXT = {
           { name: '', rows: [
             ['Export as MP4 / WebM', '○', '○'],
             ['Export without the watermark', '×', '○'],
-            ['Maximum quality (twice the standard resolution)', '×', '○'],
+            ['High quality (HD) and maximum quality (2K)', '×', '○'],
             ['Transparent export', '×', '○'],
           ] },
         ] },
