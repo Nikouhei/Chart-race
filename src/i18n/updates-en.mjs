@@ -16,6 +16,7 @@ const CANVAS_RATIO = { date: '2026-12-16', isNew: true, text: 'Canvas size is no
 const BAR_BLANKS = { date: '2026-12-16', isNew: true, text: 'Bar chart race: choose whether blank periods are hidden or filled from the values around them, and see where any value could not be read as a number.' };
 const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' };
 const GIF_EXPORT = { date: '2026-12-17', isNew: true, text: 'Added GIF export: choose 5, 10 or 15 seconds (up to 10 on phones) and drop the file straight into X, a blog or a note app. Free.' };
+const SHARE_LINK = { date: '2026-12-19', isNew: true, text: 'Added share links: copy one link that holds your data and settings, and anyone who opens it sees the same chart. Nothing is stored on a server. Use “Copy share link” under Saved data. Free.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },
@@ -29,6 +30,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { ...SHARE_LINK, text: 'Bar, line and pie chart races: ' + SHARE_LINK.text },
     { ...GIF_EXPORT, text: 'Bar, line and pie chart races: ' + GIF_EXPORT.text },
     { ...RATIO_SIZES, text: 'Chart tools: ' + RATIO_SIZES.text },
     { ...BAR_CAPTIONS },
@@ -60,6 +62,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    { ...SHARE_LINK },
     { ...GIF_EXPORT },
     RATIO_SIZES,
     BAR_CAPTIONS,
@@ -81,6 +84,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'line-chart-race': [
+    { ...SHARE_LINK },
     { ...GIF_EXPORT },
     RATIO_SIZES,
     CANVAS_RATIO,
@@ -99,6 +103,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'pie-chart-race': [
+    { ...SHARE_LINK },
     { ...GIF_EXPORT },
     { ...RATIO_SIZES, text: 'Text sizes now follow the aspect ratio you choose (sizes you set yourself are kept).' },
     CANVAS_RATIO,
@@ -116,7 +121,7 @@ export const UPDATES_EN = {
     { date: '2026-11-28', isNew: true, text: 'Added race music: pick from six tracks each for 2D and 3D. The music plays from the moment the gates open until the winner crosses the line, and you can listen before choosing. You can now also adjust the volume of the crowd and hoofbeats.' },
     { date: '2026-11-27', isNew: true, text: 'Tidied up the settings panel into clear sections: Play & save, Horses, Race, Screen & overlays, Intro & sound, and Results. Every section can be collapsed. The rider icon size now updates as soon as you move the slider.' },
     { date: '2026-11-21', isNew: true, text: `Launched ${PRICING} (7-Day Pass, monthly and yearly): export without the watermark, in 1080p, and with sound. Also added an export quality option, fanfare volume and crown decorations on the race card, and fixed the race title not showing before the start in 3D.` },
-    { date: '2026-10-17', isNew: true, text: 'Videos can now be saved as MP4, rendered frame by frame so they stay smooth even on slower devices and play right away on phones.' },
+    { date: '2026-10-17', text: 'Videos can now be saved as MP4, rendered frame by frame so they stay smooth even on slower devices and play right away on phones.' },
     { date: '2026-08-02', text: 'Added the 3D mode, where horses race on a realistic course. The 2D and 3D versions can be switched with the buttons at the top of the tool.' },
     { date: '2026-07-18', text: 'Released Ranking Derby, a horse-race style ranking video maker.' },
   ],

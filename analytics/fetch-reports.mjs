@@ -352,6 +352,8 @@ const CUSTOM_DIMENSIONS = [
   ["no_buy_reason", "有料にしなかった理由"], ["audience_size", "本番で見る人数"],
   // 多言語化（表示言語）。英語版の公開時に --setup-dimensions で登録する
   ["site_language", "表示言語"],
+  // 共有リンク（shared/share-link.js）。loaded / cancelled / redirect / broken / too_large など
+  ["share_result", "共有リンクの結果"],
 ];
 // ユーザー単位（USER スコープ）。イベント単位の上限50とは別枠。shared/analytics.js が gtag("set","user_properties") で送る
 const USER_DIMENSIONS = [["plan_tier", "ユーザーのプラン"]];

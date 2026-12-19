@@ -10,7 +10,7 @@
 
     // 本番ドメイン（graphrace-studio.com）でのみ計測する（localhost・*.pages.dev のプレビューは除外）
     if (/(^|\.)graphrace-studio\.com$/.test(window.location.hostname)) {
-      gtag('config', 'G-NS736Y3MY9', { site_language: (/[?&]lang=(en)\b/.exec(location.search) || [])[1] || document.documentElement.lang || 'ja' });
+      gtag('config', 'G-NS736Y3MY9', { page_location: location.origin + location.pathname + location.search, site_language: (/[?&]lang=(en)\b/.exec(location.search) || [])[1] || document.documentElement.lang || 'ja' });
     }
   </script>
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
@@ -72,6 +72,7 @@
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
   <script src="../../shared/project-manager.js?v=2026121004"></script>
+  <script src="../../shared/share-link.js?v=2026121901"></script>
   <script src="../../shared/image-upload.js?v=2026120605"></script>
   <script src="../../shared/ai-helper.js?v=2026121006"></script>
   <script src="../../shared/data-cleanup.js?v=2026121405"></script>
@@ -2171,6 +2172,7 @@
           <button type="button" id="saveProjectBtn" disabled>名前を付ける</button>
           <button type="button" id="exportProjectBtn" disabled>バックアップ</button>
           <button type="button" id="importProjectBtn" class="wide">バックアップ読込</button>
+          <button type="button" id="shareLinkBtn" class="wide" data-track="share_link_copy" disabled>共有リンクをコピー</button>
           <input type="file" id="projectImportFile" accept="application/json,.json" hidden>
         </div>
         <div id="storageList" class="storage-list"></div>
@@ -6741,7 +6743,9 @@ ${cols}
 
     // --- SEOページの「サンプルで試す」からの遷移（?sample=...）---
     // サンプルが指定された時は、引き継ぎ/自動下書きより優先してサンプルを読み込む。
-    const sampleId = new URLSearchParams(location.search).get('sample');
+    // 共有リンク（#p=）付きで開いたときは、サンプル・引き継ぎ・前回の続きより優先する（shared/share-link.js）
+    const shareLinkPending = Boolean(window.GRSShareLink?.hasLink());
+    const sampleId = shareLinkPending ? null : new URLSearchParams(location.search).get('sample');
     if (sampleId) {
       (async () => {
         // 英語表示（?lang=en）なら英語版のサンプル（sample-en.json）を使う
@@ -6764,7 +6768,7 @@ ${cols}
 
     // --- 別ツールから引き継いだ編集中データの復元（あれば）---
     let handoffLoaded = false;
-    if (!sampleId && window.consumeActiveProject) {
+    if (!sampleId && !shareLinkPending && window.consumeActiveProject) {
       const handoff = window.consumeActiveProject();
       if (handoff) {
         try {
@@ -6826,7 +6830,16 @@ ${cols}
         const file = document.getElementById('selectedFileName')?.innerText.trim() || '';
         return file === '選択されていません' ? '' : file.replace(/\.(csv|tsv|txt|xlsx?|json)$/i, '');
       },
-      offerContinue: !sampleId && !handoffLoaded
+      offerContinue: !sampleId && !shareLinkPending && !handoffLoaded
+    });
+
+    // --- 共有リンク（#p=）を開く・「共有リンクをコピー」。shared/share-link.js ---
+    window.GRSShareLink?.init({
+      toolId: 'regular-chart',
+      hasContent: () => hasEditableContent(),
+      makePayload: name => { try { commitCellEdit(); } catch (e) {} return makeProjectPayload(name); },
+      loadPayload: (project, source) => loadProjectPayload(project, source),
+      getName: () => document.getElementById('titleInput')?.value.trim() || ''
     });
 
     document.getElementById('exportProjectBtn').addEventListener('click', exportCurrentProject);
