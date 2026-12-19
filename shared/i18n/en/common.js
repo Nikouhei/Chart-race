@@ -160,7 +160,7 @@ I18N.registerText('en', {
   '頼む文をコピー': 'Copy prompt',
   'コピーされる文を見る': 'Show the prompt',
   'AIに貼り付けて送信': 'Paste it into your AI and send',
-  'お使いのAIのチャット欄に貼り付けて送ってください。開くだけのリンクが返ってきたら、そのリンクを開けば読み込めます（3は不要です）。AIの数値は間違っていることがあります。公開する前に、必ず公式のデータで数値を確かめてください。': 'Paste it into your AI chat and send. If it sends back a link that opens the chart, just open that link (you can skip step 3). AI numbers can be wrong, so always check them against official data before publishing.',
+  'お使いのAIのチャット欄に貼り付けて送ってください。開くだけのリンクが返ってきたら、そのリンクを開けば読み込めます（3は不要です）。リンクが無効と表示されたり開けなかったりしたら、返事を3の欄に貼ってください。AIの数値は間違っていることがあります。公開する前に、必ず公式のデータで数値を確かめてください。': 'Paste it into your AI chat and send. If it sends back a link that opens the chart, just open that link (you can skip step 3). If the link is shown as invalid or does not open, paste the reply into box 3 instead. AI numbers can be wrong, so always check them against official data before publishing.',
   'このデータにはAIによる推測値が含まれています。公式のデータではありません。出典欄の注意書きは消さずに、公開する前に公式の統計で数値を確かめてください。': 'This data includes AI estimates and is not official data. Keep the note in the source field, and check the figures against official statistics before publishing.',
   'AIの返事を貼り付けて読み込む': 'Paste the AI reply and load it',
   'AIの返事をそのまま貼り付けてください（説明文が入っていても大丈夫です）': 'Paste the whole AI reply here (extra text is fine)',

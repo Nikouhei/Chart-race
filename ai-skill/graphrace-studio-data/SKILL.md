@@ -96,7 +96,11 @@ python3 scripts/make_link.py data.csv --tool bar-chart-race --lang en \
 
 Useful `--settings` keys (all optional; anything you leave out gets the default): `titleInput`, `sourceInput`, `valueSuffix` / `valuePrefix`, `decimalPlaces` (0–8), `aspectRatioPreset` (`16:9 9:16 1:1 4:5 3:4 4:3`, default `9:16`), `barColorPalette` (`standard light dark vivid pastel earth ocean sunset forest mono`), `layoutBackgroundColor` (`#rrggbb`), bar chart: `topN` (how many bars), `sortMode` (`desc asc data`); line chart: `lineCount`, `lineCurve` (`straight curved`); pie chart: `pieType` (`pie donut`), `pieMaxItems`. Values must be exactly the allowed ones (a wrong value blanks that setting). **All keys, ranges and the exact format: https://graphrace-studio.com/ai/knowledge/chart-race.md** — read it before using other keys. Do not use paid fonts or BGM unless the user asks.
 
-**If you cannot run code** (also when only this SKILL.md was uploaded and `scripts/` is missing — some apps accept SKILL.md alone, e.g. Gemini), write the link by hand in the light `#t=` form (rows joined by `%0A`, cells by `,`, each cell URL-encoded, plus `&title=…&source=…&unit=…&ratio=16:9&palette=vivid&top=10`). The format is in the same document. Give the link as plain text outside any code block (not only as a Markdown link; do not use `~` as the row separator, chat apps turn it into strikethrough) and warn that long links may be cut by the chat app. For more than about 15 items × 15 periods, skip the link and use the CSV flow below.
+**If you cannot run code** (also when only this SKILL.md was uploaded and `scripts/` is missing — some apps accept SKILL.md alone, e.g. Gemini): **do not fall back to the paste-in flow yet — write the link by hand** in the light `#t=` form. Rows are joined by `%0A` (not `~`, chat apps turn it into strikethrough), cells by `,`, each cell URL-encoded, plus `&title=…&source=…&unit=…&ratio=16:9&palette=vivid&top=10`. The exact format is in the same document. Always write it when the data is up to about 15 items × 15 periods.
+
+**Write the link as one line inside a code block** (a ``` fence), with nothing else on that line: no line break inside the URL, no "…" shortening, no `[text](URL)`, and not outside the code block (chat apps may mark a long URL as invalid, cut it, or mangle it; the code block also gives the user a copy button). Tell the user to copy it into the address bar.
+
+If you really cannot make the link (more than about 15 × 15, or you cannot build it), say so in one line — "リンクは作りませんでした（理由：…）" / "I did not make a link (reason: …)" — and continue with the paste-in flow below.
 
 Always keep the accuracy rules above, and say with the link: the figures and sources must be checked before publishing (the page itself also shows this notice).
 
@@ -111,7 +115,7 @@ Always keep the accuracy rules above, and say with the link: the figures and sou
    (日本語: `タイトル: …` / `出典: …` / `単位: …`。単位は数字の後ろに付ける形で、例: `億ドル`、`万人`、`%`)
 2. The CSV in **a single code block** (```csv). Nothing else inside the block.
 3. The `⚠ Estimated data` section if any value is estimated (see "Accuracy"), and whether images were left empty and why, in a few short lines.
-4. How to load it — give the matching tool URL with `?ai=1&ref=skill` (add `&lang=en` when replying in English), e.g.
+4. How to load it — if you made a link, give it first (code block, one line). Then, as the fallback if the link is shown as invalid or does not open, give the matching tool URL with `?ai=1&ref=skill` (add `&lang=en` when replying in English), e.g.
    `https://graphrace-studio.com/bar-chart-race/app/?ai=1&ref=skill`
    and tell the user: "Open this link, paste my whole reply into box 3, and press Load." (In Japanese: 「このリンクを開き、3番の欄にこの返事を丸ごと貼り付けて「読み込む」を押してください。」)
    If you can save files, you may also offer the CSV as a file; the tool loads CSV/Excel from the Data tab.
