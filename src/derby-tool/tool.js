@@ -3129,17 +3129,20 @@ function annTitle(){
 function annCfg(){
   const q=id=>document.getElementById(id);
   const c={tpl:annTplNow(),n:Math.max(1,Math.min(5,+q("announceCount").value||1)),prize:""};
+  /* 「なし（結果掲示板のみ）」を選んでいるときは、景品があっても演出を出さない(選んでいない演出を勝手に出さない)。
+     景品の名前・人数を使うのは、当選カード・ドラムロール・表彰台のどれかを選んだときだけ */
+  if(c.tpl==="board")return c;
   const rp=rankPrizesHere();
   if(rp){   // 順位ごとの景品: 上位◯人に、それぞれの景品名をつけて出す(6人以上はドラムロール)
     const all=effOrder().length,part=partPrizeHere();
     c.ranks=rp;c.part=part&&all>rp.length?part:"";
     c.n=Math.min(5,rp.length);   // 選んだ演出で発表するのは上位5位まで。6位以下の景品と参加賞は、そのあと下に小さく出す
     if(!rp.slice(0,5).some(Boolean))c.tpl="drum";   // 上位5位に景品が1つもないときだけは、下の一覧だけを出す
-    else if(c.tpl==="board"||c.tpl==="prize")c.tpl=c.n>=2?"podium":"card";
-  }else if(hs&&hs.mode==="prize"){   // 景品ごとにレース: 景品ごとの名前と当選人数で、景品つきのカードを自動で出す(選ぶ演出ではない)
+    else if(c.tpl==="prize")c.tpl=c.n>=2?"podium":"card";
+  }else if(hs&&hs.mode==="prize"){   // 景品ごとにレース: 演出を選んでいるときは、景品ごとの名前と当選人数を入れる(当選カードは景品つきカードにする)
     const pz=hs.prizes[hs.idx];
     c.n=pz.w;c.prize=pz.name;
-    if(c.tpl==="board"||c.tpl==="card")c.tpl="prize";
+    if(c.tpl==="card")c.tpl="prize";
   }
   return c;
 }
