@@ -45,20 +45,21 @@
     pass7: {
       lookup: "grs_pass7",
       price: { ja: "¥980", en: "$7.99" },
-      salePrice: { bf: { ja: "¥686", en: "$5.59" }, cw: { ja: "¥784", en: "$6.39" } }
+      salePrice: { bf: { ja: "¥686", en: "$5.59" }, cw: { ja: "¥784", en: "$6.39" }, ye: { ja: "¥784", en: "$6.39" }, ny: { ja: "¥882", en: "$7.19" } }
     },
-    // イベントパス（30日・1回払い・自動更新なし。イベントモードが使える。セール対象外）
+    // イベントパス（30日・1回払い・自動更新なし。イベントモードが使える。年始セールのみ15%OFF）
     event30: {
       lookup: "grs_event30",
-      price: { ja: "¥1,980", en: "$16.99" }
+      price: { ja: "¥1,980", en: "$16.99" },
+      salePrice: { ny: { ja: "¥1,683", en: "$14.44" } }
     },
     // 年額（価格は src/components/PricingPage.astro と同じ。変えるときはそろえる）
     yearly: {
       lookup: "grs_yearly",
       price: { ja: "¥3,480", en: "$29.99" },
-      salePrice: { bf: { ja: "¥2,436", en: "$20.99" }, cw: { ja: "¥2,784", en: "$23.99" } },
+      salePrice: { bf: { ja: "¥2,436", en: "$20.99" }, cw: { ja: "¥2,784", en: "$23.99" }, ye: { ja: "¥2,436", en: "$20.99" }, ny: { ja: "¥2,784", en: "$23.99" } },
       perMonth: { ja: "¥290", en: "$2.50" },
-      salePerMonth: { bf: { ja: "¥203", en: "$1.75" }, cw: { ja: "¥232", en: "$2.00" } }
+      salePerMonth: { bf: { ja: "¥203", en: "$1.75" }, cw: { ja: "¥232", en: "$2.00" }, ye: { ja: "¥203", en: "$1.75" }, ny: { ja: "¥232", en: "$2.00" } }
     },
     // 購入案内で7日パスと年額を並べるツール（続けて動画を作る人が多いチャート系。2026-12 決定）
     yearlyTools: ["bar-chart-race", "regular-chart", "pie-chart-race"],
@@ -66,7 +67,11 @@
     sales: [
       { id: "bf", start: Date.parse("2026-11-22T00:00:00+09:00"), end: Date.parse("2026-12-01T00:00:00+09:00"), off: "30%OFF", note: "ブラックフライデー価格・11/30まで" },
       // 日本時間 12/1 0:00 〜 米国太平洋時間 12/7 23:59
-      { id: "cw", start: Date.parse("2026-12-01T00:00:00+09:00"), end: Date.parse("2026-12-08T00:00:00-08:00"), off: "20%OFF", note: "サイバーウィーク価格・日本時間 12/8 16:59まで" }
+      { id: "cw", start: Date.parse("2026-12-01T00:00:00+09:00"), end: Date.parse("2026-12-08T00:00:00-08:00"), off: "20%OFF", note: "サイバーウィーク価格・日本時間 12/8 16:59まで" },
+      // 日本時間 12/24 18:00 〜 日本時間 12/31 23:59
+      { id: "ye", start: Date.parse("2026-12-24T18:00:00+09:00"), end: Date.parse("2027-01-01T00:00:00+09:00"), off: "最大30%OFF", offByPlan: { pass7: "20%OFF", yearly: "30%OFF" }, note: "年末セール・12/31まで" },
+      // 日本時間 1/1 0:00 〜 米国太平洋時間 1/11 23:59
+      { id: "ny", start: Date.parse("2027-01-01T00:00:00+09:00"), end: Date.parse("2027-01-12T00:00:00-08:00"), off: "最大20%OFF", offByPlan: { pass7: "10%OFF", event30: "15%OFF", yearly: "20%OFF" }, note: "年始セール・日本時間 1/12 16:59まで" }
     ]
   };
 
@@ -327,11 +332,16 @@
     var f = forcedSaleId(), now = Date.now();
     return CONFIG.sales.filter(function (s) { return f ? s.id === f : (now >= s.start && now < s.end); })[0] || null;
   }
+  function saleOffFor(sale, planKey) {
+    if (!sale) return "";
+    if (sale.offByPlan) return sale.offByPlan[planKey] || "";
+    return planKey === "event30" ? "" : (sale.off || "");
+  }
   function planPriceHtml(p) {
     var lang = uiLang();
     p = p || CONFIG.pass7;
     var sale = activeSale();
-    if (sale && p.salePrice) {
+    if (sale && p.salePrice && p.salePrice[sale.id]) {
       return '<s class="grsp-was">' + esc(p.price[lang]) + '</s>' + esc(p.salePrice[sale.id][lang]);
     }
     return esc(p.price[lang]);
@@ -383,11 +393,12 @@
     back.className = "grsp-backdrop";
     var lang = uiLang(), y = CONFIG.yearly;
     var perMonth = sale ? y.salePerMonth[sale.id][lang] : y.perMonth[lang];
+    var pass7Off = saleOffFor(sale, "pass7"), yearlyOff = saleOffFor(sale, "yearly"), eventOff = saleOffFor(sale, "event30");
     var plansHtml = withYearly
       ? (sale ? '<p class="grsp-sale-note grsp-sale-top"><span class="grsp-off">' + esc(sale.off) + '</span> <span>' + esc(sale.note) + '</span></p>' : "") +
         '<div class="grsp-plans">' +
           '<div class="grsp-card">' +
-            '<p class="grsp-plan-name">7日パス</p>' +
+            '<p class="grsp-plan-name">7日パス' + (pass7Off ? ' <span class="grsp-off">' + esc(pass7Off) + '</span>' : '') + '</p>' +
             '<p class="grsp-plan-note">今回だけ使う・自動更新なし</p>' +
             '<p class="grsp-plan-price">' + planPriceHtml(CONFIG.pass7) + '</p>' +
             '<p class="grsp-plan-note">7日間</p>' +
@@ -395,7 +406,7 @@
           '</div>' +
           '<div class="grsp-card grsp-card-best">' +
             '<span class="grsp-best">いちばんお得</span>' +
-            '<p class="grsp-plan-name">年額プラン</p>' +
+            '<p class="grsp-plan-name">年額プラン' + (yearlyOff ? ' <span class="grsp-off">' + esc(yearlyOff) + '</span>' : '') + '</p>' +
             '<p class="grsp-plan-note">動画を続けて作る方に</p>' +
             '<p class="grsp-plan-price">' + planPriceHtml(y) + '</p>' +
             '<p class="grsp-plan-note"><span>月あたり約' + esc(perMonth) + '</span>・<span>7日パス約3.5回分</span></p>' +
@@ -408,7 +419,8 @@
     if (needEvent) {
       plansHtml =
         '<div class="grsp-plan">' +
-          '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">イベントパス</span></span><span class="grsp-plan-price">' + planPriceHtml(CONFIG.event30) + '</span></div>' +
+          '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">イベントパス</span>' + (eventOff ? '<span class="grsp-off">' + esc(eventOff) + '</span>' : '') + '</span><span class="grsp-plan-price">' + planPriceHtml(CONFIG.event30) + '</span></div>' +
+          (eventOff ? '<p class="grsp-sale-note">' + esc(sale.note) + '</p>' : '') +
           '<p class="grsp-plan-note">30日間・1回払い・自動更新なし</p>' +
           '<p class="grsp-plan-note">イベントモードと、ランダムな結果の書き出しが使えます。標準プランの機能もすべて含みます</p>' +
           '<button type="button" class="grsp-btn grsp-primary grsp-buy" data-plan="event30">イベントパスを購入</button>' +
@@ -424,8 +436,8 @@
         '<ul class="grsp-list">' + list.map(function (f) { return "<li>" + esc(FEATURES[f]) + "</li>"; }).join("") + "</ul>" +
         (plansHtml ||
         '<div class="grsp-plan">' +
-          '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">7日パス</span>' + (sale ? '<span class="grsp-off">' + esc(sale.off) + '</span>' : "") + '</span><span class="grsp-plan-price">' + planPriceHtml() + '</span></div>' +
-          (sale ? '<p class="grsp-sale-note">' + esc(sale.note) + '</p>' : "") +
+          '<div class="grsp-plan-head"><span class="grsp-plan-left"><span class="grsp-plan-name">7日パス</span>' + (pass7Off ? '<span class="grsp-off">' + esc(pass7Off) + '</span>' : "") + '</span><span class="grsp-plan-price">' + planPriceHtml() + '</span></div>' +
+          (pass7Off ? '<p class="grsp-sale-note">' + esc(sale.note) + '</p>' : "") +
           '<p class="grsp-plan-note">イベントなど単発の利用に。自動更新なし</p>' +
           '<button type="button" class="grsp-btn grsp-primary grsp-buy">7日パスで書き出す</button>' +
           '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +

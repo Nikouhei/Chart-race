@@ -1,7 +1,7 @@
 // POST /api/checkout  { lookup_key, lang, source? }  →  { url }（Stripe の Checkout 画面）
 import { PLANS, LANGS } from './plans.js';
 import { StripeError, stripeRequest, findPriceByLookupKey } from './stripe.js';
-import { activeSale, saleById } from './sale.js';
+import { activeSale, saleById, saleCoupon } from './sale.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -35,7 +35,9 @@ export async function handleCheckout(request, env) {
   const isTestHost = h === 'localhost' || h === '127.0.0.1' || h.startsWith('preview-');
   // 指定があればそれを優先（期間中の別セールより先に見る）
   const forced = isTestHost && input.force_sale ? saleById(input.force_sale) : null;
-  const sale = plan === 'event30' ? null : (forced || activeSale()); // イベントパスはセール対象外
+  const rawSale = forced || activeSale();
+  const coupon = saleCoupon(rawSale, plan);
+  const sale = coupon ? rawSale : null;
   const metadata = source ? { plan, lang, source } : { plan, lang };
   if (sale) metadata.promo = sale.promo;
   const prefix = lang === 'en' ? '/en' : '';
@@ -62,7 +64,7 @@ export async function handleCheckout(request, env) {
     let session;
     if (sale) {
       try {
-        session = await stripeRequest(env, 'POST', '/checkout/sessions', { ...params, discounts: [{ coupon: sale.coupon }] });
+        session = await stripeRequest(env, 'POST', '/checkout/sessions', { ...params, discounts: [{ coupon }] });
       } catch (err) {
         // クーポンが無い・期限切れなどでも購入は止めない（通常価格で続ける）
         if (!(err instanceof StripeError)) throw err;

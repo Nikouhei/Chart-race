@@ -16,7 +16,37 @@ export const SALES = [
     start: Date.parse('2026-12-01T00:00:00+09:00'), // 日本時間 12/1 0:00 から
     end: Date.parse('2026-12-08T00:00:00-08:00'), // 米国太平洋時間 12/7 23:59:59 まで（日本時間 12/8 16:59:59）
   },
+  {
+    id: 'ye', // 年末セール（クリスマス・個人制作・年の瀬）
+    coupons: {
+      pass7: 'YE2026_20', // 20%OFF・duration once・有効期限なし
+      monthly: 'YE2026_30', // 30%OFF（初回のみ）
+      yearly: 'YE2026_30', // 30%OFF（初回のみ）
+    },
+    promo: 'ye2026',
+    start: Date.parse('2026-12-24T18:00:00+09:00'), // 日本時間 12/24 18:00 から
+    end: Date.parse('2027-01-01T00:00:00+09:00'), // 日本時間 12/31 23:59:59 まで
+  },
+  {
+    id: 'ny', // 年始セール（お正月・新年会・2027年スタート）
+    coupons: {
+      pass7: 'NY2027_10', // 10%OFF・duration once・有効期限なし
+      event30: 'NY2027_15', // 15%OFF
+      monthly: 'NY2027_20', // 20%OFF（初回のみ）
+      yearly: 'NY2027_20', // 20%OFF（初回のみ）
+    },
+    promo: 'ny2027',
+    start: Date.parse('2027-01-01T00:00:00+09:00'), // 日本時間 1/1 0:00 から
+    end: Date.parse('2027-01-12T00:00:00-08:00'), // 米国太平洋時間 1/11 23:59:59 まで（日本時間 1/12 16:59:59）
+  },
 ];
+
+// そのプランに適用するクーポン ID（対象外なら null）
+export function saleCoupon(sale, plan) {
+  if (!sale) return null;
+  if (sale.coupons) return sale.coupons[plan] || null;
+  return plan === 'event30' ? null : (sale.coupon || null);
+}
 
 // いま開催中のセール（無ければ null）
 export function activeSale(now = Date.now()) {
