@@ -63,7 +63,10 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           "真横の固定カメラで全頭が見やすい、軽快な2D競馬風",
           "好きな画像を馬のアイコンに（結果掲示板にも表示）",
           "クリスマスなど、テーマで見た目を変えられる",
-          "景品抽選・組分け・結果発表を全画面で進めるイベントモード",
+          "景品抽選・組分け・結果発表を全画面で進めるイベントモード（リハーサル・結果記録・設定ファイルの保存つき）",
+          "表彰台・当選カード・ドラムロールなどの結果発表の演出",
+          "着順をランダムにして、くじ引きのように抽選",
+          "レース中のBGM・効果音（歓声・蹄の音）",
           "MP4／WebM形式での動画書き出し",
           "16:9 / 9:16 / 3:4 のアスペクト比に対応"
         ],
@@ -106,6 +109,23 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
   <SiteHeader pageId="horse-race-2d" locale={locale} activeId="horse-race-2d" />
 
   <main>
+    <style is:inline>
+      .cmp-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .cmp-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; background: var(--panel-bg, #fff); border: 1px solid var(--panel-border); border-radius: 12px; overflow: hidden; }
+      .cmp-table th, .cmp-table td { padding: 12px 14px; border-bottom: 1px solid var(--panel-border); text-align: left; vertical-align: top; line-height: 1.6; color: var(--text-main); }
+      .cmp-table thead th { background: var(--panel-surface); color: var(--text-strong); font-size: 14px; }
+      .cmp-table thead th:nth-child(3) { color: var(--accent-strong); }
+      .cmp-table tbody th { width: 22%; background: var(--panel-surface); color: var(--text-strong); font-weight: 700; white-space: nowrap; }
+      .cmp-table tr:last-child th, .cmp-table tr:last-child td { border-bottom: 0; }
+      .event-ex-title { margin: 32px 0 14px; text-align: center; font-size: 17px; color: var(--text-strong); }
+      .event-ex { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+      .event-ex > div { padding: 16px 18px; border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel-surface); }
+      .event-ex b { display: block; font-size: 16px; color: var(--accent-strong); }
+      .event-ex span { display: block; margin: 2px 0 8px; font-size: 12px; color: var(--text-muted); }
+      .event-ex p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-main); }
+      .event-note { margin: 22px 0 0; font-size: 14px; color: var(--text-muted); text-align: center; line-height: 1.8; }
+      @media (max-width: 640px) { .cmp-table tbody th { white-space: normal; width: 26%; } }
+    </style>
     <section class="hero">
       <div class="wrap">
         <div class="hero-badges">
@@ -115,7 +135,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           <span class="badge">子供も楽しめる2D</span>
         </div>
         <h1>子供のお楽しみ会に、競馬風ランキング発表を無料で</h1>
-        <p class="lead">大人が名前と順位を決めておけば、当日は「レース開始」を押すだけ。展開は毎回ランダム、ゴールは必ず設定どおり。スマホ・タブレットでも動きます。見栄え重視なら<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>も。</p>
+        <p class="lead">大人が名前と順位を決めておけば、当日は「レース開始」を押すだけ。展開は毎回ランダム、ゴールは必ず設定どおり。着順をランダムにすれば、走るくじ引きとして景品の抽選にも使えます。スマホ・タブレットでも動きます。見栄え重視なら<a href="/horse-race-ranking-maker/">3Dのリアル競馬風</a>も。</p>
       </div>
     </section>
 
@@ -130,7 +150,7 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('horse')} />
             <h3>大人が準備、当日は走らせるだけ</h3>
-            <p>最大16頭の名前を入れて、ドラッグで順位を並べ替えるだけ。展開は毎回変わっても、ゴールは必ず設定どおり。何度でも試走できるので、本番も安心です。</p>
+            <p>最大16頭の名前を入れて、ドラッグで順位を並べ替えるだけ。展開は毎回変わっても、ゴールは設定どおり。「ランダム」にすれば、スタートの瞬間に着順が決まる抽選にもなります。</p>
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('camera')} />
@@ -164,10 +184,40 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           </div>
           <div class="feature-card">
             <div class="ico" aria-hidden="true" style="font-size: 44px; color: var(--accent); height: 64px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: 12px;" set:html={iconSvg('trophy')} />
-            <h3>景品の抽選・チーム分けにも</h3>
-            <p>全画面の「イベントモード」で、名簿のチーム分け・景品の連続抽選・表彰台での発表まで進められます（イベントパス）。サンプルの名前でのリハーサルは無料です。</p>
+            <h3>景品の抽選にも、BGMつきで</h3>
+            <p>レース中のBGMを6曲から選べ（試聴は無料）、歓声や蹄の音も入れられます。全画面の「イベントモード」では、景品の抽選から表彰台での発表まで進められます。</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-title">2D（競馬風）と3D（リアル競馬風）の違い</h2>
+        <p class="section-sub">子供と一緒に見るなら2D、動画の見栄えを重視するなら3Dがおすすめです。</p>
+        <div class="cmp-wrap">
+          <table class="cmp-table">
+            <thead><tr><th></th><th><a href="/horse-race-ranking-maker/">3D</a><br>リアル競馬風</th><th>2D（このページ）<br>競馬風</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">映り方</th><td>馬のCGが実際のコースを走る。カメラは自動で切り替わる</td><td>真横の固定画面。全員がいつも画面に映り、小さな子も追いやすい</td></tr>
+              <tr><th scope="row">準備のしやすさ</th><td>脚質・毛色・コースなど、細かく作り込める</td><td>名前と順位を入れるだけ。馬の背に子供の写真やキャラ絵も乗せられる</td></tr>
+              <tr><th scope="row">教室・スマホ</th><td>初回だけ約4MBを読み込む</td><td>すぐ開いて軽い。タブレットや電子黒板でも動く</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+        <section id="event">
+      <div class="wrap">
+        <h2 class="section-title">お楽しみ会・学校行事の景品抽選にも</h2>
+        <p class="section-sub">景品の抽選や発表会は、全画面の「イベントモード」で。名前を貼り付けるだけで、レースがそのまま抽選になります。</p>
+        <div class="event-ex">
+          <div><b>クラスのお楽しみ会（〜30人）</b><span>先生が名簿を貼り付けて準備</span><p>16人までは1レースで、順位ごとに景品を配ります。30人なら3組に分けて予選を走り、各組の上位が決勝へ。子供たちは「次はだれ？」と応援するだけ。</p></div>
+          <div><b>学年・学童全体（〜100人）</b><span>係の子が「スタート」を押す</span><p>組ごとに順番に走り、決勝の順位で景品を発表。予選で負けた子にも参加賞を設定でき、全員が景品をもらえます。</p></div>
+          <div><b>全校集会・夏祭り（最大160人）</b><span>大きな画面で会場みんなが見る</span><p>最大10組に分けて予選→決勝。着順はスタートの瞬間に決まるので、くじ引きのように公平です。</p></div>
+        </div>
+        <p class="event-note">事前に「リハーサル」で通し練習ができ、サンプルの名前での体験は無料です。自分の名前での利用はイベントパス（30日・1回払い）で使えます。機能のくわしい紹介は<a href="/horse-race-ranking-maker/#event">3Dのページ</a>に。{guideOn && <Fragment set:html={`進め方は<a href="/horse-race-2d-ranking-maker/guide/#event-party">使い方ガイド</a>で説明しています。`} />}</p>
       </div>
     </section>
 
@@ -203,8 +253,8 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
           </div>
           <div class="use-case-card">
             <span class="tag">子供会・ゲーム大会</span>
-            <h3>チーム分けや景品の抽選に</h3>
-            <p>イベントモードなら、名簿のチーム分けや景品の連続抽選も、レースの演出つきで進められます。サンプルの名前でのリハーサルは無料です。</p>
+            <h3>景品の抽選・チーム分けに</h3>
+            <p>参加者の名前を貼り付けて、予選→決勝→景品の発表まで、レースの演出つきで。ビンゴの代わりに、毎回ドキドキの着順で景品を決められます（イベントパス）。サンプルの名前でのリハーサルは無料です。</p>
           </div>
         </div>
       </div>
@@ -262,6 +312,14 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
             <div class="faq-a">はい。「全画面」ボタンから「イベントモード」を開くと、名簿（最大160人）の組分け、景品の連続抽選、表彰台での発表、結果のコピー・画像・CSV保存までを全画面で進められます。サンプルの名前でのリハーサルは無料です。自分の名前での利用や、着順のランダムを回数の制限なく使うこと・書き出しは、30日間1回払いの「<a href="/pricing.html">イベントパス</a>」で使えます（無料・標準プランの着順のランダムは、1日5回までプレビューできます）。 {guideOn && <Fragment set:html={`進め方は<a href="/horse-race-2d-ranking-maker/guide/#event-party">使い方ガイド</a>で説明しています。`} />}</div>
           </details>
           <details class="faq-item">
+            <summary class="faq-q">くじ引きや景品の抽選の代わりに使えますか？</summary>
+            <div class="faq-a">使えます。出走馬の「順位の決め方」を「ランダム」にすると、スタートの瞬間に順位が決まります。走り終えるまで順位は「?」で隠れるので、子供たちも最後までドキドキ。無料では1日5回まで画面で見られます。人数が多い抽選や結果の保存には、イベントモード（イベントパス）が向いています。</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">テーマ・アイコン画像・BGMは無料ですか？</summary>
+            <div class="faq-a">テーマ（クリスマスなど）、アイコン画像、レース時間の設定、BGM2曲は無料です。書き出した動画の透かしなし・高画質（1080p）、歓声や蹄の音、ほかのBGMは有料プランの機能です。くわしくは<a href="/pricing.html">料金ページ</a>へ。</div>
+          </details>
+          <details class="faq-item">
             <summary class="faq-q">利用は無料ですか？動画をSNSやYouTubeに載せても問題ありませんか？</summary>
             <div class="faq-a">はい、無料でご利用いただけます。商用利用をはじめ、YouTubeやTikTokへの動画投稿、SNSへのシェアなども自由に行っていただいて問題ありません。事前のご連絡は不要です。無料版で書き出した動画には GraphRace Studio の透かしが入り、これがクレジット表記の代わりになります。透かしなし・高画質（1080p）・ファンファーレ・サウンド（歓声・蹄の音）・一部のBGMは有料プランで使えます（有料プランではクレジット表記は不要です）。</div>
           </details>
@@ -302,6 +360,11 @@ const guideOn = !!gp && (!(gp.drafts || []).includes('ja') || includeDrafts());
         <h2 class="section-title">更新履歴</h2>
         <div class="update-list-container">
           <ul class="update-list">
+            <li class="update-item">
+              <span class="badge-new">New</span>
+              <span class="update-date">2026.12.19</span>
+              <span class="update-content">格付けダービー：イベントモードの結果発表を作り直しました。1位を大きく、2〜3位、4位以降の順に並び、1人ずつ発表する順位は景品の画面で決められます。以前の設定ファイルもそのまま読み込めます。</span>
+            </li>
             <li class="update-item">
               <span class="badge-new">New</span>
               <span class="update-date">2026.12.12</span>
