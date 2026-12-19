@@ -1251,6 +1251,11 @@
     .umarace .field-inline{display:flex;align-items:center;gap:10px;margin-bottom:12px}
     .umarace .field-inline label{margin-bottom:0;flex:none;white-space:nowrap}
     .umarace .field-inline select{flex:1;min-width:0}
+    /* 確認タブの一番上: リハーサルのサンプル(体験版)の選択。目立たせる */
+    .umarace .field-inline.demo-pick{margin:0 0 12px;padding:12px 14px;border:2px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+    .umarace .demo-pick[hidden]{display:none}
+    .umarace .demo-pick label{font-size:14px;font-weight:700;color:var(--accent-strong)}
+    .umarace .demo-pick select{font-size:14px;font-weight:600;border-color:var(--accent)}
     .umarace .field label{font-size:13.5px;color:var(--text-strong);font-weight:600;display:block;margin-bottom:6px}
     .umarace .field select,.umarace .field input[type=text],.umarace .field input[type=number]{
       width:100%;height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;

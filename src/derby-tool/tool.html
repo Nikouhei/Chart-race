@@ -529,6 +529,18 @@
                   <div class="setup-next"><button type="button" class="btn" data-go="4">次へ：確認 ›</button></div>
                 </section>
                 <section class="setup-pane" data-s="4">
+                  <div class="field field-inline demo-pick" id="demoCountField" hidden>
+                    <label for="demoCount">リハーサルのサンプル</label>
+                    <select id="demoCount">
+                      <option value="12" selected>12人</option>
+                      <option value="16">16人</option>
+                      <option value="36">36人（3組に分けて決勝）</option>
+                      <option value="heatprize">36人（3組→決勝・決勝の景品と参加賞つき）</option>
+                      <option value="heatnofinal">36人（3組・決勝なし・組ごとの景品と参加賞つき）</option>
+                      <option value="prize">12人（景品3つを連続抽選）</option>
+                      <option value="rank">12人（順位ごとの景品）</option>
+                    </select>
+                  </div>
                   <div class="roster-box" id="raceSumBox">
                     <h4>レースの設定（左のパネルの設定がそのまま使われます）</h4>
                     <div id="raceSummary"></div>
@@ -540,18 +552,6 @@
                     <div class="reh-btns">
                       <button type="button" class="btn btn-sm" id="rehSound">🔊 音を確認</button>
                     </div>
-                  </div>
-                  <div class="field field-inline" id="demoCountField" hidden>
-                    <label for="demoCount">リハーサルのサンプル</label>
-                    <select id="demoCount">
-                      <option value="12" selected>12人</option>
-                      <option value="16">16人</option>
-                      <option value="36">36人（3組に分けて決勝）</option>
-                      <option value="heatprize">36人（3組→決勝・決勝の景品と参加賞つき）</option>
-                      <option value="heatnofinal">36人（3組・決勝なし・組ごとの景品と参加賞つき）</option>
-                      <option value="prize">12人（景品3つを連続抽選）</option>
-                      <option value="rank">12人（順位ごとの景品）</option>
-                    </select>
                   </div>
                   <p class="hint" id="setupFlow"></p>
                   <p class="hint" id="setupSaveNote">設定はこのブラウザに保存されます。別の端末で本番をするときは、下の「設定をファイルに保存」で持ち出します。ライセンスキーは入らないので、控えをお持ちください。</p>
