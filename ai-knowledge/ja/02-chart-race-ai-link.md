@@ -92,12 +92,14 @@ export function makeLink(csvText, tool, settings = {}, name = '', lang = '') {
 ```
 CSV の形は `項目名,[カテゴリ,]画像URL,2000,2001,…`（見出しの行つき）。Claude のスキル（{{SITE}}/ai/graphrace-studio-data.zip）には、コマンドで使えるスクリプト（`make_link.py` / `make_link.mjs`）が入っています。
 
+**8,000 字を超えるときは、HTML のページで渡す**: チャットはリンクを途中で切ることがあるので、長いリンクは文字で貼らず、「開く」ボタンつきの 1 枚の HTML ファイルにして渡す。スクリプトに `--html page.html` を付けると作れる（上のスクリプトを使うときは、`url` を `<a href="（url）">GraphRace Studio で開く</a>` にした HTML ファイルを書けばよい。URL は HTML のエスケープをする）。ファイルをダウンロードさせるか、HTML/アーティファクトとして見せ、念のため同じリンクを返事にも書く。HTML でも 60,000 字を超えると開けない
+
 #### 形式B：`#t=`（コードを動かせない AI 向け。主な設定だけ）
 リンクの形: `{{SITE}}/<tool>/app/#t=<行>&title=…&source=…&unit=…&ratio=16:9&palette=vivid&top=10`
-- `<行>`: CSV の行を `~` でつなぎ、セルを `,` でつなぐ。各セルは URL エンコード（`encodeURIComponent`。空白は `%20`、カンマは `%2C`、`&` は `%26`、`~` は `%7E`、`#` は `%23`）。日本語はそのまま書いてもよい。1行目が見出し
+- `<行>`: CSV の行を `%0A` でつなぎ（`~` でも読めるが、チャットの表示で取り消し線に化けることがあるので `%0A` を勧める）、セルを `,` でつなぐ。各セルは URL エンコード（`encodeURIComponent`。空白は `%20`、カンマは `%2C`、`&` は `%26`、`~` は `%7E`、`#` は `%23`）。日本語はそのまま書いてもよい。1行目が見出し
 - 列の並びは形式Aの CSV と同じ（`項目名,[カテゴリ,]画像URL,2000,2001,…`）。カテゴリ列・画像列は中身から見分ける
 - 使えるパラメータ: `title`（タイトル）・`source`（出典）・`unit`（数字の後ろの単位。例 `%20億ドル`）・`prefix`（数字の前）・`ratio`（縦横比）・`palette`（`standard light dark vivid pastel earth ocean sunset forest mono`）・`top`（表示する項目数）・`decimals`（小数の桁 0〜8）・`name`・`tool`（`bar`/`line`/`pie`）。ほかの設定は初期値
-- 例: `{{SITE}}/bar-chart-race/app/#t=項目名,画像URL,2000,2001~日本,,100,120~米国,,200,230&title=GDP&unit=%20億ドル&ratio=16:9`
+- 例: `{{SITE}}/bar-chart-race/app/#t=項目名,画像URL,2000,2001%0A日本,,100,120%0A米国,,200,230&title=GDP&unit=%20億ドル&ratio=16:9`
 - 注意: 期限は付かない。長いデータは URL が切れやすい（目安: 15 項目 × 15 期間まで）。リンクは Markdown の `[文字](URL)` ではなく、そのままの URL でも出すと、チャットで崩れにくい。細かい色・テロップなどが要るときは形式Aを使う
 
 #### 主な設定キー（形式Aの `settings`）

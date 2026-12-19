@@ -12,9 +12,11 @@ CSV: row 1 = header. Columns: name, [Category,] Image URL, period1, period2, ...
             telops / customBarColors / customCategoryColors may sit in the same object.
 --lang en: open the tool screen in English.  --expire-days N: link validity (default 30, 0 = no expiry).
 --base: site address (default https://graphrace-studio.com; use http://localhost:PORT to test locally).
+--html FILE: also write a small web page with an "Open in GraphRace Studio" button (and the link to copy).
+            Use it when the link is over 8,000 characters: chat apps cut long links, but a file keeps it whole.
 Prints the link on stdout. Nothing is sent anywhere.
 """
-import argparse, base64, csv, io, json, os, re, sys, time, zlib
+import argparse, base64, csv, html, io, json, os, re, sys, time, zlib
 
 TOOLS = {"bar": "bar-chart-race", "line": "regular-chart", "pie": "pie-chart-race"}
 LIFTED = ("telops", "customBarColors", "customCategoryColors")
@@ -69,6 +71,38 @@ def make_link(csv_text, tool, name="", settings=None, base="https://graphrace-st
     return "%s/%s/app/%s#p=1.%s" % (base.rstrip("/"), tool, "?lang=en" if lang == "en" else "", token)
 
 
+def write_html(path, url, title="", lang="", expire_days=30):
+    """A one-page file with an open button, so a long link survives chat apps. Text follows --lang."""
+    en = lang == "en"
+    esc = lambda x: html.escape(x, quote=True)
+    t = title or ("GraphRace Studio chart" if en else "GraphRace Studio のグラフ")
+    L = {
+        "open": "Open in GraphRace Studio" if en else "GraphRace Studio で開く",
+        "lead": "Opens the chart with the data and settings already filled in. Export the video in your browser." if en
+                else "データと設定が入った状態でグラフが開きます。動画の書き出しは、開いたブラウザで行います。",
+        "copy": "Copy link" if en else "リンクをコピー",
+        "done": "Copied" if en else "コピーしました",
+        "exp": ("This link is valid for %d days." % expire_days) if en else ("このリンクは作成から%d日間有効です。" % expire_days),
+        "chk": "AI-made numbers can be wrong. Check the figures against the sources before you publish." if en
+               else "AIの数値は間違っていることがあります。公開する前に、必ず出典で数値を確かめてください。",
+    }
+    page = (
+        '<!DOCTYPE html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        "<title>%s</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#222;line-height:1.6}"
+        "h1{font-size:1.3rem}a.b{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:10px;margin:12px 0}"
+        "textarea{width:100%%;height:5em;font-size:12px;word-break:break-all}button{padding:8px 14px;margin-top:6px}.n{font-size:.9rem;color:#555}</style></head><body>"
+        '<h1>%s</h1><p>%s</p><p><a class="b" href="%s" target="_blank" rel="noopener">%s</a></p>'
+        '<textarea id="u" readonly>%s</textarea><br><button id="c" type="button">%s</button>'
+        '<p class="n">%s%s<br>%s</p>'
+        "<script>document.getElementById('c').onclick=function(){var u=document.getElementById('u');u.select();"
+        "(navigator.clipboard?navigator.clipboard.writeText(u.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='%s'}</script>"
+        "</body></html>"
+    ) % ("en" if en else "ja", esc(t), esc(t), L["lead"], esc(url), L["open"], esc(url), L["copy"],
+         L["exp"] if expire_days else "", "", L["chk"], L["done"])
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv_file")
@@ -78,6 +112,7 @@ def main():
     ap.add_argument("--lang", default="")
     ap.add_argument("--expire-days", type=int, default=30)
     ap.add_argument("--base", default="https://graphrace-studio.com")
+    ap.add_argument("--html", default="")
     a = ap.parse_args()
     settings = {}
     if a.settings:
@@ -85,10 +120,13 @@ def main():
         settings = json.loads(text)
     with open(a.csv_file, encoding="utf-8") as f:
         url = make_link(f.read(), a.tool, a.name, settings, a.base, a.lang, a.expire_days)
-    if len(url) > 8000:
-        sys.stderr.write("warning: link is %d characters; some chat apps cut links over about 8000. Use fewer items/periods.\n" % len(url))
+    if len(url) > 8000 and not a.html:
+        sys.stderr.write("warning: link is %d characters; some chat apps cut links over about 8000. Add --html page.html to hand over a page with an open button, or use fewer items/periods.\n" % len(url))
     if len(url) > 60000:
         raise SystemExit("link is too long (over 60000 characters); the tool will not open it. Reduce the data.")
+    if a.html:
+        write_html(a.html, url, settings.get("titleInput", "") or a.name, a.lang, a.expire_days)
+        sys.stderr.write("wrote %s (give this file to the user; the link is also printed below)\n" % a.html)
     print(url)
 
 
