@@ -28,8 +28,8 @@
 
   // 配布スキル（ai-skill/graphrace-studio-data/SKILL.md）の版。スキルを直したらここも更新する。
   // SKILL.md の見出し「（YYYY-MM-DD 版）」と違うと build/skill-zip.mjs がビルドを止める。
-  var SKILL_VERSION = "2026-11-29";
-  var SKILL_CHANGE = "前に入れた方へ：推測データの扱いを改善しました。入れ直すと反映されます。"; // 何が変わったかを1行で
+  var SKILL_VERSION = "2026-12-19";
+  var SKILL_CHANGE = "前に入れた方へ：コードを動かせる環境なら、開くだけの共有リンクを作って渡せるようになりました。入れ直すと反映されます。"; // 何が変わったかを1行で
   var SKILL_NEW_DAYS = 30; // 更新から何日のあいだバッジを目立たせるか
 
   function track(name, params) { if (window.grsTrack) window.grsTrack(name, params || {}); }

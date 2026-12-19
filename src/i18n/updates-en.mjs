@@ -17,6 +17,7 @@ const BAR_BLANKS = { date: '2026-12-16', isNew: true, text: 'Bar chart race: cho
 const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' };
 const GIF_EXPORT = { date: '2026-12-17', isNew: true, text: 'Added GIF export: choose 5, 10 or 15 seconds (up to 10 on phones) and drop the file straight into X, a blog or a note app. Free.' };
 const SHARE_LINK = { date: '2026-12-19', isNew: true, text: 'Added share links: copy one link that holds your data and settings, and anyone who opens it sees the same chart. Nothing is stored on a server. Use “Copy share link” under Saved data. Links stay valid for 30 days. Free.' };
+const AI_LINK = { date: '2026-12-19', isNew: true, text: 'Added a guide and ready-made scripts that let AI assistants build share links for you: the assistant puts the data and settings into a link, and opening it shows the same chart (you export the video in your own browser). AI-made numbers can be wrong, so check the sources before you publish. Free.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },
@@ -30,6 +31,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { ...AI_LINK, text: 'Bar, line and pie chart races: ' + AI_LINK.text },
     { ...SHARE_LINK, text: 'Bar, line and pie chart races: ' + SHARE_LINK.text },
     { ...GIF_EXPORT, text: 'Bar, line and pie chart races: ' + GIF_EXPORT.text },
     { ...RATIO_SIZES, text: 'Chart tools: ' + RATIO_SIZES.text },
@@ -62,6 +64,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    { ...AI_LINK },
     { ...SHARE_LINK },
     { ...GIF_EXPORT },
     RATIO_SIZES,
@@ -84,6 +87,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'line-chart-race': [
+    { ...AI_LINK },
     { ...SHARE_LINK },
     { ...GIF_EXPORT },
     RATIO_SIZES,
@@ -103,6 +107,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'pie-chart-race': [
+    { ...AI_LINK },
     { ...SHARE_LINK },
     { ...GIF_EXPORT },
     { ...RATIO_SIZES, text: 'Text sizes now follow the aspect ratio you choose (sizes you set yourself are kept).' },

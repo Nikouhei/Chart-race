@@ -87,7 +87,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | ai_helper_open | 「AIでデータを作る」を開いた（via=tool：データ欄「AIで作る」タブのボタン／file_tab：データ欄「ファイル」タブ下の「AIでデータを作る」／lp：LPの「AIで作る」リンク＝?ai=1／skill：スキルを入れたAIが案内したリンク＝?ai=1&ref=skill）。スキルのダウンロードは file_save（file_ext=zip・md） |
 | ai_prompt_copy | AIへの頼む文をコピーした（via は同上） |
 | project_save / project_backup / project_import | 保存・バックアップ |
-| share_link_copy / share_link_open / share_link_error | 共有リンク（グラフ3ツール）。copy＝「共有リンクをコピー」ボタン。open＝リンクを開いた結果（share_result=loaded / cancelled / redirect）。error＝作れない・開けない（share_result=broken / too_large / invalid / newer / unsupported / expired / too_large_create / create_failed）。リンクの中身は送らない。`#` 以降は page_location にも入れない（各ツール画面の gtag config で page_location を固定） |
+| share_link_copy / share_link_open / share_link_error | 共有リンク（グラフ3ツール）。copy＝「共有リンクをコピー」ボタン。open＝リンクを開いた結果（share_result=loaded / loaded_ai＝AI が作った #p= のリンク / loaded_text＝#t= の軽い形 / cancelled / redirect）。error＝作れない・開けない（share_result=broken / too_large / invalid / newer / unsupported / expired / too_large_create / create_failed）。リンクの中身は送らない。`#` 以降は page_location にも入れない（各ツール画面の gtag config で page_location を固定） |
 | stock_fetch | 株価レースで株価を取得 |
 | tool_ui_click | 上記以外のツール内ボタン（button_id / button_label 付き） |
 | js_error | サイトのスクリプトエラー（1表示3件まで） |

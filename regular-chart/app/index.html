@@ -62,19 +62,19 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026121704" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026121905" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026121701" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
-  <script src="../../shared/ratio-defaults.js?v=2026121701"></script>
+  <script src="../../shared/ratio-defaults.js?v=2026121901"></script>
   <script src="../../shared/logo-frame.js?v=2026121701" defer></script>
   <script src="../../shared/fonts.js?v=2026120803" defer></script>
   <script src="../../shared/registry.js?v=20261205"></script>
   <script src="../../shared/project-store.js?v=2026120502"></script>
   <script src="../../shared/project-manager.js?v=2026121004"></script>
-  <script src="../../shared/share-link.js?v=2026121902"></script>
+  <script src="../../shared/share-link.js?v=2026121903"></script>
   <script src="../../shared/image-upload.js?v=2026120605"></script>
-  <script src="../../shared/ai-helper.js?v=2026121006"></script>
+  <script src="../../shared/ai-helper.js?v=2026121904"></script>
   <script src="../../shared/data-cleanup.js?v=2026121405"></script>
   <script src="../../shared/data-url.js?v=2026120909"></script>
   <script src="../../shared/editor-toolbar.js?v=2026121405" defer></script>
@@ -6833,12 +6833,13 @@ ${cols}
       offerContinue: !sampleId && !shareLinkPending && !handoffLoaded
     });
 
-    // --- 共有リンク（#p=）を開く・「共有リンクをコピー」。shared/share-link.js ---
+    // --- 共有リンク（#p= / #t=）を開く・「共有リンクをコピー」。shared/share-link.js ---
     window.GRSShareLink?.init({
       toolId: 'regular-chart',
       hasContent: () => hasEditableContent(),
       makePayload: name => { try { commitCellEdit(); } catch (e) {} return makeProjectPayload(name); },
       loadPayload: (project, source) => loadProjectPayload(project, source),
+      resetSettings: () => resetStyleSettingsToDefault(),
       getName: () => document.getElementById('titleInput')?.value.trim() || ''
     });
 

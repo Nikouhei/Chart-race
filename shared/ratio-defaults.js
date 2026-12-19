@@ -73,5 +73,5 @@
     total.dataset.anchorY = '0';
   }
 
-  window.GRSRatioDefaults = { table: TABLE, ratioOf: ratioOf, apply: apply, placeTotal: placeTotal };
+  window.GRSRatioDefaults = { table: TABLE, pieTable: PIE, ratioOf: ratioOf, apply: apply, placeTotal: placeTotal };
 })();

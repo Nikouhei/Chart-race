@@ -10,6 +10,13 @@
  *     壊れた・途中で切れたリンクは、zlib 内蔵の Adler-32 で見つけて「リンクが壊れています」と出す
  *   ・JSON は保存データ（makeProjectPayload）と同じ形に `tool`（bar-chart-race / regular-chart / pie-chart-race）を足したもの
  *     AI が作るときの最小形: { "tool":"bar-chart-race", "name":"…", "data":{ "columns":[…], "rows":[{…}] }, "settings":{ "titleInput":"…" } }
+ *   ・settings の aspectRatioPreset だけ書けば（canvasHeight なし）、高さと文字の大きさは縦横比の初期値で補う（AI 向けの近道）
+ *
+ * もう1つの軽い形（コードを動かせない AI 向け）: https://graphrace-studio.com/bar-chart-race/app/#t=<行>&title=…&source=…&unit=…&ratio=16:9&palette=vivid&top=10
+ *   ・<行> は CSV の行を `~` でつなぎ、セルを `,` でつなぎ、各セルを encodeURIComponent したもの（日本語をそのまま書いてもよい。`%0A` も行の区切りに読む）
+ *     1行目が見出し。列は 項目名,[カテゴリ,]画像URL,期間1,期間2,…（AI 向け資料の CSV と同じ）。画像列のない形も、中身から見分けて読む
+ *   ・title / source / unit / prefix / ratio / palette / top / decimals / name / tool（bar・line・pie）。ほかの設定は初期値。期限は付かない
+ *   ・読み込んだあとは `#p=` と同じ洗浄を通る（受け口の安全対策は共通）
  *
  * 受け口（開く側）の安全対策
  *   ・展開後は 1MB まで（圧縮爆弾）・行・列・文字数に上限。超えたら開かずに案内する
@@ -22,11 +29,12 @@
  * 作る側: 「共有リンクをコピー」ボタン（#shareLinkBtn）。背景画像・ロゴ・アップロードした画像・ライセンスキーは入れない。
  *
  * ツール側の呼び出し（project-manager の init のあとに1回）:
- *   window.GRSShareLink.init({ toolId, hasContent, makePayload(name), loadPayload(project, source), getName, afterLoad })
+ *   window.GRSShareLink.init({ toolId, hasContent, makePayload(name), loadPayload(project, source), getName, afterLoad, resetSettings })
+ *   resetSettings … 共有リンクを開く直前に、設定を初期値へ戻す（任意。リンクに無い設定が前の作品の値のまま残らないように）
  *   window.GRSShareLink.hasLink() … 開いたURLに共有リンクが付いているか（サンプル・前回の続きより優先するために使う）
  *
  * 計測（shared/analytics.js の grsTrack）: share_link_copy（ボタンの data-track）/ share_link_open / share_link_error。
- *   パラメータは share_result だけ。リンクの中身は送らない。
+ *   パラメータは share_result だけ（#t= で開いたときは loaded_text、JSON に src:"ai" があれば loaded_ai）。リンクの中身は送らない。
  */
 (function () {
   'use strict';
@@ -42,13 +50,18 @@
   var SOFT_URL_LENGTH = 8000;            // これを超えるリンクは、メッセージアプリで切れることがある
   var HARD_URL_LENGTH = 60000;           // これを超えるときはリンクにしない
   var TOOLS = ['bar-chart-race', 'regular-chart', 'pie-chart-race'];
+  var TOOL_ALIAS = { bar: 'bar-chart-race', line: 'regular-chart', pie: 'pie-chart-race' };
+  var TOP_KEY = { 'bar-chart-race': 'topN', 'regular-chart': 'lineCount', 'pie-chart-race': 'pieMaxItems' }; // 「表示する数」の設定キー
+  var PALETTES = ['standard', 'light', 'dark', 'vivid', 'pastel', 'earth', 'ocean', 'sunset', 'forest', 'mono'];
+  var RATIOS = { '1:1': 1, '9:16': 1, '16:9': 1, '4:5': 1, '3:4': 1, '4:3': 1 };
+  var RATIO_TEXT_KEYS = ['titleSize', 'sourceSize', 'labelFontSize', 'axisTextSize', 'timeCounterSize', 'totalCounterSize', 'telopSize'];
   var FORBIDDEN_KEYS = { '__proto__': 1, 'constructor': 1, 'prototype': 1 };
   var NO_IMAGE_SETTINGS = ['bgImageData', 'logoData']; // 画像そのもの（data URL）は入れない・受け取らない
   var UNSAFE_URL = /^\s*(javascript:|vbscript:|data:[\w.+-]+\/)/i;
 
   // ページを開いた時点の # を覚える（開いたらすぐ消すので）
   var initialHash = location.hash || '';
-  function isShareHash(hash) { return /^#p=\d+\.[A-Za-z0-9_\-+\/=]+/.test(hash || ''); }
+  function isShareHash(hash) { return /^#p=\d+\.[A-Za-z0-9_\-+\/=]+/.test(hash || '') || /^#t=[^\s]/.test(hash || ''); }
   function hasLink() { return isShareHash(initialHash); }
 
   function track(name, result) {
@@ -182,6 +195,25 @@
 
   function isPlainObject(v) { return v && typeof v === 'object' && !Array.isArray(v); }
 
+  // settings に縦横比（aspectRatioPreset）だけがあるとき、キャンバスの大きさと文字の大きさを、その縦横比の初期値で補う。
+  // （画面の縦横比のプルダウンは、キャンバスの大きさから決まるため、比率の名前だけでは切り替わらない）
+  function fillRatioDefaults(settings, toolId) {
+    var ratio = settings.aspectRatioPreset;
+    if (typeof ratio !== 'string' || !RATIOS[ratio]) { delete settings.aspectRatioPreset; return; }
+    if (settings.canvasWidth != null || settings.canvasHeight != null) return;
+    var parts = ratio.split(':');
+    settings.canvasWidth = 720;
+    settings.canvasHeight = Math.round(720 * (+parts[1]) / (+parts[0]));
+    var rd = window.GRSRatioDefaults;
+    var table = rd && rd.table && rd.table[ratio];
+    if (!table) return;
+    // 円グラフは扇の中の文字だけ別の表（先に入れる）
+    if (toolId === 'pie-chart-race' && settings.labelFontSize == null && rd.pieTable && rd.pieTable[ratio]) settings.labelFontSize = rd.pieTable[ratio].labelFontSize;
+    RATIO_TEXT_KEYS.forEach(function (key) {
+      if (settings[key] == null && table[key] != null) settings[key] = table[key];
+    });
+  }
+
   // 展開した JSON → ツールに渡す保存データ。形が違えば Error('invalid')
   function toProject(raw) {
     if (!isPlainObject(raw) || !isPlainObject(raw.data)) throw codeError('invalid');
@@ -207,6 +239,7 @@
         if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') settings[key] = clean(v, 1);
       });
     }
+    fillRatioDefaults(settings, typeof raw.tool === 'string' && raw.tool ? raw.tool : (cfg ? cfg.toolId : ''));
     NO_IMAGE_SETTINGS.forEach(function (key) { settings[key] = ''; }); // 画像は受け取らない（前に開いていた画像も残さない）
     settings.enableBgImage = false;
     var project = {
@@ -225,14 +258,82 @@
     return {
       project: project,
       tool: typeof raw.tool === 'string' ? raw.tool : '',
+      src: raw.src === 'ai' ? 'ai' : '', // AI（スクリプト・資料）が作ったリンク。計測だけに使う
       exp: typeof raw.exp === 'number' && isFinite(raw.exp) ? raw.exp : 0 // 0 ＝期限なし（手や AI が作った簡易リンク）
     };
   }
 
   function codeError(code) { var e = new Error(code); e.code = code; return e; }
 
-  // '#p=1.xxxx' → { project, tool }（Promise）
+  // ── 軽い形（#t=）：CSV の行をそのまま URL に書く形 ───────────────
+  function safeDecode(text) {
+    try { return decodeURIComponent(text); } catch (e) { return text; }
+  }
+  function columnName(i) {
+    var name = '';
+    for (var n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + (n - 1) % 26) + name;
+    return name;
+  }
+  function parseNumberText(text) { var n = parseFloat(String(text).replace(/[,\s]/g, '')); return isFinite(n) ? n : null; }
+
+  // 列の役割（カテゴリ列・画像列があるか）。ツールの CSV 読み込みと同じ見分け方を使い、決められないときは見出しで決める
+  function detectRoles(table) {
+    var du = window.GRSDataCleanup;
+    var byContent = du && du.detectColumnRoles ? du.detectColumnRoles(table) : null;
+    if (byContent) return { cat: !!byContent.useCategory, img: !!byContent.useImage };
+    var head = table[0];
+    var isPeriod = function (h) { return /^\s*[0-9０-９]/.test(String(h == null ? '' : h)); }; // 期間の見出しは数字で始まる（2000・2024-01）
+    var lead = 0;
+    while (lead < 2 && head[1 + lead] != null && head[1 + lead] !== '' && !isPeriod(head[1 + lead])) lead++;
+    if (lead === 2) return { cat: true, img: true };
+    if (lead === 1) return /^(カテゴリ|カテゴリー|category)$/i.test(String(head[1]).trim()) ? { cat: true, img: false } : { cat: false, img: true };
+    return { cat: false, img: head[1] === '' || head[1] == null ? true : false };
+  }
+
+  function decodeText(hash) {
+    var rest = String(hash).replace(/^#t=/, '');
+    if (rest.length > MAX_ENCODED) return Promise.reject(codeError('too_large'));
+    var parts = rest.split('&');
+    var params = {};
+    parts.slice(1).forEach(function (part) {
+      var at = part.indexOf('=');
+      if (at > 0) params[part.slice(0, at).toLowerCase()] = safeDecode(part.slice(at + 1).replace(/\+/g, ' '));
+    });
+    var lines = parts[0].split(/~|%0[dD]%0[aA]|%0[aA]/);
+    var table = lines.map(function (line) { return line.split(',').map(function (cell) { return safeDecode(cell).trim(); }); });
+    while (table.length && table[table.length - 1].every(function (c) { return c === ''; })) table.pop();
+    if (table.length < 2 || table[0].length < 3) return Promise.reject(codeError('invalid'));
+    var width = Math.max.apply(null, table.map(function (r) { return r.length; }));
+    if (width > MAX_COLS || table.length > MAX_ROWS || width * table.length > MAX_CELLS) return Promise.reject(codeError('too_large'));
+    var columns = [];
+    for (var i = 0; i < width; i++) columns.push(columnName(i));
+    var rows = table.map(function (r) {
+      var o = {};
+      columns.forEach(function (col, i) { o[col] = r[i] == null ? '' : r[i]; });
+      return o;
+    });
+    var roles = detectRoles(table);
+    var tool = params.tool ? (TOOL_ALIAS[params.tool.toLowerCase()] || params.tool) : '';
+    var toolId = TOOLS.indexOf(tool) >= 0 ? tool : (cfg ? cfg.toolId : '');
+    var settings = { useCategoryColumn: roles.cat, useImageColumn: roles.img };
+    if (roles.cat) { settings.barColorMode = 'category'; settings.showCategoryLegend = true; }
+    if (params.title) settings.titleInput = params.title;
+    if (params.source) settings.sourceInput = params.source;
+    if (params.unit) settings.valueSuffix = params.unit;
+    if (params.prefix) settings.valuePrefix = params.prefix;
+    if (RATIOS[params.ratio]) settings.aspectRatioPreset = params.ratio;
+    if (PALETTES.indexOf(params.palette) >= 0) settings.barColorPalette = params.palette; // カテゴリ色分けのときも、この色の組み合わせから色を取る
+    var top = parseNumberText(params.top);
+    if (top != null && TOP_KEY[toolId]) settings[TOP_KEY[toolId]] = Math.max(1, Math.min(100, Math.round(top)));
+    var dec = parseNumberText(params.decimals);
+    if (dec != null) settings.decimalPlaces = Math.max(0, Math.min(8, Math.round(dec)));
+    var raw = { tool: tool, name: params.name || params.title || '', data: { columns: columns, rows: rows }, settings: settings };
+    try { return Promise.resolve(toProject(raw)); } catch (e) { return Promise.reject(e && e.code ? e : codeError('invalid')); }
+  }
+
+  // '#p=1.xxxx' / '#t=…' → { project, tool }（Promise）
   function decode(hash) {
+    if (/^#t=/.test(hash || '')) return decodeText(hash);
     var m = /^#p=(\d+)\.([A-Za-z0-9_\-+\/=]+)/.exec(hash || '');
     if (!m) return Promise.reject(codeError('broken'));
     if (+m[1] > VERSION) return Promise.reject(codeError('newer'));
@@ -328,15 +429,17 @@
     track('share_link_error', code);
   }
 
-  function applyProject(project) {
+  function applyProject(project, format, src) {
     try {
+      // リンクに書かれていない設定は初期値にそろえる（前に開いていた作品の色・文字の大きさが混ざらないように）
+      if (cfg.resetSettings) { try { cfg.resetSettings(); } catch (e) {} }
       cfg.loadPayload(project, 'share');
     } catch (err) {
       showError('invalid');
       return;
     }
     if (cfg.afterLoad) { try { cfg.afterLoad(); } catch (e) {} }
-    track('share_link_open', 'loaded');
+    track('share_link_open', format === 't' ? 'loaded_text' : (src === 'ai' ? 'loaded_ai' : 'loaded'));
     setStatus('✓ 共有リンクのデータを開きました');
     showBar('共有リンクから開きました。数値と出典は作成者が入力したものです（AI が作ったデータは誤りを含むことがあります）。公開する前に、出典と数値を確かめてください。',
       [{ label: 'OK', primary: true }], false);
@@ -345,6 +448,7 @@
   function handleHash(hash) {
     if (!cfg || !isShareHash(hash)) return;
     clearHash(); // 開いた直後に消す（リロードで同じデータを読み直して編集が消えるのを防ぐ）
+    var format = /^#t=/.test(hash) ? 't' : 'p';
     decode(hash).then(function (result) {
       if (result.tool && TOOLS.indexOf(result.tool) >= 0 && result.tool !== cfg.toolId) {
         // 別ツール用のリンク：そのツールの画面へ # ごと移す（# はサーバーに送られない）
@@ -354,9 +458,9 @@
       }
       var has = false;
       try { has = cfg.hasContent(); } catch (e) {}
-      if (!has) { applyProject(result.project); return; }
+      if (!has) { applyProject(result.project, format, result.src); return; }
       showBar('共有リンクのデータを開きますか？ いま編集中のデータは置き換わります。', [
-        { label: '開く', primary: true, onClick: function () { applyProject(result.project); } },
+        { label: '開く', primary: true, onClick: function () { applyProject(result.project, format, result.src); } },
         { label: 'やめる', onClick: function () { track('share_link_open', 'cancelled'); } }
       ], false);
     }).catch(function (err) {
@@ -443,6 +547,7 @@
     refresh: refreshButton,
     // 資料・検証用（ブラウザの console から使える）
     _createLink: createLink,
-    _decode: decode
+    _decode: decode,
+    _decodeText: decodeText
   };
 })();

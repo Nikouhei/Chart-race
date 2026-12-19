@@ -3,7 +3,7 @@ name: graphrace-studio-data
 description: Creates time-series ranking data (CSV) for GraphRace Studio's bar chart race, line chart race and pie chart race video tools. Use whenever the user wants data for a bar chart race, racing bar chart, line chart race, pie chart race or a "ranking over time" video, or asks for something like "how X changed over the years as a chart/video" — even if they don't say CSV or name the tool. Also triggers on Japanese requests such as バーチャートレース, 線グラフレース, 円グラフレース, ランキング動画, 〇〇の推移.
 ---
 
-# GraphRace Studio data（2026-11-29 版）
+# GraphRace Studio data（2026-12-19 版）
 
 Make CSV that loads directly into GraphRace Studio (https://graphrace-studio.com), a free browser tool that turns data into ranking videos. The tool reads columns **by position**, so the column layout must be exact.
 
@@ -79,6 +79,24 @@ Estimated numbers presented as if they were official data mislead viewers. Follo
    - End the `Source:` line with `(includes AI estimates, not official data)` / `（一部AIによる推測値・公式データではありません）`. If everything is estimated, the whole line is `AI estimates (not official data)` / `AIによる推測値（公式データではありません）`. This line is shown in the video, so viewers see it too.
    - After the CSV, add a heading `⚠ Estimated data` / `⚠ 推測データ` and list which items and periods are estimated.
 4. If the request is too large to produce reliably by hand (roughly more than 1,500 cells), say so and either narrow the scope with the user or, if you can run code, generate the CSV from a source API.
+
+## Make a link that opens the chart (when you can run code or build URLs)
+
+Instead of asking the user to paste a CSV, you can hand over a **link that opens the finished chart** (data and settings included; nothing is stored on a server; the user exports the video in their own browser). Use it for the bar, line and pie chart races. Use the paste-in flow in "Reply format" only if you cannot make a link.
+
+**If you can run code** (Claude with code execution, ChatGPT code interpreter…): save the CSV to a file and run the script next to this file, then give the user the printed link.
+
+```
+python3 scripts/make_link.py data.csv --tool bar-chart-race --lang en \
+  --settings '{"titleInput":"GDP of Major Economies","sourceInput":"Source: World Bank","valueSuffix":" bn USD","aspectRatioPreset":"16:9"}'
+```
+(`node scripts/make_link.mjs …` takes the same options. `--tool` is `bar-chart-race`, `regular-chart` or `pie-chart-race`; add `--lang en` for an English screen. The link is valid for 30 days.) The scripts print a warning when the link is over 8,000 characters — then reduce items or periods, because chat apps cut long links.
+
+Useful `--settings` keys (all optional; anything you leave out gets the default): `titleInput`, `sourceInput`, `valueSuffix` / `valuePrefix`, `decimalPlaces` (0–8), `aspectRatioPreset` (`16:9 9:16 1:1 4:5 3:4 4:3`, default `9:16`), `barColorPalette` (`standard light dark vivid pastel earth ocean sunset forest mono`), `layoutBackgroundColor` (`#rrggbb`), bar chart: `topN` (how many bars), `sortMode` (`desc asc data`); line chart: `lineCount`, `lineCurve` (`straight curved`); pie chart: `pieType` (`pie donut`), `pieMaxItems`. Values must be exactly the allowed ones (a wrong value blanks that setting). **All keys, ranges and the exact format: https://graphrace-studio.com/ai/knowledge/chart-race.md** — read it before using other keys. Do not use paid fonts or BGM unless the user asks.
+
+**If you cannot run code**, write the link by hand in the light `#t=` form (rows joined by `~`, cells by `,`, each cell URL-encoded, plus `&title=…&source=…&unit=…&ratio=16:9&palette=vivid&top=10`). The format is in the same document. Give the link as plain text (not only as a Markdown link) and warn that long links may be cut by the chat app.
+
+Always keep the accuracy rules above, and say with the link: the figures and sources must be checked before publishing (the page itself also shows this notice).
 
 ## Reply format
 
