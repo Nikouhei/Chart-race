@@ -18,8 +18,8 @@ watch:
 
 ### ツールの一覧
 - バーチャートレース（{{SITE}}/bar-chart-race/）: 棒が伸びて順位が入れ替わる動画。CSV・Excel の読み込み、貼り付け、サンプルから作れます。画面の操作は資料（{{SITE}}/ai/knowledge/bar-chart-race.md）
-- 線グラフレース（{{SITE}}/regular-chart/）: 時間とともに線が描かれていく動画。複数の項目の比較向きです。画面の操作は資料（{{SITE}}/ai/knowledge/regular-chart.md）
-- 円グラフレース（{{SITE}}/pie-chart-race/）: 割合が移り変わる円グラフ・ドーナツグラフの動画。画面の操作は資料（{{SITE}}/ai/knowledge/pie-chart-race.md）
+- 線グラフレース（{{SITE}}/regular-chart/）: 時間とともに線が描かれていく動画。複数の項目の比較向きです
+- 円グラフレース（{{SITE}}/pie-chart-race/）: 割合が移り変わる円グラフ・ドーナツグラフの動画
 - ランキング動画（{{SITE}}/ranking-video-maker/）: カードが流れるランキング動画
 - 格付けダービー（{{SITE}}/horse-race-ranking-maker/）: 競馬中継風のランキング発表動画。着順は指定どおりで、展開は毎回変わります
 - トーナメント表アニメーション（{{SITE}}/tournament-bracket-animator/）: 4〜32名の勝ち上がり表のアニメーション

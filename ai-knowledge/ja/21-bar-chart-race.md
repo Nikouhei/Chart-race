@@ -3,7 +3,7 @@ id: bar-chart-race
 title: バーチャートレースだけの機能
 bundles: [bar-chart-race]
 version: 2026-12-19
-draft: true
+draft: false
 watch:
   - bar-chart-race/app/index.html
   - shared/editor-layout.js

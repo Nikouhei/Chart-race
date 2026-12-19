@@ -1,9 +1,9 @@
 ---
 id: chart-race-shared
 title: バー・線・円グラフレース 共通の操作
-bundles: [bar-chart-race, regular-chart, pie-chart-race]
+bundles: [bar-chart-race]
 version: 2026-12-19
-draft: true
+draft: false
 watch:
   - bar-chart-race/app/index.html
   - regular-chart/app/index.html

@@ -61,8 +61,6 @@ How-to documents for AI assistants (what each tool can do and where to click; re
 Per-tool how-to documents for the chart race tools (each file already includes the shared chart-editor operations: data, export, music, which options are paid) / グラフ系ツールの操作資料（共通の操作を含みます）:
 
 - Bar chart race / バーチャートレース: https://graphrace-studio.com/ai/knowledge/bar-chart-race.md
-- Line chart race / 線グラフレース: https://graphrace-studio.com/ai/knowledge/regular-chart.md
-- Pie chart race / 円グラフレース: https://graphrace-studio.com/ai/knowledge/pie-chart-race.md
 
 ## Making a link that opens the chart (for AI assistants) / 開くだけのリンクの作り方（AI 向け）
 
