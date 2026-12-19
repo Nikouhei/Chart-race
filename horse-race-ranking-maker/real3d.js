@@ -3508,10 +3508,14 @@ function audioMarks(){
   const goal0=gateFrames+frameOfRaceT(0.96);                 // 1着が決勝線を越える
   const lastGap=plan.cumMeters[cfg.n-1]/cfg.raceLen;
   const goalAll=gateFrames+frameOfRaceT(0.96*(1+lastGap));
+  // 3頭目の入線(2頭のときは最後の馬)。BGMはここで消える
+  const g3=Math.min(2,cfg.n-1);
+  const goal3=gateFrames+frameOfRaceT(0.96*(1+plan.cumMeters[g3]/cfg.raceLen));
   return {
     intro: introFrames/FPS,
     start: gateFrames/FPS,
     firstGoal: goal0/FPS,
+    thirdGoal: goal3/FPS,
     allGoal: goalAll/FPS,
     slowA: timeWarp ? (gateFrames+timeWarp.fA)/FPS : null,
     slowB: timeWarp ? (gateFrames+timeWarp.fB)/FPS : null,

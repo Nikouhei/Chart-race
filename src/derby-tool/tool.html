@@ -246,10 +246,10 @@
                 </div>
               </div>
             </div>
-            <!-- レース中のBGM。ゲートが開いてから1着の入線まで流す。曲は競馬風(2D)とリアル(3D)で別。
+            <!-- レース中のBGM。ゲートが開いてから3頭目の入線まで流す(2頭のときは最後の馬)。曲は競馬風(2D)とリアル(3D)で別。
                  data-paid-feature="bgm" の付いた曲は有料、付いていない曲は無料 -->
             <div class="field">
-              <label>レース中のBGM<span class="info-tip" tabindex="0" role="button" aria-label="レース中のBGMについて">i<span class="info-bubble">ゲートが開いてから1着がゴールするまで流れます。<p>👑の付いた曲は有料プランで使えます（試聴とプレビューは無料）。</p></span></span></label>
+              <label>レース中のBGM<span class="info-tip" tabindex="0" role="button" aria-label="レース中のBGMについて">i<span class="info-bubble">ゲートが開いてから3頭目がゴールするまで流れます。<p>👑の付いた曲は有料プランで使えます（試聴とプレビューは無料）。</p></span></span></label>
               <div class="sound-row">
                 <select id="bgm2d" class="mode-classic">
                   <option value="none" selected>なし</option>
@@ -340,16 +340,6 @@
                 <option value="podium">表彰台</option>
               </select>
             </div>
-            <div class="field" id="annCountFieldL" hidden>
-              <label for="annCountL">発表する人数</label>
-              <select id="annCountL">
-                <option value="1" selected>1名</option>
-                <option value="2">2名</option>
-                <option value="3">3名</option>
-                <option value="4">4名</option>
-                <option value="5">5名</option>
-              </select>
-            </div>
             <p class="hint">プレビューとイベントモードに出る演出です。書き出す動画には入らず、動画の最後は結果掲示板になります。イベントモードと同じ設定で、景品リストがあるときは、景品名と人数がそちらから入ります。「なし」のときは、景品があっても演出は出ません。</p>
           </details>
           <!-- イベントモード: 景品の抽選・発表会を会場の大きな画面で進める。イベントパス限定。それ以外の人はサンプルの名前で体験できる -->
@@ -426,15 +416,15 @@
               </div>
               <div class="setup-body">
                 <section class="setup-pane" data-s="1">
-                  <div class="setup-intro">
-                    <b>イベントモードのしくみ</b>
+                  <details class="setup-intro" open>
+                    <summary>イベントモードのしくみ</summary>
                     <ul>
                       <li>着順は走るまで誰にも分からない、毎回ランダムです。スタートの瞬間に決まり、その場で固定されます（くじ引きと同じ公平さ）</li>
                       <li>好きな着順に決めて見せたいときは、通常の画面（出走馬の「順位」）を使います</li>
                       <li>準備は名前を入れるだけ。景品・組分け・発表の演出は、必要なときだけ設定します</li>
-                      <li>馬の色・毛色・脚質は自動で割り当てられます（見た目だけで、着順には関係ありません）</li>
+                      <li>馬の色・毛色・脚質は、出走馬に同じ名前の人がいればその設定が使われ、いなければ自動で割り当てられます（見た目だけで、着順には関係ありません）</li>
                     </ul>
-                  </div>
+                  </details>
                   <div class="roster-box" id="rosterBox">
                     <h4>参加者の名前を入れてください<span class="lock-chip" hidden>🔒 イベントパス</span></h4>
                     <p class="hint">1行に1人。Excel やスプレッドシートの1列を、そのまま貼り付けできます（最大160人）。入力すると自動で登録され、本番はこの人たちで走ります。入れないときは、左の「出走馬」の名前で走ります。</p>
@@ -444,6 +434,7 @@
                       <button type="button" class="btn btn-sm" id="rosterFromEntries">出走馬の名前を入れる</button>
                       <button type="button" class="btn btn-sm" id="rosterSample">例を入れる</button>
                       <button type="button" class="btn btn-sm btn-text" id="rosterClear">クリア</button>
+                      <button type="button" class="btn btn-sm" id="rosterUndo" hidden>↩ 元に戻す</button>
                     </div>
                     <p class="hint" id="rosterSummary"></p>
                     <div class="reh-btns">
@@ -459,17 +450,29 @@
                       <label class="prize-opt"><input type="radio" name="prizeMode" id="prizeModeRank" value="rank" checked><span><b>順位ごとに配る</b><small>順位ごとに景品を決める（組分けがあれば、組ごとにも）</small></span></label>
                       <label class="prize-opt"><input type="radio" name="prizeMode" id="prizeModeSeries" value="series"><span><b>景品ごとにレース</b><small>景品の数だけ、順番にレースする</small><small id="seriesBlockNote" hidden></small></span></label>
                     </div>
-                    <div class="prize-rows" id="prizeRows"></div>
                     <div class="prize-stages" id="prizeStagesWrap" hidden>
-                      <div class="prize-stages-h">景品を配るレース<span class="info-tip" tabindex="0" role="button" aria-label="景品を配るレースについて">i<span class="info-bubble">組分けがあるときは、予選の組ごと・決勝ごとに、順位ごとの景品を決められます。空にしたレースには景品を配りません。</span></span></div>
+                      <div class="prize-stages-h">景品を配るレース<span class="info-tip" tabindex="0" role="button" aria-label="景品を配るレースについて">i<span class="info-bubble">組ごとに、順位ごとの景品を決められます。決勝があるときは、決勝に進めなかった人の景品を決めます（決勝に進んだ人は、決勝の順位の景品です）。</span></span></div>
                       <div class="prize-stage-tabs" id="prizeStageTabs" role="tablist"></div>
-                      <button type="button" class="btn btn-sm" id="prizeCopyAll">いまの景品を、すべてのレースにコピー</button>
+                      <p class="hint" id="prizeStageHint" hidden></p>
                     </div>
-                    <button type="button" class="btn btn-sm" id="prizeAdd">＋ 景品を追加</button>
+                    <div class="prize-rows" id="prizeRows"></div>
+                    <div class="prize-actions">
+                      <button type="button" class="btn btn-sm" id="prizeAdd">＋ 景品を追加</button>
+                      <button type="button" class="btn btn-sm" id="prizeCopyAll" hidden>この組の景品を、ほかの組にコピー</button>
+                    </div>
+                    <div class="prize-partrow" id="heatPartBox" hidden>
+                      <div class="prize-row"><span class="prize-no" id="heatPartNo"></span><span class="prize-partline"><input type="checkbox" id="heatPartOn" checked aria-label="景品のない順位の人に出す"><input type="text" id="partPrizeInline" maxlength="24" autocomplete="off"></span></div>
+                      <small id="heatPartNote"></small>
+                    </div>
                     <div class="part-prize" id="partPrizeBox" hidden>
                       <label for="partPrize">それ以外の全員（参加賞など）</label>
                       <input type="text" id="partPrize" maxlength="24" placeholder="例: 参加賞（お菓子）" autocomplete="off">
                       <small>景品のある順位より下の全員に、この景品を配ります。空欄なら配りません。</small>
+                    </div>
+                    <div class="prize-indiv" id="prizeIndivBox" hidden>
+                      <b>発表のしかた</b>
+                      <div class="prize-indiv-row" id="prizeIndivRow"><label for="prizeIndiv">1人ずつ発表する順位</label><select id="prizeIndiv"></select></div>
+                      <p class="hint" id="prizeIndivNote"></p>
                     </div>
                     <p class="hint" id="prizeSummary"></p>
                     <button type="button" class="btn btn-sm btn-fix" id="prizeFixK" hidden></button>
@@ -490,17 +493,18 @@
                       <option value="podium">表彰台</option>
                     </select>
                   </div>
-                  <div class="field" id="announceCountField" hidden>
-                    <label for="announceCount">発表する人数</label>
+                  <div class="field" id="announceCountField" hidden>   <!-- 値の入れ物。画面には出さない（景品の画面で決める） -->
+                    <label for="announceCount">個別に発表する人数</label>
                     <select id="announceCount">
-                      <option value="1" selected>1名</option>
+                      <option value="1">1名</option>
                       <option value="2">2名</option>
-                      <option value="3">3名</option>
+                      <option value="3" selected>3名</option>
                       <option value="4">4名</option>
                       <option value="5">5名</option>
+                      <option value="6">6名</option>
                     </select>
                   </div>
-                  <p class="hint">景品リストがあるときは、景品名と人数がそちらから自動で入ります。「なし」のときは、景品があっても演出は出ません（結果掲示板のみ）。</p>
+                  <p class="hint">景品名は、景品リストから自動で入ります。1人ずつ発表する順位は、「景品」の画面で決めます。「なし」のときは、景品があっても演出は出ません（結果掲示板のみ）。</p>
                   <div class="roster-box ann-sound" id="annSoundBox">
                     <h4>発表の音</h4>
                     <div class="field">
@@ -540,10 +544,11 @@
                   <div class="field field-inline" id="demoCountField" hidden>
                     <label for="demoCount">リハーサルのサンプル</label>
                     <select id="demoCount">
-                      <option value="8">8人</option>
                       <option value="12" selected>12人</option>
                       <option value="16">16人</option>
-                      <option value="24">24人（3組に分けて決勝）</option>
+                      <option value="36">36人（3組に分けて決勝）</option>
+                      <option value="heatprize">36人（3組→決勝・決勝の景品と参加賞つき）</option>
+                      <option value="heatnofinal">36人（3組・決勝なし・組ごとの景品と参加賞つき）</option>
                       <option value="prize">12人（景品3つを連続抽選）</option>
                       <option value="rank">12人（順位ごとの景品）</option>
                     </select>
@@ -639,6 +644,7 @@
               <li data-g="redraw"><b>3</b> <svg class="ico-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M21 21v-5h-5"/></svg>このレースをやり直す（R）</li>
               <li data-g="exit"><b>4</b> ✕ 終了で戻る（Esc）</li>
               <li class="live-guide-sub">⏭ ゴールまで飛ばす（S）　↺ リハーサルを最初から（Shift+R）</li>
+              <li class="live-guide-sub live-guide-warn" id="liveGuidePrize" hidden>🎁 景品は、結果の発表が「なし」だと画面に出ません。出すには、準備の「③ 発表」で当選カードなどを選びます</li>
             </ol>
             <div class="live-bar" id="liveBar">
               <span class="live-info" id="liveInfo"></span>

@@ -666,6 +666,7 @@
     .umarace .live-guide .live-guide-h{font-weight:800;color:#fbbf24;opacity:1;margin-bottom:2px}
     .umarace .live-guide{border-color:#f59e0b}
     .umarace .live-guide .live-guide-sub{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.2);font-size:12px;opacity:.85}
+    .umarace .live-guide .live-guide-warn{color:#ffd75e;opacity:1}
     .umarace .live-start{
       position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
       min-width:min(80%,320px);min-height:64px;padding:16px 36px;
@@ -744,12 +745,12 @@
     .umarace .ann-card.big .ann-name{font-size:clamp(30px,7cqw,84px)}
     .umarace .ann-stack{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:94%}
     .umarace .ann-chip{padding:5px 16px;border-radius:2px;background:rgba(255,255,255,.06);border:1px solid rgba(216,196,143,.32);border-left:3px solid var(--c,var(--gold));font-size:clamp(13px,2.2cqw,24px);font-weight:500;letter-spacing:.05em;color:var(--ink);word-break:break-all}
-    .umarace .ann-rest{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 16px;width:min(92%,860px);max-height:12cqh;overflow:auto;padding:clamp(5px,.9cqw,10px) clamp(10px,1.6cqw,20px);border-radius:2px;background:rgba(255,255,255,.05);border:1px solid rgba(216,196,143,.3);color:var(--ink);font-size:clamp(11px,1.6cqw,17px);font-weight:500;letter-spacing:.04em;text-align:left;box-sizing:border-box;opacity:0;transition:opacity 1s ease;flex:0 0 auto}
+    .umarace .ann-rest{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px 22px;width:min(92%,860px);max-height:28cqh;overflow:auto;padding:clamp(5px,.9cqw,10px) clamp(10px,1.6cqw,20px);border-radius:2px;background:rgba(255,255,255,.05);border:1px solid rgba(216,196,143,.3);color:var(--ink);font-size:clamp(11px,1.6cqw,17px);font-weight:500;letter-spacing:.04em;text-align:left;box-sizing:border-box;opacity:0;transition:opacity 1s ease;flex:0 0 auto}
     .umarace .ann-rest.show{opacity:1}
-    .umarace .ann-body.has-rest{gap:clamp(6px,1.4cqh,16px);padding-bottom:112px}
+    .umarace .ann-body.has-rest{gap:clamp(6px,1.4cqh,16px);padding-bottom:140px}
     /* スマホの縦持ち: 下の操作ボタンが3段になるので、発表をその上に収める */
     @media(max-width:640px){.umarace .ann-body,.umarace .ann-body.has-rest{padding-bottom:248px}}
-    .umarace .ann-body.has-rest .ann-pblock{height:calc(clamp(70px,17cqh,200px) * var(--k,1))}
+    .umarace .ann-body.has-rest .ann-pblock{height:calc(clamp(64px,14cqh,170px) * var(--k,1))}
     .umarace .ann-body.has-rest .ann-foot,.umarace .ann-body.has-rest .ann-cap{font-size:clamp(15px,2.6cqw,30px)}
     .umarace .ann-body.has-rest .ann-title{font-size:clamp(20px,3.6cqw,44px)}
     .umarace .ann-body.has-rest .ann-prize{font-size:clamp(22px,4cqw,48px)}
@@ -763,13 +764,44 @@
     .umarace .ann-body.has-rest .ann-card.big .ann-pz{font-size:clamp(14px,2.6cqw,32px)}
     .umarace .ann-body.has-rest .ann-chip{padding:3px 12px;font-size:clamp(12px,1.9cqw,22px)}
     .umarace .ann-body.has-rest .ann-stack{gap:5px}
+    .umarace .ann-body.has-rest .ann-podium{flex:0 0 auto;margin-bottom:clamp(18px,4cqh,44px)}
+    .umarace .ann-body.has-rest .ann-pcol{flex-shrink:0}
     .umarace .ann-body.has-rest .ann-main{min-height:clamp(100px,24cqh,300px)}
-    .umarace .ann-rest-h{flex:0 0 100%;font-size:clamp(10px,1.5cqw,16px);font-weight:500;letter-spacing:.3em;text-indent:.3em;color:var(--gold);text-align:center}
-    .umarace .ann-rest-row{display:inline-flex;gap:6px;align-items:baseline;max-width:100%}
+    @media(max-width:640px){.umarace .ann-rest{max-height:none}}
+    .umarace .ann-rest-grp{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
+    .umarace .ann-rest-grp.wide{flex:1 1 100%}
+    .umarace .ann-rest-hd{display:flex;gap:10px;align-items:baseline}
+    .umarace .ann-rest-c{color:rgba(243,238,226,.68);font-size:.9em}
+    .umarace .ann-rest-chips{display:flex;flex-wrap:wrap;gap:3px 6px}
+    .umarace .ann-rest-chip{display:inline-flex;gap:6px;align-items:baseline;max-width:100%;padding:0 8px;border-radius:2px;background:rgba(255,255,255,.07)}
     .umarace .ann-rest-r{flex:0 0 auto;color:rgba(243,238,226,.68)}
     .umarace .ann-rest-n{min-width:0;word-break:break-all}
     .umarace .ann-rest-g{flex:0 0 auto;color:var(--gold)}
     .umarace .ann-main{min-height:clamp(120px,30cqh,360px);display:flex;align-items:center;justify-content:center}
+    /* 発表の配置: 1位が上、2〜3位、4位以降、同時発表(参加賞は最下段) */
+    .umarace .ann-lay{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.3cqh,16px);width:min(96%,1100px);flex:0 0 auto}
+    .umarace .ann-lay .ann-hero{width:min(76%,760px)}
+    .umarace .ann-lay .ann-t2,.umarace .ann-lay .ann-t3{display:grid;gap:clamp(6px,1.2cqw,16px);width:100%}
+    .umarace .ann-slot{position:relative;min-width:0}
+    .umarace .ann-lay .ann-card{min-width:0;width:100%;box-sizing:border-box;padding:clamp(6px,1.2cqh,18px) clamp(8px,1.4cqw,20px);gap:clamp(2px,.5cqh,6px)}
+    .umarace .ann-lay .ann-hero .ann-card{border-color:rgba(216,196,143,.6);padding:clamp(10px,2cqh,28px) clamp(12px,2cqw,28px)}
+    .umarace .ann-lay .ann-name{word-break:normal;overflow-wrap:anywhere;max-width:100%}
+    .umarace .ann-lay .ann-pz{word-break:normal;overflow-wrap:anywhere;max-width:100%}
+    .umarace .ann-lay .ann-av{width:clamp(30px,5cqh,60px);height:clamp(30px,5cqh,60px)}
+    .umarace .ann-lay .ann-hero .ann-av{width:clamp(44px,9cqh,100px);height:clamp(44px,9cqh,100px)}
+    .umarace .ann-lay .ann-t3 .ann-av{display:none}
+    .umarace .ann-lay .ann-hero .ann-pz{font-size:clamp(14px,2.4cqw,32px)}
+    .umarace .ann-lay .ann-t2 .ann-pz{font-size:clamp(12px,1.8cqw,24px)}
+    .umarace .ann-lay .ann-t3 .ann-pz{font-size:clamp(11px,1.4cqw,18px)}
+    .umarace .ann-lay .ann-hero .ann-crown{width:clamp(26px,4.4cqw,60px)}
+    .umarace .ann-sdots{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+    .umarace .ann-slot.rolling .ann-sdots{display:flex}
+    .umarace .ann-cap{min-height:1.4em}
+    .umarace .ann-rest.d1{font-size:clamp(14px,2.1cqw,26px)}
+    .umarace .ann-rest.d2{font-size:clamp(12px,1.8cqw,21px)}
+    .umarace .ann-rest.d4{font-size:clamp(10px,1.35cqw,14px)}
+    .umarace .ann-rest-part{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
+    .umarace .ann-rest-part.sep{border-top:1px dashed rgba(216,196,143,.3);padding-top:6px}
     .umarace .ann-dots{font-size:clamp(10px,1.8cqw,20px);color:var(--gold);letter-spacing:1em;text-indent:1em;animation:annBlink 1.1s ease-in-out infinite alternate}
     @keyframes annBlink{from{opacity:.2}to{opacity:.95}}
     .umarace .ann-pz{font-size:clamp(11px,1.8cqw,22px);font-weight:500;letter-spacing:.06em;color:var(--gold);word-break:break-all;line-height:1.3}
@@ -795,6 +827,7 @@
       background:linear-gradient(#5c6270,#2d313b);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
       transform:scaleY(0);transform-origin:bottom;
     }
+    .umarace .ann-pblock{min-height:calc(clamp(22px,4.6cqw,58px) * 1.35 + clamp(6px,1.4cqh,16px));box-sizing:border-box}   /* 低い台でも、順位の数字が台からはみ出さない */
     .umarace .ann-pcol.show .ann-pblock{animation:annRise 1.1s cubic-bezier(.22,.61,.36,1) forwards}
     @keyframes annRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
     .umarace .ann-pcol.r1 .ann-pblock{background:linear-gradient(#d4c08a,#8f7b48);color:#2a2414}
@@ -853,6 +886,7 @@
     .umarace .setup-dlg[hidden]{display:none}
     .umarace .setup-box{background:#fff;border-radius:14px;width:min(900px,100%);height:min(780px,calc(100vh - 24px));height:min(780px,calc(100dvh - 24px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}   /* 大きさは固定(タブを切り替えても変わらない)。中身は .setup-body の中でスクロール */
     .umarace .setup-intro{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:13px;line-height:1.6}
+    .umarace .setup-intro summary{font-weight:700;cursor:pointer}
     .umarace .setup-intro ul{margin:4px 0 0;padding-left:1.2em}
     .umarace .setup-intro li{margin:2px 0}
     .umarace .setup-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px 8px}
@@ -869,6 +903,8 @@
     .umarace #raceSumBox{margin-bottom:12px}
     .umarace .rs-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
     .umarace .rs-row:last-child{border-bottom:0}
+    .umarace .rs-sec{margin:10px 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent,#5b4bdb)}
+    .umarace .rs-sec:first-child{margin-top:0}
     .umarace .rs-k{flex:0 0 9em;color:var(--muted,#667085)}
     .umarace .rs-v{flex:1;min-width:0;font-weight:600;word-break:break-all}
     .umarace #entFromRoster{margin:8px 0}
@@ -906,11 +942,28 @@
     .umarace .prize-opt small{display:block;font-size:12px;color:var(--muted,#667085);margin-top:2px}
     .umarace .prize-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
     .umarace .prize-row{display:flex;align-items:center;gap:6px}
-    .umarace .prize-no{flex:0 0 2.6em;font-weight:700;font-size:13px;text-align:center}
+    .umarace .prize-no{flex:0 0 4.2em;font-weight:700;font-size:13px;text-align:center;white-space:nowrap}
     .umarace .prize-row input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;min-height:44px;box-sizing:border-box}
     .umarace .prize-opt:has(input:disabled){opacity:.6;cursor:not-allowed}
     .umarace .btn-fix{margin:2px 0 6px;border-color:#f59e0b;background:#fffbeb}
+    .umarace .prize-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .umarace .prize-actions [hidden]{display:none}
+    .umarace .prize-partrow{margin:12px 0 0}
+    .umarace .prize-partrow[hidden]{display:none}
+    .umarace .prize-partline{flex:1;display:flex;gap:8px;align-items:center;min-width:0}
+    .umarace .prize-partline input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin:0}
+    .umarace .prize-partrow small,.umarace .prize-row-note{display:block;font-size:12px;color:var(--text-muted);margin:2px 0 4px calc(4.2em + 6px)}
+    .umarace .prize-row.adv input[type=text]{background:#eef0ff;border-color:#c9cdf5}
+    .umarace .prize-spacer{flex:0 0 42px}
+    .umarace .prize-indiv{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.02)}
+    .umarace .prize-indiv[hidden],.umarace .prize-indiv-row[hidden]{display:none}
+    .umarace .prize-indiv b{font-size:13.5px}
+    .umarace .prize-indiv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .umarace .prize-indiv-row label{font-size:13px}
+    .umarace .prize-indiv-row select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:40px}
+    .umarace .prize-indiv .hint{margin:0}
     .umarace .part-prize{display:flex;flex-direction:column;gap:5px;margin:14px 0 4px;padding-top:12px;border-top:1px dashed var(--line)}
+    .umarace .part-prize[hidden]{display:none}
     .umarace .part-prize label{font-size:13.5px;font-weight:700}
     .umarace .part-prize input{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%}
     .umarace .part-prize small{font-size:12px;color:var(--text-muted)}
@@ -991,6 +1044,7 @@
     .umarace .reh-check{list-style:none;margin:0 0 8px;padding:0;font-size:12px;line-height:1.6}
     .umarace .reh-check li{padding:2px 0}
     .umarace .reh-check li.reh-warn{color:#b45309;font-weight:700}
+    .umarace .reh-check li.reh-note{color:#b91c1c;font-weight:700}
     .umarace .reh-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
     .umarace .live-guide{
       position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
@@ -1010,7 +1064,7 @@
         left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(50% + 84px);
         max-width:none;padding:8px 12px;font-size:12px;line-height:1.55;
       }
-      .umarace .live-guide .live-guide-sub{display:none}
+      .umarace .live-guide .live-guide-sub:not(.live-guide-warn){display:none}
       /* スタートしたあとは消す（下の操作ボタンや発表と重なるため。ボタンは見れば分かる） */
       .umarace .live-start[hidden]~.live-guide{display:none}
     }
