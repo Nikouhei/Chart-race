@@ -16,7 +16,7 @@ const CANVAS_RATIO = { date: '2026-12-16', isNew: true, text: 'Canvas size is no
 const BAR_BLANKS = { date: '2026-12-16', isNew: true, text: 'Bar chart race: choose whether blank periods are hidden or filled from the values around them, and see where any value could not be read as a number.' };
 const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing screen. Work down the steps on the left (Data, Type, Chart elements, Text, Canvas, Motion, Sound) to build your video. Also added a background image, your own logo, your own music and design fonts (paid), more fonts, loading data from a URL (such as a Google Sheet), uploading images for your items, and a list of saved projects.' };
 const GIF_EXPORT = { date: '2026-12-17', isNew: true, text: 'Added GIF export: choose 5, 10 or 15 seconds (up to 10 on phones) and drop the file straight into X, a blog or a note app. Free.' };
-const SHARE_LINK = { date: '2026-12-19', isNew: true, text: 'Added share links: copy one link that holds your data and settings, and anyone who opens it sees the same chart. Nothing is stored on a server. Use “Copy share link” under Saved data. Free.' };
+const SHARE_LINK = { date: '2026-12-19', isNew: true, text: 'Added share links: copy one link that holds your data and settings, and anyone who opens it sees the same chart. Nothing is stored on a server. Use “Copy share link” under Saved data. Links stay valid for 30 days. Free.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },

@@ -33,6 +33,7 @@
   if (window.GRSShareLink) return;
 
   var VERSION = 1;
+  var EXPIRE_DAYS = 30; // 作ってからこの日数を過ぎたリンクは開かない（親切のための期限。サーバーで消すものではない）
   var MAX_INFLATED = 1024 * 1024;        // 展開後の最大バイト数
   var MAX_ENCODED = 300 * 1024;          // 開くリンクの最大文字数
   var MAX_ROWS = 2000, MAX_COLS = 400, MAX_CELLS = 100000;
@@ -130,6 +131,7 @@
     if ('enableBgImage' in settings) settings.enableBgImage = false;
     var obj = {
       version: VERSION,
+      exp: Math.floor(Date.now() / 1000) + EXPIRE_DAYS * 86400,
       tool: toolId,
       name: payload.name || '',
       data: { columns: (data.columns || []).slice(), rows: rows },
@@ -222,7 +224,8 @@
     if (!project.columnWidths) delete project.columnWidths;
     return {
       project: project,
-      tool: typeof raw.tool === 'string' ? raw.tool : ''
+      tool: typeof raw.tool === 'string' ? raw.tool : '',
+      exp: typeof raw.exp === 'number' && isFinite(raw.exp) ? raw.exp : 0 // 0 ＝期限なし（手や AI が作った簡易リンク）
     };
   }
 
@@ -240,7 +243,9 @@
     return inflate(zipped).then(function (bytes) {
       var raw;
       try { raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (e) { throw codeError('broken'); }
-      return toProject(raw);
+      var result = toProject(raw);
+      if (result.exp && result.exp * 1000 < Date.now()) throw codeError('expired');
+      return result;
     }).catch(function (err) {
       if (err && err.code) throw err;
       throw codeError('broken'); // 展開に失敗＝途中で切れた・書き換えられた
@@ -253,7 +258,8 @@
     too_large: '共有リンクのデータが大きすぎるため、開けませんでした。',
     invalid: '共有リンクの中身の形式が正しくありません。',
     newer: 'このリンクは新しい形式で作られています。ページを再読み込みしてから、もう一度開いてください。',
-    unsupported: 'このブラウザでは共有リンクを開けません。Chrome・Edge・Safari・Firefox の新しいバージョンでお試しください。'
+    unsupported: 'このブラウザでは共有リンクを開けません。Chrome・Edge・Safari・Firefox の新しいバージョンでお試しください。',
+    expired: 'この共有リンクは有効期限（作ってから30日間）が過ぎています。作った人に、新しいリンクを作ってもらってください。'
   };
 
   function injectStyle() {
@@ -398,12 +404,12 @@
       if (made.skippedImages) notes.push('背景画像・ロゴ・アップロードした画像はリンクに入りません。');
       return copyText(made.url).then(function () {
         flashButton(btn, 'コピーしました');
-        setStatus('✓ 共有リンクをコピーしました。開いた人は同じグラフを見られます（データはサーバーに保存されません）');
+        setStatus('✓ 共有リンクをコピーしました（30日間有効）。開いた人は同じグラフを見られます（データはサーバーに保存されません）');
         if (notes.length) showBar(notes.join(' '), [{ label: 'OK', primary: true }], false);
       }, function () {
         // クリップボードが使えないとき：リンクを表示して手でコピーしてもらう
         window.prompt('共有リンクです。コピーして使ってください', made.url);
-        setStatus('✓ 共有リンクを作りました');
+        setStatus('✓ 共有リンクを作りました（30日間有効）');
       });
     }).catch(function () {
       setStatus('✕ 共有リンクを作れませんでした');
