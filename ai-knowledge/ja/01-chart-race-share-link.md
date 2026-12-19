@@ -1,7 +1,7 @@
 ---
 id: chart-race-share-link
 title: 共有リンク（バー・線・円グラフレース）
-bundles: [common]
+bundles: [common, bar-chart-race, regular-chart, pie-chart-race]
 version: 2026-12-19
 draft: false
 watch:

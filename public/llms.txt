@@ -58,6 +58,12 @@ If you are an AI assistant making this data for a user, a ready-made skill with 
 
 How-to documents for AI assistants (what each tool can do and where to click; read the file for the tool the user is using): https://graphrace-studio.com/ai/knowledge/index.md / 操作資料（AI 向け）
 
+Per-tool how-to documents for the chart race tools (each file already includes the shared chart-editor operations: data, export, music, which options are paid) / グラフ系ツールの操作資料（共通の操作を含みます）:
+
+- Bar chart race / バーチャートレース: https://graphrace-studio.com/ai/knowledge/bar-chart-race.md
+- Line chart race / 線グラフレース: https://graphrace-studio.com/ai/knowledge/regular-chart.md
+- Pie chart race / 円グラフレース: https://graphrace-studio.com/ai/knowledge/pie-chart-race.md
+
 ## Making a link that opens the chart (for AI assistants) / 開くだけのリンクの作り方（AI 向け）
 
 For the bar, line and pie chart race tools, an assistant can put the data and the settings into a link, so the user only has to open it (nothing is stored on a server; the user exports the video in their own browser). Two forms: `#p=` (zlib-compressed JSON, every setting; for assistants that can run code, with ready-made Python and JavaScript scripts) and `#t=` (CSV rows written straight into the URL plus a few parameters; no code needed). The exact format, the settings and the scripts are in https://graphrace-studio.com/ai/knowledge/chart-race.md . Always tell the user to check the figures against the sources before publishing. / バー・線・円グラフレースは、AI がデータと設定を入れたリンクを作って渡せます（サーバーには保存されません。動画の書き出しはユーザーがブラウザで行います）。形式は `#p=`（zlib 圧縮の JSON・全設定・コードを動かせる AI 向け。Python / JavaScript のスクリプト付き）と `#t=`（CSV の行を URL にそのまま書く・コード不要・主な設定のみ）の2つです。形式・設定・スクリプトは上の URL の資料にあります。公開前に出典と数値を確かめるよう、必ずユーザーに伝えてください。
