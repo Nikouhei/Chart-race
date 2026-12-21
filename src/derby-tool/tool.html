@@ -199,6 +199,33 @@
               </div>
               <p class="hint">下の音すべてにかかります。</p>
             </div>
+            <div class="sub-head" data-event-only>レース前の出走表<span class="scope-tag screen-only">イベントモード専用</span></div>
+            <div class="field">
+              <label for="lineupStyleL">出走表の見せ方</label>
+              <select id="lineupStyleL">
+                <option value="program" selected>番組表</option>
+                <option value="ticker">中継テロップ</option>
+                <option value="parade">1頭ずつ紹介</option>
+                <option value="off">出さない</option>
+              </select>
+              <p class="hint">イベントモードの本番・リハーサル・体験版で、スタートの前に出ます。</p>
+            </div>
+            <div class="field">
+              <label for="lineupSfxL">出走表の音</label>
+              <select id="lineupSfxL">
+                <option value="on" selected>入れる</option>
+                <option value="off">入れない</option>
+              </select>
+              <div id="lineupVolWrapL">
+                <label class="sub-label" for="lineupVolumeL">太鼓の音量</label>
+                <div class="range-row">
+                  <input type="range" id="lineupVolumeL" min="0" max="150" step="5" value="100">
+                  <div class="timeline-time" id="lineupVolumeValueL">100%</div>
+                </div>
+              </div>
+              <p class="hint">タイトルと、1頭ずつの紹介で太鼓が鳴ります。</p>
+            </div>
+            <div class="sub-head">スタート</div>
             <div class="field">
               <label>スタート前の演出<span class="info-tip" tabindex="0" role="button" aria-label="スタート前の演出について">i<span class="info-bubble"><b>カウントダウン</b>スタート前に3・2・1を出します<b>ファンファーレ</b>ファンファーレが流れ、そのあいだ画面にレース名と出馬表（馬番順）が出ます<p>なしにすると、いきなり走り出します。</p></span></span></label>
               <select id="countdown">
@@ -280,7 +307,7 @@
               </div>
             </div>
             <div class="field" id="annSfxFieldL">
-              <label for="annSfxL">結果発表の効果音</label>
+              <label for="annSfxL" data-event-only>結果発表の効果音<span class="scope-tag screen-only">イベントモード専用</span></label>
               <div class="sound-row">
                 <select id="annSfxL">
                   <option value="on" selected>入れる</option>
@@ -308,7 +335,7 @@
               <input type="text" id="boardTitle" value="結果発表" maxlength="16" data-i18n-value>
               <p class="hint">掲示板・表彰台の見出し。変えると、ほかの演出でも見出しになります。</p>
             </div>
-            <div class="field">
+            <div class="field mode-classic">
               <label>馬体色</label>
               <select id="boardColor">
                 <option value="on" selected>表示する</option>
@@ -330,7 +357,7 @@
                 <option value="off">表示しない</option>
               </select>
             </div>
-            <div class="sub-head">ゴール後の発表<span class="scope-tag screen-only">画面専用</span></div>
+            <div class="sub-head" data-event-only>ゴール後の発表<span class="scope-tag screen-only">イベントモード専用</span></div>
             <div class="field">
               <label for="annTplL">結果の発表</label>
               <select id="annTplL">
@@ -340,7 +367,7 @@
                 <option value="podium">表彰台</option>
               </select>
             </div>
-            <p class="hint">プレビューとイベントモードに出る演出です。書き出す動画には入らず、動画の最後は結果掲示板になります。イベントモードと同じ設定で、景品リストがあるときは、景品名と人数がそちらから入ります。「なし」のときは、景品があっても演出は出ません。</p>
+            <p class="hint">イベントモードの本番・リハーサル・体験版で、ゴールのあとに出ます。通常のプレビューと、書き出す動画には出ません。景品リストがあるときは、景品名と人数がそちらから入ります。「なし」のときは、景品があっても演出は出ません。</p>
           </details>
           <!-- イベントモード: 景品の抽選・発表会を会場の大きな画面で進める。イベントパス限定。それ以外の人はサンプルの名前で体験できる -->
           <details data-step="event" class="panel" open>
@@ -482,15 +509,66 @@
                   <div class="setup-next"><button type="button" class="btn" data-go="3">次へ：発表 ›</button></div>
                 </section>
                 <section class="setup-pane" data-s="3">
-                  <h4>結果の発表のしかた</h4>
-                  <p class="hint">ゴールのあとに画面に出す演出です（書き出す動画には入りません）。左のパネル（結果発表）と同じ設定で、ふだんの画面でも使われます。</p>
-                  <div class="field">
-                    <label for="announceTpl">結果の発表</label>
+                  <p class="show-lead">イベントモードだけの演出です。書き出す動画には入りません。</p>
+
+                  <div class="show-card">
+                    <div class="show-head"><span class="show-when">レース前</span><h4>出走表</h4></div>
+                    <div class="pick" data-for="lineupStyle" role="radiogroup" aria-label="出走表の見せ方">
+                        <label class="pick-card"><input type="radio" name="pkLineup" value="program"><span class="pick-art"><svg class="art-ja" viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#f1ead8"/><rect x="66" y="4" width="10" height="40" rx="1" fill="#1f3b2c"/><rect x="54" y="5" width="9" height="7" rx="1" fill="#e2483c"/><rect x="57" y="15" width="3" height="26" rx="1" fill="#4a463c"/><rect x="42" y="5" width="9" height="7" rx="1" fill="#2f6fd0"/><rect x="45" y="15" width="3" height="22" rx="1" fill="#4a463c"/><rect x="30" y="5" width="9" height="7" rx="1" fill="#f5d327"/><rect x="33" y="15" width="3" height="18" rx="1" fill="#4a463c"/><rect x="18" y="5" width="9" height="7" rx="1" fill="#3f9e57"/><rect x="21" y="15" width="3" height="26" rx="1" fill="#4a463c"/><rect x="6" y="5" width="9" height="7" rx="1" fill="#ef8a2b"/><rect x="9" y="15" width="3" height="22" rx="1" fill="#4a463c"/></svg><svg class="art-en" viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#f1ead8"/><rect x="18" y="5" width="44" height="4" rx="1" fill="#2b2a24"/><rect x="8" y="14" width="7" height="6" rx="1" fill="#e2483c"/><rect x="19" y="15.5" width="40" height="3" rx="1" fill="#4a463c"/><rect x="8" y="22" width="7" height="6" rx="1" fill="#2f6fd0"/><rect x="19" y="23.5" width="32" height="3" rx="1" fill="#4a463c"/><rect x="8" y="30" width="7" height="6" rx="1" fill="#f5d327"/><rect x="19" y="31.5" width="24" height="3" rx="1" fill="#4a463c"/><rect x="8" y="38" width="7" height="6" rx="1" fill="#3f9e57"/><rect x="19" y="39.5" width="40" height="3" rx="1" fill="#4a463c"/></svg></span><span class="pick-name">番組表</span></label>
+                        <label class="pick-card"><input type="radio" name="pkLineup" value="ticker"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><rect x="8" y="6" width="40" height="4" rx="1" fill="#f3efe2"/><rect x="8" y="13" width="64" height="1" rx="0" fill="#d4b45a"/><rect x="8" y="18" width="7" height="6" rx="1" fill="#e2483c"/><rect x="18" y="19.5" width="19" height="3" rx="1" fill="#cfd8d2"/><rect x="8" y="27" width="7" height="6" rx="1" fill="#2f6fd0"/><rect x="18" y="28.5" width="15" height="3" rx="1" fill="#cfd8d2"/><rect x="8" y="36" width="7" height="6" rx="1" fill="#f5d327"/><rect x="18" y="37.5" width="11" height="3" rx="1" fill="#cfd8d2"/><rect x="41" y="18" width="7" height="6" rx="1" fill="#3f9e57"/><rect x="51" y="19.5" width="19" height="3" rx="1" fill="#cfd8d2"/><rect x="41" y="27" width="7" height="6" rx="1" fill="#ef8a2b"/><rect x="51" y="28.5" width="15" height="3" rx="1" fill="#cfd8d2"/><rect x="41" y="36" width="7" height="6" rx="1" fill="#e2483c"/><rect x="51" y="37.5" width="11" height="3" rx="1" fill="#cfd8d2"/></svg></span><span class="pick-name">中継テロップ</span></label>
+                        <label class="pick-card"><input type="radio" name="pkLineup" value="parade"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><rect x="32" y="6" width="16" height="16" rx="2" fill="#2f6fd0" stroke="#d4b45a" stroke-width="1.2"/><rect x="18" y="28" width="44" height="7" rx="2" fill="#f3efe2"/><rect x="8" y="40" width="14" height="4" rx="1" fill="#e2483c"/><rect x="25" y="40" width="14" height="4" rx="1" fill="#56625c"/></svg></span><span class="pick-name">1頭ずつ紹介</span></label>
+                        <label class="pick-card"><input type="radio" name="pkLineup" value="off"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="1" y="1" width="78" height="46" rx="5" fill="none" stroke="#c3c8d4" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M31 24h18" stroke="#9aa1b1" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="pick-name">出さない</span></label>
+                    </div>
+                    <div class="snd" id="lineupSoundRow">
+                      <label class="sw"><input type="checkbox" data-for="lineupSfx"><span class="sw-ui" aria-hidden="true"></span><span class="sw-name">太鼓の音</span></label>
+                      <div class="range-row snd-vol" id="lineupVolWrap">
+                        <input type="range" id="lineupVolume" min="0" max="150" step="5" value="100" aria-label="太鼓の音量">
+                        <div class="timeline-time" id="lineupVolumeValue">100%</div>
+                      </div>
+                      <button type="button" class="btn-listen" id="lineupListen" data-track="sound_preview" data-track-sound="lineup">▶ 試聴</button>
+                    </div>
+                  </div>
+
+                  <div class="show-card">
+                    <div class="show-head"><span class="show-when is-after">ゴール後</span><h4>結果の発表</h4></div>
+                    <div class="pick" data-for="announceTpl" role="radiogroup" aria-label="結果の発表">
+                        <label class="pick-card"><input type="radio" name="pkAnnounce" value="board"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><rect x="17" y="3" width="46" height="42" rx="3" fill="#101713" stroke="#d4b45a" stroke-width="1.4"/><rect x="30" y="7" width="20" height="3.5" rx="1" fill="#e8c24a"/><rect x="22" y="14" width="5" height="4" rx="1" fill="#e2483c"/><rect x="30" y="14.5" width="26" height="3" rx="1" fill="#cfd8d2"/><rect x="22" y="20" width="5" height="4" rx="1" fill="#2f6fd0"/><rect x="30" y="20.5" width="20" height="3" rx="1" fill="#cfd8d2"/><rect x="22" y="26" width="5" height="4" rx="1" fill="#f5d327"/><rect x="30" y="26.5" width="14" height="3" rx="1" fill="#cfd8d2"/><rect x="22" y="32" width="5" height="4" rx="1" fill="#3f9e57"/><rect x="30" y="32.5" width="26" height="3" rx="1" fill="#cfd8d2"/><rect x="22" y="38" width="5" height="4" rx="1" fill="#ef8a2b"/><rect x="30" y="38.5" width="20" height="3" rx="1" fill="#cfd8d2"/></svg></span><span class="pick-name">なし</span><span class="pick-sub">掲示板のみ</span></label>
+                        <label class="pick-card"><input type="radio" name="pkAnnounce" value="card"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><rect x="16" y="9" width="48" height="30" rx="3" fill="#f7f1de" stroke="#d4b45a" stroke-width="2"/><rect x="30" y="14" width="20" height="4" rx="1" fill="#b8902f"/><rect x="23" y="23" width="34" height="8" rx="1.5" fill="#2b2a24"/><circle cx="10" cy="9" r="2" fill="#e2483c"/><circle cx="71" cy="13" r="2" fill="#2f6fd0"/><circle cx="9" cy="38" r="2" fill="#3f9e57"/><circle cx="70" cy="40" r="2" fill="#f5d327"/></svg></span><span class="pick-name">当選カード</span></label>
+                        <label class="pick-card"><input type="radio" name="pkAnnounce" value="drum"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><path d="M40 0 18 34h44z" fill="#f5d327" opacity=".18"/><path d="M22 24v10c0 3.300 8 6 18 6s18-2.700 18-6V24" fill="#a53a30"/><ellipse cx="40" cy="24" rx="18" ry="6" fill="#f3efe2" stroke="#d4b45a" stroke-width="1.5"/><path d="M22 8l13 14M58 8 45 22" stroke="#e7d9b0" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="pick-name">ドラムロール</span></label>
+                        <label class="pick-card"><input type="radio" name="pkAnnounce" value="podium"><span class="pick-art"><svg viewBox="0 0 80 48" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="48" rx="5" fill="#1c2420"/><rect x="14" y="27" width="17" height="17" rx="1" fill="#c9ced4"/><rect x="31.5" y="18" width="17" height="26" rx="1" fill="#e8c24a"/><rect x="49" y="32" width="17" height="12" rx="1" fill="#c78a4e"/><circle cx="22.5" cy="21" r="4" fill="#2f6fd0"/><circle cx="40" cy="12" r="4" fill="#e2483c"/><circle cx="57.5" cy="26" r="4" fill="#3f9e57"/></svg></span><span class="pick-name">表彰台</span></label>
+                    </div>
+                    <p class="show-note" id="annNoteBoard">「なし」では、景品は画面に出ません。</p>
+                    <p class="show-note" id="annNotePick">景品名と、1人ずつ発表する順位は「② 景品」で決めます。</p>
+                    <div class="snd" id="annSoundBox">
+                      <label class="sw"><input type="checkbox" data-for="annSfx"><span class="sw-ui" aria-hidden="true"></span><span class="sw-name">発表の音</span></label>
+                      <div class="range-row snd-vol" id="annSfxWrap">
+                        <input type="range" id="annSfxVolume" min="0" max="150" step="5" value="100" aria-label="効果音の音量">
+                        <div class="timeline-time" id="annSfxVolumeValue">100%</div>
+                      </div>
+                      <button type="button" class="btn-listen" id="annListen" data-track="sound_preview" data-track-sound="announce">▶ 試聴</button>
+                    </div>
+                  </div>
+
+                  <div hidden>   <!-- 値の入れ物。画面では上の見本とスイッチで選ぶ -->
+                    <select id="lineupStyle">
+                      <option value="program" selected>番組表</option>
+                      <option value="ticker">中継テロップ</option>
+                      <option value="parade">1頭ずつ紹介</option>
+                      <option value="off">出さない</option>
+                    </select>
+                    <select id="lineupSfx">
+                      <option value="on" selected>入れる</option>
+                      <option value="off">入れない</option>
+                    </select>
                     <select id="announceTpl">
                       <option value="board" selected>なし（結果掲示板のみ）</option>
                       <option value="card">当選カード</option>
                       <option value="drum">ドラムロール</option>
                       <option value="podium">表彰台</option>
+                    </select>
+                    <select id="annSfx">
+                      <option value="on" selected>入れる</option>
+                      <option value="off">入れない</option>
                     </select>
                   </div>
                   <div class="field" id="announceCountField" hidden>   <!-- 値の入れ物。画面には出さない（景品の画面で決める） -->
@@ -503,28 +581,6 @@
                       <option value="5">5名</option>
                       <option value="6">6名</option>
                     </select>
-                  </div>
-                  <p class="hint">景品名は、景品リストから自動で入ります。1人ずつ発表する順位は、「景品」の画面で決めます。「なし」のときは、景品があっても演出は出ません（結果掲示板のみ）。</p>
-                  <div class="roster-box ann-sound" id="annSoundBox">
-                    <h4>発表の音</h4>
-                    <div class="field">
-                      <label for="annSfx">発表の効果音</label>
-                      <div class="sound-row">
-                        <select id="annSfx">
-                          <option value="on" selected>入れる</option>
-                          <option value="off">入れない</option>
-                        </select>
-                        <button type="button" class="btn-listen" id="annListen" data-track="sound_preview" data-track-sound="announce" title="発表の効果音を試聴">▶ 試聴</button>
-                      </div>
-                      <p class="hint">ドラムロール・「ドン」という音・当選のファンファーレです。掲示板のときは鳴りません。</p>
-                    </div>
-                    <div id="annSfxWrap">
-                      <label class="sub-label" for="annSfxVolume">効果音の音量</label>
-                      <div class="range-row">
-                        <input type="range" id="annSfxVolume" min="0" max="150" step="5" value="100">
-                        <div class="timeline-time" id="annSfxVolumeValue">100%</div>
-                      </div>
-                    </div>
                   </div>
                   <div class="setup-next"><button type="button" class="btn" data-go="4">次へ：確認 ›</button></div>
                 </section>
@@ -632,7 +688,6 @@
             <button type="button" class="live-start" id="liveStart" data-track="live_start">▶ スタート</button>
             <p class="live-rotate">横向きにすると大きく映ります</p>
             <div class="announce" id="announce" hidden>
-              <button type="button" class="ann-close" id="annClose" hidden>✕ 閉じる</button>
               <div class="ann-stage" id="annStage"></div>
               <canvas class="ann-confetti" id="annConfetti"></canvas>
               <div class="ann-body" id="annBody"></div>

@@ -734,17 +734,17 @@ function coatSpecOf(hex, mode){
 }
 
 /* 名札スプライト (Canvasテクスチャ → 動画に焼き込める方式) */
-function makeNameSprite(name, coat, gateNo){
+function makeNameSprite(name, mark, gateNo){
   const cv=document.createElement("canvas"); cv.width=512; cv.height=128;
   const c=cv.getContext("2d");
   c.fillStyle="rgba(8,14,10,0.82)";
   c.beginPath(); c.roundRect(6,14,500,100,18); c.fill();
-  c.fillStyle="#"+coat.toString(16).padStart(6,"0");
+  c.fillStyle=mark.bg;   // 出馬表と同じ出走馬の色(毛色ではない)
   c.beginPath(); c.arc(60,64,30,0,Math.PI*2); c.fill();
   c.strokeStyle="#e3b34c"; c.lineWidth=4; c.stroke();
-  // 馬番をドット内に (毛色が明るいか暗いかで文字色を反転)
+  // 馬番をドット内に (地の明るさで文字色を反転)
   if(gateNo){
-    c.fillStyle = lumaOf(coat)>0.55 ? "#111" : "#fff";
+    c.fillStyle = mark.fg;
     c.font="bold 34px sans-serif"; c.textAlign="center";
     c.fillText(gateNo, 60, 77);
     c.textAlign="left";
@@ -951,7 +951,7 @@ class GLBHorse {
     this.group.add(this.shadow);
 
     const nameY=nameTierY(index);
-    this.nameSprite=makeNameSprite(name, coat, gateNo);
+    this.nameSprite=makeNameSprite(name, markOf(index), gateNo);
     this.nameSprite.position.set(0,nameY,0);
     this.group.add(this.nameSprite);
     this.leaderLine = index%3>0 ? makeLeaderLine(nameY) : null;
@@ -1053,7 +1053,7 @@ class BlockHorse {
     this.group.add(this.shadow);
 
     const nameY = nameTierY(index);
-    this.nameSprite = makeNameSprite(name, coat, gateNo);
+    this.nameSprite = makeNameSprite(name, markOf(index), gateNo);
     this.nameSprite.position.set(0,nameY,0);
     this.group.add(this.nameSprite);
     this.leaderLine = index%3>0 ? makeLeaderLine(nameY) : null;
@@ -2015,14 +2015,22 @@ function gateNumberAtlas(n, cols){
   return t;
 }
 
-/* ターフビジョンの画面。レース間の表示を想定して、距離と枠色の一覧を出す。
+/* ターフビジョンの画面。レース間の表示を想定して、距離と馬番の一覧を出す。
    キャッシュしないのは、距離と頭数で内容が変わるため */
+let visionTex=null;
 function turfVisionTexture(){
   /* 512x128。画面の実寸は最大52m×12.4mなので約10px/m あり、これで十分。
      以前は 1024x256 で、走査線(1pxおき)まで描いていた。
      細かい模様は遠景でちらつくだけで、負荷に見合わない */
-  const W=512, H=128;
-  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const cv=document.createElement("canvas"); cv.width=512; cv.height=128;
+  paintTurfVision(cv);
+  const t=new THREE.CanvasTexture(cv);
+  t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  visionTex=t;
+  return t;
+}
+function paintTurfVision(cv){
+  const W=cv.width, H=cv.height;
   const c=cv.getContext("2d");
   c.fillStyle="#12161d"; c.fillRect(0,0,W,H);
   c.fillStyle="#1b4d8f"; c.fillRect(0,0,W,26);          // ヘッダ帯
@@ -2030,25 +2038,22 @@ function turfVisionTexture(){
   c.textBaseline="middle";
   c.textAlign="left";  c.fillText("RACE", 12, 14);
   c.textAlign="right"; c.fillText(`${course.raceLen}m`, W-12, 14);
-  /* 枠色の一覧。遠目には「色の並んだ大画面」として読めればよい。
-     【枠2は黒】なので、縁取りを付けないと画面の地に溶けて欠けて見える */
+  /* 馬番の色の一覧。遠目には「色の並んだ大画面」として読めればよい。
+     黒に近い色もあるので、縁取りを付けないと画面の地に溶けて欠けて見える */
   const n=cfg? cfg.n : 10;
   const bw=(W-20)/n;
   for(let i=0;i<n;i++){
-    const w=WAKU[wakuOf(i+1,n)-1];
+    const w=markOf(cfg ? cfg.gates.indexOf(i+1) : -1);
     const x=10+i*bw+1, bwi=bw-2;
     c.fillStyle="#9aa4b0"; c.fillRect(x-1, 41, bwi+2, 70);   // 縁取り
     c.fillStyle=w.bg;      c.fillRect(x,   42, bwi,   68);
     /* 【文字はブロック幅に合わせて縮める】
        固定サイズにしていたため、16頭のときに2桁の馬番がブロックから
-       はみ出して隣と繋がり、番号と枠色がずれて見えていた */
+       はみ出して隣と繋がり、番号と色がずれて見えていた */
     c.fillStyle=w.fg; c.font=`bold ${Math.min(33, bwi*0.62)|0}px sans-serif`;
     c.textAlign="center";
     c.fillText(String(i+1), x+bwi/2, 77);
   }
-  const t=new THREE.CanvasTexture(cv);
-  t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  return t;
 }
 
 function buildCourse(){
@@ -2706,8 +2711,8 @@ function buildResultsBoard(){
      1着は前がいないので表示しない (競馬の成績表と同じ書式) */
   const margins = (plan && plan.marginNames) ? plan.marginNames : [];
   const rows=[...Array(cfg.n).keys()]
-    .map(i=>({name:cfg.names[i], rank:cfg.order[i], color:cfg.colors[i],
-              gate: cfg.gates[i],
+    .map(i=>({name:cfg.names[i], rank:cfg.order[i],
+              gate: cfg.gates[i], mark: markOf(i),
               margin: cfg.order[i]>=2 ? (margins[cfg.order[i]-2]||"") : ""}))
     .sort((a,b)=>a.rank-b.rank);
   /* 13頭以上は行を詰めて横に広げる。板は画面高さ基準で拡縮されるので、
@@ -2717,9 +2722,9 @@ function buildResultsBoard(){
   /* 掲示板の内容は競馬風(2D)と同じ「結果発表設定」で決まる。
      消した項目のぶんは馬名の描画幅に回して、余白が空いたままにならないようにする */
   const board=cfg.board||{};
-  const showColor=board.color!==false, showMargin=board.margin!==false;
+  const showMargin=board.margin!==false;
   const MARGIN_COL=showMargin?160:0;   // 右端に確保する着差カラムの幅(px)
-  const NAME_X=showColor?274:220;      // 勝負服色ドットを消したぶん馬名を左へ寄せる
+  const NAME_X=220;
   const W=big?940:820, H=headH + Math.min(3,rows.length)*topH + Math.max(0,rows.length-3)*rowH + pad*2;
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
   const c=cv.getContext("2d");
@@ -2758,17 +2763,12 @@ function buildResultsBoard(){
     c.textAlign="left";
     // 馬番プレート (ゲートの番号と対応)
     const pw=isTop?52:38, ph=isTop?46:32;
-    c.fillStyle="#f2c530";
+    c.fillStyle=r.mark.bg;
     c.beginPath(); c.roundRect(158-pw/2, cy-ph/2, pw, ph, 6); c.fill();
-    c.fillStyle="#111"; c.font=`bold ${isTop?34:24}px sans-serif`;
+    c.strokeStyle="#e3b34c"; c.lineWidth=2; c.stroke();   // 黒に近い色でも板の地に溶けないように
+    c.fillStyle=r.mark.fg; c.font=`bold ${isTop?34:24}px sans-serif`;
     c.textAlign="center"; c.fillText(r.gate, 158, cy+(isTop?12:8));
     c.textAlign="left";
-    // 勝負服色ドット
-    if(showColor){
-      c.fillStyle="#"+r.color.toString(16).padStart(6,"0");
-      c.beginPath(); c.arc(220, cy, isTop?26:16, 0, Math.PI*2); c.fill();
-      c.strokeStyle="rgba(255,255,255,0.5)"; c.lineWidth=2; c.stroke();
-    }
     // 馬名 (右の着差カラム分だけ描画幅を詰める)
     c.fillStyle=isTop?medal[r.rank]:"#e8efe9";
     c.font=`bold ${isTop?58:34}px 'Hiragino Kaku Gothic ProN', sans-serif`;
@@ -3117,8 +3117,8 @@ function drawSplitTags(camB, paneA, refPt){
     const x=t.x, y=t.y, gate=cfg.gates[t.i];
     c.fillStyle="rgba(8,14,10,0.84)";
     c.beginPath(); c.roundRect(x,y,t.w,T,T*0.24); c.fill();
-    // 馬番の丸は隊列パネルと同じ枠色 (上下で色を揃えて目で追えるように)
-    const wk=WAKU[wakuOf(gate, cfg.n)-1];
+    // 馬番の丸は出馬表・隊列パネルと同じ色 (揃えて目で追えるように)
+    const wk=markOf(t.i);
     const cx=x+T*0.6, cy=y+T/2;
     c.beginPath(); c.arc(cx,cy,T*0.36,0,Math.PI*2);
     c.fillStyle=wk.bg; c.fill();
@@ -3182,26 +3182,16 @@ function showCountdown(n, frac){
 const FLD_W=1500, FLD_H=210, FLD_PADX=70, FLD_PADY=44;
 const MARKER_R=30;
 
-/* 中継のパネルは馬個別の勝負服ではなく枠色を使う。
-   false にすると出走馬リストで選んだ色になる */
-const FIELD_USE_WAKU=true;
-
-/* JRAの枠色。1白 2黒 3赤 4青 5黄 6緑 7橙 8桃 */
-const WAKU=[
-  {bg:"#ffffff", fg:"#111111"}, {bg:"#1a1a1a", fg:"#ffffff"},
-  {bg:"#e2483c", fg:"#ffffff"}, {bg:"#2f6fd0", fg:"#ffffff"},
-  {bg:"#f5d327", fg:"#111111"}, {bg:"#3f9e57", fg:"#ffffff"},
-  {bg:"#ef8a2b", fg:"#ffffff"}, {bg:"#f3a7bd", fg:"#111111"},
-];
-/* 馬番 → 枠番。頭数を8枠に割り振る (余りは外枠から2頭ずつ入る)。
-   例: 13頭なら 1,2,3 が単独、4-5/6-7/8-9/10-11/12-13 が2頭ずつ */
-function wakuOf(gateNo, n){
-  if(n<=8) return Math.min(8, gateNo);
-  const base=Math.floor(n/8), rem=n%8, single=8-rem;
-  const flat=single*base;
-  return gateNo<=flat ? Math.ceil(gateNo/base)
-                      : single + Math.ceil((gateNo-flat)/(base+1));
+/* 馬番の色は、どこでも出走馬の色(出馬表と同じ色)にする。
+   毛色が「リアル」のときも、馬体の色とは別に持つ(cfg.marks)。
+   文字の白黒の分け方は、ホストの出馬表(paintIntroCard)と同じ */
+function markOf(i){
+  const bg=(cfg && cfg.marks && cfg.marks[i]) || "#888888";
+  const n=parseInt(bg.slice(1),16)||0;
+  const lum=(((n>>16)&255)*299 + ((n>>8)&255)*587 + (n&255)*114)/1000;
+  return {bg, fg: lum>150 ? "#111111" : "#ffffff"};
 }
+const markHex=(v)=>/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : "#888888";
 
 function drawFieldPanel(states, leadP, gap){
   if(!fieldCanvas){
@@ -3249,14 +3239,7 @@ function drawFieldPanel(states, leadP, gap){
     const x=xOf(states[i].p), y=yOf(states[i].lane);
     if(x<-60) continue;                     // 大きく離れた馬は枠外
     const r=MARKER_R;
-    let bg,fg;
-    if(FIELD_USE_WAKU){
-      const w=WAKU[wakuOf(cfg.gates[i], cfg.n)-1];
-      bg=w.bg; fg=w.fg;
-    }else{
-      bg="#"+cfg.colors[i].toString(16).padStart(6,"0");
-      fg=lumaOf(cfg.colors[i])>0.55 ? "#111111" : "#ffffff";
-    }
+    const {bg,fg}=markOf(i);
     // 進行方向を示す三角 (丸の下に敷いてから丸を重ねる)
     c.beginPath();
     c.moveTo(x+r*0.34, y-r*0.60); c.lineTo(x+r*1.58, y); c.lineTo(x+r*0.34, y+r*0.60);
@@ -3336,10 +3319,9 @@ function applySettings(input){
        アイコン画像だけは3Dの馬に貼れないので、こちらには渡ってこない */
     board: {
       title : (src.board&&src.board.title) || _t("結果発表"),
-      color : !src.board || src.board.color !==false,
       margin: !src.board || src.board.margin!==false,
     },
-    names: [], order: [], colors: [], styles: [], gates: []
+    names: [], order: [], colors: [], marks: [], styles: [], gates: []
   };
   cfg.duration += gateSecOf() + introSecOf();
   src.horses.slice(0,cfg.n).forEach((h,i)=>{
@@ -3348,6 +3330,7 @@ function applySettings(input){
     // 馬番: ゲート位置と表示番号。着順とは独立 (指定がなければ並び順)
     cfg.gates.push(+h.gate || (i+1));
     cfg.colors.push(parseInt(String(h.color||"#8a4b2e").slice(1),16)||0);
+    cfg.marks.push(markHex(h.mark||h.color));
     cfg.styles.push(h.style || "auto");
   });
 
@@ -4091,6 +4074,11 @@ global.Real3D={
         cfg.colors[i]=parseInt(String(hex).slice(1),16)||0;
       });
     if(o.coatMode) cfg.coatMode = o.coatMode==="color" ? "color" : "real";
+    if(Array.isArray(o.marks)){
+      o.marks.slice(0,cfg.n).forEach((hex,i)=>{ cfg.marks[i]=markHex(hex); });
+      if(visionTex){ paintTurfVision(visionTex.image); visionTex.needsUpdate=true; }
+      introShown=null;   // 出馬表にも同じ色が出ているので描き直す
+    }
     rebuildHorseActors();
     buildResultsBoard();   // 板にも勝負服色が出ているので合わせて描き直す
     renderFrame();

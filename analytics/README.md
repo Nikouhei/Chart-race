@@ -98,6 +98,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | survey_view | 有料化アンケートを表示した（回答率の分母） |
 | survey_submit | アンケートに回答（use_case / wanted_features / no_buy_reason / audience_size / survey_comment） |
 | survey_dismiss | アンケートをスキップした |
+| lineup_program / lineup_ticker / lineup_parade | 格付けダービー（イベントモード）でレース前の出走表を表示した（番組表／中継テロップ／1頭ずつ紹介）。見せ方はイベント名で分ける |
 
 バーチャート・線グラフの動画書き出し（`shared/video-export.js`）では、ダイアログの「書き出す」で
 `export_start` に `export_format`（webm/mp4）・`watermark`（on/off）・`export_scale`・`export_fps` が付く。

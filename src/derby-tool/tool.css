@@ -710,11 +710,6 @@
     .umarace .announce.lit::before{opacity:1}
     .umarace .announce[hidden]{display:none}
     /* ふだんの画面(全画面でないとき)の発表: 操作画面は出さず、発表だけをステージに重ねる */
-    .umarace .stage-wrap.ann-normal .live-ui{display:block}
-    .umarace .stage-wrap.ann-normal .live-ui>:not(.announce){display:none!important}
-    .umarace .stage-wrap.ann-normal .ann-body{padding:3cqh 4cqw 12px}
-    .umarace .ann-close{position:absolute;top:10px;right:10px;z-index:5;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:13px;cursor:pointer}
-    .umarace .ann-close:hover{background:rgba(0,0,0,.65)}
     @keyframes annFade{from{opacity:0}to{opacity:1}}
     .umarace .ann-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .umarace .ann-body{
@@ -1037,7 +1032,47 @@
     .umarace .log-all li b{display:inline-block;min-width:2.4em;color:var(--text-muted);font-weight:700}
     .umarace .log-empty{padding:28px 12px;text-align:center;color:var(--text-muted);font-size:14px;line-height:1.7}
     @media (max-width:560px){.umarace .log-all ol{columns:1}}
-    .umarace .ann-sound .sound-row{margin-top:8px}
+    /* ---- 「③ 発表」: 見本から選ぶカードと、音の行 ---- */
+    .umarace .show-lead{margin:0 0 12px;font-size:13px;color:var(--text-muted)}
+    .umarace .show-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:#fff}
+    .umarace .show-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .umarace .setup-pane .show-head h4{margin:0;font-size:16px}
+    .umarace .show-when{padding:2px 10px;border-radius:999px;background:#eef0ff;color:#4a43c4;font-size:11.5px;font-weight:700}
+    .umarace .show-when.is-after{background:#fdf3dc;color:#8a5d00}
+    .umarace .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .umarace .pick-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:center;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
+    .umarace .pick-card:hover{border-color:var(--accent)}
+    .umarace .pick-card input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    .umarace .pick-card:has(input:checked){border-color:var(--accent-strong);background:var(--panel-surface);box-shadow:0 4px 14px rgba(110,98,240,.18)}
+    .umarace .pick-card:has(input:checked)::after{content:"✓";position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--accent-strong);color:#fff;font-size:13px;font-weight:700;line-height:22px}
+    .umarace .pick-card:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+    .umarace .pick-art{display:block;width:100%;max-width:150px}
+    .umarace .pick-art svg{display:block;width:100%;height:auto}
+    .umarace .pick-art .art-en{display:none}
+    html:lang(en) .umarace .pick-art .art-ja{display:none}
+    html:lang(en) .umarace .pick-art .art-en{display:block}
+    .umarace .pick-name{font-size:13.5px;font-weight:700;color:var(--text-strong);line-height:1.35}
+    .umarace .pick-sub{font-size:11.5px;color:var(--text-muted);line-height:1.3}
+    .umarace .show-note{margin:10px 0 0;font-size:12.5px;color:var(--text-muted)}
+    .umarace .show-note[hidden]{display:none}
+    .umarace .snd{display:flex;align-items:center;gap:14px;margin-top:12px;padding:8px 12px;border-radius:10px;background:var(--panel-surface)}
+    .umarace .snd[hidden]{display:none}
+    .umarace .snd .sw{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--text-strong)}
+    .umarace .sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+    .umarace .sw-ui{position:relative;width:38px;height:22px;border-radius:999px;background:#c9cedb;transition:background .15s;flex:none}
+    .umarace .sw-ui::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+    .umarace .sw input:checked+.sw-ui{background:var(--accent-strong)}
+    .umarace .sw input:checked+.sw-ui::after{transform:translateX(16px)}
+    .umarace .sw input:focus-visible+.sw-ui{outline:3px solid var(--accent);outline-offset:2px}
+    .umarace .snd .snd-vol{flex:1;min-width:0}
+    .umarace .snd .snd-vol.is-off{opacity:.35}
+    .umarace .snd .btn-listen{flex:none}
+    @media (max-width:640px){
+      .umarace .pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .umarace .show-card{padding:12px}
+      .umarace .snd{flex-wrap:wrap;justify-content:space-between;row-gap:8px}
+      .umarace .snd .snd-vol{order:3;flex:1 0 100%}
+    }
     .umarace .rehearsal-box{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-surface)}
     .umarace .rehearsal-box[hidden]{display:none}
     .umarace .rehearsal-box h4{margin:0 0 6px;font-size:13px}
@@ -1349,4 +1384,143 @@
     }
     .umarace .status{
       margin-top:4px;font-size:13.5px;color:var(--text-muted);min-height:18px;
+    }
+    /* ---- レース前の出走表(lineup.js) ---- */
+    .umarace .lineup{
+      --lu-mincho:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif;
+      --lu-serif:'Didot','Bodoni 72','Playfair Display',Georgia,serif;
+      --lu-num:'DIN Condensed','DIN Alternate','Oswald','Arial Narrow',sans-serif;
+      --lu-gold:#c9a75a;--lu-gold-hi:#f3e2ae;--lu-paper:#f4efe2;--lu-ink:#17140f;
+      position:absolute;inset:0;pointer-events:auto;user-select:none;transition:opacity .5s;
+      background:radial-gradient(120% 90% at 50% 45%,rgba(3,10,6,.62) 30%,rgba(0,0,0,.86) 100%);
+      -webkit-backdrop-filter:blur(14px) saturate(.75);backdrop-filter:blur(14px) saturate(.75);
+    }
+    .umarace .lineup.is-out{opacity:0;pointer-events:none}
+    .umarace .lu-area{position:absolute;left:2.5%;right:2.5%;top:max(14px,env(safe-area-inset-top));bottom:calc(150px + env(safe-area-inset-bottom));container-type:size}
+    .umarace .stage-wrap.has-badge .lu-area{top:var(--lu-top,calc(58px + env(safe-area-inset-top)))}
+    .umarace .stage-wrap.has-lineup:not(.has-badge) .live-badge{display:none}
+    .umarace .stage-wrap.has-lineup .live-start{
+      top:auto;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);
+      min-width:min(60%,240px);min-height:52px;padding:8px 30px;font-size:clamp(17px,2.4vw,26px);
+      font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif;letter-spacing:.12em;color:#1c1406;
+      background:linear-gradient(180deg,#f6e6b2,#c9a75a 55%,#b08c3f);border:1px solid #5c4718;border-radius:4px;
+      box-shadow:0 0 0 4px rgba(201,167,90,.28),0 8px 24px rgba(0,0,0,.45);
+    }
+    .umarace .stage-wrap.has-lineup .live-rotate{display:none}
+    /* 共通の単位: 枠の横と縦の小さいほうに合わせる */
+    .umarace .lu-area>*{--u:min(1cqw,1.85cqh)}
+    .umarace .lu-no{display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-family:var(--lu-num);font-weight:700;line-height:1;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+    /* レース名の幕開け */
+    .umarace .lu-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);font-family:var(--lu-mincho);text-align:center}
+    .umarace .lu-title.is-out{animation:luOut .4s forwards}
+    .umarace .lu-crest{width:calc(var(--u)*30);height:auto;max-height:28cqh;object-fit:contain;animation:luRise .9s .1s both}
+    .umarace .lu-kicker{font-size:calc(var(--u)*2.3);letter-spacing:.5em;padding-left:.5em;color:#e9e2cc;animation:luFade .8s .3s both}
+    .umarace .lu-sub{font-size:calc(var(--u)*1.9)}
+    .umarace .lu-rule{height:1px;width:calc(var(--u)*56);flex:0 0 auto;background:linear-gradient(90deg,transparent,var(--lu-gold-hi),transparent);animation:luDraw 1s .2s both}
+    .umarace .lu-big{max-width:94%;overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*8.6);font-weight:600;letter-spacing:.12em;padding:0 .06em;line-height:1.35;
+      background:linear-gradient(180deg,#fff6d6 12%,#e4c474 48%,#a9853a 62%,#f1dc9e 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+      animation:luWipe 1s .4s cubic-bezier(.65,0,.25,1) both}
+    /* 番組表(日本語): 縦書き */
+    .umarace .lu-paper{position:absolute;inset:0;margin:auto;max-height:calc(var(--u)*56);display:flex;flex-direction:row-reverse;padding:calc(var(--u)*.9);color:var(--lu-ink);font-family:var(--lu-mincho);
+      background:repeating-linear-gradient(90deg,rgba(120,100,60,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f8f4e9,var(--lu-paper) 60%,#ebe4d2);
+      box-shadow:0 1.6cqh 4cqh rgba(0,0,0,.6);animation:luUnfold .9s cubic-bezier(.7,0,.2,1) both}
+    .umarace .lu-paper.is-few{left:6%;right:6%}
+    .umarace .lu-paper::after{content:"";position:absolute;inset:calc(var(--u)*.4);border:1px solid rgba(23,20,15,.75);pointer-events:none}
+    .umarace .lu-spine{flex:0 0 calc(var(--u)*12);min-width:0;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:2cqh 0;overflow:hidden;
+      background:linear-gradient(180deg,#123f2a,#0a2a1c);color:var(--lu-paper);box-shadow:inset 0 0 0 1px rgba(243,226,174,.55)}
+    .umarace .lu-v{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;max-height:100%;overflow:hidden}
+    .umarace .lu-heat{font-size:calc(var(--u)*5.2);font-weight:600;letter-spacing:.12em;line-height:1.2;color:var(--lu-gold-hi)}
+    .umarace .lu-spine-sub{font-size:calc(var(--u)*1.7);letter-spacing:.3em}
+    .umarace .lu-cols{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);direction:rtl;margin-right:calc(var(--u)*.5)}
+    .umarace .lu-col{direction:ltr;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;border-right:1px solid rgba(23,20,15,.3);animation:luSettle .6s cubic-bezier(.2,.7,.2,1) both}
+    .umarace .lu-col:first-child{border-right:0}
+    .umarace .lu-col .lu-no{height:11%;margin:calc(var(--u)*.3) calc(var(--u)*.3) 0;font-size:calc(var(--u)*3.2)}
+    .umarace .lu-vname{flex:1;min-height:0;align-self:center;writing-mode:vertical-rl;text-orientation:upright;overflow:hidden;white-space:nowrap;padding:3cqh 0 2cqh;
+      font-size:calc(var(--u)*4.6);font-weight:600;letter-spacing:.12em;line-height:1.15}
+    .umarace .lu-tcy{text-combine-upright:all;letter-spacing:0}
+    .umarace .lu-paper.is-few .lu-vname{font-size:calc(var(--u)*5)}
+    .umarace .lu-vname.is-latin{text-orientation:mixed;letter-spacing:.04em}
+    /* 番組表(英語): Official Program */
+    .umarace .lu-card{position:absolute;inset:0;margin:auto;max-width:calc(var(--u)*92);max-height:calc(var(--u)*56);display:flex;flex-direction:column;padding:calc(var(--u)*2) calc(var(--u)*2.6);color:var(--lu-ink);font-family:var(--lu-serif);
+      background:linear-gradient(180deg,#f8f4e9,var(--lu-paper) 60%,#ebe4d2);box-shadow:0 1.6cqh 4cqh rgba(0,0,0,.6);animation:luRise .7s both}
+    .umarace .lu-card::after{content:"";position:absolute;inset:calc(var(--u)*.6);border:1px solid rgba(23,20,15,.7);pointer-events:none}
+    .umarace .lu-card header{flex:0 0 auto;text-align:center;border-bottom:3px double var(--lu-ink);padding-bottom:calc(var(--u)*.6)}
+    .umarace .lu-card-brand{font-size:calc(var(--u)*1.5);letter-spacing:.42em;text-transform:uppercase;color:#1c4b33;font-weight:700}
+    .umarace .lu-card-title{overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*4.6);font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
+    .umarace .lu-card-meta{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*1.55);font-style:italic;color:#4a4335}
+    .umarace .lu-rows{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--per),minmax(0,1fr));grid-auto-columns:minmax(0,1fr);column-gap:calc(var(--u)*3);padding-top:calc(var(--u)*.4)}
+    .umarace .lu-rows.is-single{padding-left:12%;padding-right:12%}
+    .umarace .lu-line{display:flex;align-items:center;gap:calc(var(--u)*1.6);min-width:0;min-height:0;border-bottom:1px solid rgba(23,20,15,.28);animation:luSlide .55s cubic-bezier(.2,.7,.2,1) both}
+    .umarace .lu-line .lu-no{width:calc(var(--u)*4.6);height:78%;font-size:calc(var(--u)*3)}
+    .umarace .lu-ename{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*2.9);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+    /* 中継テロップ */
+    .umarace .lu-tv{position:absolute;inset:0;margin:auto;max-width:calc(var(--u)*96);max-height:calc(var(--u)*56);display:flex;flex-direction:column;font-family:var(--lu-mincho);color:#fbf7ea;overflow:hidden}
+    .umarace .lu-tv header{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:1em;padding:0 .2em calc(var(--u)*.8);border-bottom:2px solid var(--lu-gold);animation:luRise .7s both}
+    .umarace .lu-tv-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*4.2);font-weight:600;letter-spacing:.1em;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+    .umarace .lu-tv-meta{font-size:calc(var(--u)*1.6);letter-spacing:.2em;color:var(--lu-gold-hi);text-align:right}
+    .umarace .lu-grid{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--per),minmax(0,1fr));grid-auto-columns:minmax(0,1fr);column-gap:calc(var(--u)*2);row-gap:.6cqh;margin-top:1.4cqh}
+    .umarace .lu-grid.is-single{padding:0 12%}
+    .umarace .lu-row{display:flex;align-items:center;gap:calc(var(--u)*1.3);min-width:0;min-height:0;border-bottom:1px solid rgba(201,167,90,.55);
+      background:linear-gradient(90deg,rgba(9,36,24,.96),rgba(9,36,24,.74) 70%,rgba(9,36,24,.4));animation:luWipe .65s cubic-bezier(.65,0,.25,1) both}
+    .umarace .lu-row .lu-no{align-self:stretch;width:calc(var(--u)*4.8);font-size:calc(var(--u)*3)}
+    .umarace .lu-hname{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*3);font-weight:600;letter-spacing:.06em}
+    .umarace .lu-sheen{position:absolute;top:0;bottom:0;width:18%;left:-20%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,244,205,.2),transparent);animation:luSheen 1.5s 1.5s ease-in-out forwards}
+    /* 1頭ずつ紹介 */
+    .umarace .lu-solo{position:absolute;left:0;right:0;top:4cqh;height:66cqh;font-family:var(--lu-mincho);color:#fbf7ea}
+    .umarace .lu-parade-head{position:absolute;left:0;right:0;top:1cqh;text-align:center;font-family:var(--lu-serif);font-size:calc(var(--u)*2.2);letter-spacing:.5em;text-transform:uppercase;color:var(--lu-gold-hi)}
+    .umarace .lu-band{position:absolute;left:0;right:0;top:14cqh;height:46cqh;background:linear-gradient(90deg,transparent,rgba(7,28,19,.95) 14%,rgba(7,28,19,.95) 86%,transparent);
+      border-top:1px solid var(--lu-gold);border-bottom:1px solid var(--lu-gold);animation:luBand .5s cubic-bezier(.65,0,.25,1) both}
+    .umarace .lu-one{position:absolute;left:4%;right:4%;top:14cqh;height:46cqh;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*4)}
+    .umarace .lu-one .lu-no{width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*9);outline:1px solid var(--lu-gold-hi);outline-offset:calc(var(--u)*.5);animation:luPlate .55s cubic-bezier(.2,.8,.2,1) both}
+    .umarace .lu-who{min-width:0;width:calc(var(--u)*46)}
+    .umarace .lu-who-no{font-size:calc(var(--u)*1.9);letter-spacing:.45em;color:var(--lu-gold-hi);animation:luFade .5s .25s both}
+    .umarace .lu-who-name{overflow:hidden;white-space:nowrap;font-size:calc(var(--u)*6.6);font-weight:600;letter-spacing:.08em;line-height:1.35;animation:luName .7s .1s cubic-bezier(.15,.75,.2,1) both}
+    .umarace .lu-chips{position:absolute;left:0;right:0;bottom:0;height:24cqh;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.8cqh .5cqw;font-family:var(--lu-mincho);color:#fbf7ea}
+    .umarace .lu-chip{display:flex;align-items:center;gap:.5cqw;min-width:0;background:rgba(7,28,19,.9);animation:luRise .45s both}
+    .umarace .lu-chip .lu-no{align-self:stretch;width:calc(var(--u)*3);font-size:calc(var(--u)*2)}
+    .umarace .lu-chip span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(var(--u)*1.8)}
+    /* 出し直すとき(欠席者の除外・やり直し)は、動かさない */
+    .umarace .lineup.is-instant .lu-area *{animation:none}
+    @keyframes luFade{from{opacity:0}}
+    @keyframes luRise{from{opacity:0;transform:translateY(1.6cqh)}}
+    @keyframes luWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+    @keyframes luDraw{from{transform:scaleX(0)}}
+    @keyframes luOut{to{opacity:0;transform:scale(1.03)}}
+    @keyframes luUnfold{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+    @keyframes luSettle{from{opacity:0;transform:translateY(-1.6cqh)}}
+    @keyframes luSlide{from{opacity:0;transform:translateX(-2cqw)}}
+    @keyframes luSheen{to{left:110%}}
+    @keyframes luBand{from{transform:scaleY(0)}}
+    @keyframes luPlate{from{opacity:0;transform:scale(1.25)}}
+    @keyframes luName{from{opacity:0;transform:translateX(5cqw)}}
+    /* 広い画面のリハーサル: 右上の操作案内と重ならないように空ける */
+    @media(min-width:1000px){
+      .umarace .stage-wrap.has-lineup.is-rehearsal .lu-area{right:320px}
+    }
+    /* 縦長の画面 */
+    @media(orientation:portrait){
+      .umarace .lu-area>*{--u:min(2.1cqw,1.15cqh)}
+      .umarace .lu-paper{flex-direction:column;max-height:none;left:0;right:0}
+      .umarace .lu-spine{flex:0 0 auto;flex-direction:column;padding:1cqh 1cqw}
+      .umarace .lu-v{writing-mode:horizontal-tb}
+      .umarace .lu-cols{grid-template-columns:repeat(var(--n-narrow),minmax(0,1fr));margin-right:0}
+      .umarace .lu-card,.umarace .lu-tv{max-height:none}
+      .umarace .lu-rows,.umarace .lu-grid{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);padding-left:0;padding-right:0}
+      .umarace .lu-one{flex-direction:column;text-align:center}
+      .umarace .lu-who{width:100%}
+      .umarace .lu-chips{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+    }
+    /* 背の低い画面(スマホ横): スタートを右下に寄せて、表の場所を広げる */
+    @media(max-height:520px){
+      .umarace .lu-area{top:8px;bottom:calc(76px + env(safe-area-inset-bottom))}
+      .umarace .stage-wrap.has-badge .lu-area{top:var(--lu-top,46px)}
+      .umarace .stage-wrap.has-lineup .live-start{left:auto;right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));transform:none;min-width:0;min-height:44px;padding:6px 18px;font-size:16px;z-index:2}
+      .umarace .stage-wrap.has-lineup .live-bar{justify-content:flex-start;padding-top:8px;padding-right:170px}
+      .umarace .stage-wrap.has-lineup .live-guide{display:none}
+    }
+    @media(max-width:700px){
+      .umarace .stage-wrap.has-lineup .live-guide{display:none}
+      .umarace .lu-area{bottom:calc(200px + env(safe-area-inset-bottom))}
+      .umarace .stage-wrap.has-lineup .live-start{bottom:calc(136px + env(safe-area-inset-bottom))}
     }

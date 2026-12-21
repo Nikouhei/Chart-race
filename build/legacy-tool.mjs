@@ -60,8 +60,8 @@ export function horseRaceParts(locale, mode) {
     return u;
   };
 
-  // lottery.js（抽選の部分）を tool.js の前に連結して、同じスクリプトとして埋め込む
-  let script = rewriteJsPaths(read('lottery.js') + '\n' + read('heats.js') + '\n' + read('tool.js'), base);
+  // lottery.js（抽選の部分）・heats.js（名簿と組分け）・lineup.js（レース前の出走表）を tool.js の前に連結して、同じスクリプトとして埋め込む
+  let script = rewriteJsPaths(read('lottery.js') + '\n' + read('heats.js') + '\n' + read('lineup.js') + '\n' + read('tool.js'), base);
   // 相対パスが残っていたら、ページの場所によっては読み込めないのでビルドを止める
   const leftover = script.match(/["'`](\.\/)?(assets|vendor)\/[^"'`]*/);
   if (leftover) throw new Error(`${dir} のスクリプトに相対パスが残っています: ${leftover[0]}`);

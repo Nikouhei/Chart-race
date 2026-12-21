@@ -568,7 +568,7 @@ function coatColors(){
 /* 毛色は展開にも尺にも影響しないので、レースを作り直さず即座に反映する */
 function pushCoatsToReal(){
   if(toolMode!=="real"||!real3dReady)return;
-  Real3D.setCoats({colors:coatColors(),coatMode:document.getElementById("palette").value});
+  Real3D.setCoats({colors:coatColors(),marks:entries.map(e=>e.color),coatMode:document.getElementById("palette").value});
 }
 /* 毛色パターンに応じて、行に出すのを色ピッカーにするか4択にするか切り替える */
 function syncCoatMode(){
@@ -593,13 +593,12 @@ function syncCoatMode(){
    saveState() から触るので、状態の復元(loadState)より前に宣言しておく */
 let exportActive=false;   // 書き出し中は通常の描画ループとシークを止める
 /* 発表の演出は、掲示板か、ほかの5つのうち1つだけ(2つを重ねて出さない)。
-   掲示板以外を選んでいるあいだは、ゴール後の画面に掲示板を出さず、最後のフレームの上に発表を重ねる(✕ で閉じたあとは掲示板を見せる)。
-   書き出す動画は、発表の演出が映らないので、いままでどおり最後に掲示板を映す */
-let annBoardOK=false;   // ✕ で発表を閉じたあと true(閉じたら掲示板を見せる)。次の発表を出すとき・走り直すとき false
+   イベントモードで掲示板以外を選んでいるあいだは、ゴール後の画面に掲示板を出さず、最後のフレームの上に発表を重ねる。
+   通常のプレビューと書き出す動画は、発表の演出が出ないので、最後に掲示板を映す */
 let boardHideSent=false;
 /* 結果の発表の種類。「景品つきカード」は廃止した。前に選んでいた人の保存データが残っていても、当選カードに読み替える */
 function annTplNow(){const s=document.getElementById("announceTpl");if(s&&!s.value)s.value="card";return s?s.value:"board";}
-function boardHidden(){return !exportActive&&annTplNow()!=="board"&&!annBoardOK;}
+function boardHidden(){return liveMode&&!exportActive&&annTplNow()!=="board";}
 function syncBoardHide(){
   const h=boardHidden();
   if(h===boardHideSent)return;
@@ -634,7 +633,7 @@ const STATE_KEY=PAGE_MODE==="real"?"umarace-state-v2":"umarace-2d-state-v1";
 const SEED_STATE_KEY="umarace-state-v2";   // 2D が初回に写し取る元（分割前の共通データ）
 const LEGACY_KEY="umarace-state-v1";   // 競馬風だけだった頃の保存データ
 const SETTING_GROUPS={
-  common :["orderMode","raceName","countdown","aspect","boardTitle","boardColor","boardImage","boardMargin","announceTpl","announceCount","fanfare","fanfareVolume","sfx","sfxVolume","volume","bgmVolume","annSfx","annSfxVolume"],
+  common :["orderMode","raceName","countdown","aspect","boardTitle","boardColor","boardImage","boardMargin","announceTpl","announceCount","lineupStyle","lineupSfx","lineupVolume","fanfare","fanfareVolume","sfx","sfxVolume","volume","bgmVolume","annSfx","annSfxVolume"],
   classic:["duration","drama","captions","iconSize","bgm2d","theme"],
   real   :["coursePreset","handed","algo","seed","palette","showMap","showField","bgm3d"],
 };
@@ -975,7 +974,7 @@ lockSoundUI();
     // 音量・歓声の有無は展開に関係しない。ファンファーレはスタート前の長さだけが変わるので、
     // 競馬風は今のレースのまま前置きだけ付け替える(下の Sound の設定を参照)
     // 馬上アイコンの大きさも見た目だけなので、レースは組み直さず下で今のレースに直接反映する
-    const keep=(id==="annSfx"||id==="annSfxVolume"||id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="iconSize"||id==="theme");
+    const keep=(id==="annSfx"||id==="annSfxVolume"||id==="volume"||id==="fanfareVolume"||id==="bgm2d"||id==="bgm3d"||id==="bgmVolume"||id==="sfxVolume"||id==="sfx"||id==="fanfare"||id==="countdown"||id==="lineupStyle"||id==="lineupSfx"||id==="lineupVolume"||id==="iconSize"||id==="theme");
     el.addEventListener(isText?"input":"change",()=>saveState(keep));
   });
   /* アイコンサイズはドラッグ中もリアルタイムに反映する。
@@ -2850,7 +2849,7 @@ const REAL3D_SCRIPTS=[
   "vendor/three.r128.min.js",
   "vendor/GLTFLoader.js",
   "vendor/SkeletonUtils.js",
-  "real3d.js?v=2026121902",
+  "real3d.js?v=2026122103",
 ];
 const loading3d=document.getElementById("loading3d");
 const loading3dText=document.getElementById("loading3dText");
@@ -2909,7 +2908,8 @@ function buildRealInput(){
   const colors=coatColors();   // パターンに応じて毛色4択 or 共通の馬体色
   return {
     // 3D は horses の並びがそのまま着順(先頭が1着)。色は entries の並びで作ってあるので id で引く
-    horses:currentOrder().map(e=>({name:e.name,color:colors[entries.indexOf(e)],gate:e.gate,style:e.style})),
+    // color は馬体の色(毛色)、mark は馬番の色(出馬表・出走表と同じ、出走馬の色)
+    horses:currentOrder().map(e=>({name:e.name,color:colors[entries.indexOf(e)],mark:e.color,gate:e.gate,style:e.style})),
     coursePreset:document.getElementById("coursePreset").value,
     handed:document.getElementById("handed").value,
     // 展開はリアル競馬風だけの設定。競馬風の「展開の派手さ」とは仕組みが
@@ -2926,7 +2926,6 @@ function buildRealInput(){
        アイコン画像(boardImage)だけは3Dの馬に貼れないため渡さない */
     board:{
       title:raceConfig().board.title,
-      color:isOn("boardColor"),
       margin:isOn("boardMargin"),
     },
   };
@@ -2950,6 +2949,7 @@ function realViewConfig(){
 function applyRealRace(){
   Real3D.setView({aspect:aspectEl.value,...realViewConfig()});
   Real3D.applyConfig(buildRealInput());
+  if(Real3D.invalidateIntro)Real3D.invalidateIntro();
   document.getElementById("courseInfo").textContent=Real3D.courseInfo();
   realDirty=false;
 }
@@ -3159,9 +3159,54 @@ function syncAnnounceUI(){
   /* 個別に発表する人数は「景品」の画面で決める(announceCount は値の入れ物として隠したまま) */
   const f=document.getElementById("announceCountField");
   if(f)f.hidden=true;
+  syncShowPicks();
 }
+/* 「③ 発表」の見本(ラジオ)とスイッチを、値の入れ物(隠した select)に合わせる。
+   出走表を出さない・発表が「なし」のときは、その音の行を出さない */
+function syncShowPicks(){
+  const q=id=>document.getElementById(id);
+  document.querySelectorAll("#setupDlg .pick").forEach(g=>{
+    const s=q(g.dataset.for);
+    g.querySelectorAll("input").forEach(r=>{r.checked=r.value===s.value;});
+  });
+  document.querySelectorAll("#setupDlg .sw input").forEach(c=>{
+    const s=q(c.dataset.for);c.checked=s.value!=="off";c.disabled=s.disabled;
+  });
+  const style=q("lineupStyle").value,board=q("announceTpl").value==="board";
+  q("lineupSoundRow").hidden=style==="off";
+  q("annSoundBox").hidden=board;
+  q("annNoteBoard").hidden=!board;
+  q("annNotePick").hidden=board;
+  const vol=q("lineupVolume").value,off=q("lineupSfx").value==="off";
+  q("lineupVolumeValue").textContent=q("lineupVolumeValueL").textContent=vol+"%";
+  q("lineupVolWrap").classList.toggle("is-off",off);q("lineupVolume").disabled=off;
+  q("lineupVolWrapL").hidden=off||style==="off";
+  q("lineupListen").disabled=off||!SOUND_READY;
+  q("annSfxWrap").classList.toggle("is-off",q("annSfx").value==="off");
+}
+document.querySelectorAll("#setupDlg .pick input").forEach(r=>r.addEventListener("change",()=>{
+  const s=document.getElementById(r.closest(".pick").dataset.for);
+  s.value=r.value;s.dispatchEvent(new Event("change",{bubbles:true}));
+}));
+document.querySelectorAll("#setupDlg .sw input").forEach(c=>c.addEventListener("change",()=>{
+  const s=document.getElementById(c.dataset.for);
+  s.value=c.checked?"on":"off";s.dispatchEvent(new Event("change",{bubbles:true}));
+}));
 document.getElementById("announceTpl").addEventListener("change",()=>{syncAnnounceUI();if(typeof renderEventSummary==="function")renderEventSummary();});
 document.getElementById("announceCount").addEventListener("change",()=>{if(typeof renderEventSummary==="function")renderEventSummary();});
+["lineupStyle","lineupSfx"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{syncLineupSfx();syncShowPicks();if(typeof renderEventSummary==="function")renderEventSummary();}));
+syncLineupSfx();
+syncShowPicks();
+document.getElementById("lineupVolume").addEventListener("input",()=>syncShowPicks());
+document.getElementById("lineupListen").addEventListener("click",()=>{
+  if(lineupVol()<=0){document.getElementById("setupMsg").textContent=L("いまは音が出ない設定です（太鼓の音量と全体の音量を上げてください）","Sound is off right now (raise the drum volume and the master volume)");return;}
+  annCtx();annPreload();
+  const play=()=>annPlay("hit",0,0,.9,.3,lineupVol());
+  const d=ANN_SFX.hit;
+  if(d.buf)play();else if(d.p)d.p.then(play);
+});
+document.addEventListener("DOMContentLoaded",syncEventCrowns);   // export-plan.js は defer なので、読み込みのあとで付ける
+window.addEventListener("grs-license-change",syncEventCrowns);
 /* 発表の設定は、イベントの準備(ポップアップ③)と、左のパネル(結果発表・演出・サウンド)の両方から変えられる。
    値は元の部品(announceTpl など)が持ち、左のパネルの部品は、変えると元の部品へ写して、元が変わると写し直す */
 function mirrorControl(srcId,dstId){
@@ -3174,16 +3219,16 @@ function mirrorControl(srcId,dstId){
   });
   toD();
 }
-["announceTpl:annTplL","announceCount:annCountL","annSfx:annSfxL","annSfxVolume:annSfxVolumeL"].forEach(p=>{const a=p.split(":");mirrorControl(a[0],a[1]);});
+["announceTpl:annTplL","announceCount:annCountL","annSfx:annSfxL","annSfxVolume:annSfxVolumeL","lineupStyle:lineupStyleL","lineupSfx:lineupSfxL","lineupVolume:lineupVolumeL"].forEach(p=>{const a=p.split(":");mirrorControl(a[0],a[1]);});
 syncAnnounceUI();
 /* 発表の音: 効果音の入り切り・音量・試聴(ポップアップ③。左の「演出・サウンド」と同じ値) */
 {
   const q=id=>document.getElementById(id);
   const sv=q("annSfxVolume"),sl=q("annSfxVolumeValue"),se=q("annSfx"),wrap=q("annSfxWrap");
   const slL=q("annSfxVolumeValueL"),wrapL=q("annSfxWrapL");
-  const syncA=()=>{sl.textContent=slL.textContent=sv.value+"%";wrap.hidden=wrapL.hidden=se.value==="off";q("annListen").disabled=q("annListenL").disabled=se.value==="off";};
+  const syncA=()=>{sl.textContent=slL.textContent=sv.value+"%";wrapL.hidden=se.value==="off";sv.disabled=se.value==="off";q("annListen").disabled=q("annListenL").disabled=se.value==="off";};
   sv.addEventListener("input",syncA);
-  se.addEventListener("change",()=>{syncA();if(se.value!=="off")annPreload();if(typeof renderEventSummary==="function")renderEventSummary();});
+  se.addEventListener("change",()=>{syncA();syncShowPicks();if(se.value!=="off")annPreload();if(typeof renderEventSummary==="function")renderEventSummary();});
   window.syncAnnSound=syncA;
   const listen=msgEl=>{
     stopAnnounce();
@@ -3261,10 +3306,10 @@ function annOut(ac){   // 音源が重なって割れないよう、リミッタ
   return ann.out;
 }
 /* 音源を鳴らす。鳴らした(または音量0で鳴らさない)なら true、音源がまだなければ false(合成音で代わりに鳴らす) */
-function annPlay(k,when,off,dur,fade){
+function annPlay(k,when,off,dur,fade,volume){
   const d=ANN_SFX[k];
   if(!d||!d.buf)return false;
-  const ac=annCtx(),vol=annSfxVol();
+  const ac=annCtx(),vol=volume==null?annSfxVol():volume;
   if(!ac||vol<=0)return true;
   const t=ac.currentTime+(when||0),o=off||0,L=Math.max(.05,Math.min(d.len-o,dur||d.len-o)),f=Math.min(fade==null?.12:fade,L/2);
   const src=ac.createBufferSource(),g=ac.createGain(),v=d.gain*vol/d.peak;
@@ -3361,10 +3406,7 @@ function startAnnounce(){
   const partLab=rk?partPrizeHere():"";
   if(!n)return;
   if(cfg.tpl==="podium"&&n===1)cfg.tpl="card";   // 1名のときは台が1つで寂しいので、当選カードで出す
-  ann.shown=true;annBoardOK=false;syncBoardHide();
-  stageWrap.classList.toggle("ann-normal",!liveMode);   // 全画面でないときは、操作画面を出さず発表だけを重ねる
-  document.getElementById("annClose").hidden=liveMode;
-  if(!liveMode&&window.GRSExportCTA)GRSExportCTA.hideEnd();   // 書き出しの案内は、発表を閉じたあとに出す
+  ann.shown=true;syncBoardHide();
   if(typeof window.grsTrack==="function")window.grsTrack("announce_show",{announce_template:cfg.tpl});
   annEl.body.textContent="";
   annEl.root.classList.remove("lit");
@@ -3584,7 +3626,6 @@ function stopAnnounce(){
   ann.srcs.forEach(x=>{try{x.stop();}catch(_){}});ann.srcs=[];
   ann.shown=false;
   annEl.root.hidden=true;annEl.root.classList.remove("lit");
-  stageWrap.classList.remove("ann-normal");
   annEl.body.textContent="";
   const cx=annEl.cf.getContext("2d");cx.clearRect(0,0,annEl.cf.width,annEl.cf.height);
 }
@@ -3598,22 +3639,9 @@ function annBoardReached(){
   }
   return !!race&&race.done;
 }
-/* ふだんの画面(全画面でない)でも、ゴールの瞬間に発表を出す。✕ で閉じると掲示板が見える。
-   走り直す・時間を戻すと消える。書き出しの間は出さない(動画には入らない) */
-let annNormalReached=false;
-document.getElementById("annClose").addEventListener("click",()=>{stopAnnounce();annBoardOK=true;syncBoardHide();if(window.GRSExportCTA&&!liveMode&&annNormalReached)GRSExportCTA.showEnd();});
-setInterval(()=>{
-  syncBoardHide();
-  if(liveMode||exportActive)return;
-  const reached=annBoardReached();
-  if(reached&&!annNormalReached){
-    annNormalReached=true;
-    if(annCfg().tpl!=="board"&&!ann.shown&&!ann.pending)startAnnounce();
-  }else if(!reached&&annNormalReached){
-    annNormalReached=false;annBoardOK=false;syncBoardHide();
-    if(ann.shown||ann.pending)stopAnnounce();
-  }
-},200);
+/* 発表の演出はイベントモード専用(本番・リハーサル・体験版)。通常のプレビューは結果掲示板のまま。
+   掲示板の表示は、イベントモードの出入りに合わせて見回って切り替える */
+setInterval(syncBoardHide,200);
 function annTick(st){
   const reached=st==="ended"||(st==="running"&&annBoardReached());
   if(reached){
@@ -3973,7 +4001,9 @@ function prizeNextMembers(){
   return mem.filter(m=>!win.includes(m.id));
 }
 function liveNextAction(){
-  if(!hs||liveState()!=="ended"||!nextLabel())return;
+  if(!hs||liveState()!=="ended")return;
+  if(!hs.rec[hs.idx])liveTick();   // ゴール直後(次の見回りの前)でも、このレースの結果を記録してから進む
+  if(!nextLabel())return;
   if(hs.mode==="prize"){   // 当選者を除いた参加者で、次の景品のレース
     hs.races[hs.idx+1]={kind:"prize",members:prizeNextMembers()};
   }else if(hs.idx===hs.races.length-1){   // 最後の予選が終わった → 決勝を作る
@@ -4878,6 +4908,8 @@ function renderRaceSummary(){
     [stepOf("bgm3d"),"レース中のBGM",sel(real?"bgm3d":"bgm2d")],
     [stepOf("volume"),"全体の音量",volEl?volEl.value+"%":null],
     [null,"発表"],
+    ["setup3","レース前の出走表",sel("lineupStyle")],
+    ["setup3","出走表の音",lineupStyle()==="off"?null:document.getElementById("lineupSfx").value==="off"?L("入れない","Off"):L("入れる","On")],
     ["result","結果の発表",sel("announceTpl")],
     [stepOf("annSfx"),"発表の効果音",document.getElementById("annSfx").value==="off"?L("入れない","Off"):L("入れる","On")+" "+document.getElementById("annSfxVolume").value+"%"]
   ];
@@ -4896,6 +4928,7 @@ function renderRaceSummary(){
     const val=document.createElement("span");val.className="rs-v";val.textContent=r[2];
     const go=document.createElement("button");go.type="button";go.className="btn btn-sm btn-text accent rs-go";go.textContent=L("変更 ›","Change ›");
     go.addEventListener("click",()=>{
+      if(r[0]==="setup3"){setupOpen(3);return;}
       setupClose();
       const b=document.getElementById("stepBtn_"+r[0]);if(b)b.click();
       const side=document.getElementById("umaraceSide");if(side&&side.scrollIntoView)side.scrollIntoView({block:"start"});
@@ -5213,6 +5246,7 @@ function enterLive(demo,reh,resume){
   liveLastTouch=Date.now();
   liveEnterFullscreen();
   liveLockScreen();
+  if(lineupOn()&&lineupSoundOn()){annCtx();annPreload();}   // 出走表の音は、この操作の中で使えるようにしておく
   clearInterval(liveTimer);
   liveTimer=setInterval(liveTick,250);
   liveTick();
@@ -5228,7 +5262,8 @@ function exitLive(opt){
   if(toolMode==="real"){if(real3dReady&&Real3D.state().playing)Real3D.pause();}
   else{race=null;paused=false;}
   try{Sound.stop();}catch(_){}
-  stageWrap.classList.remove("is-live","cursor-hide","is-rehearsal");
+  stageWrap.classList.remove("is-live","cursor-hide","is-rehearsal","has-lineup","has-badge");
+  Lineup.reset();
   document.documentElement.classList.remove("live-lock");
   if(liveFsElement()&&!opt.restart){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(_){}}
   if(liveWake){try{liveWake.release();}catch(_){}liveWake=null;}
@@ -5265,6 +5300,69 @@ function exitLive(opt){
     setTimeout(()=>openLogDlg(L("本番おつかれさまでした。結果はここで確認・保存できます。","Well done! You can review and save the results here.")),300);
   }
 }
+/* ---- レース前の出走表(lineup.js)。本番・リハーサル・体験版の、スタート待ちの間だけ出す ---- */
+function lineupStyle(){const e=document.getElementById("lineupStyle");return e?e.value:"off";}
+function lineupOn(){return liveMode&&lineupStyle()!=="off";}
+/* 「出さない」のときは、出走表の音は選べない */
+function syncLineupSfx(){
+  const off=lineupStyle()==="off"||!SOUND_READY;
+  ["lineupSfx","lineupSfxL"].forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=off;});
+}
+/* 出走表とゴール後の発表はイベントモード(イベントパス)の機能。持っていないときは、見出しに王冠を付ける */
+function syncEventCrowns(){
+  if(!window.GRSPlan||!GRSPlan.crownHtml)return;
+  document.querySelectorAll("[data-event-only]").forEach(head=>{
+    let mark=head.querySelector(".lineup-crown");
+    if(isEventTier()){if(mark)mark.remove();return;}
+    if(mark)return;
+    mark=document.createElement("span");mark.className="lineup-crown";mark.innerHTML=GRSPlan.crownHtml();
+    mark.title=L("イベントパスの機能です（体験版で試せます）","Event Pass feature (you can try it in the demo)");
+    head.insertBefore(mark,head.querySelector(".scope-tag"));
+  });
+}
+/* 出走表の音(太鼓の一打)。「出走表の音」で入り切りし、大きさは「太鼓の音量」×「全体の音量」 */
+function lineupVol(){return soundVolume()*.8*Math.max(0,Math.min(1.5,(+document.getElementById("lineupVolume").value||0)/100));}
+function lineupSoundOn(){const e=document.getElementById("lineupSfx");return SOUND_READY&&!!e&&e.value!=="off";}
+function lineupHit(){
+  if(!lineupSoundOn()||!liveMode)return;
+  annPreload();
+  const play=()=>{if(liveMode&&liveState()==="idle")annPlay("hit",0,0,.9,.3,lineupVol());};
+  const d=ANN_SFX.hit;
+  if(d.buf)play();else if(d.p)d.p.then(play);   // 読み込みの途中なら、読めてから鳴らす
+}
+function lineupData(style){
+  let title=hs?stageTitle(hs.idx):"",sub="";
+  let m=title.match(/^(?:景品|Prize) (\d+\/\d+): (.*)$/);
+  if(m){title=m[2];sub=L("景品 "+m[1],"Prize "+m[1]);}
+  else if((m=title.match(/^(.*) \((\d+\/\d+)\)$/))){title=m[1];sub=m[2];}
+  const raceName=document.getElementById("raceName").value||_t("ランキング杯");
+  const list=entries.map((e,i)=>({gate:+e.gate||(i+1),name:e.name||nameFor(i),color:e.color||"#888888"})).sort((a,b)=>a.gate-b.gate);
+  return{
+    style,en:IS_I18N,sub,crest:DECOR_SRC.crest,
+    title:title||raceName,
+    single:!title,
+    kicker:title?raceName:L("出走表","Race card"),
+    // 馬番の色は、出馬表やレース中の名札と同じ出走馬の色
+    runners:list.map(r=>({no:r.gate,name:r.name,bg:r.color,fg:textOn(r.color)})),
+    onIntro:lineupHit,onStep:lineupHit,
+  };
+}
+function textOn(c){
+  const h=String(c).replace("#","");
+  if(h.length!==6)return"#ffffff";
+  return (parseInt(h.slice(0,2),16)*299+parseInt(h.slice(2,4),16)*587+parseInt(h.slice(4,6),16)*114)/1000>150?"#111111":"#ffffff";
+}
+function lineupSync(st){
+  const style=lineupStyle(),show=st==="idle"&&style!=="off";
+  stageWrap.classList.toggle("has-lineup",show);
+  /* 体験版・リハーサルの札は、狭い画面では2行になる。実際の高さの下から出走表を始める */
+  const badge=liveEl.badge;
+  if(show&&!badge.hidden&&badge.offsetHeight)stageWrap.style.setProperty("--lu-top",(badge.offsetTop+badge.offsetHeight+8)+"px");
+  else stageWrap.style.removeProperty("--lu-top");
+  stageWrap.classList.toggle("has-badge",show&&(rehearsal||demoActive));   // 体験版・リハーサルの札は残し、表を少し下げる
+  if(!show){Lineup.hide();return;}
+  if(Lineup.show(liveEl.ui,lineupData(style))&&typeof window.grsTrack==="function")window.grsTrack("lineup_"+style,{});   // 見せ方ごとに別のイベント名(GA4のカスタムディメンションを使わない)
+}
 function liveTap(){liveLastTouch=Date.now();liveTick();}
 function liveTick(){
   if(!liveMode)return;
@@ -5272,7 +5370,9 @@ function liveTick(){
   annTick(st);
   liveEl.start.hidden=st!=="idle"&&st!=="loading"&&st!=="paused";
   liveEl.start.disabled=st==="loading";
-  liveEl.start.textContent=st==="paused"?L("▶ 再開","▶ Resume"):L("▶ スタート","▶ Start");
+  lineupSync(st);
+  if(Lineup.busy()&&!rehearsal)liveEl.start.hidden=true;
+  liveEl.start.textContent=st==="paused"?L("▶ 再開","▶ Resume"):(Lineup.busy()?L("一覧を表示 ›","Show all ›"):L("▶ スタート","▶ Start"));
   liveEl.pause.hidden=st!=="running";
   liveEl.skip.hidden=!(rehearsal&&(st==="running"||st==="paused"));   // リハーサルだけ: ゴールまで飛ばす
   liveEl.restart.hidden=!rehearsal;
@@ -5326,10 +5426,12 @@ function liveTick(){
 function liveStartAction(){
   const st0=liveState();
   // 組分けつきの本番: ゴール後のキーは、発表を見せる3秒のあとだけ「次へ」になる(押しすぎで飛ばさない)
-  if(st0==="ended"){if(hs&&nextLabel()&&Date.now()-liveEndedAt>3000)liveNextAction();return;}
+  if(st0==="ended"){if(hs&&!hs.rec[hs.idx])liveTick();else if(hs&&nextLabel()&&Date.now()-liveEndedAt>3000)liveNextAction();return;}
   if(st0==="paused"){livePauseToggle();return;}
   if(st0!=="idle")return;
   annCtx();   // 発表の効果音のため、この操作の中で音を使えるようにしておく
+  if(Lineup.skip()){liveLastTouch=Date.now();liveTick();return;}   // 出走表の登場の途中なら、まず一覧まで進める
+  Lineup.hide();
   liveLastTouch=0;liveFresh=false;guideDone.start=true;liveLastStartAt=Date.now();
   togglePlay();
   setTimeout(liveTick,50);
@@ -5681,8 +5783,6 @@ document.addEventListener("keydown",ev=>{
       scales:[0.75,1.5],   // 標準(540p)・高画質(1080p)。描画解像度ごと変える。プレビューは常に720p
       paidScales:[1.5],    // 有料化後は高画質(1080p)が有料。パスなしは標準に戻す
       fpsOptions:[EXPORT_FPS],
-      // 掲示板以外の発表の演出は画面の部品なので動画に映らない。選んでいるときだけ、書き出す前に知らせる
-      notice:()=>annTplNow()!=="board"?L("発表の演出（当選カードなど）は、動画には入りません。動画の最後は、結果掲示板になります。","The announcement effect (winner card etc.) is not included in the video. The video ends with the results board."):"",
       previewMark:false,   // 透かしはツール自身が描く
       surveyId:"derby_v3", // 3問だけの短いアンケート
       // 音の設定。ファンファーレの種類(none=ファンファーレなし)。歓声なしは -nosfx、音量0は mute、BGMは +bgm-曲ID
