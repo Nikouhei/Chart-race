@@ -413,9 +413,10 @@ I18N.registerText('en', {
   '騎手の追加': 'Add jockeys',
   'オッズから競馬を楽しむモード': 'A mode for enjoying horse racing with odds',
   '本番は何人くらいで見ますか？': 'How many people will watch the real thing?',
-  '1〜5人': '1–5 people',
-  '6〜20人': '6–20 people',
-  '21人以上': '21 or more',
+  '1〜16人': '1–16 people',
+  '17〜50人': '17–50 people',
+  '51〜100人': '51–100 people',
+  '101人以上': '101 or more',
   '配信・動画として公開': 'Streamed / published as a video',
   // ranking_v1
   '学校・授業': 'School / class',
