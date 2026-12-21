@@ -31,6 +31,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-12-21', isNew: true, text: 'Ranking Derby: Event Mode can now show who is running before each race (race program, TV graphic or one by one). Winner cards, drum roll and podium now appear in Event Mode only, and the normal preview shows the results board. The reveal settings are now picked from small previews. In 3D, horse number colors on name tags and the results board match the entry list.' },
     { ...AI_LINK, text: 'Bar, line and pie chart races: ' + AI_LINK.text },
     { ...SHARE_LINK, text: 'Bar, line and pie chart races: ' + SHARE_LINK.text },
     { ...GIF_EXPORT, text: 'Bar, line and pie chart races: ' + GIF_EXPORT.text },
@@ -120,6 +121,8 @@ export const UPDATES_EN = {
     { date: '2026-10-26', isNew: true, text: 'Released the Pie Chart Race maker: switch between pie and donut, group small items into “Other”, fine-tune labels and the legend, and save as MP4 or WebM.' },
   ],
   'horse-race-ranking-maker': [
+    { date: '2026-12-21', isNew: true, text: 'Event Mode can now show who is running before each race (race program, TV graphic or one by one). Winner cards, drum roll and podium now appear in Event Mode only, and the normal preview shows the results board. The reveal settings are now picked from small previews. In 3D, horse number colors on name tags and the results board match the entry list.' },
+    { date: '2026-12-19', isNew: true, text: 'Reworked the result reveal in Event Mode: first place is shown large, followed by 2nd and 3rd, then everyone else, and you set how many places are revealed one by one on the Prizes screen. Older setup files still load.' },
     { date: '2026-12-12', isNew: true, text: 'Split Ranking Derby into separate 2D and 3D pages. Each page now shows only the settings it uses: icon images, captions, themes and race length in 2D; courses, running styles, coat colors, race seed, the course map and the field panel in 3D.' },
     { date: '2026-12-12', isNew: true, text: 'Added a random finishing order and Event Mode to Ranking Derby. Pick the order at random, or run a party or event full screen with Event Mode. Both are part of the new Event Pass (30 days, one-time payment). A free rehearsal with sample names is available.' },
     { date: '2026-12-06', isNew: true, text: 'Added themes to the 2D mode. In the Christmas theme, horses become reindeer and race on a snowy night course. Each reindeer wears a scarf in its horse’s color, so you can still tell them apart. Pick a theme from the picture cards; only the look changes, so the race and finishing order stay the same.' },
