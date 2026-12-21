@@ -787,6 +787,14 @@ function normalizeEntries(raw){
       img:null,gate:list.length+1,style:"auto",coat:null});
   return list;
 }
+/* 出走表ができる前に本番の準備をした人かどうか(名簿・景品・結果の記録・途中の本番のどれかが残っている)。
+   loadState は各キーの定数より先に動くので、キー名を直接書く */
+function hasEventData(){
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(_){return null;}};
+  const ro=read("grs_derby_roster_v1");
+  if(ro&&((ro.roster&&ro.roster.length)||ro.prizesText))return true;
+  return ["grs_derby_log_v1","grs_derby_log_reh_v1"].some(k=>{const l=read(k);return !!(l&&l.length);})||!!read("grs_derby_live_v1");
+}
 function loadState(){
   let state=null;
   try{state=JSON.parse(localStorage.getItem(STATE_KEY));}catch(_){}
@@ -840,6 +848,8 @@ function loadState(){
     applyGroup(SETTING_GROUPS.common,saved);
     applyGroup(SETTING_GROUPS.classic,saved);
     applyGroup(SETTING_GROUPS.real,saved);
+    // 出走表の前から準備していた人は、これまでどおりの流れにする(出走表は出さない)。一度保存したら、その値に従う
+    if(saved.lineupStyle==null&&hasEventData())document.getElementById("lineupStyle").value="off";
     // ファンファーレを入れる前に保存したデータには値がない → 言語の既定にする
     if(saved.fanfare==null)document.getElementById("fanfare").value=IS_I18N?"bugle-1":"grade-1";
     localizeUntouchedDefaults();
@@ -5063,6 +5073,7 @@ document.getElementById("setupFile").addEventListener("change",ev=>{
       set("announceTpl",an.tpl);set("announceCount",d.annV===2?an.count:(oldN||an.count));set("annSfx",an.sfx);set("annSfxVolume",an.sfxVol);if(window.syncAnnSound)window.syncAnnSound();
       document.getElementById("rosterText").value=rosterData.roster.map(x=>x.name).join("\n");
       const raceOk=applyRaceSettingsFromFile(d.race);
+      if(!(d.race&&d.race.common&&d.race.common.lineupStyle))set("lineupStyle","off");   // 出走表の前に保存したファイルは、出さない
       if(oldN)set("announceCount",oldN);   // 旧版のファイル: レース設定の中の人数(未操作の初期値)で上書きされるので、旧の見え方になる値を入れ直す
       renderRoster();renderPrize();renderCheck();renderEventSummary();
       msg.textContent=raceOk?L("設定を読み込みました（レース設定も含みます）","Loaded the setup (including race settings)"):L("設定を読み込みました（レース設定は入っていないファイルです）","Loaded the setup (this file has no race settings)");
