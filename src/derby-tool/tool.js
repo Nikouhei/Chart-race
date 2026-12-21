@@ -4908,10 +4908,11 @@ function renderRaceSummary(){
     [stepOf("bgm3d"),"レース中のBGM",sel(real?"bgm3d":"bgm2d")],
     [stepOf("volume"),"全体の音量",volEl?volEl.value+"%":null],
     [null,"発表"],
-    ["setup3","レース前の出走表",sel("lineupStyle")],
-    ["setup3","出走表の音",lineupStyle()==="off"?null:document.getElementById("lineupSfx").value==="off"?L("入れない","Off"):L("入れる","On")],
-    ["result","結果の発表",sel("announceTpl")],
-    [stepOf("annSfx"),"発表の効果音",document.getElementById("annSfx").value==="off"?L("入れない","Off"):L("入れる","On")+" "+document.getElementById("annSfxVolume").value+"%"]
+    /* 発表の4行は、準備のポップアップ「③ 発表」の該当するカードに移る("setup3:値の入れ物の id") */
+    ["setup3:lineupStyle","レース前の出走表",sel("lineupStyle")],
+    ["setup3:lineupStyle","出走表の音",lineupStyle()==="off"?null:document.getElementById("lineupSfx").value==="off"?L("入れない","Off"):L("入れる","On")+" "+document.getElementById("lineupVolume").value+"%"],
+    ["setup3:announceTpl","結果の発表",sel("announceTpl")],
+    ["setup3:announceTpl","発表の効果音",document.getElementById("annSfx").value==="off"?L("入れない","Off"):L("入れる","On")+" "+document.getElementById("annSfxVolume").value+"%"]
   ];
   /* 項目の見出しだけが残らないよう、中身のない見出しは出さない */
   const shown=[];
@@ -4928,7 +4929,12 @@ function renderRaceSummary(){
     const val=document.createElement("span");val.className="rs-v";val.textContent=r[2];
     const go=document.createElement("button");go.type="button";go.className="btn btn-sm btn-text accent rs-go";go.textContent=L("変更 ›","Change ›");
     go.addEventListener("click",()=>{
-      if(r[0]==="setup3"){setupOpen(3);return;}
+      if(r[0].indexOf("setup3:")===0){
+        setupOpen(3);
+        const pick=document.querySelector('#setupDlg .pick[data-for="'+r[0].slice(7)+'"]');
+        if(pick)pick.closest(".show-card").scrollIntoView({block:"nearest"});
+        return;
+      }
       setupClose();
       const b=document.getElementById("stepBtn_"+r[0]);if(b)b.click();
       const side=document.getElementById("umaraceSide");if(side&&side.scrollIntoView)side.scrollIntoView({block:"start"});
