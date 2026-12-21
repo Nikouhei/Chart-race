@@ -3,7 +3,7 @@ name: graphrace-studio-data
 description: Creates time-series ranking data (CSV) for GraphRace Studio's bar chart race, line chart race and pie chart race video tools. Use whenever the user wants data for a bar chart race, racing bar chart, line chart race, pie chart race or a "ranking over time" video, or asks for something like "how X changed over the years as a chart/video" — even if they don't say CSV or name the tool. Also triggers on Japanese requests such as バーチャートレース, 線グラフレース, 円グラフレース, ランキング動画, 〇〇の推移.
 ---
 
-# GraphRace Studio data（2026-12-19 版）
+# GraphRace Studio data（2026-12-19.2 版）
 
 Make CSV that loads directly into GraphRace Studio (https://graphrace-studio.com), a free browser tool that turns data into ranking videos. The tool reads columns **by position**, so the column layout must be exact.
 

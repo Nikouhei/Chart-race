@@ -77,10 +77,10 @@ const PROD_ORIGIN = 'https://graphrace-studio.com';
 function checkSkillVersion(root, name, md) {
   if (name !== 'graphrace-studio-data') return;
   const js = fs.readFileSync(path.join(root, 'shared', 'ai-helper.js'), 'utf8');
-  const v = (js.match(/SKILL_VERSION\s*=\s*"([\d-]+)"/) || [])[1];
-  const mdV = (md.match(/^# .*（([\d-]+) 版）\s*$/m) || [])[1];
+  const v = (js.match(/SKILL_VERSION\s*=\s*"([\d.-]+)"/) || [])[1];
+  const mdV = (md.match(/^# .*（([\d.-]+) 版）\s*$/m) || [])[1];
   if (!v || v !== mdV) {
-    throw new Error(`[skill-zip] スキルの版がそろっていません: shared/ai-helper.js の SKILL_VERSION=${v} / SKILL.md の見出し=${mdV}。両方を同じ日付にしてください`);
+    throw new Error(`[skill-zip] スキルの版がそろっていません: shared/ai-helper.js の SKILL_VERSION=${v} / SKILL.md の見出し=${mdV}。両方を同じ版（YYYY-MM-DD。同じ日に直したら YYYY-MM-DD.2 のように枝番）にしてください`);
   }
 }
 

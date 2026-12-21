@@ -28,8 +28,8 @@
 
   // 配布スキル（ai-skill/graphrace-studio-data/SKILL.md）の版。スキルを直したらここも更新する。
   // SKILL.md の見出し「（YYYY-MM-DD 版）」と違うと build/skill-zip.mjs がビルドを止める。
-  var SKILL_VERSION = "2026-12-19";
-  var SKILL_CHANGE = "前に入れた方へ：コードを動かせる環境なら、開くだけの共有リンクを作って渡せるようになりました（長いときは「開く」ボタンつきのページで）。入れ直すと反映されます。"; // 何が変わったかを1行で
+  var SKILL_VERSION = "2026-12-19.2";
+  var SKILL_CHANGE = "前に入れた方へ：Gemini など、コードを動かせない AI でも、開くだけの共有リンクを作って渡せるようになりました（長いときは「開く」ボタンつきのページで）。入れ直すと反映されます。"; // 何が変わったかを1行で
   var SKILL_NEW_DAYS = 30; // 更新から何日のあいだバッジを目立たせるか
 
   function track(name, params) { if (window.grsTrack) window.grsTrack(name, params || {}); }
@@ -91,9 +91,11 @@
 
   // 「更新 2026/11/29」バッジ。更新から SKILL_NEW_DAYS 日は色付き、それ以降は灰色
   function skillBadge() {
-    var d = new Date(SKILL_VERSION + "T00:00:00");
+    // 版は「YYYY-MM-DD」。同じ日に直したときは「YYYY-MM-DD.2」のように枝番を付ける
+    var vm = /^(\d{4}-\d{2}-\d{2})(?:\.(\d+))?$/.exec(SKILL_VERSION) || [SKILL_VERSION, SKILL_VERSION];
+    var d = new Date(vm[1] + "T00:00:00");
     var fresh = (Date.now() - d.getTime()) < SKILL_NEW_DAYS * 86400000;
-    return ' <span class="grs-ai-ver' + (fresh ? ' is-new' : '') + '">' + t("更新") + ' ' + SKILL_VERSION.replace(/-/g, "/") + '</span>';
+    return ' <span class="grs-ai-ver' + (fresh ? ' is-new' : '') + '">' + t("更新") + ' ' + vm[1].replace(/-/g, "/") + (vm[2] ? ' (' + vm[2] + ')' : '') + '</span>';
   }
 
   // ポップアップで選んだ列の指定（カテゴリ・画像）を、頼む文の「CSVの形式」の行にする。
@@ -130,41 +132,10 @@
     return L.join("\n");
   }
 
-  // 頼む文の最後に足す「開くだけのリンク」の作り方（#t= の軽い形。shared/share-link.js が受ける）。
-  // ChatGPT・Gemini などコードを動かせない AI が多いので、組み立て方の短い仕様と例を入れる。
-  // 作れないとき・長すぎるときは CSV だけに戻れるようにしてある（貼り付けの手順は今までどおり）。
-  // リンクは「コードブロックの中に1行」で書かせる（長い URL を無効扱いにする・途中で切る・Markdown で壊す、を避けるため）。作らないときは理由を1行書かせる。
-  // 行の区切りは「~」でなく「%0A」（チャットの表示で ~ が取り消し線の記号に化けるのを避ける）。
-  function linkSpec(en) {
-    var m = /\/(bar-chart-race|regular-chart|pie-chart-race)\//.exec(location.pathname);
-    if (!m) return "";
-    var base = location.origin + "/" + m[1] + "/app/" + (en ? "?lang=en" : "") + "#t=";
-    if (en) {
-      return "\n\n# Link that opens the chart\n" +
-        "After the CSV (and before the final note sentence), write a link that opens this data in the tool. If the data is small enough to build it (up to about 15 items x 15 periods), always write it.\n" +
-        "- How to write it: put the URL alone on one line inside a code block (``` fences). Do not break the line, do not shorten it with \"...\", do not use [text](URL), and do not write it outside the code block\n" +
-        "- If you cannot make it (for example, the data is larger than that), do not write a link; instead write one line \"I did not make a link (reason: ...)\" and return only the CSV\n" +
-        "- Form: " + base + "<data>&title=<title>&source=<source>&unit=<unit>&ratio=16:9\n" +
-        "- <data>: the CSV rows joined with %0A, cells joined with a comma. URL-encode each cell's text (space %20, comma %2C, & %26, # %23, % %25; : / . - can stay as they are). Row 1 is the header\n" +
-        "- Values are plain numbers only (same as the CSV)\n" +
-        "- title, source and unit repeat the three lines above, URL-encoded. ratio is one of 16:9, 9:16, 1:1, 4:5, 3:4, 4:3 (default 9:16)\n" +
-        "- Example: " + base + "Name,Image%20URL,2000,2001%0AJapan,,100,120%0AUSA,,200,230&title=GDP&unit=billion%20USD&ratio=16:9";
-    }
-    return "\n\n# 開くだけのリンク\n" +
-      "CSVのあと（最後の1文の前）に、このツールでそのまま開けるリンクを書く。作れる大きさ（目安：15項目×15期間まで）なら、必ず書く。\n" +
-      "- 書き方: コードブロック（```で囲む）の中に、URL だけを1行で書く。途中で改行しない・「…」で省略しない・[文字](URL) の形にしない・コードブロックの外には書かない\n" +
-      "- 作れないとき（15項目×15期間より大きいなど）は、リンクを書かず、代わりに1行「リンクは作りませんでした（理由：…）」と書いて、CSVだけ返す\n" +
-      "- 形: " + base + "<データ>&title=<タイトル>&source=<出典>&unit=<単位>&ratio=16:9\n" +
-      "- <データ>: CSVの行を「%0A」でつなぎ、セルは「,」でつなぐ。セルの文字は URL エンコードする（空白は %20、「,」は %2C、「&」は %26、「#」は %23、「%」は %25。日本語はそのまま書いてよい。「:」「/」「.」「-」もそのままでよい）。1行目は見出し\n" +
-      "- 数値は半角数字だけ（CSVと同じ）\n" +
-      "- title・source・unit は上の3行と同じ内容を URL エンコードして入れる。ratio は 16:9 / 9:16 / 1:1 / 4:5 / 3:4 / 4:3 のどれか（省略は 9:16）\n" +
-      "- 例: " + base + "項目名,画像URL,2000,2001%0A日本,,100,120%0A米国,,200,230&title=GDPの推移&unit=億ドル&ratio=16:9";
-  }
-
   function buildPrompt(theme) {
     var en = isEn() && !!cfg.prompt.en;
     var fn = en ? cfg.prompt.en : cfg.prompt.ja;
-    return fn(theme, columnSpec(en)) + linkSpec(en);
+    return fn(theme, columnSpec(en));
   }
 
   function build() {
@@ -201,7 +172,7 @@
           '<details><summary>コピーされる文を見る</summary><pre id="grsAiPreview"></pre></details>' +
         '</div>' +
         '<div class="grs-ai-step"><h3><span class="grs-ai-num">2</span><span>AIに貼り付けて送信</span></h3>' +
-          '<p class="grs-ai-note" style="margin:0">お使いのAIのチャット欄に貼り付けて送ってください。開くだけのリンクが返ってきたら、そのリンクを開けば読み込めます（3は不要です）。リンクが無効と表示されたり開けなかったりしたら、返事を3の欄に貼ってください。AIの数値は間違っていることがあります。公開する前に、必ず公式のデータで数値を確かめてください。</p>' +
+          '<p class="grs-ai-note" style="margin:0">お使いのAIのチャット欄に貼り付けて送ってください。AIの数値は間違っていることがあります。公開する前に、必ず公式のデータで数値を確かめてください。</p>' +
         '</div>' +
         '<div class="grs-ai-step" style="margin-bottom:0"><h3><span class="grs-ai-num">3</span><span>AIの返事を貼り付けて読み込む</span></h3>' +
           '<textarea id="grsAiPaste" placeholder="AIの返事をそのまま貼り付けてください（説明文が入っていても大丈夫です）"></textarea>' +
