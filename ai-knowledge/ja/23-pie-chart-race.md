@@ -3,7 +3,7 @@ id: pie-chart-race
 title: 円グラフレースだけの機能
 bundles: [pie-chart-race]
 version: 2026-12-19
-draft: true
+draft: false
 watch:
   - pie-chart-race/app/index.html
   - shared/editor-layout.js

@@ -3,7 +3,7 @@ id: regular-chart
 title: 線グラフレースだけの機能
 bundles: [regular-chart]
 version: 2026-12-19
-draft: true
+draft: false
 watch:
   - regular-chart/app/index.html
   - shared/editor-layout.js
