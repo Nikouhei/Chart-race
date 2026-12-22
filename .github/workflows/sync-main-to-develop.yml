@@ -1,0 +1,101 @@
+name: Sync main into develop
+
+# main に push されるたびに、main を develop へ取り込む。
+#  - 衝突しなければ develop に直接 push（マージコミット）
+#  - 衝突したら develop には触らず、`sync/main-into-develop` ブランチから develop への PR を開いて知らせる
+#    （PR の「Resolve conflicts」か、手元で sync ブランチに develop をマージして直す）
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# 連続 push でも1本ずつ順番に処理する（途中のものは捨てない）
+concurrency:
+  group: sync-main-to-develop
+  cancel-in-progress: false
+
+env:
+  SYNC_BRANCH: sync/main-into-develop
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge main into develop
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if ! git ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
+            echo "::warning::develop ブランチがまだありません。作成してから再実行してください（git push origin origin/main:refs/heads/develop）"
+            echo "result=no-develop" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git checkout -B develop origin/develop
+
+          if git merge-base --is-ancestor origin/main develop; then
+            echo "develop は main を取り込み済みです"
+            echo "result=up-to-date" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git merge --no-ff origin/main -m "Merge main into develop (auto)"; then
+            git push origin develop
+            echo "result=merged" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            echo "result=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 衝突したとき: develop は変えず、main から作る sync ブランチで PR を開く（開いていれば更新して知らせる）
+      - name: Open or update PR on conflict
+        if: steps.merge.outputs.result == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha_short="$(git rev-parse --short origin/main)"
+          existing="$(gh pr list --base develop --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty')"
+
+          if [ -z "$existing" ]; then
+            # PR が無い: sync ブランチを最新の main に作り直す
+            git push --force origin "origin/main:refs/heads/$SYNC_BRANCH"
+            gh pr create --base develop --head "$SYNC_BRANCH" \
+              --title "main を develop に取り込む（衝突あり: ${sha_short}）" \
+              --body "main への push を develop に自動で取り込もうとしましたが、衝突したため PR にしました。
+
+          **直し方**
+          - GitHub の PR 画面「Resolve conflicts」で直す、または
+          - 手元で \`git switch $SYNC_BRANCH && git merge origin/develop\` → 衝突を直して push
+
+          直したあと、この PR を develop にマージしてください。
+          （develop には自動では何も入れていません）"
+          else
+            # PR が開いている: 利用者の衝突解消を壊さないよう、sync ブランチに最新の main を足すだけにする
+            git checkout -B "$SYNC_BRANCH" "origin/$SYNC_BRANCH"
+            if git merge --no-ff origin/main -m "Merge main into $SYNC_BRANCH (auto)"; then
+              git push origin "$SYNC_BRANCH"
+              gh pr comment "$existing" --body "main が更新されたため（${sha_short}）、この PR のブランチにも取り込みました。"
+            else
+              git merge --abort
+              gh pr comment "$existing" --body "main が更新されました（${sha_short}）が、このブランチへの取り込みでも衝突しました。手元で \`git switch $SYNC_BRANCH && git merge origin/main\` して直してください。"
+            fi
+          fi
