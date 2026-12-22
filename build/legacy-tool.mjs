@@ -1,12 +1,13 @@
 /*
  * 格付けダービー（競馬風ランキング動画メーカー）のツール部分を、4ページ（日本語/英語 × 2D/3D）に埋め込むための部品。
  *
- * ツールの HTML・CSS・JS の正（マスター）は src/derby-tool/ の3ファイル。
+ * ツールの HTML・CSS・JS の正（マスター）は src/derby-tool/。
  *   tool.css  … ページ全体の見た目（LP とツール）
  *   tool.html … <section id="tool"> … </section>。{{MODE}} などの置き換え箇所がある
- *   tool.js   … ツールのスクリプト（<script is:inline> の中身）
+ *   *.js      … ツールのスクリプト（<script is:inline> の中身）。下の TOOL_PARTS の順に1本へ連結する
+ *               race/（着順・レース計算） draw/（キャンバス描画） audio/（音） ui/（画面の操作）
  * 2D と 3D は別ページ（2D: /horse-race-2d-ranking-maker/、3D: /horse-race-ranking-maker/）。
- * ページが違っても同じ3ファイルを使い、モードは <section id="tool" data-tool-mode> で固定する。
+ * ページが違っても同じファイルを使い、モードは <section id="tool" data-tool-mode> で固定する。
  *   ・日本語ページ … そのまま
  *   ・英語ページ  … ツール本体（HTML）の文言をビルド時に英語へ置き換える（スクリプトの文言は実行時に shared/i18n.js が置き換える）
  * 相対パス（assets/・vendor/・real3d.js・../shared/）は /horse-race-ranking-maker/（素材の置き場）を指す絶対パスに直す。
@@ -17,6 +18,37 @@ import { ROOT } from './legacy-files.mjs';
 import { createTranslator, translateHtml } from './i18n-node.mjs';
 import { PAGES } from '../src/i18n/routes.mjs';
 import { includeDrafts } from '../src/i18n/utils.mjs';
+
+// ツール本体のスクリプト。上から順に連結して1本にする（あとの部品は前の部品の変数・関数を使うので、順番を変えない）
+const TOOL_PARTS = [
+  'config.js',
+  'ui/entries.js',
+  'race/order.js',
+  'ui/order.js',
+  'ui/coat.js',
+  'ui/settings-store.js',
+  'draw/canvas.js',
+  'draw/runners.js',
+  'race/engine.js',
+  'draw/scene.js',
+  'ui/theme-cards.js',
+  'draw/themes.js',
+  'audio/settings.js',
+  'draw/intro-card.js',
+  'audio/sound.js',
+  'ui/playback.js',
+  'ui/real3d-bridge.js',
+  'ui/panel.js',
+  'ui/announce.js',
+  'ui/roster.js',
+  'ui/prize.js',
+  'ui/result-log.js',
+  'ui/event-resume.js',
+  'ui/event-setup.js',
+  'ui/live.js',
+  'ui/export.js',
+  'init.js',
+];
 
 function between(src, startRe, endStr, from = 0) {
   const m = startRe.exec(src.slice(from));
@@ -60,8 +92,9 @@ export function horseRaceParts(locale, mode) {
     return u;
   };
 
-  // lottery.js（抽選の部分）・heats.js（名簿と組分け）・lineup.js（レース前の出走表）を tool.js の前に連結して、同じスクリプトとして埋め込む
-  let script = rewriteJsPaths(read('lottery.js') + '\n' + read('heats.js') + '\n' + read('lineup.js') + '\n' + read('tool.js'), base);
+  // lottery.js（抽選の部分）・heats.js（名簿と組分け）・lineup.js（レース前の出走表）をツール本体の前に連結して、同じスクリプトとして埋め込む
+  const tool = TOOL_PARTS.map(read).join('');
+  let script = rewriteJsPaths(read('lottery.js') + '\n' + read('heats.js') + '\n' + read('lineup.js') + '\n' + tool, base);
   // 相対パスが残っていたら、ページの場所によっては読み込めないのでビルドを止める
   const leftover = script.match(/["'`](\.\/)?(assets|vendor)\/[^"'`]*/);
   if (leftover) throw new Error(`${dir} のスクリプトに相対パスが残っています: ${leftover[0]}`);
