@@ -5677,7 +5677,8 @@
 
       if (layout.vertical) {
         chartMetrics = computeColumnMetrics({
-          layout, marginTop, marginBottom, globalDomainMax, maxValueStringLength,
+          // 横向きはグラフの上に軸の目盛りが来るが、縦向きは軸が左なので、そのぶんの余白は取らない
+          layout, marginTop: marginTop - axisTextPx - overlayGap, marginBottom, globalDomainMax, maxValueStringLength,
           minRowCount: Number.isFinite(minRowCount) ? minRowCount : layout.topN, maxRowCount, hasImages
         });
         counterFloor = layout.height - chartMetrics.margin.bottom;
@@ -6236,7 +6237,7 @@
       else if (labelSettings.showNames) nameSpace = nameAngle ? rotatedSpace : nameFont * 1.3 + 10;
       // バーの上：数値か、ランキングの項目名。画像を外に置くときは画像1枚ぶんも足す
       let headroom = 8;
-      if (!isRanking && labelSettings.showValues) headroom = Math.max(8, valueFont * 1.2 + labelSettings.valueSpace + 4);
+      if (!isRanking && labelSettings.showValues) headroom = Math.max(8, valueFont * 1.2 + labelSettings.valueSpace);
       else if (isRanking && labelSettings.showRankingItemAfterBar) headroom = nameAngle ? rotatedSpace : nameFont * 1.3 + 8;
       const imageSettings = getImageSettings();
       if (imageSettings.position === 'outside' && imageSettings.show && hasImages) {
@@ -6279,8 +6280,10 @@
         .domain(yearData.map(d => d.key))
         .range([0, innerWidth])
         .padding(layout.barSpacing / 100);
+      // 自動の目盛りは横向き用に4%の余裕を含むが、縦向きは上の余白を別に取っているので、いちばん高いバーを上端まで伸ばす
+      const domainMax = metrics.domainMax || metrics.globalDomainMax;
       const yScale = d3.scaleLinear()
-        .domain([0, metrics.domainMax || metrics.globalDomainMax])
+        .domain([0, axisSettings.scaleMode === 'fixed' ? domainMax : domainMax / 1.04])
         .range([innerHeight, 0]);
       const bandwidth = xScale.bandwidth();
       const step = xScale.step() || innerWidth / Math.max(1, layout.topN);
