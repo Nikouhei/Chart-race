@@ -62,7 +62,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026122201" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026122202" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026121701" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
@@ -78,7 +78,7 @@
   <script src="../../shared/data-cleanup.js?v=2026121405"></script>
   <script src="../../shared/data-url.js?v=2026120909"></script>
   <script src="../../shared/editor-toolbar.js?v=2026121405" defer></script>
-  <script src="../../shared/editor-layout.js?v=2026121406"></script>
+  <script src="../../shared/editor-layout.js?v=2026122201"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -329,6 +329,9 @@
       flex-shrink: 0; 
     }
     #svgChart { overflow: hidden; }
+    /* 「種類」の中の向きの切替と、新しい機能の小さな印 */
+    #grsOrientField { margin-top: 10px; }
+    .grs-new-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #6d5ce7; color: #fff; font-size: 9px; font-weight: 700; line-height: 14px; vertical-align: 2px; }
     
     .chart-title { position: absolute; top: 4%; left: 2%; font-weight: bold; color: #222; z-index: 10; }
     .category-legend { position: absolute; top: 4%; right: 2%; max-width: 55%; display: none; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; align-items: center; z-index: 10; }
@@ -1562,6 +1565,15 @@
           </select>
         </div>
       </div>
+      <!-- 向き（横向き／縦向き）。「種類」のステップの「見せ方」の下に移して出す（chartPicker.styleExtra） -->
+      <div id="grsOrientField">
+        <div class="grs-style-label">向き</div>
+        <input type="hidden" id="barOrientation" value="horizontal">
+        <div class="segmented-control" aria-label="バーの向き">
+          <button type="button" class="active" data-bar-orientation="horizontal" data-track="feature_toggle" data-track-id="horizontalBar">横向き</button>
+          <button type="button" data-bar-orientation="vertical" data-track="feature_toggle" data-track-id="verticalBar">縦向き<span class="grs-new-tag">new</span></button>
+        </div>
+      </div>
     </div>
 
     <div class="input-group">
@@ -1770,14 +1782,6 @@
     <div class="input-group">
       <label>バーの設定</label>
       <div class="setting-row">
-        <div class="setting-field">
-          <span>向き</span>
-          <input type="hidden" id="barOrientation" value="horizontal">
-          <div class="segmented-control" aria-label="バーの向き">
-            <button type="button" class="active" data-bar-orientation="horizontal" data-track="feature_toggle" data-track-id="horizontalBar">横向き</button>
-            <button type="button" data-bar-orientation="vertical" data-track="feature_toggle" data-track-id="verticalBar">縦向き</button>
-          </div>
-        </div>
         <div class="setting-field">
           <span>表示本数</span>
           <input type="number" id="topN" value="10" min="1">
@@ -8019,10 +8023,10 @@ ${cols}
               { id: "population-local", title: "Population of U.S. states", desc: "How the 50 states have grown", meta: "1910–2020 (every 10 years) · 50 states", source: "Source: U.S. Census Bureau" }
             ]
           },
-          chartPicker: { styleSelect: 'chartStyle' },
+          chartPicker: { styleSelect: 'chartStyle', styleExtra: '#grsOrientField' },
           steps: {
             elements: [
-              { title: '形と並び', items: ['barOrientation', 'topN', 'barSpacing', 'barShape', '#barCornerRadiusRow'] },
+              { title: '形と並び', items: ['topN', 'barSpacing', 'barShape', '#barCornerRadiusRow'] },
               { title: 'グラフの位置', items: ['#grsChartPos'] },
               { title: '色', items: [{ section: 'barColorMode' }] },
               { title: 'ラベル・数値', items: [{ section: 'labelFontSize' }, { section: 'valuePrefix' }] },

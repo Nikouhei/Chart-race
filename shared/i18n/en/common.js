@@ -122,7 +122,7 @@ I18N.registerText('en', {
   '中まで塗りつぶした円': 'A solid, filled circle',
   '真ん中に穴。期間や合計を中に出せる': 'A hole in the middle for the period or total',
   '画面のサイズ・背景・全体の文字': 'Canvas size, background and all text',
-  '順位の入れ替わりを横棒で見せる': 'Horizontal bars that overtake each other',
+  '順位の入れ替わりを棒で見せる': 'Bars that overtake each other',
   '推移を線で追いかける': 'Lines that trace the trend',
   '割合（シェア）の変化を見せる': 'Shares changing over time',
   '左に項目名、棒の右に数値': 'Names on the left, values after the bars',
