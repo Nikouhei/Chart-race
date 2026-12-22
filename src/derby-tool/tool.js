@@ -480,8 +480,17 @@ function goalStatusText(){
 }
 document.getElementById("orderMode").addEventListener("change",()=>{
   drawNote="";
-  // 2D は作ったレース(着順こみ)を持ち続けるので、切り替えたら捨てる。残すと「再開」で前の着順のまま流れる
-  if(toolMode!=="real"&&race){
+  // 切り替えたら、途中のレースは捨てて最初に戻す。残すと「再開」で、2D は前の着順のまま流れ、3D は回数を数えずに抽選される
+  if(toolMode==="real"){
+    if(real3dReady){
+      Real3D.pause();
+      applyRealRace();
+      Real3D.seekFrame(0);
+      timeline.value=0;
+      if(window.GRSExportCTA)GRSExportCTA.hideEnd();
+      updateStartBtnReal();
+    }
+  }else if(race){
     race=null;paused=false;
     timeline.disabled=true;timeline.value=0;
     timelineTime.textContent="0.0s / 0.0s";
