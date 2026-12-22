@@ -323,7 +323,7 @@ I18N.registerText('en', {
   '透過書き出し': 'Transparent export',
   '背景画像': 'Background image',
   '角丸バー': 'Rounded bars',
-  '画像の位置：バーの右': 'Image position: right of bar',
+  '画像の位置：バーの外': 'Image position: outside the bar',
   'ライセンスキーをお持ちの方': 'I have a license key',
   '有効にする': 'Activate',
   '確認中…': 'Checking…',

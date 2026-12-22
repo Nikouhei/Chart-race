@@ -2,7 +2,7 @@
 id: chart-race-ai-link
 title: AI が作る共有リンク（バー・線・円グラフレース）
 bundles: [chart-race]
-version: 2026-12-19
+version: 2026-12-22
 draft: false
 watch:
   - shared/share-link.js
@@ -111,6 +111,7 @@ CSV の形は `項目名,[カテゴリ,]画像URL,2000,2001,…`（見出しの�
 - `showCategoryLegend` カテゴリ凡例／`categoryLegendPosition` `top-right top-left bottom-right bottom-left`
 - `playbackLengthMode`: `auto`（1期間 1.2秒）`15` `30` `60` `custom`（`playbackCustomSeconds` 3〜3600）
 - `showTimeCounter` 年の表示／`showTotalCounter` 合計値（バー・線）／`labelFontSize` 項目名の文字（px）／`showNameLabels` `showValueLabels` `labelBold`
+- バーだけ: `barOrientation` `horizontal`（横棒・初期）`vertical`（縦棒レース。10本前後か `16:9` が読みやすい）
 `mainFont`（値は文字列そのまま）: 初期 `"'Helvetica Neue', Arial, sans-serif"`、日本語向け `"'Noto Sans JP', sans-serif"` `"'M PLUS Rounded 1c', sans-serif"` `"'Zen Kaku Gothic New', sans-serif"` `"'BIZ UDPGothic', sans-serif"` `"'Noto Serif JP', serif"`、英字 `"Montserrat, sans-serif"` `"Poppins, sans-serif"` `"Georgia, serif"`。`'Dela Gothic One'` `'Yusei Magic'` `'DotGothic16'` `'Yuji Syuku'` `'Bebas Neue'` `Pacifico` `'Press Start 2P'` `Lobster` は有料のフォント（プレビューは無料。書き出しは有料プラン）。頼まれない限り使わない
 
 バーチャートレース（`bar-chart-race`）:

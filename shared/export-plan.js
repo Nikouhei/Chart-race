@@ -86,7 +86,7 @@
     custom_logo: "自分のロゴ",
     premium_font: "デザインフォント",
     rounded_bar: "角丸バー",
-    image_right: "画像の位置：バーの右",
+    image_right: "画像の位置：バーの外",
     derby_fanfare: "ファンファーレ",
     derby_sound: "サウンド（歓声・蹄の音）",
     bgm: "BGM（有料の曲）"

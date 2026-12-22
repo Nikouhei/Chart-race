@@ -18,6 +18,7 @@ const NEW_EDITOR = { date: '2026-12-10', isNew: true, text: 'Added a new editing
 const GIF_EXPORT = { date: '2026-12-17', isNew: true, text: 'Added GIF export: choose 5, 10 or 15 seconds (up to 10 on phones) and drop the file straight into X, a blog or a note app. Free.' };
 const SHARE_LINK = { date: '2026-12-19', isNew: true, text: 'Added share links: copy one link that holds your data and settings, and anyone who opens it sees the same chart. Nothing is stored on a server. Use “Copy share link” under Saved data. Links stay valid for 30 days. Free.' };
 const AI_LINK = { date: '2026-12-19', isNew: true, text: 'Added a guide and ready-made scripts that let AI assistants build share links for you: the assistant puts the data and settings into a link, and opening it shows the same chart (you export the video in your own browser). Long links can be handed over as a page with an Open button. AI-made numbers can be wrong, so check the sources before you publish. Free.' };
+const VERTICAL_BARS = { date: '2026-12-22', isNew: true, text: 'Bar chart race: added vertical bars (a column race). Choose “Vertical” under Chart elements → Orientation: bars grow from the bottom and swap places left to right as ranks change. Free.' };
 const CHART_HISTORY = [
   { date: '2026-07-10', text: 'Added support for a category column, with automatic colors per group and a legend.' },
   { date: '2026-07-01', text: 'You can now switch your data between the bar chart race and the line chart race.' },
@@ -31,6 +32,7 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { ...VERTICAL_BARS },
     { date: '2026-12-21', isNew: true, text: 'Ranking Derby: Event Mode now shows the runners before each race. Winner cards, drum roll and podium are now Event Mode only.' },
     { ...AI_LINK, text: 'Bar, line and pie chart races: ' + AI_LINK.text },
     { ...SHARE_LINK, text: 'Bar, line and pie chart races: ' + SHARE_LINK.text },
@@ -65,6 +67,7 @@ export const UPDATES_EN = {
     { date: '2026-06-20', text: 'GraphRace Studio launched.' },
   ],
   'bar-chart-race': [
+    VERTICAL_BARS,
     { ...AI_LINK },
     { ...SHARE_LINK },
     { ...GIF_EXPORT },
