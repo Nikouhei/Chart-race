@@ -78,6 +78,14 @@ function goalStatusText(){
 }
 document.getElementById("orderMode").addEventListener("change",()=>{
   drawNote="";
+  // 2D は作ったレース(着順こみ)を持ち続けるので、切り替えたら捨てる。残すと「再開」で前の着順のまま流れる
+  if(toolMode!=="real"&&race){
+    race=null;paused=false;
+    timeline.disabled=true;timeline.value=0;
+    timelineTime.textContent="0.0s / 0.0s";
+    if(window.GRSExportCTA)GRSExportCTA.hideEnd();
+    updateStartBtn();
+  }
   render();   // 「?」表示・並べ替えの可否を切り替える
   if(typeof updateStartBtn==="function"&&typeof statusEl!=="undefined"){
     statusEl.textContent=isRandomOrder()?"順位は「レース開始」を押したときにランダムで決まります。":"順位を設定して「レース開始」を押してください。";
