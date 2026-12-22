@@ -84,7 +84,7 @@
   // グラフの種類カード（一覧はツール切り替えの選択肢から作る。ここは見本の絵と一言だけ）
   const CHART_INFO = {
     'bar-chart-race': {
-      desc: '順位の入れ替わりを横棒で見せる',
+      desc: '順位の入れ替わりを棒で見せる',
       art: '<svg viewBox="0 0 48 34" aria-hidden="true"><rect x="2" y="3" width="40" height="7" rx="1.5" fill="#7F77DD"/><rect x="2" y="13.5" width="29" height="7" rx="1.5" fill="#1D9E75"/><rect x="2" y="24" width="19" height="7" rx="1.5" fill="#D85A30"/></svg>'
     },
     'regular-chart': {

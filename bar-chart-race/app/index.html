@@ -16,7 +16,7 @@
   <!-- 行動計測（ボタン操作・書き出しなど）。詳細は analytics/README.md -->
   <script src="../../shared/analytics.js?v=2026121701" defer></script>
   <!-- 動画書き出し（WebM / MP4）と、無料・有料の判定＋アンケート -->
-  <script src="../../shared/export-plan.js?v=2026122101" defer></script>
+  <script src="../../shared/export-plan.js?v=2026122201" defer></script>
   <script src="../../shared/video-export.js?v=2026121901" defer></script>
   <script src="../../shared/bgm.js?v=2026120704" defer></script>
   <script src="../../shared/music-upload.js?v=2026121003" defer></script>
@@ -62,7 +62,7 @@
   </noscript>
   <link rel="stylesheet" href="../../shared/tokens.css">
   <!-- 共有 i18n スケルトン（下地のみ。formatLocale 等を提供。registry より前に読み込む） -->
-  <script src="../../shared/i18n.js?v=2026122102" data-i18n-bundles="common,chart-race"></script>
+  <script src="../../shared/i18n.js?v=2026122202" data-i18n-bundles="common,chart-race"></script>
   <!-- 共有ツールレジストリ（ツール切替＋データ引き継ぎ） -->
   <script src="../../shared/background-mode.js?v=2026121701" defer></script>
   <script src="../../shared/legend-band.js?v=2026120704"></script>
@@ -78,7 +78,7 @@
   <script src="../../shared/data-cleanup.js?v=2026121405"></script>
   <script src="../../shared/data-url.js?v=2026120909"></script>
   <script src="../../shared/editor-toolbar.js?v=2026121405" defer></script>
-  <script src="../../shared/editor-layout.js?v=2026121406"></script>
+  <script src="../../shared/editor-layout.js?v=2026122201"></script>
   <style>
     body { font-family: var(--font-sans); background: #222; color: #eee; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }
     
@@ -329,6 +329,9 @@
       flex-shrink: 0; 
     }
     #svgChart { overflow: hidden; }
+    /* 「種類」の中の向きの切替と、新しい機能の小さな印 */
+    #grsOrientField { margin-top: 10px; }
+    .grs-new-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #6d5ce7; color: #fff; font-size: 9px; font-weight: 700; line-height: 14px; vertical-align: 2px; }
     
     .chart-title { position: absolute; top: 4%; left: 2%; font-weight: bold; color: #222; z-index: 10; }
     .category-legend { position: absolute; top: 4%; right: 2%; max-width: 55%; display: none; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; align-items: center; z-index: 10; }
@@ -1562,6 +1565,15 @@
           </select>
         </div>
       </div>
+      <!-- 向き（横向き／縦向き）。「種類」のステップの「見せ方」の下に移して出す（chartPicker.styleExtra） -->
+      <div id="grsOrientField">
+        <div class="grs-style-label">向き</div>
+        <input type="hidden" id="barOrientation" value="horizontal">
+        <div class="segmented-control" aria-label="バーの向き">
+          <button type="button" class="active" data-bar-orientation="horizontal" data-track="feature_toggle" data-track-id="horizontalBar">横向き</button>
+          <button type="button" data-bar-orientation="vertical" data-track="feature_toggle" data-track-id="verticalBar">縦向き<span class="grs-new-tag">new</span></button>
+        </div>
+      </div>
     </div>
 
     <div class="input-group">
@@ -1770,14 +1782,6 @@
     <div class="input-group">
       <label>バーの設定</label>
       <div class="setting-row">
-        <div class="setting-field">
-          <span>向き</span>
-          <input type="hidden" id="barOrientation" value="horizontal">
-          <div class="segmented-control" aria-label="バーの向き">
-            <button type="button" class="active" data-bar-orientation="horizontal">横向き</button>
-            <button type="button" data-bar-orientation="vertical" disabled title="縦向きは今後対応予定です">縦向き</button>
-          </div>
-        </div>
         <div class="setting-field">
           <span>表示本数</span>
           <input type="number" id="topN" value="10" min="1">
@@ -2644,8 +2648,14 @@
       document.getElementById('barCornerRadiusRange').value = getBarCornerRadius();
       const imagePosition = getImagePosition();
       setSegmentedActive('[data-image-position]', imagePosition, 'imagePosition');
+      const outsideButton = document.getElementById('imagePositionOutside');
+      const outsideText = orientation === 'vertical' ? 'バーの上（数字の下）' : 'バーの右（数字の左）';
+      if (outsideButton && outsideButton.dataset.orientation !== orientation) {
+        outsideButton.dataset.orientation = orientation;
+        outsideButton.textContent = outsideText;
+      }
       const imageMarginLabel = document.getElementById('imageMarginLabel');
-      if (imageMarginLabel) imageMarginLabel.textContent = imagePosition === 'outside' ? 'バーとの間(px)' : '右余白(px)';
+      if (imageMarginLabel) imageMarginLabel.textContent = imagePosition === 'outside' ? 'バーとの間(px)' : (orientation === 'vertical' ? '上の余白(px)' : '右余白(px)');
       setSegmentedActive('[data-sort-enabled]', sortEnabled, 'sortEnabled');
       setSegmentedActive('[data-bar-advanced]', showAdvanced, 'barAdvanced');
       document.getElementById('barAdvancedSettings')?.classList.toggle('active', Boolean(showAdvanced));
@@ -2997,27 +3007,40 @@
     }
 
     // 年・合計値がテロップの帯に重なるときは、帯の外へ寄せる（2つの位置関係は保つ）
+    // 縦向きのとき、期間・合計値がバーの下の項目名に重ならないように、これより下には置かない（px。横向きは null）
+    var counterFloor = null;
+
     function keepCountersClearOfTelop() {
       const counters = [['yearDisplay', 1], ['totalDisplay', 1.2]].map(([id, lineHeight]) => {
         const node = document.getElementById(id);
         node.style.marginTop = '';
         return { node, lineHeight };
       });
-      const band = telopLayout;
-      if (!band || !band.height) return;
-      const atTop = band.position === 'top';
-      let shift = 0;
-      const sameSide = counters.filter(({ node, lineHeight }) => {
-        if (node.style.display === 'none') return false;
+      const band = telopLayout && telopLayout.height ? telopLayout : null;
+      if (!band && counterFloor == null) return;
+      const canvasHeight = band ? band.canvasHeight : resolveCanvasHeight();
+      // 下側（テロップが上のときは上側）にある数字は、間隔を保ったまま同じだけずらす
+      const shifts = { top: 0, bottom: 0, floor: 0 };
+      // 自分で位置を変えたときは、指定どおりに置く（合計値は年の表示に合わせて並ぶので、年が初期値のときだけ）
+      const isDefault = id => { const input = document.getElementById(id); return +input.value === +input.defaultValue; };
+      const avoid = { yearDisplay: isDefault('timeCounterY'), totalDisplay: isDefault('timeCounterY') && isDefault('totalCounterY') };
+      const shown = counters.filter(({ node }) => node.style.display !== 'none').map(({ node, lineHeight }) => {
         const y = parseFloat(node.style.top) / 100;
         const h = parseFloat(node.style.fontSize) * lineHeight;
-        const top = band.canvasHeight * y - h * +(node.dataset.anchorY ?? y);
-        if (top < band.top + band.height && top + h > band.top) {
-          shift = Math.max(shift, atTop ? band.top + band.height - top : top + h - band.top);
+        const top = canvasHeight * y - h * +(node.dataset.anchorY ?? y);
+        const side = y < 0.5 ? 'top' : 'bottom';
+        if (band && top < band.top + band.height && top + h > band.top) {
+          if (band.position === 'top') shifts.top = Math.max(shifts.top, band.top + band.height - top);
+          else shifts.bottom = Math.max(shifts.bottom, top + h - band.top);
         }
-        return atTop ? y < 0.5 : y >= 0.5;
+        const clear = side === 'bottom' && counterFloor != null && avoid[node.id];
+        if (clear) shifts.floor = Math.max(shifts.floor, top + h - counterFloor);
+        return { node, side, clear };
       });
-      if (shift) sameSide.forEach(({ node }) => { node.style.marginTop = (atTop ? shift : -shift) + 'px'; });
+      shown.forEach(({ node, side, clear }) => {
+        const shift = side === 'top' ? shifts.top : -Math.max(shifts.bottom, clear ? shifts.floor : 0);
+        if (shift) node.style.marginTop = shift + 'px';
+      });
     }
 
     // ── テロップの入力欄 ──
@@ -3450,6 +3473,7 @@
       const spacingValue = +document.getElementById('barSpacing').value;
       return {
         chartStyle: document.getElementById('chartStyle').value || 'score',
+        vertical: document.getElementById('barOrientation').value === 'vertical',
         barShape: getBarShape(),
         barCornerRadius: getBarCornerRadius(),
         topN: Number.isFinite(topNValue) ? Math.max(1, topNValue) : 10,
@@ -5365,6 +5389,7 @@
         sortEnabled: graphSettings.sortEnabled,
         sortMode: graphSettings.sortMode,
         chartStyle: graphSettings.chartStyle,
+        vertical: graphSettings.vertical,
         labelSettings,
         zeroAxisPoints,
         zeroAxisPx,
@@ -5578,11 +5603,13 @@
       let globalMaxNameLength = 1;
       let globalMaxItemNameLength = 1;
       let minRowCount = Infinity;
+      let maxRowCount = 1;
       let hasImages = false;
 
       years.forEach(year => {
         const yearData = getYearData(year, layout.topN, layout);
         if (yearData.length) minRowCount = Math.min(minRowCount, yearData.length);
+        maxRowCount = Math.max(maxRowCount, yearData.length);
         if (!hasImages && yearData.some(d => d.imageUrl)) hasImages = true;
         globalMaxValue = Math.max(globalMaxValue, d3.max(yearData, d => d.value) || 1);
         globalMaxNameLength = Math.max(
@@ -5647,6 +5674,19 @@
       });
       const marginTop = titleTop + titlePx * 1.35 + overlayGap + telopTop + layout.chartTopPx + legendBand.top + axisTextPx + overlayGap;
       const marginBottom = sourceBottom + sourcePx * 1.35 + overlayGap + telopBottom + layout.chartBottomPx + legendBand.bottom;
+
+      if (layout.vertical) {
+        chartMetrics = computeColumnMetrics({
+          // 横向きはグラフの上に軸の目盛りが来るが、縦向きは軸が左なので、そのぶんの余白は取らない
+          layout, marginTop: marginTop - axisTextPx - overlayGap, marginBottom, globalDomainMax, maxValueStringLength,
+          minRowCount: Number.isFinite(minRowCount) ? minRowCount : layout.topN, maxRowCount, hasImages
+        });
+        counterFloor = layout.height - chartMetrics.margin.bottom;
+        keepCountersClearOfTelop();
+        return chartMetrics;
+      }
+      counterFloor = null;
+      keepCountersClearOfTelop();
 
       // 画像を「バーの右（数字の左）」に置くときは、右側に画像1枚分の場所を足す。
       // 画像の大きさはバーの高さで決まるので、行が一番少ない年（＝バーが一番太い）で見積もる
@@ -6139,6 +6179,268 @@
       return { x: vertical ? r - iw / 2 : Math.max(s[0], s[1] - gap - iw), width: iw, height: ih };
     }
 
+    // --- 縦向き（縦棒レース） ---
+    // 項目を左から順位順に並べ、値は下から上へ伸ばす。項目名はバーの下、数値はバーの上。
+    // 文字は指定の大きさで描き、項目名が列の幅に入らないときは全部を斜めにする（列がもっと狭ければ縦に）
+    function getColumnValueFont(step, labelFontSize, maxValueStringLength) {
+      // 数値は、隣の列にはみ出すときだけ縮める
+      return Math.max(7, Math.min(labelFontSize, (step - 2) / (maxValueStringLength * 0.6)));
+    }
+
+    function getColumnImageSize(bandwidth, imageSettings) {
+      const width = bandwidth * 0.82;
+      return { width, height: imageSettings.shape === 'circle' ? width : width / 1.4 };
+    }
+
+    function computeColumnMetrics({ layout, marginTop, marginBottom, globalDomainMax, maxValueStringLength, minRowCount, maxRowCount, hasImages }) {
+      const labelSettings = layout.labelSettings;
+      const isRanking = layout.chartStyle === 'ranking';
+      const axisTextPx = getAxisSettings().textSize;
+      // 「左の位置」「右の余白」は、縦向きでも左右に効く（上下は「上の余白」「下の余白」）
+      const startPx = (+document.getElementById('barStartOffset').value || 0) * ZERO_AXIS_PX_PER_POINT;
+      let left = Math.max(4, layout.width * 0.02 + maxValueStringLength * axisTextPx * 0.62 + 8 + startPx);
+      let right = layout.width * 0.03 + Math.min(layout.barEndOffsetPx || 0, layout.width * 0.4);
+      const spacing = layout.barSpacing / 100;
+      const stepFor = () => (layout.width - left - right) / (maxRowCount + spacing);
+
+      // 項目名（ランキング形式ではバーの上、ほかはバーの下）。全期間でいちばん長い名前で向きを決める
+      const showItemNames = isRanking ? labelSettings.showRankingItemAfterBar : labelSettings.showNames;
+      let nameFont = labelSettings.fontSize;
+      let nameAngle = 0;
+      let nameMaxText = null;
+      let rotatedSpace = 0;
+      const widest = showItemNames ? measureBarNameWidth(years, layout) : null;
+      if (widest != null && widest > stepFor() - 4) {
+        // 斜め45度で隣と重なる大きさなら、縦書きの向き（90度）にする。それも入らなければ列の幅まで縮める
+        nameAngle = nameFont * 1.15 <= stepFor() * 0.707 ? 45 : 90;
+        nameFont = Math.min(nameFont, stepFor() / 1.1);
+        const sin = nameAngle === 45 ? 0.707 : 1;
+        nameMaxText = Math.min(widest * nameFont / labelSettings.fontSize, layout.height * 0.26 / sin);
+        if (nameAngle === 45) {
+          // 端の名前が画面からはみ出さないように、その側の余白を広げる
+          const need = nameMaxText * sin - stepFor() * 0.5 + 16; // 余白を広げると列が少し狭くなるぶんも見込む
+          const limit = layout.width * 0.16;
+          if (isRanking) right = Math.max(right, Math.min(need, limit));
+          else left = Math.max(left, Math.min(need, limit));
+          nameMaxText = Math.min(nameMaxText, ((isRanking ? right : left) + stepFor() * 0.5 - 4) / sin);
+        }
+        rotatedSpace = nameMaxText * sin + nameFont * (nameAngle === 45 ? 0.707 : 0.3) + 12;
+      }
+      const innerWidth = layout.width - left - right;
+      const step = stepFor();
+      const valueFont = getColumnValueFont(step, labelSettings.fontSize, maxValueStringLength);
+      const rankFont = Math.max(7, Math.min(labelSettings.fontSize, (step - 2) / 2.2));
+
+      // バーの下：項目名か順位
+      let nameSpace = 8;
+      if (isRanking) nameSpace = rankFont * 1.3 + 10;
+      else if (labelSettings.showNames) nameSpace = nameAngle ? rotatedSpace : nameFont * 1.3 + 10;
+      // バーの上：数値か、ランキングの項目名。画像を外に置くときは画像1枚ぶんも足す
+      let headroom = 8;
+      if (!isRanking && labelSettings.showValues) headroom = Math.max(8, valueFont * 1.2 + labelSettings.valueSpace);
+      else if (isRanking && labelSettings.showRankingItemAfterBar) headroom = nameAngle ? rotatedSpace : nameFont * 1.3 + 8;
+      const imageSettings = getImageSettings();
+      if (imageSettings.position === 'outside' && imageSettings.show && hasImages) {
+        const widestBar = innerWidth / (minRowCount + spacing) * (1 - spacing);
+        headroom += getColumnImageSize(widestBar, imageSettings).height + Math.max(0, imageSettings.marginRight);
+      }
+
+      const bottom = marginBottom + nameSpace;
+      const top = marginTop + headroom;
+      const innerHeight = layout.height - top - bottom;
+      if (innerWidth < 80 || innerHeight < 80) {
+        throw new Error('キャンバスが狭すぎます。幅・高さ・文字サイズを調整してください');
+      }
+      window.GRSLegendBand.align({ width: layout.width, leftEdge: left, rightEdge: right });
+      return {
+        layout,
+        margin: { top, right, bottom, left },
+        innerWidth,
+        innerHeight,
+        globalDomainMax,
+        maxValueStringLength,
+        nameFont,
+        nameAngle,
+        nameMaxText,
+        rankFont
+      };
+    }
+
+    function renderColumnFrame({ svg, gMerged, yearData, yearDataWithOverflow, metrics, axisSettings, instant, duration, transition, rowTransition }) {
+      const { layout, innerWidth, innerHeight } = metrics;
+      const labelSettings = layout.labelSettings;
+      const imageSettings = getImageSettings();
+      const isRanking = layout.chartStyle === 'ranking';
+      const showNames = !isRanking && labelSettings.showNames;
+      const showValues = !isRanking && labelSettings.showValues;
+      const showRankingItem = isRanking && labelSettings.showRankingItemAfterBar;
+      const showRankingValue = isRanking && labelSettings.showRankingValueInsideBar;
+
+      const xScale = d3.scaleBand()
+        .domain(yearData.map(d => d.key))
+        .range([0, innerWidth])
+        .padding(layout.barSpacing / 100);
+      // 自動の目盛りは横向き用に4%の余裕を含むが、縦向きは上の余白を別に取っているので、いちばん高いバーを上端まで伸ばす
+      const domainMax = metrics.domainMax || metrics.globalDomainMax;
+      const yScale = d3.scaleLinear()
+        .domain([0, axisSettings.scaleMode === 'fixed' ? domainMax : domainMax / 1.04])
+        .range([innerHeight, 0]);
+      const bandwidth = xScale.bandwidth();
+      const step = xScale.step() || innerWidth / Math.max(1, layout.topN);
+      const { nameFont, nameAngle, nameMaxText, rankFont } = metrics;
+      const valueFont = getColumnValueFont(step, labelSettings.fontSize, metrics.maxValueStringLength);
+      const overflowX = innerWidth + Math.max(2, step * 0.25);
+      const getX = d => xScale(d.key) ?? overflowX;
+      const getOpacity = d => xScale(d.key) === undefined ? 0 : 1;
+      const top = d => Math.min(innerHeight, yScale(d.value));
+      const barHeight = d => innerHeight - top(d);
+
+      const yAxis = d3.axisLeft(yScale)
+        .ticks(innerHeight < 420 ? 3 : 5)
+        .tickSize(-innerWidth)
+        .tickFormat(d => formatNumberValue(d));
+      let axisGroup = gMerged.select(".x-axis");
+      if (axisGroup.empty()) axisGroup = gMerged.append("g").attr("class", "x-axis");
+      transition(axisGroup).call(yAxis);
+      axisGroup.select(".domain").remove();
+      axisGroup.selectAll("line")
+        .style("stroke", axisSettings.lineColor)
+        .style("stroke-width", axisSettings.lineWidth)
+        .style("stroke-dasharray", axisSettings.lineDash > 0 ? `${axisSettings.lineDash},${axisSettings.lineDash}` : "none");
+      axisGroup.selectAll("text")
+        .style("font-size", axisSettings.textSize + "px")
+        .style("fill", axisSettings.textColor);
+
+      const rows = gMerged.selectAll(".row").data(yearDataWithOverflow, d => d.key);
+      const rowsEnter = rows.enter().append("g").attr("class", "row")
+        .attr("transform", d => `translate(${getX(d)}, 0)`);
+      rowsEnter.append("rect").attr("class", "bar");
+      rowsEnter.append("image").attr("class", "flag");
+      ["name-label", "value-label", "ranking-item-label", "ranking-value-label"].forEach(name => {
+        rowsEnter.append("text").attr("class", name).attr("text-anchor", "middle").attr("dominant-baseline", "central");
+      });
+      const rowsUpdate = rowsEnter.merge(rows);
+
+      if (exportRowMotion) {
+        stepExportRowMotion(rowsUpdate, rows.exit(), getX, getOpacity, overflowX, p => `translate(${p}, 0)`);
+      } else {
+        rowTransition(rowsUpdate)
+          .attr("transform", d => `translate(${getX(d)}, 0)`)
+          .style("opacity", getOpacity);
+      }
+
+      const isRoundBar = layout.barShape === 'round';
+      const cornerRatio = layout.barCornerRadius / 100;
+      const cornerRadiusPx = bandwidth / 2 * cornerRatio;
+      const capInset = isRoundBar ? bandwidth * 0.15 * cornerRatio : 0;
+      const radius = d => Math.min(isRoundBar ? cornerRadiusPx : 4, barHeight(d) / 2);
+
+      rowsUpdate.select(".bar")
+        .attr("fill", d => getBarColor(d))
+        .attr("x", 0)
+        .attr("width", bandwidth);
+      transition(rowsUpdate.select(".bar"))
+        .attr("y", top)
+        .attr("height", barHeight)
+        .attr("rx", radius)
+        .attr("ry", radius);
+
+      const showsImage = d => Boolean(d.imageUrl && imageSettings.show);
+      const isImageOutside = imageSettings.position === 'outside';
+      const size = getColumnImageSize(bandwidth, imageSettings);
+      const gap = Math.max(0, imageSettings.marginRight);
+      const outsideShift = d => isImageOutside && showsImage(d) ? size.height + gap : 0;
+      const imageBox = d => {
+        const centerX = width => (bandwidth - width) / 2;
+        if (isImageOutside) return { x: centerX(size.width), y: top(d) - size.height - gap, width: size.width, height: size.height };
+        const inner = gap + capInset;
+        if (isRoundBar && imageSettings.shape !== 'circle') {
+          // 横向きの「角丸バーに画像を収める」計算を、縦と横を入れ替えて使う
+          const fit = fitImageInRoundedBar(barHeight(d), bandwidth, cornerRadiusPx, size.height / size.width, size.width, inner, bandwidth * 0.05);
+          return { x: centerX(fit.height), y: innerHeight - fit.x - fit.width, width: fit.height, height: fit.width };
+        }
+        const height = Math.min(size.height, Math.max(0, barHeight(d) - inner));
+        const width = height * size.width / size.height;
+        return { x: centerX(width), y: top(d) + Math.min(inner, barHeight(d) - height), width, height };
+      };
+
+      rowsUpdate.select(".flag")
+        .attr("preserveAspectRatio", imageSettings.preserveAspectRatio)
+        .attr("href", d => d.imageUrl || "")
+        .style("clip-path", imageSettings.shape === 'circle' ? "circle(50%)" : "inset(0% round 4px)")
+        .style("display", d => showsImage(d) ? "block" : "none");
+      transition(rowsUpdate.select(".flag"))
+        .attr("x", d => imageBox(d).x)
+        .attr("y", d => imageBox(d).y)
+        .attr("width", d => imageBox(d).width)
+        .attr("height", d => imageBox(d).height);
+
+      rowsUpdate.selectAll("text")
+        .attr("x", bandwidth / 2)
+        .style("font-weight", labelSettings.bold ? 700 : null);
+      rowsUpdate.selectAll(".value-label, .ranking-value-label")
+        .style("font-variant-numeric", document.getElementById('fixedDigitWidth').checked ? "tabular-nums" : null);
+
+      // バーの下：項目名（ランキング形式では順位）。斜めのときは、バーの下の中央を文字の終わりにする
+      const tilted = !isRanking && nameAngle > 0;
+      const nameX = bandwidth / 2 + (nameAngle === 45 ? nameFont * 0.25 : 0);
+      const nameY = isRanking ? innerHeight + 5 + rankFont * 0.6
+        : innerHeight + (tilted ? 10 : 5 + nameFont * 0.6);
+      rowsUpdate.select(".name-label")
+        .attr("x", tilted ? nameX : bandwidth / 2)
+        .attr("y", nameY)
+        .attr("text-anchor", tilted ? "end" : "middle")
+        .attr("transform", tilted ? `rotate(${-nameAngle} ${nameX} ${nameY})` : null)
+        .style("font-size", (isRanking ? rankFont : nameFont) + "px")
+        .style("fill", labelSettings.nameColor)
+        .text((d, index) => isRanking ? rankLabel(d.rank ?? index + 1)
+          : (showNames ? (tilted ? fitBarName(d.name, nameFont, nameMaxText) : d.name) : ''));
+
+      // バーの上：ランキング形式の項目名。斜めのときは、バーの上の中央を文字の始まりにする
+      const itemX = bandwidth / 2;
+      const itemY = d => top(d) - outsideShift(d) - (nameAngle ? 8 : 4 + nameFont * 0.6);
+      const itemLabels = rowsUpdate.select(".ranking-item-label")
+        .attr("text-anchor", nameAngle ? "start" : "middle")
+        .style("font-size", nameFont + "px")
+        .style("fill", labelSettings.nameColor)
+        .text(d => showRankingItem ? (nameAngle ? fitBarName(d.name, nameFont, nameMaxText) : d.name) : '');
+      transition(itemLabels)
+        .attr("y", itemY)
+        .attr("transform", d => nameAngle ? `rotate(${-nameAngle} ${itemX} ${itemY(d)})` : null);
+
+      // 数値（スコア形式はバーの上、ランキング形式はバーの下端の中）
+      const drawValues = (selector, visible, getY) => {
+        const labels = rowsUpdate.select(selector)
+          .style("font-size", valueFont + "px")
+          .style("fill", labelSettings.valueColor)
+          .style("display", visible ? "block" : "none");
+        if (instant) {
+          labels.attr("y", getY).text(d => visible ? formatNumberValue(d.value) : '');
+          return;
+        }
+        labels.transition().duration(duration).ease(d3.easeLinear)
+          .attr("y", getY)
+          .tween("text", function(d) {
+            if (!visible) {
+              this.textContent = '';
+              return function() {};
+            }
+            const i = d3.interpolateNumber(parseDisplayedNumber(this.textContent), d.value);
+            return function(t) { this.textContent = formatNumberValue(i(t)); };
+          });
+      };
+      // 「値の余白」は、横向きと同じく、バーの端と数値の間の距離
+      drawValues(".value-label", showValues, d => top(d) - outsideShift(d) - labelSettings.valueSpace - valueFont * 0.5);
+      drawValues(".ranking-value-label", showRankingValue, () => innerHeight - capInset - 4 - valueFont * 0.6);
+
+      if (!exportRowMotion) {
+        rowTransition(rows.exit())
+          .attr("transform", `translate(${overflowX}, 0)`)
+          .style("opacity", 0)
+          .remove();
+      }
+    }
+
     function createXScale(metrics) {
       return d3.scaleLinear()
         .domain([0, metrics.domainMax || metrics.globalDomainMax])
@@ -6245,6 +6547,11 @@
       const g = svg.selectAll("g.container").data([null]);
       const gMerged = g.enter().append("g").attr("class", "container")
         .merge(g).attr("transform", `translate(${margin.left},${margin.top})`);
+
+      if (layout.vertical) {
+        renderColumnFrame({ svg, gMerged, yearData, yearDataWithOverflow, metrics: frameMetrics, axisSettings, instant, duration, transition, rowTransition });
+        return;
+      }
 
       const xAxis = d3.axisTop(xScale)
         .ticks(getXAxisTickCount(innerWidth))
@@ -6432,7 +6739,7 @@
       if (el) el.textContent = (getOvertakeMs() / 1000).toFixed(2) + '秒';
     }
 
-    function stepExportRowMotion(updateSel, exitSel, getY, getOpacity, exitY) {
+    function stepExportRowMotion(updateSel, exitSel, getY, getOpacity, exitY, toTransform = p => `translate(0, ${p})`) {
       const st = exportRowMotion;
       const k = st.dt > 0 ? d3.easeCubicOut(Math.min(1, st.dt / getOvertakeMs())) : 1;
       const step = (node, key, ty, to) => {
@@ -6446,7 +6753,7 @@
           if (Math.abs(to - cur.o) < 0.004) cur.o = to;
         }
         st.rows.set(key, cur);
-        node.setAttribute('transform', `translate(0, ${cur.y})`);
+        node.setAttribute('transform', toTransform(cur.y));
         node.style.opacity = cur.o;
         return cur;
       };
@@ -7737,10 +8044,10 @@ ${cols}
               { id: "population-local", title: "Population of U.S. states", desc: "How the 50 states have grown", meta: "1910–2020 (every 10 years) · 50 states", source: "Source: U.S. Census Bureau" }
             ]
           },
-          chartPicker: { styleSelect: 'chartStyle' },
+          chartPicker: { styleSelect: 'chartStyle', styleExtra: '#grsOrientField' },
           steps: {
             elements: [
-              { title: '形と並び', items: ['barOrientation', 'topN', 'barSpacing', 'barShape', '#barCornerRadiusRow'] },
+              { title: '形と並び', items: ['topN', 'barSpacing', 'barShape', '#barCornerRadiusRow'] },
               { title: 'グラフの位置', items: ['#grsChartPos'] },
               { title: '色', items: [{ section: 'barColorMode' }] },
               { title: 'ラベル・数値', items: [{ section: 'labelFontSize' }, { section: 'valuePrefix' }] },
