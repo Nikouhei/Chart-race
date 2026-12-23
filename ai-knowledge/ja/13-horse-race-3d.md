@@ -8,13 +8,14 @@ watch:
   - src/derby-tool/tool.html
   - src/derby-tool/config.js
   - src/derby-tool/ui/entries.js
-  - src/derby-tool/race/order.js
+  - src/derby-tool/ui/draw-state.js
   - src/derby-tool/ui/order.js
   - src/derby-tool/ui/coat.js
   - src/derby-tool/ui/settings-store.js
   - src/derby-tool/draw/canvas.js
   - src/derby-tool/draw/runners.js
-  - src/derby-tool/race/engine.js
+  - src/derby-tool/race/sim.js
+  - src/derby-tool/ui/race-engine.js
   - src/derby-tool/draw/scene.js
   - src/derby-tool/ui/theme-cards.js
   - src/derby-tool/draw/themes.js

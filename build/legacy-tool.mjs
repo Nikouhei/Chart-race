@@ -5,7 +5,7 @@
  *   tool.css  … ページ全体の見た目（LP とツール）
  *   tool.html … <section id="tool"> … </section>。{{MODE}} などの置き換え箇所がある
  *   *.js      … ツールのスクリプト（<script is:inline> の中身）。下の TOOL_PARTS の順に1本へ連結する
- *               race/（着順・レース計算） draw/（キャンバス描画） audio/（音） ui/（画面の操作）
+ *               race/（画面に依存しないレース計算） draw/（キャンバス描画） audio/（音） ui/（画面の操作）
  * 2D と 3D は別ページ（2D: /horse-race-2d-ranking-maker/、3D: /horse-race-ranking-maker/）。
  * ページが違っても同じファイルを使い、モードは <section id="tool" data-tool-mode> で固定する。
  *   ・日本語ページ … そのまま
@@ -23,13 +23,14 @@ import { includeDrafts } from '../src/i18n/utils.mjs';
 const TOOL_PARTS = [
   'config.js',
   'ui/entries.js',
-  'race/order.js',
+  'ui/draw-state.js',
   'ui/order.js',
   'ui/coat.js',
   'ui/settings-store.js',
   'draw/canvas.js',
   'draw/runners.js',
-  'race/engine.js',
+  'race/sim.js',
+  'ui/race-engine.js',
   'draw/scene.js',
   'ui/theme-cards.js',
   'draw/themes.js',

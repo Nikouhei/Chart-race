@@ -58,8 +58,7 @@ function seekTo(targetT){
   if(!R)return;
   if(exportActive)return;
   R.seeking=true;
-  R.t=R.t0;R.vt=0;R.goalOrder=[];R.slowmo=1;R.done=false;R.doneAt=null;R.cam=null;
-  for(const h of R.horses){h.pos=0;h.v=0;delete h.goalTime;}
+  resetRace(R);
   const dt=1/60;
   // 終端シーク時はゴール判定を確実に越えるまで少し余分に進める(掲示板表示のため)
   if(targetT>=R.endT-1e-9)targetT=R.endT+0.6;

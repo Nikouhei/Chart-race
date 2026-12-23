@@ -272,8 +272,7 @@ const Sound=(()=>{
    乱数は buildRace() の時点で決まっているので、何度流しても同じになる */
 function measureClassic(R){
   const prevT=R.t;
-  R.t=R.t0;R.vt=0;R.goalOrder=[];R.slowmo=1;R.done=false;R.doneAt=null;R.cam=null;
-  for(const h of R.horses){h.pos=0;h.v=0;delete h.goalTime;}
+  resetRace(R);
   const dt=1/30;let sec=0;
   const m={intro:R.introSec,start:-R.t0,firstGoal:null,thirdGoal:null,allGoal:null,slowA:null,slowB:null,total:0};
   R.seeking=true;
@@ -292,8 +291,7 @@ function measureClassic(R){
   R.marks=m;
   seekTo(prevT);
   if(R.t<=R.t0+1e-9){
-    R.t=R.t0;R.vt=0;R.goalOrder=[];R.slowmo=1;R.done=false;R.doneAt=null;R.cam=null;
-    for(const h of R.horses){h.pos=0;h.v=0;delete h.goalTime;}
+    resetRace(R);
   }
   return m;
 }
