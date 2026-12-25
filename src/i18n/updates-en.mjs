@@ -32,6 +32,8 @@ const CHART_HISTORY = [
 
 export const UPDATES_EN = {
   home: [
+    { date: '2026-12-25', isNew: true, text: 'Ranking Derby 2D: Adjusted how the race unfolds. Positions during the race now depend on each horse’s running style and the race length (finishing order is unchanged).' },
+    { date: '2026-12-25', isNew: true, text: 'Ranking Derby 2D: Fixed the timeline showing a time longer than the race when dragged to the end.' },
     { ...VERTICAL_BARS },
     { date: '2026-12-21', isNew: true, text: 'Ranking Derby: Event Mode now shows the runners before each race. Winner cards, drum roll and podium are now Event Mode only.' },
     { ...AI_LINK, text: 'Bar, line and pie chart races: ' + AI_LINK.text },
@@ -101,7 +103,7 @@ export const UPDATES_EN = {
     BGM,
     PAID_CHART('transparent-background export (MOV), text color for transparent exports, a total value display'),
     { ...TEXT_STYLE, text: TEXT_STYLE.text + ' The line no longer jumps when the axis maximum is set to “Auto”.' },
-    { date: '2026-10-24', isNew: true, text: 'Added a “Legend” section to the settings. The category legend now has the same position, direction and background options as the bar chart race.' },
+    { date: '2026-10-24', text: 'Added a “Legend” section to the settings. The category legend now has the same position, direction and background options as the bar chart race.' },
     SAVE_BUTTON,
     VIDEO_EXPORT,
     { date: '2026-09-28', text: 'Choose where names and values appear (line ends, legend, both or hidden), set the legend position, and customize text size and color.' },
@@ -124,6 +126,8 @@ export const UPDATES_EN = {
     { date: '2026-10-26', isNew: true, text: 'Released the Pie Chart Race maker: switch between pie and donut, group small items into “Other”, fine-tune labels and the legend, and save as MP4 or WebM.' },
   ],
   'horse-race-ranking-maker': [
+    { date: '2026-12-25', isNew: true, text: '2D: Adjusted how the race unfolds. Positions during the race now depend on each horse’s running style and the race length (finishing order is unchanged).' },
+    { date: '2026-12-25', isNew: true, text: '2D: Fixed the timeline showing a time longer than the race when dragged to the end.' },
     { date: '2026-12-21', isNew: true, text: 'Event Mode now shows the runners before each race. Winner cards, drum roll and podium are now Event Mode only.' },
     { date: '2026-12-19', isNew: true, text: 'Reworked the result reveal in Event Mode: first place is shown large, followed by 2nd and 3rd, then everyone else, and you set how many places are revealed one by one on the Prizes screen. Older setup files still load.' },
     { date: '2026-12-12', isNew: true, text: 'Split Ranking Derby into separate 2D and 3D pages. Each page now shows only the settings it uses: icon images, captions, themes and race length in 2D; courses, running styles, coat colors, race seed, the course map and the field panel in 3D.' },
