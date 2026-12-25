@@ -6,7 +6,35 @@ version: 2026-12-21
 draft: false
 watch:
   - src/derby-tool/tool.html
-  - src/derby-tool/tool.js
+  - src/derby-tool/config.js
+  - src/derby-tool/ui/entries.js
+  - src/derby-tool/ui/draw-state.js
+  - src/derby-tool/ui/order.js
+  - src/derby-tool/ui/coat.js
+  - src/derby-tool/ui/settings-store.js
+  - src/derby-tool/draw/canvas.js
+  - src/derby-tool/draw/runners.js
+  - src/derby-tool/race/pace-curves.js
+  - src/derby-tool/race/sim.js
+  - src/derby-tool/ui/race-engine.js
+  - src/derby-tool/draw/scene.js
+  - src/derby-tool/ui/theme-cards.js
+  - src/derby-tool/draw/themes.js
+  - src/derby-tool/audio/settings.js
+  - src/derby-tool/draw/intro-card.js
+  - src/derby-tool/audio/sound.js
+  - src/derby-tool/ui/playback.js
+  - src/derby-tool/ui/real3d-bridge.js
+  - src/derby-tool/ui/panel.js
+  - src/derby-tool/ui/announce.js
+  - src/derby-tool/ui/roster.js
+  - src/derby-tool/ui/prize.js
+  - src/derby-tool/ui/result-log.js
+  - src/derby-tool/ui/event-resume.js
+  - src/derby-tool/ui/event-setup.js
+  - src/derby-tool/ui/live.js
+  - src/derby-tool/ui/export.js
+  - src/derby-tool/init.js
   - src/derby-tool/heats.js
   - shared/export-plan.js
 ---
