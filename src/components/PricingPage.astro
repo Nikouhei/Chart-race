@@ -599,20 +599,29 @@ const PRIVACY_HREF = `${PREFIX}/privacy.html`;
           statusEl.style.color = '';
           statusEl.textContent = T.loading;
           setBusy(true);
+          // 計測：決済画面へ移れた（checkout_open）／移れなかった（checkout_error。理由は shared/export-plan.js と同じ短い語）
+          var status = 0, okStatus = false;
+          var trackCheckout = function (name, reason) {
+            try { if (window.grsTrack) window.grsTrack(name, { plan: btn.getAttribute('data-track-plan'), error_message: reason }); } catch (e) {}
+          };
           fetch('/api/checkout', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ lookup_key: btn.getAttribute('data-lookup'), lang: lang, source: source, force_sale: forceSale }),
           })
-            .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+            .then(function (res) {
+              status = res.status; okStatus = res.ok;
+              return res.json().then(function (d) { return { ok: res.ok, d: d }; });
+            })
             .then(function (r) {
-              if (r.ok && r.d && r.d.url) { location.href = r.d.url; return; }
+              if (r.ok && r.d && r.d.url) { trackCheckout('checkout_open'); location.href = r.d.url; return; }
               throw new Error('checkout_failed');
             })
             .catch(function () {
               statusEl.style.color = '#b42318';
               statusEl.textContent = T.error;
               setBusy(false);
+              trackCheckout('checkout_error', !status ? 'network' : okStatus ? 'bad_response' : 'http_' + status);
             });
         });
       });

@@ -93,6 +93,9 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | js_error | サイトのスクリプトエラー（1表示3件まで） |
 | upgrade_click | 有料機能（透かしなし・MP4）を選んで購入案内が出た（有料化スイッチ ON のときだけ） plan_feature 付き |
 | checkout_start | 価格ページ（/pricing, /en/pricing）の購入ボタンを押して Stripe の決済画面へ移った。plan（pass7 / monthly / yearly）付き |
+| checkout_open | 決済画面を開けた（購入案内は別タブ、価格ページは同じタブ）。plan 付き。購入案内では plan_feature / upgrade_from も付く |
+| checkout_error | 決済画面を開けなかった。error_message = popup_blocked（別タブを止められた。このあとリンクから開けたら checkout_open も出る）/ tab_closed / network / http_502 など / bad_response |
+| upgrade_dismiss | 購入案内を何も選ばずに閉じた。via = close_button / backdrop。plan_feature（止まった機能）付き。先に購入ボタンを押していれば plan も付く。「有料機能を外して書き出す」や、購入・キーで有効になったときは出ない |
 | purchase_complete | 購入完了ページ（/thanks, /en/thanks）にキーが表示された。plan 付き。同じ購入のリロードでは1回だけ |
 | license_activate | ライセンスキーの確認（license_result = ok / invalid / error） |
 | survey_view | 有料化アンケートを表示した（回答率の分母） |

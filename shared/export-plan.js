@@ -16,6 +16,9 @@
  *     購入案内を1回だけ出す。使われている有料機能はまとめて一覧表示する。
  *       ・購入する（価格ページへ） ・有料機能を外して書き出す（標準の形に戻す） ・閉じる
  *     止めたときは export_blocked（plan_feature＝機能名をカンマ区切り）を GA4 に送る。
+ *     購入ボタンのあとは、決済画面を別タブで開けたら checkout_open、開けなかったら checkout_error
+ *     （error_message＝popup_blocked / tab_closed / network / http_502 など / bad_response）。
+ *     何も選ばずに案内を閉じたら upgrade_dismiss（via＝close_button / backdrop。先に購入ボタンを押していれば plan も付く）。
  *     パスの確認は CONFIG.licenseEndpoint（自前の /api/license。Stripe の支払い完了通知で
  *     発行したキーを Cloudflare D1 と照合する）に POST する。未実装なら空のままにしておく。
  *
@@ -356,24 +359,43 @@
     btn.disabled = true;
     msgEl.style.color = "";
     msgEl.textContent = "決済画面を開いています…";
-    track("checkout_start", { plan: plan, plan_feature: featureKeys, upgrade_from: from || "export_gate" });
+    // 計測（失敗の理由は決まった短い語だけ。エラー全文は送らない）
+    var trackCheckout = function (name, reason) {
+      track(name, { plan: plan, plan_feature: featureKeys, upgrade_from: from || "export_gate", error_message: reason });
+    };
+    var status = 0, okStatus = false; // 失敗の種類を分けるため（0＝応答なし）
+    trackCheckout("checkout_start");
     fetch(CONFIG.checkoutEndpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ lookup_key: CONFIG[plan].lookup, lang: uiLang(), source: pageSource(), force_sale: forcedSaleId() || undefined })
     })
-      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+      .then(function (res) {
+        status = res.status; okStatus = res.ok;
+        return res.json().then(function (d) { return { ok: res.ok, d: d }; });
+      })
       .then(function (r) {
         if (!(r.ok && r.d && r.d.url)) throw new Error("checkout_failed");
         btn.disabled = false;
-        if (tab) { tab.location.href = r.d.url; msgEl.textContent = "別のタブで決済画面を開きました"; }
-        else { msgEl.innerHTML = '<a target="_blank" rel="noopener" href="' + esc(r.d.url) + '">決済画面を開く</a>'; }
+        if (tab) {
+          var closed = tab.closed; // 待っているあいだに閉じられた
+          tab.location.href = r.d.url;
+          msgEl.textContent = "別のタブで決済画面を開きました";
+          if (closed) trackCheckout("checkout_error", "tab_closed");
+          else trackCheckout("checkout_open");
+        } else {
+          msgEl.innerHTML = '<a target="_blank" rel="noopener" href="' + esc(r.d.url) + '">決済画面を開く</a>';
+          trackCheckout("checkout_error", "popup_blocked");
+          // 止められたあと、リンクから開けたら checkout_open（何度押しても1回）
+          msgEl.querySelector("a").addEventListener("click", function () { trackCheckout("checkout_open"); }, { once: true });
+        }
       })
       .catch(function () {
         try { if (tab) tab.close(); } catch (e) {}
         btn.disabled = false;
         msgEl.style.color = "#b42318";
         msgEl.textContent = "決済画面を開けませんでした。しばらくしてからもう一度お試しください";
+        trackCheckout("checkout_error", !status ? "network" : okStatus ? "bad_response" : "http_" + status);
       });
   }
 
@@ -454,17 +476,25 @@
       '</div>';
     document.body.appendChild(back);
     back._grspClose = close;
+    var triedPlan; // この案内で最後に購入ボタンを押したプラン
+    // 何も選ばずに閉じたとき（閉じるボタン・背景）。「外して書き出す」や、購入・キーで有効になって閉じるときは送らない
+    function dismiss(via) {
+      if (!back.parentNode) return;
+      close("cancel");
+      track("upgrade_dismiss", { plan_feature: featureKeys, upgrade_from: opts.from || "export_gate", via: via, plan: triedPlan });
+    }
     function close(result) {
       if (!back.parentNode) return;
       back.remove();
       if (opts.onClose) opts.onClose(result);
     }
-    back.querySelector(".grsp-close").addEventListener("click", function () { close("cancel"); });
-    back.addEventListener("click", function (e) { if (e.target === back) close("cancel"); });
+    back.querySelector(".grsp-close").addEventListener("click", function () { dismiss("close_button"); });
+    back.addEventListener("click", function (e) { if (e.target === back) dismiss("backdrop"); });
     var strip = back.querySelector(".grsp-strip");
     if (strip) strip.addEventListener("click", function () { close("strip"); });
     Array.prototype.forEach.call(back.querySelectorAll(".grsp-buy"), function (buy) {
       buy.addEventListener("click", function () {
+        triedPlan = buy.getAttribute("data-plan") || "pass7";
         startCheckout(buy, back.querySelector(".grsp-buymsg"), featureKeys, opts.from, buy.getAttribute("data-plan"));
       });
     });
@@ -673,6 +703,9 @@
     var css =
       ".grsp-backdrop{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:16px}" +
       ".grsp-modal{width:min(440px,100%);background:#fff;color:#1b1f27;border-radius:10px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.45);font-size:14px;line-height:1.6}" +
+      // 画面より背が高いときは、背景ごとスクロールさせて見出しから「閉じる」まで届くようにする。
+      // 中央寄せは margin:auto で行う（align-items:center だと、はみ出した上側に届かない）。収まる画面では見た目は変わらない
+      ".grsp-backdrop{align-items:flex-start;overflow-y:auto;overscroll-behavior:contain}.grsp-backdrop>.grsp-modal{margin:auto}" +
       ".grsp-modal h3{margin:0 0 10px;font-size:17px}.grsp-modal p{margin:0 0 10px;color:#444}" +
       ".grsp-price{font-size:20px;font-weight:700;color:#1b1f27!important}" +
       ".grsp-btn{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:96px;margin:0;padding:10px 14px;border:none;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}" +
