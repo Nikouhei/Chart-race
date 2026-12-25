@@ -68,11 +68,15 @@ function seekTo(targetT){
   if(R.done)R.doneAt=clockNow(); // 掲示板フェードを今からやり直す
   updateStartBtn();
 }
+/* 表示する時刻は 0〜全体の長さに収める。ゴール後の R.t は全体の長さを少し越える(終端シークは掲示板を出すため先まで進める) */
+function timelineText(R){
+  return `${Math.max(0,Math.min(R.t,R.endT)).toFixed(1)}s / ${R.endT.toFixed(1)}s`;
+}
 function syncTimeline(){
   const R=race;
   const ratio=(R.t-R.t0)/(R.endT-R.t0);
   timeline.value=Math.round(Math.max(0,Math.min(1,ratio))*1000);
-  timelineTime.textContent=`${Math.max(0,R.t).toFixed(1)}s / ${R.endT.toFixed(1)}s`;
+  timelineTime.textContent=timelineText(R);
 }
 timeline.addEventListener("input",()=>{
   if(toolMode==="real"){seekRealFromTimeline();return;}
@@ -83,7 +87,7 @@ timeline.addEventListener("input",()=>{
     paused=true;
   }
   seekTo(race.t0+(timeline.value/1000)*(race.endT-race.t0));
-  timelineTime.textContent=`${Math.max(0,race.t).toFixed(1)}s / ${race.endT.toFixed(1)}s`;
+  timelineTime.textContent=timelineText(race);
 });
 timeline.addEventListener("change",()=>{
   if(toolMode==="real")return;
