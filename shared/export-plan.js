@@ -222,7 +222,7 @@
       var body = await res.json().catch(function () { return {}; });
       if (res.ok && body && body.valid) {
         lsSet(LS_LICENSE, { key: key, valid: true, checkedAt: Date.now(), plan: body.plan, expiresAt: body.expires_at });
-        wasPro = true;
+        wasTier = tier();
         clearPaid();
         notifyChange();
         track("license_activate", { license_result: "ok" });
