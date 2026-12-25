@@ -10,7 +10,7 @@
  * ページが違っても同じファイルを使い、モードは <section id="tool" data-tool-mode> で固定する。
  *   ・日本語ページ … そのまま
  *   ・英語ページ  … ツール本体（HTML）の文言をビルド時に英語へ置き換える（スクリプトの文言は実行時に shared/i18n.js が置き換える）
- * 相対パス（assets/・vendor/・real3d.js・../shared/）は /horse-race-ranking-maker/（素材の置き場）を指す絶対パスに直す。
+ * 相対パス（assets/・vendor/・real3d.js・real3d-sim.js・../shared/）は /horse-race-ranking-maker/（素材の置き場）を指す絶対パスに直す。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +65,7 @@ function between(src, startRe, endStr, from = 0) {
 function rewriteJsPaths(code, base) {
   return code
     .replace(/(["'`])\.\.\/shared\//g, '$1/shared/')
-    .replace(/(["'`])(vendor\/|assets\/|real3d\.js)/g, `$1${base}$2`)
+    .replace(/(["'`])(vendor\/|assets\/|real3d(?:-sim)?\.js)/g, `$1${base}$2`)
     .replace(/assetsBase\s*:\s*"assets"/g, `assetsBase:"${base}assets"`);
 }
 

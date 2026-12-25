@@ -10,7 +10,8 @@ const REAL3D_SCRIPTS=[
   "vendor/three.r128.min.js",
   "vendor/GLTFLoader.js",
   "vendor/SkeletonUtils.js",
-  "real3d.js?v=2026122103",
+  "real3d-sim.js?v=2026122501",   // レース計算(画面に依存しない)。real3d.js より先に読む
+  "real3d.js?v=2026122501",
 ];
 const loading3d=document.getElementById("loading3d");
 const loading3dText=document.getElementById("loading3dText");
