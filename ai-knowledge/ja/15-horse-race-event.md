@@ -14,6 +14,7 @@ watch:
   - src/derby-tool/ui/settings-store.js
   - src/derby-tool/draw/canvas.js
   - src/derby-tool/draw/runners.js
+  - src/derby-tool/race/pace-curves.js
   - src/derby-tool/race/sim.js
   - src/derby-tool/ui/race-engine.js
   - src/derby-tool/draw/scene.js

@@ -1,5 +1,5 @@
 /* ================= レース計算(画面に依存しない部分) =================
-   DOM・キャンバス・画像・音・ツールの状態を参照しない。入力は引数だけなので、単体で動かせる。
+   DOM・キャンバス・画像・音・ツールの状態を参照しない。入力は引数と PaceCurves(pace-curves.js)だけなので、単体で動かせる。
      RaceSim.create({ranked,duration,drama,width,preRoll,random}) … 着順に並べた出走馬からレースを組む
      RaceSim.step(R,dt)  … dt 秒進める。全馬がゴールした回だけ true を返す
      RaceSim.reset(R)    … 同じレースをスタート前に戻す(乱数は引き直さない)
@@ -10,8 +10,10 @@ const RaceSim=(()=>{
   const BASE_SPEED=11000/15;
 
   /* ranked … 着順(先頭が1着)の出走馬 / duration … 1着のゴールまでの秒数 / drama … 展開の激しさ
-     width … 画面の横幅[px](ゴール時の隊列の開きが変わる) / preRoll … スタート前の秒数 */
-  function create({ranked,duration,drama,width,preRoll=0,random=Math.random}){
+     width … 画面の横幅[px](ゴール時の隊列の開きが変わる) / preRoll … スタート前の秒数
+     distance … sprint・middle・long(省略時はレース時間から決める)
+     脚質は出走馬の runStyle(nige・senko・sashi・oikomi)。無い馬には着順と無関係に割り当てる */
+  function create({ranked,duration,drama,width,preRoll=0,random=Math.random,distance=PaceCurves.distanceFor(duration)}){
     const dur=duration;
     const course=Math.round(BASE_SPEED*dur); // どの長さでも走行速度は同一
     const n=ranked.length;
@@ -27,6 +29,7 @@ const RaceSim=(()=>{
        9:16 は横幅が720pxしかなく同じ幅を置けないため、W で頭打ちにする
        (比率を変えるとレース自体が作り直されるので、着差も変わってよい) */
     const FINISH_SPREAD=0.78*Math.min(1,width/900);
+    const runStyles=PaceCurves.assign(n,random);
     const horses=ranked.map((e,i)=>{
       const frac=n>1?i/(n-1):0;
       const finish=dur+FINISH_SPREAD*Math.pow(frac,1.6);
@@ -48,15 +51,13 @@ const RaceSim=(()=>{
         ...e,rank:i+1,finishT:finish,
         pos:0,v:0,phase:random(),
         seedA:random()*10,seedB:random()*10,
-        // 脚質の強さ(0=追込寄り〜1=逃げ寄り)。競馬風では毎回ランダムに振る。
-        // 出走馬が持つ e.style(リアル競馬風で使う"逃げ"などの文字列)とは別物なので、
-        // spread で上書きされないよう名前を分けている
-        styleRnd:random(),
+        // 出走馬が持つ e.style(リアル競馬風の設定。2D の画面には出ない)は使わないので、名前を分けている
+        runStyle:PaceCurves.styles[e.runStyle]?e.runStyle:runStyles[i],
         events,lag
       };
     });
     const t0=-preRoll;
-    return{horses,dur,drama,course,
+    return{horses,dur,drama,course,distance,
       t:t0,t0,vt:0,endT:Math.max(...horses.map(h=>h.finishT)),
       done:false,goalOrder:[],slowmo:1};
   }
@@ -99,8 +100,11 @@ const RaceSim=(()=>{
       // ノイズ:序盤〜中盤は大きく自由に。終盤も自分のゴール直前まで6割残す
       const freedom=Math.max(1-Math.pow(prog,3.2), 0.60*hold);
       const noise=(Math.sin(t*1.1+h.seedA)+Math.sin(t*2.1+h.seedB)*0.7+Math.sin(t*0.45+h.seedA*2)*0.9);
-      // 脚質:逃げは序盤+、追込は序盤-終盤+(強め)
-      const styleBias=(0.5-h.styleRnd)*Math.cos(Math.min(prog,1)*Math.PI)*2.2;
+      /* 脚質×距離のカーブ。平均的な馬との前後のずれ pace[px] を理想位置に足し、ずれが変わる速さ paceV は
+         速度にも直接足す(道中は引き寄せが弱く、理想位置だけでは付いてこないため)。ゴール前の約1.2秒で 0 にする */
+      const paceGain=Math.min(1.2,0.7+0.3*R.drama);
+      const paceAt=at=>PaceCurves.offset(R.distance,h.runStyle,at/h.finishT)*paceGain*ss((h.finishT-at)/1.2);
+      const pace=paceAt(t),paceV=(paceAt(t+1/60)-pace)*60;
       // 仕掛けイベント:区間中はサインカーブで滑らかに増減
       let evBoost=0;
       for(const ev of h.events){
@@ -109,15 +113,15 @@ const RaceSim=(()=>{
       }
       let v=base*(1
         +freedom*R.drama*0.075*noise      // 揺らぎ ±7%前後
-        +freedom*R.drama*0.06*styleBias   // 脚質差を強化
-        +freedom*R.drama*0.11*evBoost);   // 仕掛けの伸び/失速をはっきり
+        +freedom*R.drama*0.11*evBoost)    // 仕掛けの伸び/失速をはっきり
+        +paceV;                           // 脚質の速度カーブ
       // 収束補正:理想位置に「潜伏オフセット」を加える。
       // 潜伏解除は実時間基準(残り約1.8秒)→ どのレース長でもラストの
       // 差し切り演出は15秒レースと同じ秒数・同じテンポになる
       const HIDE_T=1.8;
       const hide=Math.min(1,remainT/HIDE_T);
       const hideS=hide*hide*(3-2*hide);                            // smoothstep
-      const lagPx=h.lag*BASE_SPEED*15*0.010;
+      const lagPx=h.lag*PaceCurves.styles[h.runStyle].lag*BASE_SPEED*15*0.010;
       /* 終盤のもみ合い。理想位置そのものを馬ごとに前後させる。
          速度に揺らぎを足す形（freedom側）は終盤の強い引き寄せに打ち消され、
          打ち消されない強さにするとゴールに間に合わなくなる。理想位置を
@@ -150,7 +154,7 @@ const RaceSim=(()=>{
       const tt=Math.min(t,h.finishT);
       const sched=R.course*tt/R.dur;                        // 全馬共通の基準
       const ladder=R.course*tt*(1/h.finishT-1/R.dur);       // 着順ぶんの後退(≦0)
-      const ideal=sched+ladder*spreadW-lagPx*hideS+jostle;
+      const ideal=sched+ladder*spreadW-lagPx*hideS+jostle+pace;
       const gap=ideal-h.pos;
       /* 潜伏を解くぶんの速度をあらかじめ足しておく(フィードフォワード)。
          理想位置は解除中だけ base より速く進むので、引き寄せ(gap*urgency)

@@ -29,6 +29,7 @@ const TOOL_PARTS = [
   'ui/settings-store.js',
   'draw/canvas.js',
   'draw/runners.js',
+  'race/pace-curves.js',
   'race/sim.js',
   'ui/race-engine.js',
   'draw/scene.js',

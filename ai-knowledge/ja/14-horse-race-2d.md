@@ -2,7 +2,7 @@
 id: horse-race-2d
 title: 格付けダービー 2D（競馬風）だけの機能
 bundles: [horse-race-2d]
-version: 2026-12-13
+version: 2026-12-23
 draft: false
 watch:
   - src/derby-tool/tool.html
@@ -14,6 +14,7 @@ watch:
   - src/derby-tool/ui/settings-store.js
   - src/derby-tool/draw/canvas.js
   - src/derby-tool/draw/runners.js
+  - src/derby-tool/race/pace-curves.js
   - src/derby-tool/race/sim.js
   - src/derby-tool/ui/race-engine.js
   - src/derby-tool/draw/scene.js
@@ -70,6 +71,6 @@ watch:
 - 動画の長さは、選んだレース時間に、ゴール後の結果掲示板（約2.5秒）が加わります
 
 ### 2D でできないこと
-- 脚質（最後尾から追い込む、など）の指定はできません。道中の動きはレースのたびにランダムに変わり、ゴールの着順だけが設定どおりになります。「1位を最後尾から差してゴールさせたい」は、3D（脚質を追込にする）で行います
+- 脚質（最後尾から追い込む、など）の指定はできません。道中の動きはレースのたびにランダムに変わり（逃げ・先行・差し・追込の走り方が自動で割り当てられます）、ゴールの着順だけが設定どおりになります。「1位を最後尾から差してゴールさせたい」は、3D（脚質を追込にする）で行います
 - 3D のようなリアルな馬・コースの設定（毛色・コース・回り・展開シード・コースマップ・隊列パネル）はありません
 - 画面サイズに 1:1 はありません
