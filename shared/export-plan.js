@@ -436,7 +436,7 @@
           '</div>' +
         '</div>' +
         '<p class="grsp-msg grsp-buymsg" aria-live="polite"></p>' +
-        '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="export_gate">月額プラン・くわしい比較を見る</a></p>'
+        '<p class="grsp-more"><a target="_blank" rel="noopener" href="' + esc(pricingUrl()) + '" data-track="upgrade_click" data-track-plan-feature="' + esc(featureKeys) + '" data-track-upgrade-from="' + esc(opts.from || "export_gate") + '">月額プラン・くわしい比較を見る</a></p>'
       : null;
     if (needEvent) {
       plansHtml =
@@ -773,6 +773,8 @@
     crownHtml: crownHtml,
     decoratePaid: decoratePaid,
     openUpgrade: openUpgrade,
+    // 書き出し画面の見本を「透かしあり・なし」で並べるツール（shared/video-export.js）。グラフ3ツール
+    hasExportUpsell: function () { return CONFIG.yearlyTools.indexOf(pageSource()) !== -1; },
     gate: gate,
     lockedOf: lockedOf,
     activateLicense: activateLicense,

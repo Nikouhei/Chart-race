@@ -92,6 +92,7 @@ node analytics/fetch-reports.mjs --setup-dimensions   # ボタンIDなどを GA4
 | tool_ui_click | 上記以外のツール内ボタン（button_id / button_label 付き） |
 | js_error | サイトのスクリプトエラー（1表示3件まで） |
 | upgrade_click | 有料機能（透かしなし・MP4）を選んで購入案内が出た（有料化スイッチ ON のときだけ） plan_feature 付き |
+| upsell_view | 書き出し画面の見本が「透かしあり・なし」の2枚で出た（グラフ3ツールの無料の人。upgrade_from=export_dialog）／透かし入りで保存した完了画面の小さなリンクが出た（全ツール。upgrade_from=export_done。押すと upgrade_click）。2026-12-26 から |
 | checkout_start | 価格ページ（/pricing, /en/pricing）の購入ボタンを押して Stripe の決済画面へ移った。plan（pass7 / monthly / yearly）付き |
 | checkout_open | 決済画面を開けた（購入案内は別タブ、価格ページは同じタブ）。plan 付き。購入案内では plan_feature / upgrade_from も付く |
 | checkout_error | 決済画面を開けなかった。error_message = popup_blocked（別タブを止められた。このあとリンクから開けたら checkout_open も出る）/ tab_closed / network / http_502 など / bad_response |
