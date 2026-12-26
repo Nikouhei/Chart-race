@@ -69,6 +69,11 @@
  *   MOV の構造は、9本の編集ソフトで確認した ffmpeg の出力と同じにしている（qtMoov の注）。
  *   export_format は mov_png_alpha / mov_animation_alpha / png_sequence になる。
  *
+ * 見本の2枚並び（グラフ3ツールの無料の人だけ）: プレビューを「透かしあり」「透かしなし」で並べる。
+ *   選んでいるほうに枠が付く。書き出すのは「透かし」で選んだほう。表示したら upsell_view（upgrade_from=export_dialog）。
+ * 完了画面（全ツール）: 透かし入りで保存した無料の人に、小さなリンク「透かしなしで書き出し直す」だけを出す。
+ *   表示は upsell_view、リンクは upgrade_click（どちらも upgrade_from=export_done）。
+ *
  * 計測: 書き出しゲート通過後（実際に開始するとき）に export_start を送信（export_format / watermark /
  *       export_scale / export_fps を付ける）。保存は a.click() なので export_complete は自動。
  *       失敗は js_error（error_source=video-export）で送る。
@@ -205,21 +210,22 @@
     return el.getAttribute("href") || el.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
   }
 
-  // ステージ内の画像で、まだ読んでいないものを読み終えるまで待つ
+  // ステージ内の画像で、まだ読み終えていないもの（読み込み中を含む）を読み終えるまで待つ
   function ensureImages(stage) {
     var pending = [];
+    var waiting = function (url) { var ent = imgCache.get(absUrl(url)); return !ent || ent.state === "loading"; };
     var imgs = stage.querySelectorAll("image");
     for (var i = 0; i < imgs.length; i++) {
       var h = svgHref(imgs[i]);
-      if (h && !imgCache.has(absUrl(h))) pending.push(loadImage(h));
+      if (h && waiting(h)) pending.push(loadImage(h));
     }
     var htmlImgs = stage.querySelectorAll("img");
     for (var j = 0; j < htmlImgs.length; j++) {
       var src = htmlImgs[j].currentSrc || htmlImgs[j].src;
-      if (src && !imgCache.has(absUrl(src))) pending.push(loadImage(src));
+      if (src && waiting(src)) pending.push(loadImage(src));
     }
     var bg = cssUrl(getComputedStyle(stage).backgroundImage);
-    if (bg && !imgCache.has(absUrl(bg))) pending.push(loadImage(bg));
+    if (bg && waiting(bg)) pending.push(loadImage(bg));
     return pending.length ? Promise.all(pending) : null;
   }
 
@@ -1620,6 +1626,11 @@
       ".grsx-survey{margin-top:16px;padding-top:14px;border-top:1px solid #e1e4ea}" +
       ".grsx-done{font-size:15px;font-weight:700;color:#16794c;margin:0 0 4px}" +
       ".grsx-modal,.grsx-modal *{text-transform:none;letter-spacing:normal}" +
+      ".grsx-thumb figure{margin:0;min-width:0;display:flex;flex-direction:column;align-items:center}.grsx-thumb figure[hidden],.grsx-thumb figcaption{display:none}" +
+      ".grsx-thumb.is-pair{gap:8px}.grsx-thumb.is-pair figure{flex:1}.grsx-thumb.is-pair figcaption{display:block;margin-top:6px;font-size:12px;color:#5b6472}" +
+      ".grsx-thumb.is-pair figure.is-selected canvas{outline:2px solid var(--accent,#6E62F0);outline-offset:1px}" +
+      ".grsx-thumb.is-pair figure.is-selected figcaption{color:var(--accent,#6E62F0);font-weight:700}" +
+      ".grsx-link{display:block;width:auto;margin:8px 0 0;padding:0;border:none;background:none;color:var(--accent,#6E62F0);font-size:12px;text-align:left;text-decoration:underline;cursor:pointer}" +
       "@media (max-width:520px){.grsx-field{grid-template-columns:1fr}}";
     var el = document.createElement("style");
     el.textContent = css;
@@ -1663,6 +1674,8 @@
     var abort = null;
     var closed = false;
 
+    // 完了画面のリンクを押した人が、パスが有効になったときにやること（透かしなしの設定画面を開き直す）
+    var whenPaid = null;
     // 別タブで購入・有効化されたら、開いたままのこの画面からも冠を外し、状態の一行を出す
     function onLicenseChange(e) {
       if (!e.detail || !e.detail.pro) return;
@@ -1671,6 +1684,12 @@
       var crowns = body.querySelectorAll(".grs-crown, .grsx-tag.paid");
       for (var j = 0; j < crowns.length; j++) crowns[j].remove();
       if (!cfg.free && P && P.statusHtml && !body.querySelector(".grsp-status")) body.insertAdjacentHTML("afterbegin", P.statusHtml());
+      if (body.querySelector("#grsxScale")) drawThumb();
+      var done = body.querySelector("#grsxDoneBuyBtn");
+      if (done) done.remove();
+      var apply = whenPaid;
+      whenPaid = null;
+      if (apply && P && P.canUse("no_watermark")) apply();
     }
     window.addEventListener("grs-license-change", onLicenseChange);
     function close() {
@@ -1732,7 +1751,10 @@
     var toolNote = "";
     try { var nt = cfg.notice && cfg.notice(); if (nt) toolNote = '<p class="grsx-note grsx-notice">' + esc(nt) + "</p>"; } catch (_) {}
     body.innerHTML = planStatus + inAppNote + toolNote +
-      '<div class="grsx-thumb"><canvas id="grsxThumb"></canvas></div>' +
+      '<div class="grsx-thumb">' +
+        '<figure><canvas id="grsxThumb"></canvas><figcaption>透かしあり</figcaption></figure>' +
+        '<figure hidden><canvas id="grsxThumbOff"></canvas><figcaption><span>透かしなし</span>' + (P && P.crownHtml ? P.crownHtml() : "") + "</figcaption></figure>" +
+      "</div>" +
       '<div class="grsx-field"><span>形式</span><div class="grsx-seg" data-name="format">' +
         (alpha
           ? '<label><input type="radio" name="grsxFormat" value="mov"><b>透過MOV <em class="grsx-tag">おすすめ</em></b></label>' +
@@ -1808,23 +1830,45 @@
     }
 
     // サムネイル: いまのプレビューの絵＋（選んでいれば）透かし
+    // 2枚並び: グラフ3ツールで透かしを消せない人にだけ出す
+    var upsellSeen = false;
+    function showPair() {
+      return !!(P && P.config.paywallEnabled && !cfg.free && P.hasExportUpsell && P.hasExportUpsell() && !P.canUse("no_watermark"));
+    }
     function drawThumb() {
       var c = current();
-      var stage = adapter.getStage();
-      if (alpha) thumb.style.background = "repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/16px 16px";
+      var box = body.querySelector(".grsx-thumb");
+      if (!box) return;
+      var pair = showPair();
+      var offCanvas = body.querySelector("#grsxThumbOff");
+      box.classList.toggle("is-pair", pair);
+      offCanvas.parentNode.hidden = !pair;
+      thumb.parentNode.classList.toggle("is-selected", pair && c.mark === "on");
+      offCanvas.parentNode.classList.toggle("is-selected", pair && c.mark === "off");
       // スマホで設定タブを開いているときなど、プレビューが非表示なら見本は出さない
-      thumb.parentNode.hidden = !stage.getBoundingClientRect().width;
-      if (thumb.parentNode.hidden) return;
+      box.hidden = !adapter.getStage().getBoundingClientRect().width;
+      if (box.hidden) return;
+      paintThumb(thumb, pair || c.mark === "on");
+      if (!pair) return;
+      paintThumb(offCanvas, false);
+      if (!upsellSeen) {
+        upsellSeen = true;
+        if (typeof window.grsTrack === "function") window.grsTrack("upsell_view", { upgrade_from: "export_dialog" });
+      }
+    }
+    function paintThumb(canvas, marked) {
+      var stage = adapter.getStage();
+      if (alpha) canvas.style.background = "repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/16px 16px";
       var s = size0;
       var tw = Math.min(480, s.width), th = Math.round(tw * s.height / s.width);
-      thumb.width = tw;
-      thumb.height = th;
-      var tctx = thumb.getContext("2d");
+      canvas.width = tw;
+      canvas.height = th;
+      var tctx = canvas.getContext("2d");
       if (typeof adapter.paintFrame === "function") {
         try {
-          adapter.paintFrame(tctx, tw, th, { preview: true, watermark: c.mark === "on" });
+          adapter.paintFrame(tctx, tw, th, { preview: true, watermark: marked });
           if (window.GRSLogo) window.GRSLogo.draw(tctx, tw, th);
-          if (c.mark === "on" && !adapter.ownWatermark) {
+          if (marked && !adapter.ownWatermark) {
             loadLogo().then(function () { if (closed) return; adapter.paintFrame(tctx, tw, th, { preview: true, watermark: true }); setMarkToneFrom(stage); drawWatermark(tctx, tw, th, 0); });
           }
         } catch (e) {}
@@ -1834,12 +1878,12 @@
         try {
           new Painter(tctx, stage, tw).paint();
           if (window.GRSLogo) window.GRSLogo.draw(tctx, tw, th);
-          if (c.mark === "on") { setMarkToneFrom(stage); drawWatermark(tctx, tw, th, 0); }
+          if (marked) { setMarkToneFrom(stage); drawWatermark(tctx, tw, th, 0); }
         } catch (e) {}
       };
       draw();
       var w = ensureImages(stage);
-      Promise.all([w, c.mark === "on" ? loadLogo() : null]).then(function () { if (!closed) draw(); });
+      Promise.all([w, marked ? loadLogo() : null]).then(function () { if (!closed) draw(); });
     }
 
     var supportToken = 0;
@@ -1984,6 +2028,7 @@
         window.grsTrack("export_start", etp);
       }
       try { localStorage.setItem("grs_export_prefs", JSON.stringify(c)); } catch (e) {}
+      whenPaid = null;
       // 選んだフォントを読み込み終えてから描き始める（shared/fonts.js）
       if (window.GRSFonts) { try { await window.GRSFonts.ready(adapter.getStage()); } catch (e) {} }
       if (P) P.countExport();
@@ -2084,14 +2129,36 @@
         a.click();
       };
       save();
+      // 透かし入りで保存した無料の人には、完了画面に小さなリンクを出す
+      var offerAgain = !!(P && P.config.paywallEnabled && !cfg.free && c.mark === "on" && !P.canUse("no_watermark"));
       runBox.innerHTML =
         '<p class="grsx-done">書き出しが完了しました</p>' +
         '<p class="grsx-note">' + esc(fileName) + "（" + esc(fmtMB(result.blob.size)) + "・" + result.size.width + "×" + result.size.height + "）を保存しました。</p>" +
         (result.fileExt === "gif" && result.blob.size > GIF_WARN_BYTES ? '<p class="grsx-warn">' + GIF_BIG_TEXT + "</p>" : "") +
         (result.audioSkipped ? '<p class="grsx-warn">このブラウザは音声の書き出しに対応していないため、音なしで保存しました。音を入れるにはパソコンの Chrome または Edge をお使いください。</p>' : "") +
         (result.failedImages ? '<p class="grsx-warn">画像 ' + result.failedImages + " 件は、画像のあるサイトが読み出しを許可していないため動画に入れられませんでした。画像をアップロードするか、別の画像URLに替えてください。</p>" : "") +
+        (offerAgain
+          ? '<button type="button" class="grsx-link" id="grsxDoneBuyBtn" data-track="upgrade_click" data-track-upgrade-from="export_done" data-track-plan-feature="no_watermark">透かしなしで書き出し直す</button>'
+          : "") +
         '<div class="grsx-actions"><button type="button" class="grsx-btn grsx-ghost" id="grsxResaveBtn">もう一度保存</button>' +
         '<button type="button" class="grsx-btn grsx-primary" id="grsxCloseBtn">閉じる</button></div>';
+      if (offerAgain) {
+        if (typeof window.grsTrack === "function") window.grsTrack("upsell_view", { upgrade_from: "export_done" });
+        runBox.querySelector("#grsxDoneBuyBtn").addEventListener("click", function () {
+          var features = ["no_watermark"];
+          if (c.format !== "gif" && paidScales.length) features.push("hd_1080");
+          whenPaid = function () {
+            // 透かしなし・高画質を選んだ状態で、設定画面を開き直す
+            var next = Object.assign({}, c, { mark: "off" });
+            if (c.format !== "gif" && paidScales.length) next.scale = paidScales[0];
+            try { localStorage.setItem("grs_export_prefs", JSON.stringify(next)); } catch (e) {}
+            close();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            openDialog(cfg);
+          };
+          P.openUpgrade(features, { from: "export_done", title: "透かしなしで書き出し直す" });
+        });
+      }
       runBox.querySelector("#grsxResaveBtn").addEventListener("click", save);
       runBox.querySelector("#grsxCloseBtn").addEventListener("click", function () {
         close();

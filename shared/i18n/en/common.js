@@ -296,6 +296,8 @@ I18N.registerText('en', {
   'プランを見る': 'See plans',
   '有料機能を外して書き出す': 'Export without Pro features',
   '7日パス': '7-Day Pass',
+  '透かしあり': 'With watermark',
+  '透かしなしで書き出し直す': 'Export again without watermark',
   'ブラックフライデー価格・11/30まで': 'Black Friday price · ends Nov 30 (JST)',
   'サイバーウィーク価格・日本時間 12/8 16:59まで': 'Cyber Week price · ends Dec 7, 11:59 PM PT',
   '年末セール・12/31まで': 'Year-End sale · ends Dec 31 (JST)',
