@@ -760,6 +760,9 @@
   var MARK_OPACITY = { tile: 0.10, center: 0.16, band: 0.14, grid: 0.12, drift: 0.13 };
   var MARK_DARK_BOOST = 2.2;  // 白い透かし（暗い背景）の濃さの倍率（tile: 0.10 → 0.22）
   var MARK_DARK_MAX = 0.3;
+  // グラフ3ツール（バー・線・円）だけ、透かしを大きく（1.2倍）・少し濃くする。ほかのツールは上の値のまま
+  var MARK_CHART = { size: 0.0516, opacity: 0.14 };
+  function chartMark() { return !!(window.GRSPlan && window.GRSPlan.hasExportUpsell && window.GRSPlan.hasExportUpsell()); }
   var MARK_ANGLE = -24 * Math.PI / 180;
   // 日本語表示のときだけ日本語の透かしを混ぜる（英語など他の言語は「GraphRace Studio」だけ）
   function markIsJa() {
@@ -877,7 +880,8 @@
     var short = Math.min(W, H), diag = Math.sqrt(W * W + H * H);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    var alpha = MARK_OPACITY[style] || 0.13;
+    var chart = (style === "tile" || style === "drift") && chartMark();
+    var alpha = chart ? MARK_CHART.opacity : (MARK_OPACITY[style] || 0.13);
     // 白い透かし（暗い背景）は同じ不透明度だと見えにくく、MP4 圧縮でも潰れるので濃くする
     if (markDual) alpha = MARK_DUAL_FILL;
     else if (markTone === "#ffffff") alpha = Math.min(MARK_DARK_MAX, alpha * MARK_DARK_BOOST);
@@ -908,10 +912,12 @@
     } else {
       // tile / drift: 斜めに千鳥で敷き詰める
       ctx.rotate(MARK_ANGLE);
-      var ht = short * 0.043;
-      ctx.font = "800 " + Math.round(ht) + "px sans-serif";
-      var unitW = (logoImg ? ht * 1.4 : 0) + ctx.measureText(MARK_TEXT).width;
-      var stepX = unitW * 1.84, stepY = ht * 8;
+      var ht = short * (chart ? MARK_CHART.size : 0.043);
+      // 間隔は文字を大きくする前の大きさで決める（大きくしても、並ぶ数は変わらない）
+      var hs = short * 0.043;
+      ctx.font = "800 " + Math.round(hs) + "px sans-serif";
+      var unitW = (logoImg ? hs * 1.4 : 0) + ctx.measureText(MARK_TEXT).width;
+      var stepX = unitW * 1.84, stepY = hs * 8;
       var off = style === "drift" ? (tSec * short * 0.025) % stepX : 0;
       var nx = Math.ceil(diag / 2 / stepX) + 1, ny = Math.ceil(diag / 2 / stepY) + 1;
       for (var ty = -ny; ty <= ny; ty++) {
