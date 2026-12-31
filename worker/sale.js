@@ -30,10 +30,18 @@ export const SALES = [
   {
     id: 'ny', // 年始セール（お正月・新年会・2027年スタート）
     coupons: {
-      pass7: 'NY2027_10', // 10%OFF・duration once・有効期限なし
-      event30: 'NY2027_15', // 15%OFF
-      monthly: 'NY2027_20', // 20%OFF（初回のみ）
-      yearly: 'NY2027_20', // 20%OFF（初回のみ）
+      pass7: 'NY2027_10', // 10%OFF・duration once・有効期限なし（英語用）
+      event30: 'NY2027_15', // 15%OFF（英語用）
+      monthly: 'NY2027_20', // 20%OFF（初回のみ・英語用）
+      yearly: 'NY2027_20', // 20%OFF（初回のみ・英語用）
+    },
+    couponsByLang: {
+      ja: {
+        pass7: 'NY2027_JPY_100', // ¥980 → ¥880（duration once・有効期限なし）
+        event30: 'NY2027_JPY_300', // ¥1,980 → ¥1,680
+        monthly: 'NY2027_JPY_320', // ¥1,580 → ¥1,260（初回のみ）
+        yearly: 'NY2027_JPY_1000', // ¥4,980 → ¥3,980（初回のみ）
+      },
     },
     promo: 'ny2027',
     start: Date.parse('2027-01-01T00:00:00+09:00'), // 日本時間 1/1 0:00 から
@@ -42,8 +50,11 @@ export const SALES = [
 ];
 
 // そのプランに適用するクーポン ID（対象外なら null）
-export function saleCoupon(sale, plan) {
+export function saleCoupon(sale, plan, lang) {
   if (!sale) return null;
+  if (lang && sale.couponsByLang && sale.couponsByLang[lang] && sale.couponsByLang[lang][plan]) {
+    return sale.couponsByLang[lang][plan];
+  }
   if (sale.coupons) return sale.coupons[plan] || null;
   return plan === 'event30' ? null : (sale.coupon || null);
 }
