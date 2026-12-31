@@ -36,7 +36,7 @@ export async function handleCheckout(request, env) {
   // 指定があればそれを優先（期間中の別セールより先に見る）
   const forced = isTestHost && input.force_sale ? saleById(input.force_sale) : null;
   const rawSale = forced || activeSale();
-  const coupon = saleCoupon(rawSale, plan);
+  const coupon = saleCoupon(rawSale, plan, lang);
   const sale = coupon ? rawSale : null;
   const metadata = source ? { plan, lang, source } : { plan, lang };
   if (sale) metadata.promo = sale.promo;

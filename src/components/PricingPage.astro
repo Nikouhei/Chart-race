@@ -90,13 +90,13 @@ const TEXT = {
     tools: TOOLS_JA,
     freeTools: ['トーナメント表', 'ランキング動画', 'あみだくじ'],
     plans: [
-      { key: 'pass7', lookup: 'grs_pass7', name: '7日パス', fit: '結婚式・社内イベントなど、1回だけ使いたい方に', price: '¥980', sale: { bf: '¥686', cw: '¥784', ye: '¥784', ny: '¥882' }, saleOff: { ye: '20%OFF', ny: '10%OFF' }, saleNote: '', unit: '（1回のお支払い）', note: '購入から7日間使えます。自動更新はありません。', cta: '購入する', ctaLabel: '7日パスを購入する' },
-      { key: 'monthly', lookup: 'grs_monthly', name: '月額プラン', fit: '数か月だけ集中して作りたい方に', price: '¥1,580', sale: { bf: '¥1,106', cw: '¥1,264', ye: '¥1,106', ny: '¥1,264' }, saleOff: { ye: '30%OFF', ny: '20%OFF' }, saleNote: '初月のみ。2か月目から¥1,580', unit: '／月', note: '毎月自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '月額プランを購入する' },
-      { key: 'yearly', lookup: 'grs_yearly', name: '年額プラン', fit: '動画を作り続ける方に', price: '¥3,480', sale: { bf: '¥2,436', cw: '¥2,784', ye: '¥2,436', ny: '¥2,784' }, saleOff: { ye: '30%OFF', ny: '20%OFF' }, saleNote: '初年のみ。2年目から¥3,480', unit: '／年', note: '月あたり約290円。毎年自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '年額プランを購入する', badge: 'おすすめ' },
+      { key: 'pass7', lookup: 'grs_pass7', name: '7日パス', fit: '結婚式・社内イベントなど、1回だけ使いたい方に', price: '¥980', sale: { bf: '¥686', cw: '¥784', ye: '¥784', ny: '¥880' }, saleOff: { ye: '20%OFF', ny: '10%OFF' }, saleNote: '', unit: '（1回のお支払い）', note: '購入から7日間使えます。自動更新はありません。', cta: '購入する', ctaLabel: '7日パスを購入する' },
+      { key: 'monthly', lookup: 'grs_monthly', name: '月額プラン', fit: '数か月だけ集中して作りたい方に', price: '¥1,580', sale: { bf: '¥1,106', cw: '¥1,264', ye: '¥1,106', ny: '¥1,260' }, saleOff: { ye: '30%OFF', ny: '20%OFF' }, saleNote: '初月のみ。2か月目から¥1,580', unit: '／月', note: '毎月自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '月額プランを購入する' },
+      { key: 'yearly', lookup: 'grs_yearly', name: '年額プラン', fit: '動画を作り続ける方に', price: '¥4,980', sale: { bf: '¥2,436', cw: '¥2,784', ye: '¥2,436', ny: '¥3,980' }, saleOff: { ye: '30%OFF', ny: '20%OFF' }, saleNote: '初年のみ。2年目から¥4,980', unit: '／年', note: '月あたり約415円。毎年自動で更新されます。いつでも解約できます。', cta: '購入する', ctaLabel: '年額プランを購入する', badge: 'おすすめ' },
     ],
     event: {
       name: 'イベントパス', badge: '格付けダービー専用', fit: '格付けダービーで、忘年会・結婚式・社内イベントの抽選や景品の発表をしたい方に',
-      price: '¥1,980', sale: { ny: '¥1,683' }, saleOff: { ny: '15%OFF' }, unit: '（1回のお支払い）', note: '購入から30日間使えます。自動更新はありません。7日パス・月額・年額の機能もすべて使えます。',
+      price: '¥1,980', sale: { ny: '¥1,680' }, saleOff: { ny: '15%OFF' }, unit: '（1回のお支払い）', note: '購入から30日間使えます。自動更新はありません。7日パス・月額・年額の機能もすべて使えます。',
       points: ['着順のランダム（抽選番号つきで固定・書き出し）', 'イベントモード（全画面・リハーサル・名簿と組分け）', '景品の連続抽選・順位ごとの景品・結果発表の演出', '結果の記録、ゴールのリプレイ'],
       cta: '購入する', ctaLabel: 'イベントパスを購入する', onlyLabel: 'イベントパス限定', hotNote: '格付けダービーからお越しの方へ',
     },
@@ -171,7 +171,7 @@ const TEXT = {
     plans: [
       { key: 'pass7', lookup: 'grs_pass7', name: '7-Day Pass', fit: 'For a one-off event, class or presentation', price: '$7.99', sale: { bf: '$5.59', cw: '$6.39', ye: '$6.39', ny: '$7.19' }, saleOff: { ye: '20% OFF', ny: '10% OFF' }, saleNote: '', unit: '(one-time payment)', note: 'Works for 7 days from purchase. It does not renew automatically.', cta: 'Buy now', ctaLabel: 'Buy the 7-Day Pass' },
       { key: 'monthly', lookup: 'grs_monthly', name: 'Monthly plan', fit: 'For a project that runs a few months', price: '$12.99', sale: { bf: '$9.09', cw: '$10.39', ye: '$9.09', ny: '$10.39' }, saleOff: { ye: '30% OFF', ny: '20% OFF' }, saleNote: 'First month only, then $12.99/month', unit: '/ month', note: 'Renews automatically every month. Cancel anytime.', cta: 'Buy now', ctaLabel: 'Buy the monthly plan' },
-      { key: 'yearly', lookup: 'grs_yearly', name: 'Yearly plan', fit: 'For creators who publish regularly', price: '$29.99', sale: { bf: '$20.99', cw: '$23.99', ye: '$20.99', ny: '$23.99' }, saleOff: { ye: '30% OFF', ny: '20% OFF' }, saleNote: 'First year only, then $29.99/year', unit: '/ year', note: 'About $2.50 a month. Renews automatically every year. Cancel anytime.', cta: 'Buy now', ctaLabel: 'Buy the yearly plan', badge: 'Best value' },
+      { key: 'yearly', lookup: 'grs_yearly', name: 'Yearly plan', fit: 'For creators who publish regularly', price: '$39.99', sale: { bf: '$20.99', cw: '$23.99', ye: '$20.99', ny: '$31.99' }, saleOff: { ye: '30% OFF', ny: '20% OFF' }, saleNote: 'First year only, then $39.99/year', unit: '/ year', note: 'About $3.33 a month. Renews automatically every year. Cancel anytime.', cta: 'Buy now', ctaLabel: 'Buy the yearly plan', badge: 'Best value' },
     ],
     event: {
       name: 'Event Pass', badge: 'For Ranking Derby', fit: 'For prize draws and announcements at parties, weddings and company events, in Ranking Derby',

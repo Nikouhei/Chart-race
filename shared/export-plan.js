@@ -48,21 +48,21 @@
     pass7: {
       lookup: "grs_pass7",
       price: { ja: "¥980", en: "$7.99" },
-      salePrice: { bf: { ja: "¥686", en: "$5.59" }, cw: { ja: "¥784", en: "$6.39" }, ye: { ja: "¥784", en: "$6.39" }, ny: { ja: "¥882", en: "$7.19" } }
+      salePrice: { bf: { ja: "¥686", en: "$5.59" }, cw: { ja: "¥784", en: "$6.39" }, ye: { ja: "¥784", en: "$6.39" }, ny: { ja: "¥880", en: "$7.19" } }
     },
     // イベントパス（30日・1回払い・自動更新なし。イベントモードが使える。年始セールのみ15%OFF）
     event30: {
       lookup: "grs_event30",
       price: { ja: "¥1,980", en: "$16.99" },
-      salePrice: { ny: { ja: "¥1,683", en: "$14.44" } }
+      salePrice: { ny: { ja: "¥1,680", en: "$14.44" } }
     },
     // 年額（価格は src/components/PricingPage.astro と同じ。変えるときはそろえる）
     yearly: {
       lookup: "grs_yearly",
-      price: { ja: "¥3,480", en: "$29.99" },
-      salePrice: { bf: { ja: "¥2,436", en: "$20.99" }, cw: { ja: "¥2,784", en: "$23.99" }, ye: { ja: "¥2,436", en: "$20.99" }, ny: { ja: "¥2,784", en: "$23.99" } },
-      perMonth: { ja: "¥290", en: "$2.50" },
-      salePerMonth: { bf: { ja: "¥203", en: "$1.75" }, cw: { ja: "¥232", en: "$2.00" }, ye: { ja: "¥203", en: "$1.75" }, ny: { ja: "¥232", en: "$2.00" } }
+      price: { ja: "¥4,980", en: "$39.99" },
+      salePrice: { bf: { ja: "¥2,436", en: "$20.99" }, cw: { ja: "¥2,784", en: "$23.99" }, ye: { ja: "¥2,436", en: "$20.99" }, ny: { ja: "¥3,980", en: "$31.99" } },
+      perMonth: { ja: "¥415", en: "$3.33" },
+      salePerMonth: { bf: { ja: "¥203", en: "$1.75" }, cw: { ja: "¥232", en: "$2.00" }, ye: { ja: "¥203", en: "$1.75" }, ny: { ja: "¥332", en: "$2.67" } }
     },
     // 購入案内で7日パスと年額を並べるツール（続けて動画を作る人が多いチャート系。2026-12 決定）
     yearlyTools: ["bar-chart-race", "regular-chart", "pie-chart-race"],
