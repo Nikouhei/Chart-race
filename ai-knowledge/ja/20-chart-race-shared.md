@@ -2,7 +2,7 @@
 id: chart-race-shared
 title: バー・線・円グラフレース 共通の操作
 bundles: [bar-chart-race, regular-chart, pie-chart-race]
-version: 2026-12-26
+version: 2027-01-01
 draft: false
 watch:
   - bar-chart-race/app/index.html
@@ -74,7 +74,7 @@ watch:
 - 形式: MP4（おすすめ）／WebM（PC向け。スマホで再生できないことがあります）／GIF（短尺向け）
 - 画質: 標準（540p）は無料。高画質（HD）と最高画質（2K）は有料。縦横比が 9:16 のとき、標準 540×960、HD 1080×1920、2K 1440×2560 です
 - なめらかさ: 30fps（標準）／60fps。どちらも無料です
-- 透かし: あり／なし。無料の書き出しには「GraphRace Studio」の透かしが入り、[[なし]]は有料です
+- 透かし: あり／なし。無料の書き出しには「GraphRace Studio」の透かしが入り、[[なし]]は有料です。有料プランの人は、最初から[[なし]]が選ばれます（自分で[[あり]]を選ぶと、次からはそれを覚えます）
 - GIF: 無料。長さは5・10・15秒（スマホは10秒まで）、15fps・256色・音なし。長辺720pxまで（9:16なら404×720）。長いアニメーションは全体を早送りして収めます。透過背景のときは選べません
 - 背景を[[透過]]にすると、形式が透過MOV（PowerDirector・Filmora・CapCut など向け）／透過MOV iMovie用（iMovie・Final Cut Pro 向け）／PNG連番（ZIP）に変わります。透過書き出しは有料です
 - [[最後の場面を画像に]]: 最後の場面を PNG で保存します（サムネイル用）。無料だと透かしが入ります

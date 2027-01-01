@@ -1812,7 +1812,12 @@
     // 形式は MP4 を最初に選ぶ（スマホで再生・写真アプリに保存できるため）。書き出せないブラウザだけ WebM にする
     radio("grsxFormat", alpha ? "mov" : "mp4");
     // ツール側に透かしの設定がある場合（格付けダービーのリアル競馬風）はそれに合わせる
-    var mark0 = (typeof cfg.defaultWatermark === "function" && cfg.defaultWatermark()) || last.mark;
+    // 透かしを消せる購入者は「なし」を最初に選ぶ。無料のときの選択（last.mark）は引き継がず、
+    // 購入者が自分で「あり」「なし」を選んだ値（proMark）だけを覚えておく
+    var canRemoveMark = function () { return !!(P && P.config.paywallEnabled && P.canUse("no_watermark")); };
+    var proMark = last.proMark;
+    var mark0 = (typeof cfg.defaultWatermark === "function" && cfg.defaultWatermark()) ||
+      (canRemoveMark() ? proMark || "off" : last.mark);
     radio("grsxMark", cfg.free || (mark0 === "off" && (!P || P.canUse("no_watermark"))) ? "off" : "on");
     var scaleSel = body.querySelector("#grsxScale");
     scaleSel.value = String(last.scale || scales[0]);
@@ -1960,7 +1965,10 @@
       // 書き出しが始まると中身がアンケートに替わるので、設定画面の入力だけを扱う
       if (!body.querySelector("#grsxScale") || !/^grsx/.test(t.name || t.id || "")) return;
       // 有料機能の選択・プレビューは止めない（判定は「書き出す」を押したとき。run() を参照）
-      if (t.name === "grsxMark") drawThumb();
+      if (t.name === "grsxMark") {
+        if (canRemoveMark()) proMark = t.value;
+        drawThumb();
+      }
       refresh();
     });
     body.querySelector("#grsxCancelBtn").addEventListener("click", close);
@@ -2033,7 +2041,7 @@
         }
         window.grsTrack("export_start", etp);
       }
-      try { localStorage.setItem("grs_export_prefs", JSON.stringify(c)); } catch (e) {}
+      try { localStorage.setItem("grs_export_prefs", JSON.stringify(Object.assign({ proMark: proMark }, c))); } catch (e) {}
       whenPaid = null;
       // 選んだフォントを読み込み終えてから描き始める（shared/fonts.js）
       if (window.GRSFonts) { try { await window.GRSFonts.ready(adapter.getStage()); } catch (e) {} }
