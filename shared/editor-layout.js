@@ -219,6 +219,8 @@
     .grs-drop-sub { font-size: 11.5px; line-height: 1.6; color: var(--text-muted, #6b7280); }
     .grs-drop .file-picker-row { margin: 4px 0 0; }
     .grs-drop .file-picker-row input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    /* 日本語以外で shared/i18n.js が作る「Choose file」ボタンは出さない（枠全体がファイル選択のボタン） */
+    .grs-drop .grs-file-wrap { display: none; }
     .grs-drop .file-name-display { font-size: 11.5px; color: var(--text-muted, #6b7280); }
     .grs-dtabs { margin: 8px 0 12px; }
     .grs-dtab-list { display: flex; gap: 2px; padding: 3px; margin: 0 0 10px; border-radius: 10px; background: color-mix(in srgb, var(--text-muted, #6b7280) 14%, transparent); }
