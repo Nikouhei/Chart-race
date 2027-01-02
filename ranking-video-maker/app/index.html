@@ -350,17 +350,17 @@
       flex: 0 0 14%; display: flex; align-items: center; justify-content: center;
       background: var(--surface-2); color: var(--text-primary);
       font-size: calc(var(--slot-w) * 0.075 * var(--fsx-name)); font-weight: 700;
-      padding: 0 6%; text-align: center;
+      line-height: 1.25; padding: 2% 6%; text-align: center;
       overflow: hidden;
     }
-    .rv-card .rv-name span { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .rv-card .rv-name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; line-break: strict; text-wrap: balance; max-width: 100%; }
     .rv-card .rv-desc {
       flex: 0 0 30%; display: flex; align-items: flex-start; justify-content: center;
       background: var(--desc-bg); color: var(--desc-fg);
       font-size: calc(var(--slot-w) * 0.052 * var(--fsx-desc)); line-height: 1.55;
       padding: 4.5% 7%; overflow: hidden;
     }
-    .rv-card .rv-desc span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .rv-card .rv-desc span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; line-break: strict; max-width: 100%; }
 
     /* =========================================
        レスポンシブ（≤900px）: 縦積み＋タブ
@@ -685,7 +685,31 @@
     // ベルトの終端 = 最後のカードが右端に揃う位置で停止
     maxOffset = Math.max(0, trackEl.scrollWidth - w);
     offset = Math.min(offset, maxOffset);
+    fitCardTexts();
     applyFrame();
+  }
+
+  // 長い名称・説明が枠からはみ出して「…」で切れないよう、自動で文字サイズを少し縮小する
+  function fitCardTexts() {
+    const boxes = trackEl.querySelectorAll('.rv-card .rv-name');
+    for (const box of boxes) {
+      const span = box.querySelector('span');
+      if (!span) continue;
+      span.style.fontSize = '';
+      span.style.webkitLineClamp = 'unset';
+      const cs = getComputedStyle(box);
+      const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const maxH = box.clientHeight - padV;
+      if (maxH <= 0) { span.style.webkitLineClamp = ''; continue; }
+      let fs = parseFloat(getComputedStyle(span).fontSize) || 16;
+      const minFs = fs * 0.62;
+      let guard = 10;
+      while (span.scrollHeight > maxH + 1 && fs > minFs && guard-- > 0) {
+        fs *= 0.92;
+        span.style.fontSize = fs.toFixed(2) + 'px';
+      }
+      span.style.webkitLineClamp = '';
+    }
   }
 
   // --- ベルトコンベア再生（rAF） ---
@@ -733,6 +757,7 @@
     bgmSync();
   }
   $('rv-play').addEventListener('click', () => {
+    if (maxOffset <= 0) buildTrack();
     if (!playing && offset >= maxOffset) offset = 0; // 終端で再生 → 最初から
     setPlaying(!playing);
   });
@@ -927,13 +952,14 @@
     document.querySelectorAll('.rv-sw').forEach(b => b.classList.toggle('on', b === btn));
     wrap.dataset.accent = btn.dataset.c;
   });
-  $('fontSelect').addEventListener('change', (e) => { wrap.dataset.font = e.target.value; });
+  $('fontSelect').addEventListener('change', (e) => { wrap.dataset.font = e.target.value; fitCardTexts(); });
 
   function wireFontSlider(id, valId, cssVar) {
     $(id).addEventListener('input', (e) => {
       const v = Number(e.target.value) || 100;
       $(valId).textContent = v + '%';
       wrap.style.setProperty(cssVar, String(v / 100));
+      if (cssVar === '--fsx-name') fitCardTexts();
     });
   }
   wireFontSlider('fsTitle', 'fsTitleVal', '--fsx-title');
@@ -956,7 +982,7 @@
     document.querySelectorAll('.panel-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     if (name === 'preview') {
       document.body.classList.add('mobile-preview-active');
-      setTimeout(fitToScreen, 40);
+      setTimeout(rebuild, 40);
     } else {
       document.body.classList.remove('mobile-preview-active');
     }
