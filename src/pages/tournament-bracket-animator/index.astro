@@ -144,6 +144,39 @@ const locale = 'ja';
     .btn-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
     .hero .sub-note { display: block; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
 
+    /* デモ動画（ヒーロー直下・PC/スマホ出し分け） */
+    .hero-demo {
+      margin: 36px auto 0;
+      max-width: 880px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #F3F4F8;
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow-pop);
+    }
+    .hero-demo video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hero-demo .demo-video-pc { aspect-ratio: 960 / 540; }
+    .hero-demo .demo-video-sp { display: none; aspect-ratio: 540 / 776; }
+    .hero-demo-caption {
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .hero-demo {
+        margin-top: 28px;
+        max-width: 360px;
+        border-radius: 12px;
+      }
+      .hero-demo .demo-video-pc { display: none; }
+      .hero-demo .demo-video-sp { display: block; }
+    }
+
     /* セクション共通 */
     section { padding: 56px 0; }
     .section-title { text-align: center; font-size: clamp(22px, 3vw, 30px); color: var(--text-strong); font-weight: 800; margin: 0 0 8px; }
@@ -362,6 +395,33 @@ const locale = 'ja';
         <p class="lead">参加者名を入力するだけで、勝ち上がりがアニメーションで進む華やかなトーナメント表が完成。人数・レイアウト・配色を自由に設定でき、ブラウザだけで制作できます。</p>
         <a class="btn-primary" href="/tournament-bracket-animator/app/">今すぐ無料で作る</a>
         <span class="sub-note">インストール不要・登録なしですぐ使えます</span>
+        <div class="hero-demo">
+          <video
+            class="demo-video-pc"
+            muted
+            loop
+            playsinline
+            preload="none"
+            width="960"
+            height="540"
+            poster="/home-demo/tournament-ja.webp?v=20270102"
+            data-src="/home-demo/tournament-ja.mp4?v=20270102"
+            aria-label="動物最強決定戦の動くトーナメント表デモ動画"
+          ></video>
+          <video
+            class="demo-video-sp"
+            muted
+            loop
+            playsinline
+            preload="none"
+            width="540"
+            height="776"
+            poster="/home-demo/tournament-ja-mobile.webp?v=20270102"
+            data-src="/home-demo/tournament-ja-mobile.mp4?v=20270102"
+            aria-label="動物最強決定戦の動くトーナメント表デモ動画（縦長表示）"
+          ></video>
+        </div>
+        <p class="hero-demo-caption">サンプル：動物最強決定戦（8名・両側レイアウト）</p>
       </div>
     </section>
 
@@ -487,6 +547,21 @@ const locale = 'ja';
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
+      // デモ動画は表示される側（PC/スマホ）だけ読み込んで再生
+      const mq = window.matchMedia('(max-width: 640px)');
+      const activateDemo = () => {
+        const target = document.querySelector(mq.matches ? '.hero-demo .demo-video-sp' : '.hero-demo .demo-video-pc');
+        const other = document.querySelector(mq.matches ? '.hero-demo .demo-video-pc' : '.hero-demo .demo-video-sp');
+        if (other) other.pause();
+        if (!target) return;
+        if (!target.getAttribute('src') && target.dataset.src) {
+          target.setAttribute('src', target.dataset.src);
+        }
+        target.play().catch(() => {});
+      };
+      activateDemo();
+      if (mq.addEventListener) mq.addEventListener('change', activateDemo);
+
       // 更新履歴のさらに表示機能
       const btnMore = document.getElementById('btn-show-more');
       if (btnMore) {
