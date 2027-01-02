@@ -32,6 +32,11 @@ interface Props {
   aiHref?: string;
   primaryCta?: string;
   demo?: { src: string; title: string; text: string };  // 紹介動画（縦型 webm）
+  demoBanner?: {
+    pcSrc: string; pcPoster: string; pcWidth: number; pcHeight: number; pcAlt: string;
+    spSrc: string; spPoster: string; spWidth: number; spHeight: number; spAlt: string;
+    caption?: string;
+  };
   intro?: { title: string; paragraphs: string[] };       // 「〇〇とは？」の説明ブロック（英語の検索意図向け。省略可）
   features: { title: string; sub: string; items: Item[] };
   useCases: { title: string; sub: string; items: Item[] };
@@ -85,6 +90,18 @@ const cta = p.primaryCta || 'Start creating';
       .guide-banner-link { flex-shrink: 0; display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent-strong); color: var(--accent-strong); font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
       .guide-banner-link:hover { background: var(--accent-strong); color: #fff; }
       @media (max-width: 640px) { .guide-banner { flex-direction: column; align-items: flex-start; padding: 18px; } }
+      .hero-demo {
+        margin: 36px auto 0; max-width: 880px; border-radius: 14px; overflow: hidden;
+        background: #F3F4F8; border: 1px solid var(--panel-border); box-shadow: var(--shadow-pop);
+      }
+      .hero-demo video { display: block; width: 100%; height: auto; }
+      .hero-demo .demo-video-sp { display: none; }
+      .hero-demo-caption { margin: 12px 0 0; font-size: 13px; color: var(--text-muted); text-align: center; }
+      @media (max-width: 640px) {
+        .hero-demo { margin-top: 28px; max-width: 360px; border-radius: 12px; }
+        .hero-demo .demo-video-pc { display: none; }
+        .hero-demo .demo-video-sp { display: block; }
+      }
     </style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(ldJson)}></script>
   </Fragment>
@@ -105,6 +122,39 @@ const cta = p.primaryCta || 'Start creating';
         </div>
         <span class="sub-note">No install, no sign-up — runs in your browser.</span>
         {p.aiHref && <a class="ai-link" href={p.aiHref}>No data yet? Make it with AI →</a>}
+        {p.demoBanner && (
+          <>
+            <div class="hero-demo">
+              <video
+                class="demo-video-pc"
+                muted
+                loop
+                playsinline
+                preload="none"
+                width={p.demoBanner.pcWidth}
+                height={p.demoBanner.pcHeight}
+                style={`aspect-ratio: ${p.demoBanner.pcWidth} / ${p.demoBanner.pcHeight};`}
+                poster={p.demoBanner.pcPoster}
+                data-src={p.demoBanner.pcSrc}
+                aria-label={p.demoBanner.pcAlt}
+              ></video>
+              <video
+                class="demo-video-sp"
+                muted
+                loop
+                playsinline
+                preload="none"
+                width={p.demoBanner.spWidth}
+                height={p.demoBanner.spHeight}
+                style={`aspect-ratio: ${p.demoBanner.spWidth} / ${p.demoBanner.spHeight};`}
+                poster={p.demoBanner.spPoster}
+                data-src={p.demoBanner.spSrc}
+                aria-label={p.demoBanner.spAlt}
+              ></video>
+            </div>
+            {p.demoBanner.caption && <p class="hero-demo-caption">{p.demoBanner.caption}</p>}
+          </>
+        )}
       </div>
     </section>
 
@@ -239,6 +289,25 @@ const cta = p.primaryCta || 'Start creating';
           if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
         }, { rootMargin: '100px' });
         io.observe(video);
+      });
+    </script>
+  )}
+  {p.demoBanner && (
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        const mq = window.matchMedia('(max-width: 640px)');
+        const activateDemo = () => {
+          const target = document.querySelector(mq.matches ? '.hero-demo .demo-video-sp' : '.hero-demo .demo-video-pc');
+          const other = document.querySelector(mq.matches ? '.hero-demo .demo-video-pc' : '.hero-demo .demo-video-sp');
+          if (other) other.pause();
+          if (!target) return;
+          if (!target.getAttribute('src') && target.dataset.src) {
+            target.setAttribute('src', target.dataset.src);
+          }
+          target.play().catch(() => {});
+        };
+        activateDemo();
+        if (mq.addEventListener) mq.addEventListener('change', activateDemo);
       });
     </script>
   )}
